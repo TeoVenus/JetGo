@@ -5,7 +5,7 @@ Each playable step gets its own branch and PR. The PR that finishes an item tick
 ## Milestone 0 - Setup
 
 - [x] Private GitHub repo from the template, Git LFS installed (`git lfs install`)
-- [ ] Godot project created in `game/`, Godot AI plugin connected to Claude Code
+- [x] Godot project created in `game/`, Godot AI plugin connected to Claude Code
 - [ ] `CLAUDE.md` filled in: game summary, rules that shape code, architecture
 - [ ] Game concept in `docs/GDD.md` (pitch, pillars, core loop)
 

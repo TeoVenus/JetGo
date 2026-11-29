@@ -25,7 +25,7 @@ Plain colored shapes, no art. Goal: find out whether reading the gauge and plann
 - [ ] Over-charge: full power within the grace window, explosion fail after explode time, with a shaking warning before it
 - [ ] Game rules node: attempt counter, automatic restart after a fail, level complete on reaching the exit platform
 - [ ] Stacked levels: next level sits above, camera pans up on level complete
-- [ ] Live tuning panel for balance values (debug builds only)
+- [x] Live tuning panel for balance values (debug builds only)
 
 ### Levels
 - [ ] Level scene format: start platform, exit platform, platforms, thrust multiplier and launch angle as exported values on the level root

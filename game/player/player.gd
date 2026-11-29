@@ -29,6 +29,13 @@ var state: State = State.IDLE
 ## Seconds `jet` has been held in the current charge.
 var charge_seconds := 0.0
 
+## `jet` state from input events this player received. Read from events rather
+## than the global Input state so clicks handled by UI, or made in another
+## window such as the tuning panel, never charge the jetpack.
+var _jet_held := false
+## A `jet` press arrived since the last physics tick.
+var _jet_press_pending := false
+
 var _thrust_multiplier := 1.0
 var _launch_angle_deg := 60.0
 var _bounds := Rect2(0, 0, 320, 180)
@@ -48,6 +55,7 @@ func reset(feet_position: Vector2) -> void:
 	global_position = feet_position - Vector2(0, SIZE.y / 2)
 	velocity = Vector2.ZERO
 	charge_seconds = 0.0
+	_jet_press_pending = false
 	state = State.IDLE
 	queue_redraw()
 
@@ -63,21 +71,36 @@ func launch_direction() -> Vector2:
 	return Vector2.from_angle(-deg_to_rad(_launch_angle_deg))
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action("jet") and not event.is_echo():
+		_jet_held = event.is_pressed()
+		if _jet_held:
+			_jet_press_pending = true
+
+
+func _notification(what: int) -> void:
+	# A release can be missed while the game window is unfocused.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_jet_held = false
+
+
 func _physics_process(delta: float) -> void:
 	match state:
 		State.IDLE:
-			if Input.is_action_just_pressed("jet"):
+			if _jet_press_pending:
 				charge_seconds = 0.0
 				state = State.CHARGING
 				charge_started.emit()
 		State.CHARGING:
-			if Input.is_action_pressed("jet"):
+			if _jet_held:
 				charge_seconds += delta
 			else:
 				_launch()
 			queue_redraw()
 		State.FLYING:
 			_fly(delta)
+	# A press only starts a charge when it arrives while standing still.
+	_jet_press_pending = false
 
 
 func _launch() -> void:

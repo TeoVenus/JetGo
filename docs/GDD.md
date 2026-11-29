@@ -34,12 +34,13 @@ Read the gauge, charge, release, watch the flight, land or fail, adjust, repeat.
 | Action | Keyboard / mouse | Touch (later) | Gamepad (later) |
 |---|---|---|---|
 | Charge jump (hold), launch (release) | Left mouse button **or** Space | Hold anywhere on screen | A / Cross |
-| Restart level | R (**Proposed**) | Restart button in HUD | Start |
 | Pause | Esc | Pause button in HUD | Start |
+
+- **No restart button.** A level restarts only after a fail animation. If the player lands somewhere hopeless, they can hold until the jetpack explodes (see 5.1), which works as the restart. The tutorial section teaches this.
 
 - **Movement:** The player never walks. All movement comes from the jetpack's launch. Horizontal and vertical distance both come from one launch at the level's fixed thrust angle (see 5.2).
 - **Input feel:** Charging starts the moment the button goes down and the launch happens the moment it goes up. No input buffering is needed, since only one action exists. Input is ignored while in flight.
-- **Camera:** Fixed, framing the whole level on one screen, and panning up to the next screen when a level is cleared (**Proposed**, see 7). The player always sees the target platform, which planning needs.
+- **Camera:** Fixed, framing the whole level on one screen, and panning up to the next screen when a level is cleared (see 7). The player always sees the target platform, which planning needs.
 
 ## 5. Mechanics
 
@@ -91,17 +92,21 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 - **Win:** Land on the exit platform to finish the level.
 - **Fail:** Any miss restarts the current level. There are no lives and no game over.
 - **Carry-over:** Unlocked levels persist between sessions (saved locally in the browser).
-- **Score (Proposed):** Attempts per level, with a "perfect" mark for clearing it on the first try. Total attempts are shown at the end of a world.
+- **Score:** An attempt counter for the current level, shown in the HUD. It starts at 1 and goes up with every fail.
 
 ## 7. World and content
 
 - **Setting:** A huge 1980s-style industrial factory built over a nuclear reactor: humming machines, warning stripes, conveyor belts, chemical vats, catwalks, flickering control panels.
 - **Story:** The player is a worker in the nuclear core at the very bottom of the factory. An earthquake hits, the factory starts crumbling, and the only way out is up, using a faulty company jetpack. The goal is to reach the surface.
 - **Tone:** Comic. The factory is falling apart and the jetpack is a lemon, and every fail should get a laugh.
-- **Levels:** Single-screen levels, 30-60 s each when played well. **Proposed:** Levels are stacked vertically: clearing one pans the camera up to the next screen, so the whole game reads as one continuous climb. Each screen is still fully visible, which planning needs.
-- **Sections (Proposed):** Grouped bottom to top, about 8-12 levels each, with one new hazard per section: Reactor Core, Cooling Towers, Chemical Plant, Assembly Line, Rooftops (the escape).
+- **Levels:** Single-screen levels, 30-60 s each when played well. Levels are stacked vertically: clearing one pans the camera up to the next screen, so the whole game reads as one continuous climb. Each screen is still fully visible, which planning needs.
+- **Sections:** Four sections, bottom to top. The first is short and teaches the basics. The other three are longer and each adds new hazards. Section names are **Proposed**:
+  1. **Reactor Core** (about 5 levels): the tutorial. No hazards: charge, launch, landing spot, the gauge changing, and over-charging (including using the explosion as a restart).
+  2. **Coolant Pumps** (about 12 levels): pipes, steam vents, flooded floors.
+  3. **Assembly Line** (about 12 levels): conveyors, robot arms, crushers.
+  4. **Smokestacks** (about 12 levels): the final climb up the chimneys into open sky, the escape.
 - **The collapsing factory:** Background and atmosphere first, with no effect on gameplay in the MVP. Periodic rumbles with light screen shake, dust falling from above, flickering lights, debris and machinery falling in a parallax background layer, sirens and warning lights. Damage gets worse section by section, and the reactor glow below brightens as you climb. Gameplay forms come later (see 5.4).
-- **MVP content:** The Reactor Core section, about 10 levels (see section 11).
+- **MVP content:** The Reactor Core tutorial plus the first Coolant Pumps levels, about 10 levels with static platforms only (see section 11).
 
 ## 8. Art style
 
@@ -130,7 +135,7 @@ Audio direction only. The sound list and its status are in `docs/AUDIO.md`.
 
 ## 11. Scope and platforms
 
-- **MVP:** One factory section of about 10 levels using only charge, launch, the glitched gauge and static platforms. Includes instant retry, at least three fail animations, and a level-complete flow. This proves whether reading the gauge and planning the jump is fun.
+- **MVP:** About 10 levels (the Reactor Core tutorial plus the first Coolant Pumps levels) using only charge, launch, the glitched gauge and static platforms. Includes instant retry, at least three fail animations, and a level-complete flow. This proves whether reading the gauge and planning the jump is fun.
 - **Prototype approach:** Greybox first (plain shapes), real art only once the core feels good.
 - **Platforms:** Web first (HTML5 export, Compatibility renderer, desktop browsers with a mouse or keyboard). Windows download and mobile touch later.
 - **Out of scope for now:** Walking or mid-air steering, chained jumps, level editor, multiplayer, story cutscenes.
@@ -138,5 +143,5 @@ Audio direction only. The sound list and its status are in `docs/AUDIO.md`.
 ## 12. Open questions
 
 - Chained jumps: queue-then-go or charge mid-flight (5.5)?
-- Confirm the stacked single-screen levels with a camera pan between them (7).
+- Section names (7).
 - When the collapse becomes gameplay: crumbling platforms, rising hazard, or both (5.4)? Decide after the core mechanic is proven.

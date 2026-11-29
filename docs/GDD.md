@@ -39,7 +39,7 @@ Read the gauge, charge, release, watch the flight, land or fail, adjust, repeat.
 
 - **Movement:** The player never walks. All movement comes from the jetpack's launch. Horizontal and vertical distance both come from one launch at the level's fixed thrust angle (see 5.2).
 - **Input feel:** Charging starts the moment the button goes down and the launch happens the moment it goes up. No input buffering is needed, since only one action exists. Input is ignored while in flight.
-- **Camera:** Fixed, framing the whole level on one screen (**Proposed**). The player always sees the target platform, which planning needs.
+- **Camera:** Fixed, framing the whole level on one screen, and panning up to the next screen when a level is cleared (**Proposed**, see 7). The player always sees the target platform, which planning needs.
 
 ## 5. Mechanics
 
@@ -49,7 +49,7 @@ Balance numbers live in the tuning data file, not here.
 
 - Holding the button fills a charge meter from 0 to full over a fixed time (about 1.5 s, tunable).
 - On release, launch speed = charge x level thrust multiplier x base thrust.
-- **Over-charge (TBD):** At full charge the meter either caps (simple) or overheats and fizzles (a small comic fail and a reset, which adds risk). Start with the cap and playtest.
+- **Over-charge:** Holding a little past full (a short grace window, about 0.25 s, tunable) still fires at full power. Holding well past full makes the jetpack explode on the spot, which counts as a fail. Before it blows, the jetpack gives clear warnings: violent shaking, a flashing red light and a rising whine.
 - **No trajectory preview.** The player gets only the charge meter. Judging distance is the skill.
 - **Feel:** The jetpack rattles and sputters harder as the charge builds (sound pitch rising, sprite shaking, sparks). The launch is a loud, satisfying burst.
 
@@ -65,7 +65,8 @@ Balance numbers live in the tuning data file, not here.
 
 - Landing on a platform's top surface counts as a success. The player stands there, ready to charge the next jump.
 - Missing (falling short, overshooting, hitting a hazard, falling off the screen) is a fail. A comic fail animation plays, then the level restarts instantly at its start platform.
-- **Fail variety:** Each kind of fail has its own animation, e.g. splatting against a wall, falling into a vat, getting carried away on a conveyor, a jetpack backfire. More variants are added over time, chosen at random per fail type.
+- **Fail variety:** Each kind of fail has its own animation, e.g. splatting against a wall, falling into a vat, getting carried away on a conveyor, the jetpack exploding. More variants are added over time, chosen at random per fail type.
+- **Gore is cartoon, never realistic:** soot-blackened worker blinking in a smoke cloud, boots and helmet left behind, a skeleton flash, bouncy limbs. Slapstick, not grim.
 - **Feel:** The restart takes about a second at most. The fail is the punchline, not a punishment.
 
 ### 5.4 Factory hazards and platforms (Proposed, later milestones)
@@ -76,7 +77,8 @@ Introduced one at a time, each with a few levels that teach it:
 - Conveyor belts on landing surfaces.
 - Fans and steam vents that push the player mid-flight.
 - Crushers and sparking machinery as hazards.
-- Crumbling platforms that drop after one landing.
+- Crumbling platforms that fall a few seconds after you land, a gameplay form of the collapsing factory (see 7). This is a timer per platform, not per level, so the rest of the level can still be planned calmly.
+- Rare "escape" levels with a hazard rising from below. A level-wide timer stays out, since it clashes with pillar 2.
 
 ### 5.5 Chained jumps (TBD)
 
@@ -91,10 +93,13 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 
 ## 7. World and content
 
-- **Setting:** A huge 1980s-style industrial factory: humming machines, warning stripes, conveyor belts, chemical vats, catwalks, flickering control panels. The player is a factory worker (or test pilot) stuck with a faulty company jetpack (**Proposed**).
-- **Tone:** Comic. The factory is indifferent and the jetpack is a lemon, and every fail should get a laugh.
-- **Levels:** Single-screen levels, 30-60 s each when played well. **Proposed:** Grouped into factory sections ("Assembly Line", "Chemical Plant", "Furnace") with about 8-12 levels each. Each section adds one new hazard.
-- **MVP content:** One section of about 10 levels (see section 11).
+- **Setting:** A huge 1980s-style industrial factory built over a nuclear reactor: humming machines, warning stripes, conveyor belts, chemical vats, catwalks, flickering control panels.
+- **Story:** The player is a worker in the nuclear core at the very bottom of the factory. An earthquake hits, the factory starts crumbling, and the only way out is up, using a faulty company jetpack. The goal is to reach the surface.
+- **Tone:** Comic. The factory is falling apart and the jetpack is a lemon, and every fail should get a laugh.
+- **Levels:** Single-screen levels, 30-60 s each when played well. **Proposed:** Levels are stacked vertically: clearing one pans the camera up to the next screen, so the whole game reads as one continuous climb. Each screen is still fully visible, which planning needs.
+- **Sections (Proposed):** Grouped bottom to top, about 8-12 levels each, with one new hazard per section: Reactor Core, Cooling Towers, Chemical Plant, Assembly Line, Rooftops (the escape).
+- **The collapsing factory:** Background and atmosphere first, with no effect on gameplay in the MVP. Periodic rumbles with light screen shake, dust falling from above, flickering lights, debris and machinery falling in a parallax background layer, sirens and warning lights. Damage gets worse section by section, and the reactor glow below brightens as you climb. Gameplay forms come later (see 5.4).
+- **MVP content:** The Reactor Core section, about 10 levels (see section 11).
 
 ## 8. Art style
 
@@ -103,7 +108,7 @@ Art direction only. The asset list and its status are in `docs/ART.md`.
 - **Visual direction:** 80s industrial with a comic edge. Chunky machines, rust and safety yellow, glowing monitors. References (**Proposed**): 80s industrial safety posters, retro arcade cabinets.
 - **Tile / sprite size:** 16x16 tiles. Player is about 16x24 (**Proposed**).
 - **Base resolution:** 320x180, integer scaling, nearest-neighbor filtering (scales cleanly to 1280x720, 1920x1080 and 2560x1440).
-- **Palette:** TBD. One fixed palette from Lospec with a role for each color. Roles needed: dark background machinery, platform surfaces, hazards, player and jetpack, gauge and UI text.
+- **Palette (Proposed):** [Endesga 32](https://lospec.com/palette-list/endesga-32), used only from this palette. It has rust oranges, safety yellow, steel blues and greys, and a toxic green for the reactor glow, enough for each section to have its own mood. Color roles are assigned during the art milestone: dark background machinery, platform surfaces, hazards, player and jetpack, gauge and UI text.
 - **Readability rule:** Platform tops and the player must always stand out from the background. Hazards use one warning color that nothing safe uses. The gauge number is the most readable thing on screen.
 
 ## 9. Audio
@@ -117,7 +122,8 @@ Audio direction only. The sound list and its status are in `docs/AUDIO.md`.
 
 - **HUD:** Thrust gauge (multiplier and nozzle angle), charge meter, level number, attempt counter. Kept small and at the edges, apart from the gauge.
 - **Screens:** Title, level select (per section), pause, level complete, section complete.
-- **Font:** TBD, a pixel font with readable numbers (the gauge depends on it).
+- **Font (Proposed):** m5x7 for HUD and menu text, m6x11 for headings (both by Daniel Linssen, pixel fonts made for low resolutions, with very readable numbers). Check the license before adding them.
+- **Gauge digits (Proposed):** A custom 7-segment display drawn as sprites, like an 80s control panel, instead of a font. Each segment can flicker on its own for the glitch effect.
 - **Game feel:** Shaking and sparking while charging, a squash and stretch on launch and landing, screen shake on hard fails, a short hit pause before fail animations, steam and spark particles.
 
 ## 11. Scope and platforms
@@ -129,8 +135,7 @@ Audio direction only. The sound list and its status are in `docs/AUDIO.md`.
 
 ## 12. Open questions
 
-- Over-charge behavior: cap or overheat (5.1)?
 - Chained jumps: queue-then-go or charge mid-flight (5.5)?
-- Player character identity: worker, test pilot, or a robot?
-- Palette and font choice.
-- Does the camera ever scroll, or are all levels single-screen?
+- Confirm the stacked single-screen levels with a camera pan between them (7).
+- Confirm palette (Endesga 32) and fonts (m5x7 / m6x11, custom 7-segment gauge).
+- When the collapse becomes gameplay: crumbling platforms, rising hazard, or both (5.4)? Decide after the core mechanic is proven.

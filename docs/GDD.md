@@ -1,4 +1,4 @@
-# [Game title] - Game Design Document
+# JetJetGoGo - Game Design Document
 
 > Status: v0.1 concept.
 > **Proposed** marks a suggestion that still needs the designer's confirmation. **TBD** marks an open decision.
@@ -6,87 +6,142 @@
 
 ## 1. Pitch
 
-- **Title:**
-- **One-sentence pitch:** What the player does and why it is fun, in one sentence.
-- **Hook:** The one thing that makes people want to play (and replay).
-- **Genre:**
-- **Dimension:** 2D / 3D, pixel art / ...
-- **Platform:** Windows first? See section 11.
-- **Target session length:**
+- **Title:** JetJetGoGo
+- **One-sentence pitch:** Read your broken jetpack's glitched thrust number, hold one button to charge exactly the right jump, then watch your plan send you to the next platform - or into the machinery.
+- **Hook:** The thrust gauge glitches to a different number every level, so a charge that worked a moment ago now launches you across the room. Each jump is a quick guess at the math, and the misses are funny to watch.
+- **Genre:** One-button physics platformer / precision puzzle.
+- **Dimension:** 2D pixel art.
+- **Platform:** Web first (browser, itch.io). See section 11.
+- **Target session length:** 5-15 minutes, made of short levels with instant retry.
 
 ## 2. Design pillars
 
-Two to four short rules. When a feature idea conflicts with a pillar, the pillar wins.
-
-1. **[Pillar].** What it means in practice.
-2. **[Pillar].**
-3. **[Pillar].**
+1. **One button, one decision.** Every jump is a single hold-and-release. No walking and no mid-air steering. If a feature needs a second input, it does not belong.
+2. **Plan, then watch.** The player commits before the jump and then watches what happens. Planning is the skill and the flight is the payoff, so the flight should be clear and fun to watch.
+3. **Failure is funny and fast.** Falling is part of the fun: varied, comic fail animations, then you are back on the start platform in about a second. Never punish, never make the player wait.
+4. **Readable glitches.** The gauge is broken but honest. The number the gauge shows is always the real multiplier. The challenge is adjusting to it, never guessing hidden rules.
 
 ## 3. Core loop
 
-The repeating cycle of play in one line, then broken down by time scale.
+Read the gauge, charge, release, watch the flight, land or fail, adjust, repeat.
 
-- **Moment to moment (seconds):**
-- **Level / round (minutes):**
-- **Run / session:**
+- **Moment to moment (seconds):** Look at the glitched thrust number and the gap to the next platform, hold the button to charge, release to launch, watch the arc.
+- **Level / round (minutes):** Reach the exit platform of a short level (about 30-60 s for a good player). Failing restarts the level instantly.
+- **Run / session:** Play through a sequence of levels in the factory. New hazards and twists are introduced one at a time. A session covers 10-20 levels.
 
 ## 4. Player and controls
 
-| Action | Keyboard | Gamepad (later) |
-|---|---|---|
-| | | |
+| Action | Keyboard / mouse | Touch (later) | Gamepad (later) |
+|---|---|---|---|
+| Charge jump (hold), launch (release) | Left mouse button **or** Space | Hold anywhere on screen | A / Cross |
+| Pause | Esc | Pause button in HUD | Start |
 
-- How movement works, input feel (buffering, repeat), camera.
+- **No restart button.** A level restarts only after a fail animation. If the player lands somewhere hopeless, they can hold until the jetpack explodes (see 5.1), which works as the restart. The tutorial section teaches this.
+
+- **Movement:** The player never walks. All movement comes from the jetpack's launch. Horizontal and vertical distance both come from one launch at the level's fixed thrust angle (see 5.2).
+- **Input feel:** Charging starts the moment the button goes down and the launch happens the moment it goes up. No input buffering is needed, since only one action exists. Input is ignored while in flight.
+- **Camera:** Fixed, framing the whole level on one screen, and panning up to the next screen when a level is cleared (see 7). The player always sees the target platform, which planning needs.
 
 ## 5. Mechanics
 
-One subsection per mechanic: how it works and how it should feel. Balance numbers (speeds, timings, health) go in the tuning data file, not here; "about 0.1 s, tunable" is enough.
+Balance numbers live in the tuning data file, not here.
 
-### 5.1 [Mechanic]
+### 5.1 Charge and launch
+
+- Holding the button fills a charge meter from 0 to full over a fixed time (about 1.5 s, tunable).
+- On release, launch speed = charge x level thrust multiplier x base thrust.
+- **Over-charge:** Holding a little past full (a short grace window, about 0.25 s, tunable) still fires at full power. Holding well past full makes the jetpack explode on the spot, which counts as a fail. Before it blows, the jetpack gives clear warnings: violent shaking, a flashing red light and a rising whine.
+- **No trajectory preview.** The player gets only the charge meter. Judging distance is the skill.
+- **Feel:** The jetpack rattles and sputters harder as the charge builds (sound pitch rising, sprite shaking, sparks). The launch is a loud, satisfying burst.
+
+### 5.2 The glitched thrust gauge
+
+- Each level sets a **thrust multiplier** (e.g. x0.6, x1.0, x2.3), shown big and clearly on the gauge.
+- Each level also sets a fixed **thrust angle**, shown by the jetpack's nozzle direction. Charge sets power, the level sets angle.
+- The number is always honest: what the gauge shows is the real multiplier.
+- **Feel:** The gauge flickers and glitches when a level starts, then settles on the number, so the player always notices the new value.
+- **Later twists (Proposed):** The multiplier changes partway through a level (e.g. after landing on a certain platform). Levels where some platforms have their own "thrust zone" multiplier.
+
+### 5.3 Landing and failing
+
+- Landing on a platform's top surface counts as a success. The player stays exactly where they touched down (no sliding, no snapping to a fixed spot) and charges the next jump from there.
+- **Why stay put:** The landing spot shows how close the jump was, and it sets the distance for the next jump, so landing well is part of the skill. Early levels use wide platforms where the landing spot barely matters. Later levels can depend on it (e.g. only a landing near the far edge reaches the next gap).
+- **Near-miss teeter:** Landing within a few pixels of an edge plays a short teeter animation (arms windmilling) before the character steadies. It is only for show and does not affect the jump.
+- Missing (falling short, overshooting, hitting a hazard, falling off the screen) is a fail. A comic fail animation plays, then the level restarts instantly at its start platform.
+- **Fail variety:** Each kind of fail has its own animation, e.g. splatting against a wall, falling into a vat, getting carried away on a conveyor, the jetpack exploding. More variants are added over time, chosen at random per fail type.
+- **Gore is cartoon, never realistic:** soot-blackened worker blinking in a smoke cloud, boots and helmet left behind, a skeleton flash, bouncy limbs. Slapstick, not grim.
+- **Feel:** The restart takes about a second at most. The fail is the punchline, not a punishment.
+
+### 5.4 Factory hazards and platforms (Proposed, later milestones)
+
+Introduced one at a time, each with a few levels that teach it:
+
+- Moving platforms (the timing of the release matters).
+- Conveyor belts on landing surfaces.
+- Fans and steam vents that push the player mid-flight.
+- Crushers and sparking machinery as hazards.
+- Crumbling platforms that fall a few seconds after you land, a gameplay form of the collapsing factory (see 7). This is a timer per platform, not per level, so the rest of the level can still be planned calmly.
+- Rare "escape" levels with a hazard rising from below. A level-wide timer stays out, since it clashes with pillar 2.
+
+### 5.5 Chained jumps (TBD)
+
+Later levels may need several jumps in a row with one plan. Whether the player queues all charges before going or charges again mid-flight is undecided until the single-jump core is proven fun.
 
 ## 6. Progression and goals
 
-- **Win:**
-- **Fail:**
-- **Carry-over:** What persists between levels and between runs.
-- **Score:**
+- **Win:** Land on the exit platform to finish the level.
+- **Fail:** Any miss restarts the current level. There are no lives and no game over.
+- **Carry-over:** Unlocked levels persist between sessions (saved locally in the browser).
+- **Score:** An attempt counter for the current level, shown in the HUD. It starts at 1 and goes up with every fail.
 
 ## 7. World and content
 
-- **Setting:**
-- **Levels:** How many, how they differ, target time per level.
+- **Setting:** A huge 1980s-style industrial factory built over a nuclear reactor: humming machines, warning stripes, conveyor belts, chemical vats, catwalks, flickering control panels.
+- **Story:** The player is a worker in the nuclear core at the very bottom of the factory. An earthquake hits, the factory starts crumbling, and the only way out is up, using a faulty company jetpack. The goal is to reach the surface.
+- **Tone:** Comic. The factory is falling apart and the jetpack is a lemon, and every fail should get a laugh.
+- **Levels:** Single-screen levels, 30-60 s each when played well. Levels are stacked vertically: clearing one pans the camera up to the next screen, so the whole game reads as one continuous climb. Each screen is still fully visible, which planning needs.
+- **Sections:** Four sections, bottom to top. The first is short and teaches the basics. The other three are longer and each adds new hazards. Section names are **Proposed**:
+  1. **Reactor Core** (about 5 levels): the tutorial. No hazards: charge, launch, landing spot, the gauge changing, and over-charging (including using the explosion as a restart).
+  2. **Coolant Pumps** (about 12 levels): pipes, steam vents, flooded floors.
+  3. **Assembly Line** (about 12 levels): conveyors, robot arms, crushers.
+  4. **Smokestacks** (about 12 levels): the final climb up the chimneys into open sky, the escape.
+- **The collapsing factory:** Background and atmosphere first, with no effect on gameplay in the MVP. Periodic rumbles with light screen shake, dust falling from above, flickering lights, debris and machinery falling in a parallax background layer, sirens and warning lights. Damage gets worse section by section, and the reactor glow below brightens as you climb. Gameplay forms come later (see 5.4).
+- **MVP content:** The Reactor Core tutorial plus the first Coolant Pumps levels, about 10 levels with static platforms only (see section 11).
 
 ## 8. Art style
 
-Art direction only; the asset list and its status are in `docs/ART.md`.
+Art direction only. The asset list and its status are in `docs/ART.md`.
 
-- **Visual direction:** The feel in a few words, plus references.
-- **Tile / sprite size:**
-- **Base resolution:** For pixel art, use integer scaling and nearest-neighbor filtering (e.g. 320x180 scales to 1280x720, 1920x1080, 2560x1440).
-- **Palette:** A fixed palette (e.g. from [Lospec](https://lospec.com/palette-list)), with a role for each color.
-- **Readability rule:** What must always stand out against what.
+- **Visual direction:** 80s industrial with a comic edge. Chunky machines, rust and safety yellow, glowing monitors. References (**Proposed**): 80s industrial safety posters, retro arcade cabinets.
+- **Tile / sprite size:** 16x16 tiles. Player is about 16x24 (**Proposed**).
+- **Base resolution:** 320x180, integer scaling, nearest-neighbor filtering (scales cleanly to 1280x720, 1920x1080 and 2560x1440).
+- **Palette:** [Endesga 32](https://lospec.com/palette-list/endesga-32). Use only colors from this palette. It has rust oranges, safety yellow, steel blues and greys, and a toxic green for the reactor glow, enough for each section to have its own mood. Color roles are assigned during the art milestone: dark background machinery, platform surfaces, hazards, player and jetpack, gauge and UI text.
+- **Readability rule:** Platform tops and the player must always stand out from the background. Hazards use one warning color that nothing safe uses. The gauge number is the most readable thing on screen.
 
 ## 9. Audio
 
-Audio direction only; the sound list and its status are in `docs/AUDIO.md`.
+Audio direction only. The sound list and its status are in `docs/AUDIO.md`.
 
-- **Sound effects:** Style and how they are made.
-- **Music:** Style, looping, how it reacts to gameplay.
+- **Sound effects:** Retro synthesized effects made with the sound renderer in `art_source/audio/`. Key sounds: rising charge rattle, launch burst, landing clank, gauge glitch, one sound per fail type, level complete.
+- **Music:** TBD. **Proposed:** A looping 80s synth track with an industrial beat, quiet enough to stay under the effects. It fades in after the first click, since browsers block audio until the player interacts.
 
 ## 10. UI and feel
 
-- **HUD:**
-- **Screens:** Title, pause, game over, win, ...
-- **Font:**
-- **Game feel:** Squash and stretch, hit pause, screen shake, particles, ...
+- **HUD:** Thrust gauge (multiplier and nozzle angle), charge meter, level number, attempt counter. Kept small and at the edges, apart from the gauge.
+- **Screens:** Title, level select (per section), pause, level complete, section complete.
+- **Font:** m5x7 for HUD and menu text, m6x11 for headings (both by Daniel Linssen, pixel fonts made for low resolutions, with very readable numbers). Check the license before adding them.
+- **Gauge digits:** A custom 7-segment display drawn as sprites, like an 80s control panel, instead of a font. Each segment can flicker on its own for the glitch effect.
+- **Game feel:** Shaking and sparking while charging, a squash and stretch on launch and landing, screen shake on hard fails, a short hit pause before fail animations, steam and spark particles.
 
 ## 11. Scope and platforms
 
-- **MVP:** The smallest version that proves the game is fun.
+- **MVP:** About 10 levels (the Reactor Core tutorial plus the first Coolant Pumps levels) using only charge, launch, the glitched gauge and static platforms. Includes instant retry, at least three fail animations, and a level-complete flow. This proves whether reading the gauge and planning the jump is fun.
 - **Prototype approach:** Greybox first (plain shapes), real art only once the core feels good.
-- **Platforms:**
-- **Out of scope for now:**
+- **Platforms:** Web first (HTML5 export, Compatibility renderer, desktop browsers with a mouse or keyboard). Windows download and mobile touch later.
+- **Out of scope for now:** Walking or mid-air steering, chained jumps, level editor, multiplayer, story cutscenes.
 
 ## 12. Open questions
 
--
+- Chained jumps: queue-then-go or charge mid-flight (5.5)?
+- Section names (7).
+- When the collapse becomes gameplay: crumbling platforms, rising hazard, or both (5.4)? Decide after the core mechanic is proven.

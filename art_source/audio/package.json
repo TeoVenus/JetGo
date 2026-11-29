@@ -1,0 +1,12 @@
+{
+  "name": "game-audio",
+  "description": "Renders sfx/*.json to WAV files in the Godot project",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "jsfxr": "^1.4.1"
+  },
+  "private": true
+}

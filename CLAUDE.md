@@ -1,15 +1,21 @@
-# [Game title]
+# JetJetGoGo
 
-[One line: genre, dimension, platform], built solo with AI assistance in Godot. Design lives in `docs/GDD.md`.
+One-button 2D pixel-art platformer for the web: a reactor worker climbs out of a collapsing 80s factory with a faulty jetpack. Built solo with AI assistance in Godot. Design lives in `docs/GDD.md`.
 
 ## Game rules that shape code
 
-Fill in once the GDD settles them, one line each. Examples:
-
-- Tile size and grid rules.
-- Base resolution, scaling and filtering, renderer (Compatibility keeps web export possible).
-- Palette: only colors listed in the GDD.
-- Balance numbers (speeds, timings, lives) live in one tuning data file, never hardcoded in scripts.
+- One gameplay input action, `jet` (left mouse button, Space; touch later): hold to charge, release to launch. No walking, no mid-air control, no restart key. The only other action is `pause` (Esc).
+- Launch physics is deterministic: the same charge, multiplier and angle always give the same flight. Randomness is allowed only in presentation (e.g. which fail animation plays).
+- Launch speed = charge x level thrust multiplier x base thrust, at the level's fixed angle. Holding past full fires at full within a grace window, then the jetpack explodes (a fail).
+- The thrust multiplier and launch angle are per-level data set on the level scene, never computed in player code. The gauge always shows the true multiplier.
+- The player stops exactly where they land on a platform top: no sliding, no snapping.
+- A fail plays its animation, then the level restarts automatically at its start platform. No lives, no game over. Only an attempt counter per level.
+- Levels are single 320x180 screens stacked vertically; clearing one pans the camera up to the next.
+- Base resolution 320x180, viewport stretch with integer scaling, nearest-neighbor filtering, 16x16 tiles. Compatibility renderer (web export).
+- Palette: only Endesga 32 colors (see `docs/GDD.md`). Fonts: m5x7 (text), m6x11 (headings). Gauge digits are a custom 7-segment sprite, not a font.
+- Balance numbers (charge time, grace window, explode time, base thrust, gravity) live in one tuning data file, never hardcoded in scripts. Per-level values (multiplier, angle) stay on the level scenes.
+- Web: audio starts only after the first player input (browser autoplay rules).
+- Gore is cartoon slapstick (soot, skeleton flash, boots left behind), never realistic.
 
 ## Layout
 
@@ -40,7 +46,11 @@ Organize by feature, not by file type: keep assets close to the scenes that use 
 
 ## Architecture
 
-Fill in as it forms. Keep rules in one place: one node owns the game rules (hits, lives, progression); actors only move and report through signals. Presentation (sounds, effects) listens to those signals and never decides rules.
+Fill in as it forms. Keep rules in one place:
+
+- One node owns the game rules: current level, attempt counter, fail and restart, level complete, camera pan to the next level.
+- The player only charges, flies and lands, and reports through signals (e.g. launched, landed, failed with a fail kind). It never restarts levels or counts attempts.
+- Presentation (sounds, effects, fail animations, background collapse) listens to those signals and never decides rules.
 
 ## Godot
 

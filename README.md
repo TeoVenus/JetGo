@@ -1,26 +1,21 @@
-# Game start template
+# JetJetGoGo
 
-Starting point for a new Godot game built with Claude Code: design docs, project rules for Claude, Git LFS for assets, and a sound pipeline.
+A one-button pixel-art platformer for the web. An earthquake hits the factory, and a worker from the nuclear core has to climb out with a faulty jetpack. Its thrust gauge glitches to a new number every level: read it, hold to charge the jump, release, and watch where you land.
 
-## What's inside
+Built in Godot 4.7 with Claude Code.
+
+## Running the game
+
+1. Install [Godot 4.7](https://godotengine.org/download) and run `git lfs install` once on the machine.
+2. Open `game/project.godot` in Godot and press F5.
+
+## Where things are
 
 | Path | What it is |
 |---|---|
-| `CLAUDE.md` | Project rules Claude Code reads every session: layout, folder structure, branch workflow, Godot conventions. Fill in the game-specific parts. |
-| `docs/GDD.md` | Game design document: what the game is. |
+| `game/` | The Godot project. |
+| `docs/GDD.md` | Game design document. |
 | `docs/ROADMAP.md` | Feature checklist by milestone. |
-| `docs/ART.md` | Visual asset list with status (✅ 🟡 ⬜). |
-| `docs/AUDIO.md` | Sound list with status, and how sounds are made. |
-| `art_source/audio/` | Sound renderer: settings files in `sfx/*.json` become `.wav` files in the game (`npm run render`). |
-| `.gitattributes` | Line endings, and Git LFS for images, audio, 3D models and fonts. |
-| `.gitignore` | Godot cache, exports, Node modules, local Claude settings. |
-
-## Starting a new game
-
-1. Create the repo from this template:
-   `gh repo create my-game --template TeoVenus/game-start-example-repo --private --clone`
-   (or the green **Use this template** button on GitHub).
-2. Run `git lfs install` once on the machine, if not done before.
-3. Create the Godot project in a `game/` folder (that is where `CLAUDE.md` and the sound renderer expect it). If you pick another folder name, update both.
-4. Install the Godot AI plugin into `game/addons/` and connect it to Claude Code.
-5. With Claude: fill in the GDD (pitch, pillars, core loop), then the game-specific parts of `CLAUDE.md`, then plan the roadmap.
+| `docs/ART.md`, `docs/AUDIO.md` | Asset lists with status. |
+| `art_source/` | Art working files and the sound renderer (`art_source/audio/`, `npm run render`). |
+| `CLAUDE.md` | Project rules for Claude Code. |

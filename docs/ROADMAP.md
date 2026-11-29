@@ -6,7 +6,7 @@ Each playable step gets its own branch and PR. The PR that finishes an item tick
 
 - [x] Private GitHub repo from the template, Git LFS installed (`git lfs install`)
 - [x] Godot project created in `game/`, Godot AI plugin connected to Claude Code
-- [ ] `CLAUDE.md` filled in: game summary, rules that shape code, architecture
+- [x] `CLAUDE.md` filled in: game summary, rules that shape code, architecture
 - [x] Game concept in `docs/GDD.md` (pitch, pillars, core loop)
 
 ## Milestone 1 - Greybox prototype (prove the core is fun)

@@ -1,4 +1,4 @@
-# [Game title] - Audio
+# JetJetGoGo - Audio
 
 Production tracker for every sound in the game. Audio direction lives in `docs/GDD.md` section 9; this file lists the individual sounds and their status.
 
@@ -17,13 +17,28 @@ List every moment that needs a sound before making any. Mark the ones the player
 
 | Status | Sound | Plays when | Character | File |
 |:---:|---|---|---|---|
-| ⬜ | | | | |
+| ⬜ | Charge (frequent) | while holding `jet` | rattling sputter, pitch rising with charge | |
+| ⬜ | Launch (frequent) | on release | loud, satisfying burst | |
+| ⬜ | Land (frequent) | landing on a platform | metallic clank, a few variants | |
+| ⬜ | Teeter | landing near an edge | wobbly, comic | |
+| ⬜ | Over-charge warning | held past full | rising whine with beeping | |
+| ⬜ | Explosion | jetpack explodes | cartoon boom | |
+| ⬜ | Wall splat | hitting a wall | comic splat | |
+| ⬜ | Fall into the reactor | falling off the bottom | long falling whistle, then a splash | |
+| ⬜ | Gauge glitch | level start | electronic flicker and click | |
+| ⬜ | Level complete | reaching the exit platform | short rising jingle | |
+| ⬜ | Camera pan | moving up to the next level | soft whoosh | |
+| ⬜ | UI click | menu buttons | short blip | |
+| ⬜ | Rumble | background collapse events | low rumble | |
+| ⬜ | Siren | ambience | distant 80s factory alarm | |
+| ⬜ | Distant crash | debris falling in the background | muffled metal crash | |
 
 ## Music
 
 | Status | Track | Plays when | Character | File |
 |:---:|---|---|---|---|
-| ⬜ | | | | |
+| ⬜ | Main theme | title screen and MVP levels | looping 80s synth with an industrial beat, sits under the effects | |
+| ⬜ | Section tracks | one per section (Milestone 5) | same style, more intense higher up | |
 
 ## Making and changing a sound
 

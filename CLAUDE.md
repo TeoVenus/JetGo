@@ -39,6 +39,7 @@ Organize by feature, not by file type: keep assets close to the scenes that use 
 
 ## Workflow
 
+- Next task: `docs/ROADMAP.md`, the first open box in the requested track (Gameplay, Levels, Art, Audio, Writing, Release) of the current milestone.
 - `main` is always playable. No work directly on `main`.
 - One branch per playable step (usually one roadmap item; small related changes such as setup or docs ride along): `feature/<name>`, `fix/<name>` or `docs/<name>`, branched from up-to-date `main`.
 - Commit often on the branch. Push and open a PR with `gh` only when the step is playable or the user asks. The user playtests; squash-merge only when the user approves.

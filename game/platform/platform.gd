@@ -1,0 +1,36 @@
+@tool
+class_name Platform
+extends StaticBody2D
+## Greybox platform: a solid rectangle whose top edge the player lands on.
+## The node's position is the rectangle's top-left corner. Resize it with
+## `size` in the inspector; the collision shape follows.
+
+const COLOR_TOP := Color("c0cbdc")
+const COLOR_BODY := Color("5a6988")
+
+@export var size := Vector2(48, 16):
+	set(value):
+		size = value.round()
+		_update_shape()
+		queue_redraw()
+
+@onready var _collision: CollisionShape2D = $CollisionShape2D
+
+
+func _ready() -> void:
+	_update_shape()
+
+
+func _update_shape() -> void:
+	if not is_node_ready():
+		return
+	# The shape is local to each scene instance (resource_local_to_scene), so
+	# resizing one platform never changes another.
+	var shape := _collision.shape as RectangleShape2D
+	shape.size = size
+	_collision.position = size / 2
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), COLOR_BODY)
+	draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 2)), COLOR_TOP)

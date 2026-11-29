@@ -18,14 +18,14 @@ Each playable step gets its own branch and PR. The PR that finishes an item tick
 Plain colored shapes, no art. Goal: find out whether reading the gauge and planning one jump is fun.
 
 ### Gameplay
-- [ ] Project settings: 320x180 base resolution, viewport stretch with integer scaling, nearest-neighbor filtering, input actions `jet` (left mouse, Space) and `pause` (Esc)
-- [ ] Tuning data file with charge time, grace window, explode time, base thrust and gravity, read by all gameplay code
-- [ ] Player charge and launch: hold `jet` fills a charge meter, release launches at the level's angle with charge x multiplier x base thrust
-- [ ] Flight and landing: deterministic arc, land on platform tops and stay exactly there, fail when falling off the screen or hitting a wall
+- [x] Project settings: 320x180 base resolution, viewport stretch with integer scaling, nearest-neighbor filtering, input actions `jet` (left mouse, Space) and `pause` (Esc)
+- [x] Tuning data file with charge time, grace window, explode time, base thrust and gravity, read by all gameplay code
+- [x] Player charge and launch: hold `jet` fills a charge meter, release launches at the level's angle with charge x multiplier x base thrust
+- [x] Flight and landing: deterministic arc, land on platform tops and stay exactly there, fail when falling off the screen or hitting a wall
 - [ ] Over-charge: full power within the grace window, explosion fail after explode time, with a shaking warning before it
 - [ ] Game rules node: attempt counter, automatic restart after a fail, level complete on reaching the exit platform
 - [ ] Stacked levels: next level sits above, camera pans up on level complete
-- [ ] Live tuning panel for balance values (debug builds only)
+- [x] Live tuning panel for balance values (debug builds only)
 
 ### Levels
 - [ ] Level scene format: start platform, exit platform, platforms, thrust multiplier and launch angle as exported values on the level root

@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bthxxqdghktlt"]
+
+[ext_resource type="Script" uid="uid://c2ljesikg6xuc" path="res://platform/platform.gd" id="1_x2c4s"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2q7nh"]
+resource_local_to_scene = true
+size = Vector2(48, 16)
+
+[node name="Platform" type="StaticBody2D" unique_id=103628782]
+script = ExtResource("1_x2c4s")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1725039823]
+position = Vector2(24, 8)
+shape = SubResource("RectangleShape2D_2q7nh")

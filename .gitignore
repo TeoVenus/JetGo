@@ -1,0 +1,18 @@
+# Godot editor cache and imports (regenerated on open)
+.godot/
+
+# Export output
+/builds/
+*.tmp
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+
+# Local-only Claude Code settings
+.claude/settings.local.json
+
+# Node tools (art_source/audio renderer)
+node_modules/

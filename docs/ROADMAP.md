@@ -2,27 +2,143 @@
 
 Each playable step gets its own branch and PR. The PR that finishes an item ticks its box here.
 
-## Milestone 0 - Setup
+**What's next:** the current milestone is the first one with open boxes. Within it, the first open box in each track is the next task for that track. Tracks inside a milestone can move in parallel unless an item says it needs another. Asset details are in `docs/ART.md` and `docs/AUDIO.md`, design details in `docs/GDD.md`.
+
+**Tracks:** Gameplay (code and mechanics) · Levels (level design) · Art · Audio · Writing (all player-facing text) · Release (export and itch.io).
+
+## Milestone 0 - Setup ✅
 
 - [x] Private GitHub repo from the template, Git LFS installed (`git lfs install`)
 - [x] Godot project created in `game/`, Godot AI plugin connected to Claude Code
-- [ ] `CLAUDE.md` filled in: game summary, rules that shape code, architecture
+- [x] `CLAUDE.md` filled in: game summary, rules that shape code, architecture
 - [x] Game concept in `docs/GDD.md` (pitch, pillars, core loop)
 
 ## Milestone 1 - Greybox prototype (prove the core is fun)
 
-Plain colored shapes, no art.
+Plain colored shapes, no art. Goal: find out whether reading the gauge and planning one jump is fun.
 
-- [ ] Project setup: name, renderer, base resolution, scaling and filtering, input map
-- [ ] Core mechanic
+### Gameplay
+- [ ] Project settings: 320x180 base resolution, viewport stretch with integer scaling, nearest-neighbor filtering, input actions `jet` (left mouse, Space) and `pause` (Esc)
+- [ ] Tuning data file with charge time, grace window, explode time, base thrust and gravity, read by all gameplay code
+- [ ] Player charge and launch: hold `jet` fills a charge meter, release launches at the level's angle with charge x multiplier x base thrust
+- [ ] Flight and landing: deterministic arc, land on platform tops and stay exactly there, fail when falling off the screen or hitting a wall
+- [ ] Over-charge: full power within the grace window, explosion fail after explode time, with a shaking warning before it
+- [ ] Game rules node: attempt counter, automatic restart after a fail, level complete on reaching the exit platform
+- [ ] Stacked levels: next level sits above, camera pans up on level complete
 - [ ] Live tuning panel for balance values (debug builds only)
-- [ ] Win and lose conditions, end screens with restart
-- [ ] Sound effects (see `docs/AUDIO.md`)
 
-## Milestone 2 - Art and juice
+### Levels
+- [ ] Level scene format: start platform, exit platform, platforms, thrust multiplier and launch angle as exported values on the level root
+- [ ] 3 greybox test levels with different multipliers and angles
+- [ ] Playtest checkpoint: play the 3 levels, decide what to change, update `docs/GDD.md`
 
-- [ ] Art (see `docs/ART.md`)
-- [ ] Game feel: squash and stretch, hit pause, screen shake
-- [ ] Music
-- [ ] HUD and title screen
-- [ ] Export for the first platform
+### Art
+- [ ] Greybox look: plain rectangles for player, platforms and walls, using Endesga 32 colors; plain text for the gauge and charge meter
+
+### Audio
+- [ ] First-pass sounds: charge, launch, land, fail (rough, made with the renderer, see `docs/AUDIO.md`)
+
+### Release
+- [ ] First web export as a private itch.io draft: Godot export templates installed, Web export preset, zip uploaded as an HTML game, plays in the browser
+
+## Milestone 2 - MVP (Reactor Core tutorial + first Coolant Pumps levels)
+
+Still mostly greybox. Goal: a complete short game from title screen to the end of about 10 levels.
+
+### Gameplay
+- [ ] Gauge glitch-in at level start (flicker, then settle on the number)
+- [ ] Pause menu (resume, quit to title)
+- [ ] Title screen and level select (per section, unlocked levels only)
+- [ ] Save progress in the browser (unlocked levels)
+- [ ] End-of-MVP screen ("to be continued")
+
+### Levels
+- [ ] Reactor Core: 5 tutorial levels teaching charge, landing spot, a changing gauge, and over-charge (including the explosion as a restart)
+- [ ] Coolant Pumps: first 5 levels with static platforms only, combining the basics
+- [ ] Playtest checkpoint: someone new plays the MVP without help; fix where they get stuck
+
+### Writing
+- [ ] Short intro: the earthquake and the climb out of the reactor (one or two screens, skippable)
+- [ ] Tutorial hints in the Reactor Core levels (in-world signs or short HUD text)
+- [ ] Section and level names
+
+### Audio
+- [ ] Sounds for the gauge glitch, level complete and UI clicks
+
+### Release
+- [ ] Updated private itch.io draft with the MVP
+
+## Milestone 3 - Art and juice
+
+Replace the greybox with real art for the MVP levels, and add game feel. Asset list and status: `docs/ART.md`.
+
+### Art
+- [ ] Style test: worker sprite and one Reactor Core tile together in the game, palette and proportions approved
+- [ ] Worker animations: idle, charging, flying, landing, teeter
+- [ ] Jetpack thrust flame and over-charge warning (shake, red light)
+- [ ] Thrust gauge with 7-segment digits and nozzle angle, charge meter
+- [ ] Reactor Core tileset and background layers
+- [ ] Coolant Pumps tileset and background layers
+- [ ] Fail animations: jetpack explosion, wall splat, fall into the reactor
+- [ ] Factory collapse in the background: falling debris, dust, flickering lights
+- [ ] HUD, title screen and menus with m5x7 / m6x11 fonts
+
+### Gameplay
+- [ ] Game feel: squash and stretch on launch and landing, screen shake on hard fails, hit pause before fail animations, spark and steam particles
+- [ ] Near-miss teeter when landing close to an edge
+- [ ] Background collapse events: periodic rumble with light shake
+
+### Audio
+- [ ] Final sound effects for everything in `docs/AUDIO.md`
+- [ ] Ambience: rumble, sirens, distant crashes
+- [ ] Music: one looping 80s synth track, starting after the first input
+- [ ] Music and SFX volume settings
+
+## Milestone 4 - Public release on itch.io
+
+Goal: the MVP live as a public itch.io page.
+
+### Gameplay
+- [ ] Settings menu: volumes, fullscreen
+- [ ] Web polish: custom loading screen, audio unlock on first input, works after the browser tab loses focus
+
+### Writing
+- [ ] Credits screen, including font and plugin licenses
+- [ ] itch.io page text: description, controls, tags
+
+### Art
+- [ ] itch.io cover image (630x500), screenshots and a short GIF
+
+### Release
+- [ ] Tested in Chrome, Firefox and Edge on desktop
+- [ ] itch.io page made public
+
+## Milestone 5 - Full game
+
+Order inside this milestone is decided after the public MVP feedback.
+
+### Gameplay
+- [ ] Decide chained jumps (queue-then-go or charge mid-flight) and build it if kept
+- [ ] Collapse as gameplay: crumbling platforms, then rare rising-hazard levels
+- [ ] Hazards: steam vents and fans, moving platforms, conveyors, crushers, mid-level multiplier changes
+- [ ] Ending sequence: reaching the surface
+
+### Levels
+- [ ] Rest of Coolant Pumps (about 7 levels)
+- [ ] Assembly Line (about 12 levels)
+- [ ] Smokestacks (about 12 levels)
+
+### Art
+- [ ] Assembly Line and Smokestacks tilesets and backgrounds, hazard sprites
+- [ ] More fail animation variants
+
+### Audio
+- [ ] Sounds for every new hazard and fail
+- [ ] Music for each section
+
+### Writing
+- [ ] Ending text
+
+### Release
+- [ ] Full game update on itch.io
+- [ ] Later: Windows download, touch controls for mobile browsers

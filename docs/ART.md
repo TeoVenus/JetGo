@@ -1,4 +1,4 @@
-# [Game title] - Art
+# JetJetGoGo - Art
 
 Production tracker for every visual asset in the game. Art direction (style, palette, resolution) lives in `docs/GDD.md` section 8; this file lists the individual assets and their status.
 
@@ -15,19 +15,41 @@ Production tracker for every visual asset in the game. Art direction (style, pal
 
 | Status | Asset | Size (px) | Animations (frames) | File | Source |
 |:---:|---|---|---|---|---|
-| ⬜ | | | | | |
+| ⬜ | Worker | 16x24 | idle, charging (shake builds up), flying, landing, teeter | | |
+| ⬜ | Jetpack thrust flame | about 8x8 | launch burst, short trail | | |
+| ⬜ | Over-charge warning | on the worker | violent shake, flashing red light | | |
+| ⬜ | Fail: jetpack explosion | about 32x32 | blast, soot-blackened worker blinking, skeleton flash, boots left behind | | |
+| ⬜ | Fail: wall splat | about 24x24 | flattened against the wall, slides down | | |
+| ⬜ | Fail: fall into the reactor | about 24x32 | splash and glow, helmet floats up | | |
+| ⬜ | Debris (helmet, boots) | 8x8 each | bounce | | |
 
 ## Environment and tiles
 
 | Status | Asset | Size (px) | Notes | File | Source |
 |:---:|---|---|---|---|---|
-| ⬜ | | | | | |
+| ⬜ | Reactor Core tileset | 16x16 tiles | platforms, walls, catwalks, reactor glow below | | |
+| ⬜ | Reactor Core background | 320x180 layers | parallax machinery, gets more damaged per level | | |
+| ⬜ | Coolant Pumps tileset | 16x16 tiles | pipes, tanks, flooded floor | | |
+| ⬜ | Coolant Pumps background | 320x180 layers | parallax pipes and pumps | | |
+| ⬜ | Start and exit platform markers | 16x16 | exit must read as "go here" (e.g. hatch, arrow sign) | | |
+| ⬜ | Falling debris (background) | various | girders, panels, machine parts falling behind the level | | |
+| ⬜ | Warning lights | 8x8 | flashing, used in the collapse ambience | | |
+| ⬜ | Assembly Line tileset and background | 16x16 tiles | conveyors, robot arms, crushers (Milestone 5) | | |
+| ⬜ | Smokestacks tileset and background | 16x16 tiles | chimneys, open sky at the top (Milestone 5) | | |
 
 ## UI and effects
 
 | Status | Asset | Size (px) | Notes | File | Source |
 |:---:|---|---|---|---|---|
-| ⬜ | | | | | |
+| ⬜ | Thrust gauge panel | about 48x24 | 80s control panel housing for the digits | | |
+| ⬜ | 7-segment digits | about 5x9 per digit | 0-9, "x" and decimal point; each segment can flicker for the glitch | | |
+| ⬜ | Nozzle angle indicator | about 16x16 | shows the level's launch angle | | |
+| ⬜ | Charge meter | about 32x6 | fills while holding, flashes red past full | | |
+| ⬜ | Attempt counter | text | m5x7 | | |
+| ⬜ | Title logo | about 160x48 | JetJetGoGo | | |
+| ⬜ | Menu buttons and panels | various | m5x7 text, m6x11 headings | | |
+| ⬜ | Particles: sparks, steam, dust | 2-4 px | launch, landing, collapse | | |
+| ⬜ | itch.io cover image | 630x500 | plus screenshots and a short GIF | | |
 
 ## Workflow
 

@@ -63,7 +63,9 @@ Balance numbers live in the tuning data file, not here.
 
 ### 5.3 Landing and failing
 
-- Landing on a platform's top surface counts as a success. The player stands there, ready to charge the next jump.
+- Landing on a platform's top surface counts as a success. The player stays exactly where they touched down (no sliding, no snapping to a fixed spot) and charges the next jump from there.
+- **Why stay put:** The landing spot shows how close the jump was, and it sets the distance for the next jump, so landing well is part of the skill. Early levels use wide platforms where the landing spot barely matters. Later levels can depend on it (e.g. only a landing near the far edge reaches the next gap).
+- **Near-miss teeter:** Landing within a few pixels of an edge plays a short teeter animation (arms windmilling) before the character steadies. It is only for show and does not affect the jump.
 - Missing (falling short, overshooting, hitting a hazard, falling off the screen) is a fail. A comic fail animation plays, then the level restarts instantly at its start platform.
 - **Fail variety:** Each kind of fail has its own animation, e.g. splatting against a wall, falling into a vat, getting carried away on a conveyor, the jetpack exploding. More variants are added over time, chosen at random per fail type.
 - **Gore is cartoon, never realistic:** soot-blackened worker blinking in a smoke cloud, boots and helmet left behind, a skeleton flash, bouncy limbs. Slapstick, not grim.
@@ -108,7 +110,7 @@ Art direction only. The asset list and its status are in `docs/ART.md`.
 - **Visual direction:** 80s industrial with a comic edge. Chunky machines, rust and safety yellow, glowing monitors. References (**Proposed**): 80s industrial safety posters, retro arcade cabinets.
 - **Tile / sprite size:** 16x16 tiles. Player is about 16x24 (**Proposed**).
 - **Base resolution:** 320x180, integer scaling, nearest-neighbor filtering (scales cleanly to 1280x720, 1920x1080 and 2560x1440).
-- **Palette (Proposed):** [Endesga 32](https://lospec.com/palette-list/endesga-32), used only from this palette. It has rust oranges, safety yellow, steel blues and greys, and a toxic green for the reactor glow, enough for each section to have its own mood. Color roles are assigned during the art milestone: dark background machinery, platform surfaces, hazards, player and jetpack, gauge and UI text.
+- **Palette:** [Endesga 32](https://lospec.com/palette-list/endesga-32). Use only colors from this palette. It has rust oranges, safety yellow, steel blues and greys, and a toxic green for the reactor glow, enough for each section to have its own mood. Color roles are assigned during the art milestone: dark background machinery, platform surfaces, hazards, player and jetpack, gauge and UI text.
 - **Readability rule:** Platform tops and the player must always stand out from the background. Hazards use one warning color that nothing safe uses. The gauge number is the most readable thing on screen.
 
 ## 9. Audio
@@ -122,8 +124,8 @@ Audio direction only. The sound list and its status are in `docs/AUDIO.md`.
 
 - **HUD:** Thrust gauge (multiplier and nozzle angle), charge meter, level number, attempt counter. Kept small and at the edges, apart from the gauge.
 - **Screens:** Title, level select (per section), pause, level complete, section complete.
-- **Font (Proposed):** m5x7 for HUD and menu text, m6x11 for headings (both by Daniel Linssen, pixel fonts made for low resolutions, with very readable numbers). Check the license before adding them.
-- **Gauge digits (Proposed):** A custom 7-segment display drawn as sprites, like an 80s control panel, instead of a font. Each segment can flicker on its own for the glitch effect.
+- **Font:** m5x7 for HUD and menu text, m6x11 for headings (both by Daniel Linssen, pixel fonts made for low resolutions, with very readable numbers). Check the license before adding them.
+- **Gauge digits:** A custom 7-segment display drawn as sprites, like an 80s control panel, instead of a font. Each segment can flicker on its own for the glitch effect.
 - **Game feel:** Shaking and sparking while charging, a squash and stretch on launch and landing, screen shake on hard fails, a short hit pause before fail animations, steam and spark particles.
 
 ## 11. Scope and platforms
@@ -137,5 +139,4 @@ Audio direction only. The sound list and its status are in `docs/AUDIO.md`.
 
 - Chained jumps: queue-then-go or charge mid-flight (5.5)?
 - Confirm the stacked single-screen levels with a camera pan between them (7).
-- Confirm palette (Endesga 32) and fonts (m5x7 / m6x11, custom 7-segment gauge).
 - When the collapse becomes gameplay: crumbling platforms, rising hazard, or both (5.4)? Decide after the core mechanic is proven.

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Tuning" format=3]
+
+[ext_resource type="Script" path="res://shared/tuning/tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+charge_time = 1.5
+grace_time = 0.25
+explode_time = 1.0
+base_thrust = 340.0
+gravity = 600.0

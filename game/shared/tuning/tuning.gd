@@ -27,16 +27,20 @@ static var _current: Tuning
 @export_range(0.1, 5.0, 0.05, "suffix:s") var explode_time: float
 
 @export_group("Aim")
-## Lowest launch angle the mouse can aim, in degrees above the horizontal to the right.
-@export_range(0.0, 90.0, 1.0, "suffix:°") var min_aim_angle_deg: float
-## Highest launch angle the mouse can aim. 180 is horizontal to the left.
-@export_range(90.0, 180.0, 1.0, "suffix:°") var max_aim_angle_deg: float
+## Lowest launch angle the mouse can aim, in degrees counterclockwise from
+## horizontal-right. 0 is level right, -90 straight down on the right side.
+@export_range(-90.0, 90.0, 1.0, "suffix:°") var min_aim_angle_deg: float
+## Highest launch angle the mouse can aim. 180 is level left, 270 straight
+## down on the left side. -90 to 270 is the full circle.
+@export_range(90.0, 270.0, 1.0, "suffix:°") var max_aim_angle_deg: float
 
 @export_group("Flight")
 ## Launch speed at full charge with a x1.0 level multiplier.
 @export_range(10.0, 2000.0, 5.0, "suffix:px/s") var base_thrust: float
 ## Downward acceleration during flight.
 @export_range(10.0, 3000.0, 10.0, "suffix:px/s²") var gravity: float
+## Slowdown of a skid, the slide after a burst aimed level or into the ground.
+@export_range(0.0, 5000.0, 10.0, "suffix:px/s²") var skid_friction: float
 
 
 ## The shared tuning instance every gameplay script reads.

@@ -40,7 +40,7 @@ Read the gauge, aim, charge, release, watch the flight, land or fail, adjust, re
 - **No restart button.** A level restarts only after a fail animation. If the player lands somewhere hopeless, they can hold until the jetpack explodes (see 5.1), which works as the restart. The tutorial section teaches this.
 
 - **Movement:** The player never walks. All movement comes from the jetpack's launch. Horizontal and vertical distance both come from one launch: the player aims the angle and charges the power (see 5.1).
-- **Input feel:** Charging starts the moment the button goes down. The launch happens a moment (about 0.1 s, tunable) after the button goes up, with the charge and aim from the moment of release. The short wait means a worn mouse switch that flickers open mid-hold cannot cut the jump short. Input is ignored while in flight.
+- **Input feel:** Charging starts the moment the button goes down. The launch happens a moment (about 0.1 s, tunable) after the button goes up, with the charge and aim from the moment of release. The short wait means a worn mouse switch that flickers open mid-hold cannot cut the jump short. A press made in the air or during a restart counts once the player stands: holding through a landing starts the charge at touchdown. Releasing before that drops it.
 - **Camera:** Fixed, framing the whole level on one screen, and panning up to the next screen when a level is cleared (see 7). The player always sees the target platform, which planning needs.
 
 ## 5. Mechanics
@@ -49,9 +49,10 @@ Balance numbers live in the tuning data file, not here.
 
 ### 5.1 Charge and launch
 
-- **Aim:** The jetpack's nozzle points at the mouse cursor, standing or charging, in whole degrees within a tunable range (about 10-170 degrees above the horizontal; a cursor below the horizon picks the nearer end). The HUD shows the angle, so a good jump can be repeated exactly. The aim locks on release.
+- **Aim:** The jetpack's nozzle points at the mouse cursor, standing or charging, in whole degrees in whole degrees anywhere around the player (the range is tunable). Aiming down is allowed, see Skid below. The HUD shows the angle, so a good jump can be repeated exactly. The aim locks on release.
 - Holding the button fills a charge meter from 0 to full over a fixed time (about 1.5 s, tunable).
 - On release, launch speed = charge x level thrust multiplier x base thrust, at the aimed angle.
+- **Skid:** A burst aimed level or into the ground cannot lift off: the ground takes the downward push and the player skids along the platform top with the burst's sideways speed, slowed by friction (tunable). The skid stops on the platform or runs off the edge into a fall, which can drop the player onto a lower platform. Straight down does nothing. Skidding into a wall is a fail. A skid costs a full charge and release, so it is a deliberate move, not walking.
 - **Over-charge:** Holding a little past full (a short grace window, about 0.25 s, tunable) still fires at full power. Holding well past full makes the jetpack explode on the spot, which counts as a fail. Before it blows, the jetpack gives clear warnings: violent shaking, a flashing red light and a rising whine.
 - **No trajectory preview.** The player gets only the nozzle direction and the charge meter. Judging the arc is the skill.
 - **Feel:** The jetpack rattles and sputters harder as the charge builds (sound pitch rising, sprite shaking, sparks). The launch is a loud, satisfying burst.
@@ -66,7 +67,7 @@ Balance numbers live in the tuning data file, not here.
 
 ### 5.3 Landing and failing
 
-- Landing on a platform's top surface counts as a success. The player stays exactly where they touched down (no sliding, no snapping to a fixed spot) and charges the next jump from there.
+- Landing on a platform's top surface counts as a success. The player stays exactly where they touched down (no sliding, no snapping to a fixed spot; only a skid, see 5.1, slides) and charges the next jump from there.
 - **Why stay put:** The landing spot shows how close the jump was, and it sets the distance for the next jump, so landing well is part of the skill. Early levels use wide platforms where the landing spot barely matters. Later levels can depend on it (e.g. only a landing near the far edge reaches the next gap).
 - **Near-miss teeter:** Landing within a few pixels of an edge plays a short teeter animation (arms windmilling) before the character steadies. It is only for show and does not affect the jump.
 - Missing (falling short, overshooting, hitting a hazard, falling off the screen) is a fail. A comic fail animation plays, then the level restarts instantly at its start platform.

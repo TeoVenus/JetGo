@@ -75,9 +75,16 @@ func reset(feet_position: Vector2) -> void:
 	queue_redraw()
 
 
-## Charge from 0 (empty) to 1 (full).
+## Charge from 0 (empty) to 1 (full), linear in hold time.
 func charge_ratio() -> float:
 	return clampf(charge_seconds / _tuning.charge_time, 0.0, 1.0)
+
+
+## Launch power from 0 to 1 for the current charge: the charge raised to the
+## tuning's charge_curve. Below 1 the power rises fast early and evens out
+## late, so a click stays a nudge while a short hold already has some kick.
+func power_ratio() -> float:
+	return pow(charge_ratio(), _tuning.charge_curve)
 
 
 ## Unit vector of the launch direction (see aim_angle_deg).
@@ -151,14 +158,20 @@ func _update_aim() -> void:
 
 
 func _launch() -> void:
-	var speed := charge_ratio() * _thrust_multiplier * _tuning.base_thrust
+	var speed := power_ratio() * _thrust_multiplier * _tuning.base_thrust
+	var held := charge_seconds
 	velocity = launch_direction() * speed
 	charge_seconds = 0.0
 	_released_for = 0.0
 	# Level or downward: the ground under the feet takes the vertical push.
-	state = State.SKIDDING if velocity.y >= 0.0 else State.FLYING
+	var into_ground := velocity.y >= 0.0
+	state = State.SKIDDING if into_ground else State.FLYING
 	queue_redraw()
 	launched.emit(speed)
+	# Only a tap into the ground is a nudge; a real charge slams the worker
+	# into the floor.
+	if into_ground and held > _tuning.ground_burst_safe_time:
+		_fail(&"slam")
 
 
 ## Slides along the platform top with the burst's horizontal speed, slowed by
@@ -223,5 +236,6 @@ func _draw() -> void:
 		var meter := Rect2(-8, -SIZE.y / 2 - 6, 16, 3)
 		draw_rect(meter, COLOR_METER_BG)
 		var fill := meter
-		fill.size.x = roundf(meter.size.x * charge_ratio())
+		# The meter shows launch power, so it reads what the jump will do.
+		fill.size.x = roundf(meter.size.x * power_ratio())
 		draw_rect(fill, COLOR_METER_FULL if charge_ratio() >= 1.0 else COLOR_METER)

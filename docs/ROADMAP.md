@@ -23,7 +23,8 @@ Plain colored shapes, no art. Goal: find out whether reading the gauge and plann
 - [x] Player charge and launch: hold `jet` fills a charge meter, release launches with charge x multiplier x base thrust
 - [x] Flight and landing: deterministic arc, land on platform tops and stay exactly there, fail when falling off the screen or hitting a wall
 - [x] Mouse aim: the nozzle points at the cursor in whole degrees within a tuned range (full circle), shown on the HUD; release debounce so a chattering mouse switch cannot cut a charge short; a press held through a landing or restart starts the charge
-- [x] Skid: a burst aimed level or downward slides along the platform with friction, then stops or falls off the edge
+- [x] Charge curve: launch power = charge ^ curve, so a click nudges, a short hold kicks and a full charge crosses the screen
+- [x] Aiming into the ground: a tap skids a few pixels (or off the edge), a charged burst slams the worker into the floor (a fail)
 - [ ] Over-charge: full power within the grace window, explosion fail after explode time, with a shaking warning before it
 - [ ] Game rules node: attempt counter, automatic restart after a fail, level complete on reaching the exit platform
 - [ ] Stacked levels: next level sits above, camera pans up on level complete

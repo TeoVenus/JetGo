@@ -1,13 +1,14 @@
 [gd_scene format=3 uid="uid://cuv6qndq7epai"]
 
 [ext_resource type="Script" uid="uid://bmsb0jr2etsbu" path="res://main.gd" id="1_h2yge"]
-[ext_resource type="PackedScene" uid="uid://dbkg81ejo5x7r" path="res://levels/test_level.tscn" id="2_1bvp3"]
 [ext_resource type="PackedScene" uid="uid://c84uiph0x847b" path="res://player/player.tscn" id="3_lquwl"]
+[ext_resource type="PackedScene" uid="uid://dbkg81ejo5x7r" path="res://levels/level_01.tscn" id="4_lv01"]
+[ext_resource type="PackedScene" uid="uid://b22bbu3gp511y" path="res://levels/level_02.tscn" id="5_lv02"]
+[ext_resource type="PackedScene" uid="uid://bufq41o142nmu" path="res://levels/level_03.tscn" id="6_lv03"]
 
 [node name="Main" type="Node2D" unique_id=374799190]
 script = ExtResource("1_h2yge")
-
-[node name="Level" parent="." unique_id=1328185580 instance=ExtResource("2_1bvp3")]
+levels = Array[PackedScene]([ExtResource("4_lv01"), ExtResource("5_lv02"), ExtResource("6_lv03")])
 
 [node name="Player" parent="." unique_id=721488730 instance=ExtResource("3_lquwl")]
 
@@ -21,3 +22,20 @@ offset_bottom = 27.0
 theme_override_colors/font_color = Color(0.99607843, 0.90588236, 0.38039216, 1)
 theme_override_font_sizes/font_size = 8
 text = "THRUST x1.0   ANGLE 60"
+
+[node name="Status" type="Label" parent="HUD" unique_id=918374197]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -13.0
+offset_top = 4.0
+offset_right = -12.0
+offset_bottom = 27.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.99607843, 0.90588236, 0.38039216, 1)
+theme_override_font_sizes/font_size = 8
+text = "LEVEL 1   TRY 1"
+horizontal_alignment = 2
+
+[node name="Camera" type="Camera2D" parent="." unique_id=2083976190]
+anchor_mode = 0

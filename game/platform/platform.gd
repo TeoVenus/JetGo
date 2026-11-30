@@ -7,11 +7,18 @@ extends StaticBody2D
 
 const COLOR_TOP := Color("c0cbdc")
 const COLOR_BODY := Color("5a6988")
+const COLOR_EXIT := Color("63c74d")
 
 @export var size := Vector2(48, 16):
 	set(value):
 		size = value.round()
 		_update_shape()
+		queue_redraw()
+
+## The level's exit: landing here clears the level. One per level.
+@export var exit := false:
+	set(value):
+		exit = value
 		queue_redraw()
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
@@ -33,4 +40,4 @@ func _update_shape() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), COLOR_BODY)
-	draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 2)), COLOR_TOP)
+	draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 2)), COLOR_EXIT if exit else COLOR_TOP)

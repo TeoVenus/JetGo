@@ -103,11 +103,11 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 - **Story:** The player is a worker in the nuclear core at the very bottom of the factory. An earthquake hits, the factory starts crumbling, and the only way out is up, using a faulty company jetpack. The goal is to reach the surface.
 - **Tone:** Comic. The factory is falling apart and the jetpack is a lemon, and every fail should get a laugh.
 - **Levels:** Single-screen levels, 30-60 s each when played well. Levels are stacked vertically: clearing one pans the camera up to the next screen, so the whole game reads as one continuous climb. Each screen is still fully visible, which planning needs.
-- **Sections:** Four sections, bottom to top. The first is short and teaches the basics. The other three are longer and each adds new hazards. Section names are **Proposed**:
-  1. **Reactor Core** (about 5 levels): the tutorial. No hazards: charge, launch, landing spot, the gauge changing, and over-charging (including using the explosion as a restart).
-  2. **Coolant Pumps** (about 12 levels): pipes, steam vents, flooded floors.
-  3. **Assembly Line** (about 12 levels): conveyors, robot arms, crushers.
-  4. **Smokestacks** (about 12 levels): the final climb up the chimneys into open sky, the escape.
+- **Sections:** Four sections, bottom to top, 32 levels in all. Each section is longer than the one before it. The first teaches the basics, and each of the others adds new hazards. Section names are **Proposed**:
+  1. **Reactor Core** (5 levels): the tutorial. No hazards: charge, launch, landing spot, the gauge changing, and over-charging (including using the explosion as a restart).
+  2. **Coolant Pumps** (7 levels): pipes, steam vents, flooded floors.
+  3. **Assembly Line** (9 levels): conveyors, robot arms, crushers.
+  4. **Smokestacks** (11 levels): the final climb up the chimneys into open sky, the escape.
 - **The collapsing factory:** Background and atmosphere first, with no effect on gameplay in the MVP. Periodic rumbles with light screen shake, dust falling from above, flickering lights, debris and machinery falling in a parallax background layer, sirens and warning lights. Damage gets worse section by section, and the reactor glow below brightens as you climb. Gameplay forms come later (see 5.4).
 - **MVP content:** The Reactor Core tutorial plus the first Coolant Pumps levels, about 10 levels with static platforms only (see section 11).
 

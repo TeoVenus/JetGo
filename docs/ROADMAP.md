@@ -25,7 +25,7 @@ Plain colored shapes, no art. Goal: find out whether reading the gauge and plann
 - [x] Mouse aim: the nozzle points at the cursor in whole degrees within a tuned range (full circle), shown on the HUD; release debounce so a chattering mouse switch cannot cut a charge short; a press held through a landing or restart starts the charge
 - [x] Charge curve: power fills slowly through low and medium and rushes at the top, so a click nudges, mid jumps are easy to measure and a measured high burst is a skill shot; a full charge crosses the screen
 - [x] Aiming into the ground: a tap skids a few pixels (or off the edge), a charged burst slams the worker into the floor (a fail)
-- [ ] Over-charge: full power within the grace window, explosion fail after explode time, with a shaking warning before it
+- [x] Over-charge: full power within the grace window, explosion fail after explode time, with a shaking warning before it
 - [x] Game rules node: attempt counter, automatic restart after a fail, level complete on reaching the exit platform
 - [x] Stacked levels: next level sits above, camera pans up on level complete
 - [x] Live tuning panel for balance values (debug builds only)
@@ -127,9 +127,9 @@ Order inside this milestone is decided after the public MVP feedback.
 - [ ] Ending sequence: reaching the surface
 
 ### Levels
-- [ ] Rest of Coolant Pumps (about 7 levels)
-- [ ] Assembly Line (about 12 levels)
-- [ ] Smokestacks (about 12 levels)
+- [ ] Rest of Coolant Pumps (2 more levels, 7 in total)
+- [ ] Assembly Line (9 levels)
+- [ ] Smokestacks (11 levels)
 
 ### Art
 - [ ] Assembly Line and Smokestacks tilesets and backgrounds, hazard sprites

@@ -4,17 +4,17 @@ One-button 2D pixel-art platformer for the web: a reactor worker climbs out of a
 
 ## Game rules that shape code
 
-- One gameplay input action, `jet` (left mouse button, Space; touch later): hold to charge, release to launch. No walking, no mid-air control, no restart key. The only other action is `pause` (Esc). Debug builds add `toggle_tuning_panel` (F1).
+- One gameplay input action, `jet` (left mouse button, Space; touch later): hold to charge, release to launch. The nozzle aims at the mouse cursor (whole degrees, clamped to the tuning's aim range) while standing or charging. No walking, no mid-air control, no restart key. The only other action is `pause` (Esc). Debug builds add `toggle_tuning_panel` (F1).
 - Gameplay reads `jet` from input events in `_unhandled_input`, never from the global `Input` state, so clicks on UI or in the tuning panel window never charge the jetpack. Tests simulate it with `Input.parse_input_event` (an `InputEventAction`), not `Input.action_press`.
 - Launch physics is deterministic: the same charge, multiplier and angle always give the same flight. Randomness is allowed only in presentation (e.g. which fail animation plays).
-- Launch speed = charge x level thrust multiplier x base thrust, at the level's fixed angle. Holding past full fires at full within a grace window, then the jetpack explodes (a fail).
-- The thrust multiplier and launch angle are per-level data set on the level scene, never computed in player code. The gauge always shows the true multiplier.
+- Launch speed = charge x level thrust multiplier x base thrust, at the aimed angle. A release only launches once it outlasts the tuning's debounce time (a re-press continues the charge), because worn mouse switches chatter. Holding past full fires at full within a grace window, then the jetpack explodes (a fail).
+- The thrust multiplier is per-level data set on the level scene, never computed in player code. The gauge always shows the true multiplier.
 - The player stops exactly where they land on a platform top: no sliding, no snapping.
 - A fail plays its animation, then the level restarts automatically at its start platform. No lives, no game over. Only an attempt counter per level.
 - Levels are single 320x180 screens stacked vertically; clearing one pans the camera up to the next.
 - Base resolution 320x180, viewport stretch with integer scaling, nearest-neighbor filtering, 16x16 tiles. Compatibility renderer (web export).
 - Palette: only Endesga 32 colors (see `docs/GDD.md`). Fonts: m5x7 (text), m6x11 (headings). Gauge digits are a custom 7-segment sprite, not a font.
-- Balance numbers (charge time, grace window, explode time, base thrust, gravity) live in `game/shared/tuning/tuning.tres`, read through `Tuning.current()`, never hardcoded in scripts. Tuning variables have no script defaults so every value is saved in the file. The F1 panel builds a slider for each `@export_range`. Per-level values (multiplier, angle) stay on the level scenes.
+- Balance numbers (charge, debounce, aim range, flight) live in `game/shared/tuning/tuning.tres`, read through `Tuning.current()`, never hardcoded in scripts. Tuning variables have no script defaults so every value is saved in the file. The F1 panel builds a slider for each `@export_range`. Per-level values (the multiplier) stay on the level scenes.
 - Web: audio starts only after the first player input (browser autoplay rules).
 - Gore is cartoon slapstick (soot, skeleton flash, boots left behind), never realistic.
 

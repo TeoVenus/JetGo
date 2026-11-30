@@ -3,7 +3,7 @@ extends Resource
 ## All balance numbers in one place (see CLAUDE.md). Gameplay code reads the
 ## shared instance through Tuning.current(), so a live tuning panel can edit
 ## values at runtime and every reader sees the change on its next frame.
-## Per-level values (thrust multiplier, launch angle) live on the level scenes.
+## Per-level values (the thrust multiplier) live on the level scenes.
 ##
 ## The variables have no defaults on purpose: Godot only writes values that
 ## differ from the script default, so with defaults here a Save could leave
@@ -16,11 +16,21 @@ static var _current: Tuning
 @export_group("Charge")
 ## Seconds of holding `jet` to go from empty to full charge.
 @export_range(0.2, 5.0, 0.05, "suffix:s") var charge_time: float
+## Seconds a release must last before the jetpack launches. A re-press within
+## it continues the charge, so a chattering mouse switch cannot cut a hold
+## short. Charge and aim are taken from the moment of release.
+@export_range(0.0, 0.3, 0.01, "suffix:s") var debounce_time: float
 ## Seconds past full during which the jetpack shows no warning yet.
 ## A release anywhere before explode_time still fires at full power.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var grace_time: float
 ## Seconds past full after which the jetpack explodes (a fail).
 @export_range(0.1, 5.0, 0.05, "suffix:s") var explode_time: float
+
+@export_group("Aim")
+## Lowest launch angle the mouse can aim, in degrees above the horizontal to the right.
+@export_range(0.0, 90.0, 1.0, "suffix:°") var min_aim_angle_deg: float
+## Highest launch angle the mouse can aim. 180 is horizontal to the left.
+@export_range(90.0, 180.0, 1.0, "suffix:°") var max_aim_angle_deg: float
 
 @export_group("Flight")
 ## Launch speed at full charge with a x1.0 level multiplier.

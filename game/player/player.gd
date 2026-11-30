@@ -1,7 +1,8 @@
 class_name Player
 extends CharacterBody2D
-## The jetpack worker (greybox). Charges while `jet` is held, launches on
-## release, flies a deterministic arc and stops exactly where it lands.
+## The jetpack worker (greybox). Aims the nozzle at the mouse cursor, charges
+## while `jet` is held, launches on release, flies a deterministic arc and
+## stops exactly where it lands.
 ## It only reports what happened through signals; it never restarts levels
 ## or counts attempts (see CLAUDE.md, Architecture).
 
@@ -9,6 +10,8 @@ signal charge_started
 signal launched(speed: float)
 signal landed
 signal failed(kind: StringName)
+## The launch angle changed, in whole degrees (see aim_angle_deg).
+signal aim_changed(angle_deg: float)
 
 enum State { IDLE, CHARGING, FLYING, DEAD }
 
@@ -28,6 +31,10 @@ const COLOR_METER_FULL := Color("e43b44")
 var state: State = State.IDLE
 ## Seconds `jet` has been held in the current charge.
 var charge_seconds := 0.0
+## Launch angle in whole degrees above the horizontal, aimed at the mouse
+## cursor. 90 is straight up; above 90 leans left. Whole degrees, so the angle
+## the HUD shows always reproduces the same flight.
+var aim_angle_deg := 90.0
 
 ## `jet` state from input events this player received. Read from events rather
 ## than the global Input state so clicks handled by UI, or made in another
@@ -35,17 +42,19 @@ var charge_seconds := 0.0
 var _jet_held := false
 ## A `jet` press arrived since the last physics tick.
 var _jet_press_pending := false
+## Seconds since `jet` was released during a charge. The launch waits until the
+## release outlasts the tuning's debounce_time, so a worn mouse switch
+## that briefly opens mid-hold does not cut the charge short.
+var _released_for := 0.0
 
 var _thrust_multiplier := 1.0
-var _launch_angle_deg := 60.0
 var _bounds := Rect2(0, 0, 320, 180)
 var _tuning := Tuning.current()
 
 
 ## Applies the level's gauge values. Called by the rules node, never computed here.
-func configure(thrust_multiplier: float, launch_angle_deg: float, bounds: Rect2) -> void:
+func configure(thrust_multiplier: float, bounds: Rect2) -> void:
 	_thrust_multiplier = thrust_multiplier
-	_launch_angle_deg = launch_angle_deg
 	_bounds = bounds
 	queue_redraw()
 
@@ -55,8 +64,10 @@ func reset(feet_position: Vector2) -> void:
 	global_position = feet_position - Vector2(0, SIZE.y / 2)
 	velocity = Vector2.ZERO
 	charge_seconds = 0.0
+	_released_for = 0.0
 	_jet_press_pending = false
 	state = State.IDLE
+	_update_aim()
 	queue_redraw()
 
 
@@ -65,10 +76,20 @@ func charge_ratio() -> float:
 	return clampf(charge_seconds / _tuning.charge_time, 0.0, 1.0)
 
 
-## Unit vector of the launch direction: the level angle above the horizontal.
-## 90 is straight up; above 90 leans left.
+## Unit vector of the launch direction (see aim_angle_deg).
 func launch_direction() -> Vector2:
-	return Vector2.from_angle(-deg_to_rad(_launch_angle_deg))
+	return Vector2.from_angle(-deg_to_rad(aim_angle_deg))
+
+
+## Launch angle toward a point at `offset` from the nozzle, in whole degrees
+## above the horizontal, limited to [min_deg, max_deg]. A point below the
+## horizon gives the nearer end of the range.
+static func aim_angle_toward(offset: Vector2, min_deg: float, max_deg: float) -> float:
+	var angle := rad_to_deg(atan2(-offset.y, offset.x))
+	# Below-left reads as past 180 so it clamps to max_deg, not min_deg.
+	if angle < -90.0:
+		angle += 360.0
+	return clampf(roundf(angle), min_deg, max_deg)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -87,15 +108,24 @@ func _notification(what: int) -> void:
 func _physics_process(delta: float) -> void:
 	match state:
 		State.IDLE:
+			_update_aim()
 			if _jet_press_pending:
 				charge_seconds = 0.0
+				_released_for = 0.0
 				state = State.CHARGING
 				charge_started.emit()
 		State.CHARGING:
 			if _jet_held:
-				charge_seconds += delta
+				# A re-press inside the debounce window continues the hold,
+				# and the gap counts as held time.
+				charge_seconds += _released_for + delta
+				_released_for = 0.0
+				_update_aim()
 			else:
-				_launch()
+				# Charge and aim stay as they were at the release.
+				_released_for += delta
+				if _released_for >= _tuning.debounce_time:
+					_launch()
 			queue_redraw()
 		State.FLYING:
 			_fly(delta)
@@ -103,10 +133,20 @@ func _physics_process(delta: float) -> void:
 	_jet_press_pending = false
 
 
+func _update_aim() -> void:
+	var angle := aim_angle_toward(get_global_mouse_position() - global_position,
+			_tuning.min_aim_angle_deg, _tuning.max_aim_angle_deg)
+	if angle != aim_angle_deg:
+		aim_angle_deg = angle
+		queue_redraw()
+		aim_changed.emit(aim_angle_deg)
+
+
 func _launch() -> void:
 	var speed := charge_ratio() * _thrust_multiplier * _tuning.base_thrust
 	velocity = launch_direction() * speed
 	charge_seconds = 0.0
+	_released_for = 0.0
 	state = State.FLYING
 	queue_redraw()
 	launched.emit(speed)

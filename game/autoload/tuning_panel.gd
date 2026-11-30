@@ -10,7 +10,7 @@ extends Node
 ## window never charge the jetpack.
 
 const WINDOW_TITLE := "JetJetGoGo Tuning"
-const WINDOW_SIZE := Vector2i(420, 440)
+const WINDOW_SIZE := Vector2i(420, 490)
 ## Gap to the right of the game window, in screen pixels.
 const WINDOW_MARGIN := 8
 const LABEL_WIDTH := 150.0

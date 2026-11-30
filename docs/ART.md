@@ -43,7 +43,7 @@ Production tracker for every visual asset in the game. Art direction (style, pal
 |:---:|---|---|---|---|---|
 | ⬜ | Thrust gauge panel | about 48x24 | 80s control panel housing for the digits | | |
 | ⬜ | 7-segment digits | about 5x9 per digit | 0-9, "x" and decimal point; each segment can flicker for the glitch | | |
-| ⬜ | Nozzle angle indicator | about 16x16 | shows the level's launch angle | | |
+| ⬜ | Nozzle angle indicator | about 16x16 | shows the aimed launch angle | | |
 | ⬜ | Charge meter | about 32x6 | fills while holding, flashes red past full | | |
 | ⬜ | Attempt counter | text | m5x7 | | |
 | ⬜ | Title logo | about 160x48 | JetJetGoGo | | |

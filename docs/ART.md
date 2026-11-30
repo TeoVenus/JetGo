@@ -31,6 +31,7 @@ Production tracker for every visual asset in the game. Art direction (style, pal
 | ⬜ | Reactor Core background | 320x180 layers | parallax machinery, gets more damaged per level | | |
 | ⬜ | Coolant Pumps tileset | 16x16 tiles | pipes, tanks, flooded floor | | |
 | ⬜ | Coolant Pumps background | 320x180 layers | parallax pipes and pumps | | |
+| ⬜ | Electrified screen walls | 16x16 tiles, full screen height | The left and right screen edges kill (wall splat), platforms do not, so the walls must look deadly at a glance. One look per section in the hazard warning color: Reactor Core electric fence with arcing sparks, Coolant Pumps live cables spitting into puddles, Assembly Line sparking busbars, Smokestacks scorching hot chimney walls. Warning signs vary per level (high voltage, skull, "KEEP OFF") | | |
 | ⬜ | Start and exit platform markers | 16x16 | exit must read as "go here" (e.g. hatch, arrow sign) | | |
 | ⬜ | Falling debris (background) | various | girders, panels, machine parts falling behind the level | | |
 | ⬜ | Warning lights | 8x8 | flashing, used in the collapse ambience | | |

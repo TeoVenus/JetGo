@@ -10,7 +10,8 @@ One-button 2D pixel-art platformer for the web: a reactor worker climbs out of a
 - Launch speed = power x level thrust multiplier x base thrust, at the aimed angle, where power follows the tuning's charge curve: slow through low and medium, rushing at the top (charge is linear in hold time; the meter shows power). A release only launches once it outlasts the tuning's debounce time (a re-press continues the charge), because worn mouse switches chatter. Holding past full fires at full within a grace window, then the jetpack explodes (a fail).
 - The thrust multiplier is per-level data set on the level scene, never computed in player code. The gauge always shows the true multiplier.
 - The player stops exactly where they land on a platform top: no sliding, no snapping. Bursts aimed level or downward: a hold up to the tuning's safe time is a skid (the ground takes the vertical part, the player slides with friction until it stops or runs off the edge); a longer hold is a slam fail.
-- A fail plays its animation, then the level restarts automatically at its start platform. No lives, no game over. Only an attempt counter per level.
+- A fail plays its animation, then the level restarts automatically at its start platform. No lives, no game over. Only an attempt counter per level. A fall never drops into an earlier level.
+- Hitting a platform's side or underside bounces the worker off and they fall (not a fail). Only the screen walls, the screen bottom and hazards kill.
 - Levels are single 320x180 screens stacked vertically; clearing one pans the camera up to the next.
 - Base resolution 320x180, viewport stretch with integer scaling, nearest-neighbor filtering, 16x16 tiles. Compatibility renderer (web export).
 - Palette: only Endesga 32 colors (see `docs/GDD.md`). Fonts: m5x7 (text), m6x11 (headings). Gauge digits are a custom 7-segment sprite, not a font.

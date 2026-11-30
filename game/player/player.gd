@@ -100,10 +100,9 @@ static func aim_angle_toward(offset: Vector2, min_deg: float, max_deg: float) ->
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action("jet") and not event.is_echo():
 		_jet_held = event.is_pressed()
-		if _jet_held:
-			_jet_press_pending = true
-		elif state != State.CHARGING:
-			_jet_press_pending = false
+		# A press waits only while held: the release drops it, so a chatter
+		# re-press during a charge cannot start a ghost charge after landing.
+		_jet_press_pending = _jet_held
 
 
 func _notification(what: int) -> void:

@@ -12,6 +12,7 @@ const RESTART_DELAY := 0.6
 
 func _ready() -> void:
 	_player.failed.connect(_on_player_failed)
+	_player.aim_changed.connect(_update_gauge.unbind(1))
 	_level.gauge_changed.connect(_apply_gauge)
 	_start_level()
 
@@ -23,8 +24,12 @@ func _start_level() -> void:
 
 ## Passes the level's gauge values to the player and the HUD.
 func _apply_gauge() -> void:
-	_player.configure(_level.thrust_multiplier, _level.launch_angle_deg, _level.bounds())
-	_gauge.text = "THRUST x%.1f   ANGLE %d" % [_level.thrust_multiplier, roundi(_level.launch_angle_deg)]
+	_player.configure(_level.thrust_multiplier, _level.bounds())
+	_update_gauge()
+
+
+func _update_gauge() -> void:
+	_gauge.text = "THRUST x%.1f   ANGLE %d" % [_level.thrust_multiplier, roundi(_player.aim_angle_deg)]
 
 
 func _on_player_failed(_kind: StringName) -> void:

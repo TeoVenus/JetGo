@@ -16,16 +16,16 @@
 
 ## 2. Design pillars
 
-1. **One button, one decision.** Every jump is a single hold-and-release. No walking and no mid-air steering. If a feature needs a second input, it does not belong.
+1. **Aim, then one button.** Every jump is the mouse aim plus a single hold-and-release. No walking and no mid-air steering. If a feature needs another button, it does not belong.
 2. **Plan, then watch.** The player commits before the jump and then watches what happens. Planning is the skill and the flight is the payoff, so the flight should be clear and fun to watch.
 3. **Failure is funny and fast.** Falling is part of the fun: varied, comic fail animations, then you are back on the start platform in about a second. Never punish, never make the player wait.
 4. **Readable glitches.** The gauge is broken but honest. The number the gauge shows is always the real multiplier. The challenge is adjusting to it, never guessing hidden rules.
 
 ## 3. Core loop
 
-Read the gauge, charge, release, watch the flight, land or fail, adjust, repeat.
+Read the gauge, aim, charge, release, watch the flight, land or fail, adjust, repeat.
 
-- **Moment to moment (seconds):** Look at the glitched thrust number and the gap to the next platform, hold the button to charge, release to launch, watch the arc.
+- **Moment to moment (seconds):** Look at the glitched thrust number and the gap to the next platform, aim the nozzle with the mouse, hold the button to charge, release to launch, watch the arc.
 - **Level / round (minutes):** Reach the exit platform of a short level (about 30-60 s for a good player). Failing restarts the level instantly.
 - **Run / session:** Play through a sequence of levels in the factory. New hazards and twists are introduced one at a time. A session covers 10-20 levels.
 
@@ -33,13 +33,14 @@ Read the gauge, charge, release, watch the flight, land or fail, adjust, repeat.
 
 | Action | Keyboard / mouse | Touch (later) | Gamepad (later) |
 |---|---|---|---|
-| Charge jump (hold), launch (release) | Left mouse button **or** Space | Hold anywhere on screen | A / Cross |
+| Aim the nozzle | Mouse cursor position | TBD (e.g. hold where you aim) | Left stick |
+| Charge jump (hold), launch (release) | Left mouse button **or** Space | Hold on screen | A / Cross |
 | Pause | Esc | Pause button in HUD | Start |
 
 - **No restart button.** A level restarts only after a fail animation. If the player lands somewhere hopeless, they can hold until the jetpack explodes (see 5.1), which works as the restart. The tutorial section teaches this.
 
-- **Movement:** The player never walks. All movement comes from the jetpack's launch. Horizontal and vertical distance both come from one launch at the level's fixed thrust angle (see 5.2).
-- **Input feel:** Charging starts the moment the button goes down and the launch happens the moment it goes up. No input buffering is needed, since only one action exists. Input is ignored while in flight.
+- **Movement:** The player never walks. All movement comes from the jetpack's launch. Horizontal and vertical distance both come from one launch: the player aims the angle and charges the power (see 5.1).
+- **Input feel:** Charging starts the moment the button goes down. The launch happens a moment (about 0.1 s, tunable) after the button goes up, with the charge and aim from the moment of release. The short wait means a worn mouse switch that flickers open mid-hold cannot cut the jump short. A press made in the air or during a restart counts once the player stands: holding through a landing starts the charge at touchdown. Releasing before that drops it.
 - **Camera:** Fixed, framing the whole level on one screen, and panning up to the next screen when a level is cleared (see 7). The player always sees the target platform, which planning needs.
 
 ## 5. Mechanics
@@ -48,23 +49,25 @@ Balance numbers live in the tuning data file, not here.
 
 ### 5.1 Charge and launch
 
-- Holding the button fills a charge meter from 0 to full over a fixed time (about 1.5 s, tunable).
-- On release, launch speed = charge x level thrust multiplier x base thrust.
+- **Aim:** The jetpack's nozzle points at the mouse cursor, standing or charging, in whole degrees in whole degrees anywhere around the player (the range is tunable). Aiming down is allowed, see Skid below. The HUD shows the angle, so a good jump can be repeated exactly. The aim locks on release.
+- Holding the button fills a charge meter from 0 to full over a fixed time (about 1.25 s, tunable).
+- On release, launch speed = power x level thrust multiplier x base thrust, at the aimed angle. The meter shows power. It fills slowly through low and medium power, then rushes over the top stretch (fill speeds tunable), so jumps span a wide range: a click barely nudges the worker, low and medium jumps are easy to measure, and a measured high burst is a skill shot. A full charge carries across the whole screen.
+- **Aiming into the ground:** A burst aimed level or downward cannot lift off. A charged burst slams the worker into the floor: a fail, the price of charging the jetpack the wrong way. Only a click or very short hold (up to about 0.25 s, tunable) is safe: the ground takes the downward push and the worker skids a few pixels along the platform top, slowed by friction, or off the edge into a fall. Straight down does nothing. Skidding into a wall is a fail.
 - **Over-charge:** Holding a little past full (a short grace window, about 0.25 s, tunable) still fires at full power. Holding well past full makes the jetpack explode on the spot, which counts as a fail. Before it blows, the jetpack gives clear warnings: violent shaking, a flashing red light and a rising whine.
-- **No trajectory preview.** The player gets only the charge meter. Judging distance is the skill.
+- **No trajectory preview.** The player gets only the nozzle direction and the charge meter. Judging the arc is the skill.
 - **Feel:** The jetpack rattles and sputters harder as the charge builds (sound pitch rising, sprite shaking, sparks). The launch is a loud, satisfying burst.
 
 ### 5.2 The glitched thrust gauge
 
 - Each level sets a **thrust multiplier** (e.g. x0.6, x1.0, x2.3), shown big and clearly on the gauge.
-- Each level also sets a fixed **thrust angle**, shown by the jetpack's nozzle direction. Charge sets power, the level sets angle.
+- The player aims the angle, the charge sets power, and the level's multiplier scales it.
 - The number is always honest: what the gauge shows is the real multiplier.
 - **Feel:** The gauge flickers and glitches when a level starts, then settles on the number, so the player always notices the new value.
 - **Later twists (Proposed):** The multiplier changes partway through a level (e.g. after landing on a certain platform). Levels where some platforms have their own "thrust zone" multiplier.
 
 ### 5.3 Landing and failing
 
-- Landing on a platform's top surface counts as a success. The player stays exactly where they touched down (no sliding, no snapping to a fixed spot) and charges the next jump from there.
+- Landing on a platform's top surface counts as a success. The player stays exactly where they touched down (no sliding, no snapping to a fixed spot; only a skid, see 5.1, slides) and charges the next jump from there.
 - **Why stay put:** The landing spot shows how close the jump was, and it sets the distance for the next jump, so landing well is part of the skill. Early levels use wide platforms where the landing spot barely matters. Later levels can depend on it (e.g. only a landing near the far edge reaches the next gap).
 - **Near-miss teeter:** Landing within a few pixels of an edge plays a short teeter animation (arms windmilling) before the character steadies. It is only for show and does not affect the jump.
 - Missing (falling short, overshooting, hitting a hazard, falling off the screen) is a fail. A comic fail animation plays, then the level restarts instantly at its start platform.
@@ -127,7 +130,7 @@ Audio direction only. The sound list and its status are in `docs/AUDIO.md`.
 
 ## 10. UI and feel
 
-- **HUD:** Thrust gauge (multiplier and nozzle angle), charge meter, level number, attempt counter. Kept small and at the edges, apart from the gauge.
+- **HUD:** Thrust gauge (multiplier and aimed angle), charge meter, level number, attempt counter. Kept small and at the edges, apart from the gauge.
 - **Screens:** Title, level select (per section), pause, level complete, section complete.
 - **Font:** m5x7 for HUD and menu text, m6x11 for headings (both by Daniel Linssen, pixel fonts made for low resolutions, with very readable numbers). Check the license before adding them.
 - **Gauge digits:** A custom 7-segment display drawn as sprites, like an 80s control panel, instead of a font. Each segment can flicker on its own for the glitch effect.

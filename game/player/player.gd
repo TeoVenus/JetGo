@@ -1,7 +1,10 @@
 class_name Player
 extends CharacterBody2D
-## The jetpack worker (greybox). Charges while `jet` is held, launches on
-## release, flies a deterministic arc and stops exactly where it lands.
+## The jetpack worker (greybox). Aims the nozzle at the mouse cursor, charges
+## while `jet` is held, launches on release, flies a deterministic arc and
+## stops exactly where it lands. A burst aimed level or into the ground skids
+## along the platform top (the ground takes the downward push) until it runs
+## off the edge and falls.
 ## It only reports what happened through signals; it never restarts levels
 ## or counts attempts (see CLAUDE.md, Architecture).
 
@@ -9,8 +12,10 @@ signal charge_started
 signal launched(speed: float)
 signal landed
 signal failed(kind: StringName)
+## The launch angle changed, in whole degrees (see aim_angle_deg).
+signal aim_changed(angle_deg: float)
 
-enum State { IDLE, CHARGING, FLYING, DEAD }
+enum State { IDLE, CHARGING, SKIDDING, FLYING, DEAD }
 
 const SIZE := Vector2(12, 20)
 ## Distance outside the level bounds (sides and bottom) that counts as a fall.
@@ -28,24 +33,33 @@ const COLOR_METER_FULL := Color("e43b44")
 var state: State = State.IDLE
 ## Seconds `jet` has been held in the current charge.
 var charge_seconds := 0.0
+## Launch angle in whole degrees counterclockwise from horizontal-right, aimed
+## at the mouse cursor: 90 is straight up, 180 horizontal left, negative or
+## above 180 points into the ground. Whole degrees, so the angle the HUD shows
+## always reproduces the same flight.
+var aim_angle_deg := 90.0
 
 ## `jet` state from input events this player received. Read from events rather
 ## than the global Input state so clicks handled by UI, or made in another
 ## window such as the tuning panel, never charge the jetpack.
 var _jet_held := false
-## A `jet` press arrived since the last physics tick.
+## A `jet` press is waiting to start a charge. A press made in the air or
+## during a restart waits for the player to stand, so holding through a
+## landing charges from touchdown. Releasing before that drops it.
 var _jet_press_pending := false
+## Seconds since `jet` was released during a charge. The launch waits until the
+## release outlasts the tuning's debounce_time, so a worn mouse switch
+## that briefly opens mid-hold does not cut the charge short.
+var _released_for := 0.0
 
 var _thrust_multiplier := 1.0
-var _launch_angle_deg := 60.0
 var _bounds := Rect2(0, 0, 320, 180)
 var _tuning := Tuning.current()
 
 
 ## Applies the level's gauge values. Called by the rules node, never computed here.
-func configure(thrust_multiplier: float, launch_angle_deg: float, bounds: Rect2) -> void:
+func configure(thrust_multiplier: float, bounds: Rect2) -> void:
 	_thrust_multiplier = thrust_multiplier
-	_launch_angle_deg = launch_angle_deg
 	_bounds = bounds
 	queue_redraw()
 
@@ -55,61 +69,146 @@ func reset(feet_position: Vector2) -> void:
 	global_position = feet_position - Vector2(0, SIZE.y / 2)
 	velocity = Vector2.ZERO
 	charge_seconds = 0.0
-	_jet_press_pending = false
+	_released_for = 0.0
 	state = State.IDLE
+	_update_aim()
 	queue_redraw()
 
 
-## Charge from 0 (empty) to 1 (full).
+## Charge from 0 (empty) to 1 (full), linear in hold time.
 func charge_ratio() -> float:
 	return clampf(charge_seconds / _tuning.charge_time, 0.0, 1.0)
 
 
-## Unit vector of the launch direction: the level angle above the horizontal.
-## 90 is straight up; above 90 leans left.
+## Launch power from 0 to 1 for the current charge (what the meter shows).
+## A cubic from 0 to 1 whose fill speed starts at charge_start_rate and ends
+## at charge_top_rate (1 = an even fill). With a fast top, low and medium
+## power fill slowly while the last stretch rushes past, so a measured high
+## burst is a skill shot.
+func power_ratio() -> float:
+	return charge_power(charge_ratio(), _tuning.charge_start_rate, _tuning.charge_top_rate)
+
+
+## Cubic Hermite curve through (0, 0) and (1, 1) with slope `start_rate` at
+## 0 and `top_rate` at 1. Monotonic for slopes from 0 to 3.
+static func charge_power(charge: float, start_rate: float, top_rate: float) -> float:
+	var x := clampf(charge, 0.0, 1.0)
+	var a := start_rate + top_rate - 2.0
+	var b := 3.0 - 2.0 * start_rate - top_rate
+	return ((a * x + b) * x + start_rate) * x
+
+
+## Unit vector of the launch direction (see aim_angle_deg).
 func launch_direction() -> Vector2:
-	return Vector2.from_angle(-deg_to_rad(_launch_angle_deg))
+	return Vector2.from_angle(-deg_to_rad(aim_angle_deg))
+
+
+## Launch angle toward a point at `offset` from the nozzle, in whole degrees
+## (see aim_angle_deg), limited to [min_deg, max_deg]. Angles run from -90
+## (straight down, right side) to 270 (straight down, left side), so a range
+## narrower than that clamps a cursor outside it to the nearer end.
+static func aim_angle_toward(offset: Vector2, min_deg: float, max_deg: float) -> float:
+	var angle := rad_to_deg(atan2(-offset.y, offset.x))
+	# Below-left reads as past 180 so it clamps to max_deg, not min_deg.
+	if angle < -90.0:
+		angle += 360.0
+	return clampf(roundf(angle), min_deg, max_deg)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action("jet") and not event.is_echo():
 		_jet_held = event.is_pressed()
-		if _jet_held:
-			_jet_press_pending = true
+		# A press waits only while held: the release drops it, so a chatter
+		# re-press during a charge cannot start a ghost charge after landing.
+		_jet_press_pending = _jet_held
 
 
 func _notification(what: int) -> void:
 	# A release can be missed while the game window is unfocused.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_jet_held = false
+		_jet_press_pending = false
 
 
 func _physics_process(delta: float) -> void:
 	match state:
 		State.IDLE:
+			_update_aim()
 			if _jet_press_pending:
+				_jet_press_pending = false
 				charge_seconds = 0.0
+				_released_for = 0.0
 				state = State.CHARGING
 				charge_started.emit()
 		State.CHARGING:
 			if _jet_held:
-				charge_seconds += delta
+				# A re-press inside the debounce window continues the hold,
+				# and the gap counts as held time.
+				charge_seconds += _released_for + delta
+				_released_for = 0.0
+				_update_aim()
 			else:
-				_launch()
+				# Charge and aim stay as they were at the release.
+				_released_for += delta
+				if _released_for >= _tuning.debounce_time:
+					_launch()
 			queue_redraw()
+		State.SKIDDING:
+			_skid(delta)
 		State.FLYING:
 			_fly(delta)
-	# A press only starts a charge when it arrives while standing still.
-	_jet_press_pending = false
+
+
+func _update_aim() -> void:
+	var angle := aim_angle_toward(get_global_mouse_position() - global_position,
+			_tuning.min_aim_angle_deg, _tuning.max_aim_angle_deg)
+	if angle != aim_angle_deg:
+		aim_angle_deg = angle
+		queue_redraw()
+		aim_changed.emit(aim_angle_deg)
 
 
 func _launch() -> void:
-	var speed := charge_ratio() * _thrust_multiplier * _tuning.base_thrust
+	var speed := power_ratio() * _thrust_multiplier * _tuning.base_thrust
+	var held := charge_seconds
 	velocity = launch_direction() * speed
 	charge_seconds = 0.0
-	state = State.FLYING
+	_released_for = 0.0
+	# Level or downward: the ground under the feet takes the vertical push.
+	var into_ground := velocity.y >= 0.0
+	state = State.SKIDDING if into_ground else State.FLYING
 	queue_redraw()
 	launched.emit(speed)
+	# Only a tap into the ground is a nudge; a real charge slams the worker
+	# into the floor.
+	if into_ground and held > _tuning.ground_burst_safe_time:
+		_fail(&"slam")
+
+
+## Slides along the platform top with the burst's horizontal speed, slowed by
+## the tuning's skid friction. Stops on the platform, or falls from the edge
+## with no vertical speed (the ground took it).
+func _skid(delta: float) -> void:
+	velocity.y = 0.0
+	velocity.x = move_toward(velocity.x, 0.0, _tuning.skid_friction * delta)
+	if velocity.x == 0.0:
+		# Whole pixels, like a landing, so the spot repeats exactly.
+		global_position = global_position.round()
+		_stand()
+		return
+	var collision := move_and_collide(Vector2(velocity.x * delta, 0.0))
+	if collision:
+		_fail(&"wall")
+		return
+	if not test_move(global_transform, Vector2.DOWN):
+		state = State.FLYING
+
+
+func _stand() -> void:
+	velocity = Vector2.ZERO
+	state = State.IDLE
+	queue_redraw()
+	landed.emit()
 
 
 func _fly(delta: float) -> void:
@@ -120,10 +219,7 @@ func _fly(delta: float) -> void:
 			# Stand exactly where it touched down, on whole pixels so the
 			# landing spot reads cleanly and repeats exactly.
 			global_position = global_position.round()
-			velocity = Vector2.ZERO
-			state = State.IDLE
-			queue_redraw()
-			landed.emit()
+			_stand()
 		else:
 			_fail(&"wall")
 		return
@@ -151,5 +247,6 @@ func _draw() -> void:
 		var meter := Rect2(-8, -SIZE.y / 2 - 6, 16, 3)
 		draw_rect(meter, COLOR_METER_BG)
 		var fill := meter
-		fill.size.x = roundf(meter.size.x * charge_ratio())
+		# The meter shows launch power, so it reads what the jump will do.
+		fill.size.x = roundf(meter.size.x * power_ratio())
 		draw_rect(fill, COLOR_METER_FULL if charge_ratio() >= 1.0 else COLOR_METER)

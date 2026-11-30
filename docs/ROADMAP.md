@@ -20,16 +20,19 @@ Plain colored shapes, no art. Goal: find out whether reading the gauge and plann
 ### Gameplay
 - [x] Project settings: 320x180 base resolution, viewport stretch with integer scaling, nearest-neighbor filtering, input actions `jet` (left mouse, Space) and `pause` (Esc)
 - [x] Tuning data file with charge time, grace window, explode time, base thrust and gravity, read by all gameplay code
-- [x] Player charge and launch: hold `jet` fills a charge meter, release launches at the level's angle with charge x multiplier x base thrust
+- [x] Player charge and launch: hold `jet` fills a charge meter, release launches with charge x multiplier x base thrust
 - [x] Flight and landing: deterministic arc, land on platform tops and stay exactly there, fail when falling off the screen or hitting a wall
+- [x] Mouse aim: the nozzle points at the cursor in whole degrees within a tuned range (full circle), shown on the HUD; release debounce so a chattering mouse switch cannot cut a charge short; a press held through a landing or restart starts the charge
+- [x] Charge curve: power fills slowly through low and medium and rushes at the top, so a click nudges, mid jumps are easy to measure and a measured high burst is a skill shot; a full charge crosses the screen
+- [x] Aiming into the ground: a tap skids a few pixels (or off the edge), a charged burst slams the worker into the floor (a fail)
 - [ ] Over-charge: full power within the grace window, explosion fail after explode time, with a shaking warning before it
 - [ ] Game rules node: attempt counter, automatic restart after a fail, level complete on reaching the exit platform
 - [ ] Stacked levels: next level sits above, camera pans up on level complete
 - [x] Live tuning panel for balance values (debug builds only)
 
 ### Levels
-- [ ] Level scene format: start platform, exit platform, platforms, thrust multiplier and launch angle as exported values on the level root
-- [ ] 3 greybox test levels with different multipliers and angles
+- [ ] Level scene format: start platform, exit platform, platforms, thrust multiplier as an exported value on the level root
+- [ ] 3 greybox test levels with different multipliers
 - [ ] Playtest checkpoint: play the 3 levels, decide what to change, update `docs/GDD.md`
 
 ### Art

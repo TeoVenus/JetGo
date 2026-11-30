@@ -3,7 +3,7 @@ extends Resource
 ## All balance numbers in one place (see CLAUDE.md). Gameplay code reads the
 ## shared instance through Tuning.current(), so a live tuning panel can edit
 ## values at runtime and every reader sees the change on its next frame.
-## Per-level values (thrust multiplier, launch angle) live on the level scenes.
+## Per-level values (the thrust multiplier) live on the level scenes.
 ##
 ## The variables have no defaults on purpose: Godot only writes values that
 ## differ from the script default, so with defaults here a Save could leave
@@ -16,17 +16,41 @@ static var _current: Tuning
 @export_group("Charge")
 ## Seconds of holding `jet` to go from empty to full charge.
 @export_range(0.2, 5.0, 0.05, "suffix:s") var charge_time: float
+## How fast launch power (the meter) fills at the start of a charge, relative
+## to an even fill (1). Low keeps a click a tiny nudge.
+@export_range(0.0, 3.0, 0.05, "suffix:x") var charge_start_rate: float
+## How fast launch power fills at the top of a charge, relative to an even
+## fill. Above 1, low and medium power fill slower and the top rushes past,
+## so a measured high burst takes timing.
+@export_range(0.0, 3.0, 0.05, "suffix:x") var charge_top_rate: float
+## Seconds a release must last before the jetpack launches. A re-press within
+## it continues the charge, so a chattering mouse switch cannot cut a hold
+## short. Charge and aim are taken from the moment of release.
+@export_range(0.0, 0.3, 0.01, "suffix:s") var debounce_time: float
 ## Seconds past full during which the jetpack shows no warning yet.
 ## A release anywhere before explode_time still fires at full power.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var grace_time: float
 ## Seconds past full after which the jetpack explodes (a fail).
 @export_range(0.1, 5.0, 0.05, "suffix:s") var explode_time: float
 
+@export_group("Aim")
+## Lowest launch angle the mouse can aim, in degrees counterclockwise from
+## horizontal-right. 0 is level right, -90 straight down on the right side.
+@export_range(-90.0, 90.0, 1.0, "suffix:°") var min_aim_angle_deg: float
+## Highest launch angle the mouse can aim. 180 is level left, 270 straight
+## down on the left side. -90 to 270 is the full circle.
+@export_range(90.0, 270.0, 1.0, "suffix:°") var max_aim_angle_deg: float
+
 @export_group("Flight")
 ## Launch speed at full charge with a x1.0 level multiplier.
 @export_range(10.0, 2000.0, 5.0, "suffix:px/s") var base_thrust: float
 ## Downward acceleration during flight.
 @export_range(10.0, 3000.0, 10.0, "suffix:px/s²") var gravity: float
+## Longest hold that is safe to fire level or into the ground: it nudges the
+## worker into a short skid. Any longer hold slams them into the floor (a fail).
+@export_range(0.0, 1.0, 0.01, "suffix:s") var ground_burst_safe_time: float
+## Slowdown of a skid, the slide after a burst aimed level or into the ground.
+@export_range(0.0, 5000.0, 10.0, "suffix:px/s²") var skid_friction: float
 
 
 ## The shared tuning instance every gameplay script reads.

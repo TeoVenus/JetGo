@@ -70,9 +70,13 @@ Balance numbers live in the tuning data file, not here.
 - Landing on a platform's top surface counts as a success. The player stays exactly where they touched down (no sliding, no snapping to a fixed spot; only a skid, see 5.1, slides) and charges the next jump from there.
 - **Why stay put:** The landing spot shows how close the jump was, and it sets the distance for the next jump, so landing well is part of the skill. Early levels use wide platforms where the landing spot barely matters. Later levels can depend on it (e.g. only a landing near the far edge reaches the next gap).
 - **Near-miss teeter:** Landing within a few pixels of an edge plays a short teeter animation (arms windmilling) before the character steadies. It is only for show and does not affect the jump.
-- Missing (falling short, overshooting, hitting a hazard, falling off the screen) is a fail. A comic fail animation plays, then the level restarts instantly at its start platform.
+- **Bouncing off platforms:** Hitting a platform's side or underside is not a fail. The worker bonks off it, loses most of their sideways speed and falls. They may land on a lower platform of the same level and carry on from there, or fall to the bottom of the screen. Like every flight, the bounce is deterministic.
+- **Electrified screen walls:** The left and right screen edges kill (a wall splat). They must look deadly at a glance (electric fence, live cables, warning signs), and platforms must never look like them.
+- Falling off the bottom of the screen, hitting the screen walls or a hazard, and slamming or over-charging the jetpack are fails. A comic fail animation plays, then the level restarts instantly at its start platform.
+- **Every level has a bottom:** A fall never drops the player into an earlier level. Losing whole screens of progress clashes with pillar 3, and the fall would replace the fail animation. A fall fail can still show the plunge (e.g. the camera briefly follows the worker down) before the restart.
 - **Fail variety:** Each kind of fail has its own animation, e.g. splatting against a wall, falling into a vat, getting carried away on a conveyor, the jetpack exploding. More variants are added over time, chosen at random per fail type.
 - **Gore is cartoon, never realistic:** soot-blackened worker blinking in a smoke cloud, boots and helmet left behind, a skeleton flash, bouncy limbs. Slapstick, not grim.
+- **Last attempt's flight path:** A faint line shows the arc of the previous jump (from the last launch to where it landed or failed) while the player aims the next one. Hold time is invisible, so the line is the reference for adjusting after a miss. It only shows a past flight, never a preview of the next one.
 - **Feel:** The restart takes about a second at most. The fail is the punchline, not a punishment.
 
 ### 5.4 Factory hazards and platforms (Proposed, later milestones)
@@ -83,6 +87,7 @@ Introduced one at a time, each with a few levels that teach it:
 - Conveyor belts on landing surfaces.
 - Fans and steam vents that push the player mid-flight.
 - Crushers and sparking machinery as hazards.
+- Deadly platforms (e.g. electrified or red-hot) that kill on any touch instead of bouncing the worker off. They use the hazard warning color, like the screen walls.
 - Crumbling platforms that fall a few seconds after you land, a gameplay form of the collapsing factory (see 7). This is a timer per platform, not per level, so the rest of the level can still be planned calmly.
 - Rare "escape" levels with a hazard rising from below. A level-wide timer stays out, since it clashes with pillar 2.
 
@@ -93,7 +98,7 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 ## 6. Progression and goals
 
 - **Win:** Land on the exit platform to finish the level.
-- **Fail:** Any miss restarts the current level. There are no lives and no game over.
+- **Fail:** Any fail restarts the current level, never an earlier one. There are no lives and no game over.
 - **Carry-over:** Unlocked levels persist between sessions (saved locally in the browser).
 - **Score:** An attempt counter for the current level, shown in the HUD. It starts at 1 and goes up with every fail.
 

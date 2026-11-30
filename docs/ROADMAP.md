@@ -26,6 +26,8 @@ Plain colored shapes, no art. Goal: find out whether reading the gauge and plann
 - [x] Charge curve: power fills slowly through low and medium and rushes at the top, so a click nudges, mid jumps are easy to measure and a measured high burst is a skill shot; a full charge crosses the screen
 - [x] Aiming into the ground: a tap skids a few pixels (or off the edge), a charged burst slams the worker into the floor (a fail)
 - [x] Over-charge: full power within the grace window, explosion fail after explode time, with a shaking warning before it
+- [ ] Last attempt's flight path: a faint line of the previous jump's arc stays on screen while aiming the next one, so a miss shows how to adjust
+- [ ] Bounce off platforms: hitting a platform's side or underside knocks the worker back and they fall (no fail); only the screen walls kill (wall splat)
 - [x] Game rules node: attempt counter, automatic restart after a fail, level complete on reaching the exit platform
 - [x] Stacked levels: next level sits above, camera pans up on level complete
 - [x] Live tuning panel for balance values (debug builds only)
@@ -36,7 +38,7 @@ Plain colored shapes, no art. Goal: find out whether reading the gauge and plann
 - [ ] Playtest checkpoint: play the 3 levels, decide what to change, update `docs/GDD.md`
 
 ### Art
-- [ ] Greybox look: plain rectangles for player, platforms and walls, using Endesga 32 colors; plain text for the gauge and charge meter
+- [ ] Greybox look: plain rectangles for player, platforms and walls, using Endesga 32 colors; plain text for the gauge and charge meter. The screen walls use the hazard warning color, so they read as deadly while platforms read as safe
 
 ### Audio
 - [ ] First-pass sounds: charge, launch, land, fail (rough, made with the renderer, see `docs/AUDIO.md`)
@@ -82,6 +84,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [ ] Thrust gauge with 7-segment digits and nozzle angle, charge meter
 - [ ] Reactor Core tileset and background layers
 - [ ] Coolant Pumps tileset and background layers
+- [ ] Electrified screen walls for Reactor Core and Coolant Pumps: each section's own danger look (fence, live cables), with warning signs that vary per level
 - [ ] Fail animations: jetpack explosion, wall splat, fall into the reactor
 - [ ] Factory collapse in the background: falling debris, dust, flickering lights
 - [ ] HUD, title screen and menus with m5x7 / m6x11 fonts
@@ -132,7 +135,7 @@ Order inside this milestone is decided after the public MVP feedback.
 - [ ] Smokestacks (11 levels)
 
 ### Art
-- [ ] Assembly Line and Smokestacks tilesets and backgrounds, hazard sprites
+- [ ] Assembly Line and Smokestacks tilesets and backgrounds, hazard sprites, electrified screen walls
 - [ ] More fail animation variants
 
 ### Audio

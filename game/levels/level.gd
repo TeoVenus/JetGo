@@ -1,7 +1,8 @@
 class_name Level
 extends Node2D
 ## One single-screen level. Holds the level's gauge value (the thrust
-## multiplier) and its start point; the rules node reads them and configures
+## multiplier), its start point and its exit platform (the Platform child
+## with `exit` set); the rules node reads them and configures
 ## the player. The launch angle is the player's own aim, not level data.
 
 ## Emitted when the gauge values change while running (e.g. from the tuning panel).
@@ -24,6 +25,15 @@ const GROUP := &"level"
 
 func _ready() -> void:
 	add_to_group(GROUP)
+
+
+## The platform that clears the level when landed on.
+func exit_platform() -> Platform:
+	for child in get_children():
+		if child is Platform and child.exit:
+			return child
+	push_error("Level %s has no exit platform" % name)
+	return null
 
 
 ## The level's screen area in global coordinates.

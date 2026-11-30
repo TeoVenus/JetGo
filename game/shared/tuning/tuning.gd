@@ -52,6 +52,13 @@ static var _current: Tuning
 ## Slowdown of a skid, the slide after a burst aimed level or into the ground.
 @export_range(0.0, 5000.0, 10.0, "suffix:px/s²") var skid_friction: float
 
+@export_group("Rules")
+## Seconds between a fail and the level restart (the fail animation slot).
+## Short, so failing and trying again stays snappy.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var restart_delay: float
+## Seconds the camera takes to pan up to the next level after a clear.
+@export_range(0.1, 3.0, 0.05, "suffix:s") var level_pan_time: float
+
 
 ## The shared tuning instance every gameplay script reads.
 static func current() -> Tuning:

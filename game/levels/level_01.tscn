@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://dbkg81ejo5x7r"]
+
+[ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="2_platform"]
+
+[node name="Level01" type="Node2D" unique_id=1328185580]
+script = ExtResource("1_level")
+
+[node name="Start" type="Marker2D" parent="." unique_id=623362156]
+position = Vector2(36, 128)
+
+[node name="WallLeft" parent="." unique_id=103628782 instance=ExtResource("2_platform")]
+size = Vector2(8, 180)
+
+[node name="WallRight" parent="." unique_id=673319510 instance=ExtResource("2_platform")]
+position = Vector2(312, 0)
+size = Vector2(8, 180)
+
+[node name="StartPlatform" parent="." unique_id=997036993 instance=ExtResource("2_platform")]
+position = Vector2(16, 128)
+size = Vector2(48, 16)
+
+[node name="Step1" parent="." unique_id=1268217710 instance=ExtResource("2_platform")]
+position = Vector2(140, 110)
+size = Vector2(40, 16)
+
+[node name="ExitPlatform" parent="." unique_id=569575308 instance=ExtResource("2_platform")]
+position = Vector2(240, 80)
+size = Vector2(56, 16)
+exit = true

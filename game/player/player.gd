@@ -10,12 +10,13 @@ extends CharacterBody2D
 
 signal charge_started
 signal launched(speed: float)
-signal landed
+## Came to rest standing on `ground` (the platform under the feet).
+signal landed(ground: Node)
 signal failed(kind: StringName)
 ## The launch angle changed, in whole degrees (see aim_angle_deg).
 signal aim_changed(angle_deg: float)
 
-enum State { IDLE, CHARGING, SKIDDING, FLYING, DEAD }
+enum State { IDLE, CHARGING, SKIDDING, FLYING, DEAD, WAITING }
 
 const SIZE := Vector2(12, 20)
 ## Distance outside the level bounds (sides and bottom) that counts as a fall.
@@ -72,6 +73,17 @@ func reset(feet_position: Vector2) -> void:
 	_released_for = 0.0
 	state = State.IDLE
 	_update_aim()
+	queue_redraw()
+
+
+## Holds the player still and ignoring launches (e.g. while the camera pans
+## to the next level) until the next reset. Input is still tracked, so a press
+## held through the wait starts the charge after the reset.
+func wait() -> void:
+	velocity = Vector2.ZERO
+	charge_seconds = 0.0
+	_released_for = 0.0
+	state = State.WAITING
 	queue_redraw()
 
 
@@ -208,7 +220,8 @@ func _stand() -> void:
 	velocity = Vector2.ZERO
 	state = State.IDLE
 	queue_redraw()
-	landed.emit()
+	var ground := move_and_collide(Vector2.DOWN, true)
+	landed.emit(ground.get_collider() if ground else null)
 
 
 func _fly(delta: float) -> void:

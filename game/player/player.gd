@@ -2,9 +2,10 @@ class_name Player
 extends CharacterBody2D
 ## The jetpack worker (greybox). Aims the nozzle at the mouse cursor, charges
 ## while `jet` is held, launches on release, flies a deterministic arc and
-## stops exactly where it lands. A burst aimed level or into the ground skids
-## along the platform top (the ground takes the downward push) until it runs
-## off the edge and falls. Holding past full charge still fires at full power
+## stops exactly where it lands. Hitting a platform's side or underside bounces
+## it off and it falls; only deadly surfaces (the screen walls) kill. A burst
+## aimed level or into the ground skids along the platform top (the ground
+## takes the downward push) until it runs off the edge and falls. Holding past full charge still fires at full power
 ## within the grace window, then warns (shaking, flashing light) and finally
 ## explodes the jetpack.
 ## It only reports what happened through signals; it never restarts levels
@@ -14,6 +15,8 @@ signal charge_started
 signal launched(speed: float)
 ## Came to rest standing on `ground` (the platform under the feet).
 signal landed(ground: Node)
+## Bounced off the side or underside of `platform`.
+signal bounced(platform: Node)
 signal failed(kind: StringName)
 ## The charge passed the grace window: the jetpack is about to explode.
 signal overcharge_warned
@@ -254,8 +257,12 @@ func _skid(delta: float) -> void:
 		return
 	var collision := move_and_collide(Vector2(velocity.x * delta, 0.0))
 	if collision:
-		_fail(&"wall")
-		return
+		if _is_deadly(collision):
+			_fail(&"wall")
+			return
+		# Bounced back off a platform's side; keeps skidding the other way.
+		velocity.x *= -_tuning.bounce_keep
+		bounced.emit(collision.get_collider())
 	if not test_move(global_transform, Vector2.DOWN):
 		state = State.FLYING
 
@@ -272,18 +279,34 @@ func _fly(delta: float) -> void:
 	velocity.y += _tuning.gravity * delta
 	var collision := move_and_collide(velocity * delta)
 	if collision:
-		if collision.get_normal().y <= LANDING_NORMAL_Y:
+		if _is_deadly(collision):
+			_fail(&"wall")
+		elif collision.get_normal().y <= LANDING_NORMAL_Y:
 			# Stand exactly where it touched down, on whole pixels so the
 			# landing spot reads cleanly and repeats exactly.
 			global_position = global_position.round()
 			_stand()
 		else:
-			_fail(&"wall")
+			_bounce(collision)
 		return
 	var outer := _bounds.grow(OUT_MARGIN)
 	if global_position.y > outer.end.y or global_position.x < outer.position.x \
 			or global_position.x > outer.end.x:
 		_fail(&"fall")
+
+
+## Knocked back off a platform's side or underside: the speed into the
+## surface turns around, both parts shrink to the tuning's bounce_keep, and
+## any upward speed is lost, so the worker falls.
+func _bounce(collision: KinematicCollision2D) -> void:
+	velocity = velocity.bounce(collision.get_normal()) * _tuning.bounce_keep
+	velocity.y = maxf(velocity.y, 0.0)
+	bounced.emit(collision.get_collider())
+
+
+static func _is_deadly(collision: KinematicCollision2D) -> bool:
+	var platform := collision.get_collider() as Platform
+	return platform != null and platform.deadly
 
 
 func _fail(kind: StringName) -> void:

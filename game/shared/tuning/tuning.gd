@@ -51,6 +51,10 @@ static var _current: Tuning
 @export_range(0.0, 1.0, 0.01, "suffix:s") var ground_burst_safe_time: float
 ## Slowdown of a skid, the slide after a burst aimed level or into the ground.
 @export_range(0.0, 5000.0, 10.0, "suffix:px/s²") var skid_friction: float
+## Share of the speed the worker keeps when bouncing off a platform's side or
+## underside (a skid bounces off a side too). Low, so a bounce knocks them
+## back and they fall.
+@export_range(0.0, 1.0, 0.05) var bounce_keep: float
 
 @export_group("Rules")
 ## Seconds between a fail and the level restart (the fail animation slot).

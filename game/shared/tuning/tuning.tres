@@ -16,5 +16,6 @@ base_thrust = 480.0
 gravity = 600.0
 ground_burst_safe_time = 0.15
 skid_friction = 600.0
+bounce_keep = 0.3
 restart_delay = 0.4
 level_pan_time = 0.8

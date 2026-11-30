@@ -12,10 +12,12 @@ position = Vector2(268, 150)
 
 [node name="WallLeft" parent="." unique_id=103628782 instance=ExtResource("2_platform")]
 size = Vector2(8, 180)
+deadly = true
 
 [node name="WallRight" parent="." unique_id=673319510 instance=ExtResource("2_platform")]
 position = Vector2(312, 0)
 size = Vector2(8, 180)
+deadly = true
 
 [node name="StartPlatform" parent="." unique_id=997036993 instance=ExtResource("2_platform")]
 position = Vector2(240, 150)

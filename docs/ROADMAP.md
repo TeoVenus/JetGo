@@ -26,6 +26,7 @@ Plain colored shapes, no art. Goal: find out whether reading the gauge and plann
 - [x] Charge curve: power fills slowly through low and medium and rushes at the top, so a click nudges, mid jumps are easy to measure and a measured high burst is a skill shot; a full charge crosses the screen
 - [x] Aiming into the ground: a tap skids a few pixels (or off the edge), a charged burst slams the worker into the floor (a fail)
 - [x] Over-charge: full power within the grace window, explosion fail after explode time, with a shaking warning before it
+- [ ] Last attempt's flight path: a faint line of the previous jump's arc stays on screen while aiming the next one, so a miss shows how to adjust
 - [ ] Bounce off platforms: hitting a platform's side or underside knocks the worker back and they fall (no fail); only the screen walls kill (wall splat)
 - [x] Game rules node: attempt counter, automatic restart after a fail, level complete on reaching the exit platform
 - [x] Stacked levels: next level sits above, camera pans up on level complete

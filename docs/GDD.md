@@ -76,6 +76,7 @@ Balance numbers live in the tuning data file, not here.
 - **Every level has a bottom:** A fall never drops the player into an earlier level. Losing whole screens of progress clashes with pillar 3, and the fall would replace the fail animation. A fall fail can still show the plunge (e.g. the camera briefly follows the worker down) before the restart.
 - **Fail variety:** Each kind of fail has its own animation, e.g. splatting against a wall, falling into a vat, getting carried away on a conveyor, the jetpack exploding. More variants are added over time, chosen at random per fail type.
 - **Gore is cartoon, never realistic:** soot-blackened worker blinking in a smoke cloud, boots and helmet left behind, a skeleton flash, bouncy limbs. Slapstick, not grim.
+- **Last attempt's flight path:** A faint line shows the arc of the previous jump (from the last launch to where it landed or failed) while the player aims the next one. Hold time is invisible, so the line is the reference for adjusting after a miss. It only shows a past flight, never a preview of the next one.
 - **Feel:** The restart takes about a second at most. The fail is the punchline, not a punishment.
 
 ### 5.4 Factory hazards and platforms (Proposed, later milestones)

@@ -4,7 +4,9 @@ extends CharacterBody2D
 ## while `jet` is held, launches on release, flies a deterministic arc and
 ## stops exactly where it lands. A burst aimed level or into the ground skids
 ## along the platform top (the ground takes the downward push) until it runs
-## off the edge and falls.
+## off the edge and falls. Holding past full charge still fires at full power
+## within the grace window, then warns (shaking, flashing light) and finally
+## explodes the jetpack.
 ## It only reports what happened through signals; it never restarts levels
 ## or counts attempts (see CLAUDE.md, Architecture).
 
@@ -13,6 +15,8 @@ signal launched(speed: float)
 ## Came to rest standing on `ground` (the platform under the feet).
 signal landed(ground: Node)
 signal failed(kind: StringName)
+## The charge passed the grace window: the jetpack is about to explode.
+signal overcharge_warned
 ## The launch angle changed, in whole degrees (see aim_angle_deg).
 signal aim_changed(angle_deg: float)
 
@@ -30,6 +34,21 @@ const COLOR_NOZZLE := Color("feae34")
 const COLOR_METER_BG := Color("262b44")
 const COLOR_METER := Color("fee761")
 const COLOR_METER_FULL := Color("e43b44")
+const COLOR_LAMP_HOUSING := Color("181425")
+const COLOR_LAMP_ON := Color("ff0044")
+const COLOR_LAMP_OFF := Color("3e2731")
+## Darker than the body but not the background color, so the blackened
+## worker still reads.
+const COLOR_SOOT := Color("3e2731")
+const COLOR_BLAST := Color("feae34")
+## Largest sideways shake of the greybox body, in pixels, just before it
+## blows. Sideways only, so the feet stay on the platform top.
+const WARNING_SHAKE := 2.0
+## Blinks per second of the warning light, rising to the end of the warning.
+const WARNING_BLINK_START := 6.0
+const WARNING_BLINK_END := 20.0
+## Radius of the greybox blast ring drawn on an explosion.
+const BLAST_RADIUS := 14.0
 
 var state: State = State.IDLE
 ## Seconds `jet` has been held in the current charge.
@@ -52,6 +71,10 @@ var _jet_press_pending := false
 ## release outlasts the tuning's debounce_time, so a worn mouse switch
 ## that briefly opens mid-hold does not cut the charge short.
 var _released_for := 0.0
+## Kind of the last fail, for the greybox drawing of the dead player.
+var _fail_kind: StringName
+## Seconds spent in the over-charge warning, drives the blinking light.
+var _warning_seconds := 0.0
 
 var _thrust_multiplier := 1.0
 var _bounds := Rect2(0, 0, 320, 180)
@@ -85,6 +108,18 @@ func wait() -> void:
 	_released_for = 0.0
 	state = State.WAITING
 	queue_redraw()
+
+
+## How far into the over-charge warning the hold is: 0 until the grace window
+## past full has passed, rising to 1 when the jetpack explodes.
+func overcharge_warning_ratio() -> float:
+	var past_full := charge_seconds - _tuning.charge_time - _tuning.grace_time
+	var warning_length := _tuning.explode_time - _tuning.grace_time
+	if past_full <= 0.0:
+		return 0.0
+	if warning_length <= 0.0:
+		return 1.0
+	return clampf(past_full / warning_length, 0.0, 1.0)
 
 
 ## Charge from 0 (empty) to 1 (full), linear in hold time.
@@ -150,14 +185,23 @@ func _physics_process(delta: float) -> void:
 				_jet_press_pending = false
 				charge_seconds = 0.0
 				_released_for = 0.0
+				_warning_seconds = 0.0
 				state = State.CHARGING
 				charge_started.emit()
 		State.CHARGING:
 			if _jet_held:
 				# A re-press inside the debounce window continues the hold,
 				# and the gap counts as held time.
+				var was_warning := overcharge_warning_ratio() > 0.0
 				charge_seconds += _released_for + delta
 				_released_for = 0.0
+				if charge_seconds >= _tuning.charge_time + _tuning.explode_time:
+					_fail(&"explode")
+					return
+				if overcharge_warning_ratio() > 0.0:
+					_warning_seconds += delta
+					if not was_warning:
+						overcharge_warned.emit()
 				_update_aim()
 			else:
 				# Charge and aim stay as they were at the release.
@@ -243,6 +287,7 @@ func _fly(delta: float) -> void:
 
 
 func _fail(kind: StringName) -> void:
+	_fail_kind = kind
 	velocity = Vector2.ZERO
 	state = State.DEAD
 	queue_redraw()
@@ -251,7 +296,27 @@ func _fail(kind: StringName) -> void:
 
 func _draw() -> void:
 	var body := Rect2(-SIZE / 2, SIZE)
+	if state == State.DEAD and _fail_kind == &"explode":
+		# Greybox blast until the explosion animation exists: a soot-black
+		# worker in a blast ring.
+		draw_rect(body, COLOR_SOOT)
+		draw_rect(body.grow(-0.5), COLOR_DEAD, false, 1.0)
+		draw_arc(Vector2.ZERO, BLAST_RADIUS, 0.0, TAU, 24, COLOR_BLAST, 2.0)
+		return
+	var warning := overcharge_warning_ratio() if state == State.CHARGING else 0.0
+	if warning > 0.0:
+		# Shake the drawing only, never the physics body: the worker still
+		# launches from exactly where it stands. Random jitter is presentation.
+		var shake := roundf(WARNING_SHAKE * (0.5 + 0.5 * warning))
+		body.position.x += roundf(randf_range(-shake, shake))
 	draw_rect(body, COLOR_DEAD if state == State.DEAD else COLOR_BODY)
+	if warning > 0.0:
+		# Flashing red light on the jetpack, blinking faster as it nears the blast.
+		var blink := lerpf(WARNING_BLINK_START, WARNING_BLINK_END, warning)
+		var lit := fmod(_warning_seconds * blink, 1.0) < 0.5
+		var lamp := Rect2(body.position + Vector2(SIZE.x / 2 - 3, 2), Vector2(4, 4))
+		draw_rect(lamp, COLOR_LAMP_HOUSING)
+		draw_rect(lamp.grow(-1), COLOR_LAMP_ON if lit else COLOR_LAMP_OFF)
 	if state == State.IDLE or state == State.CHARGING:
 		# Greybox nozzle: a pointer from the body's center out past its edge.
 		var tip := (launch_direction() * 20.0).round()

@@ -87,6 +87,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [ ] Fail animations: jetpack explosion, wall splat, fall into the reactor
 - [ ] Factory collapse in the background: falling debris, dust, flickering lights
 - [ ] HUD, title screen and menus with m5x7 / m6x11 fonts
+- [ ] Set review: look at all textures together in the game (worker, tilesets, backgrounds, walls, effects, HUD) and fix anything that does not fit the set: palette use, shading and outline style, light direction, detail density, contrast between foreground and background
 
 ### Gameplay
 - [ ] Game feel: squash and stretch on launch and landing, screen shake on hard fails, hit pause before fail animations, spark and steam particles

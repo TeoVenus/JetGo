@@ -4,8 +4,9 @@
 
 [resource]
 script = ExtResource("1")
-charge_time = 1.5
-charge_curve = 0.75
+charge_time = 1.25
+charge_start_rate = 1.2
+charge_top_rate = 2.5
 debounce_time = 0.1
 grace_time = 0.25
 explode_time = 1.0

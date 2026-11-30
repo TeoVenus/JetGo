@@ -80,11 +80,22 @@ func charge_ratio() -> float:
 	return clampf(charge_seconds / _tuning.charge_time, 0.0, 1.0)
 
 
-## Launch power from 0 to 1 for the current charge: the charge raised to the
-## tuning's charge_curve. Below 1 the power rises fast early and evens out
-## late, so a click stays a nudge while a short hold already has some kick.
+## Launch power from 0 to 1 for the current charge (what the meter shows).
+## A cubic from 0 to 1 whose fill speed starts at charge_start_rate and ends
+## at charge_top_rate (1 = an even fill). With a fast top, low and medium
+## power fill slowly while the last stretch rushes past, so a measured high
+## burst is a skill shot.
 func power_ratio() -> float:
-	return pow(charge_ratio(), _tuning.charge_curve)
+	return charge_power(charge_ratio(), _tuning.charge_start_rate, _tuning.charge_top_rate)
+
+
+## Cubic Hermite curve through (0, 0) and (1, 1) with slope `start_rate` at
+## 0 and `top_rate` at 1. Monotonic for slopes from 0 to 3.
+static func charge_power(charge: float, start_rate: float, top_rate: float) -> float:
+	var x := clampf(charge, 0.0, 1.0)
+	var a := start_rate + top_rate - 2.0
+	var b := 3.0 - 2.0 * start_rate - top_rate
+	return ((a * x + b) * x + start_rate) * x
 
 
 ## Unit vector of the launch direction (see aim_angle_deg).

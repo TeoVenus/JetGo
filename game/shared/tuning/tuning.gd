@@ -16,9 +16,13 @@ static var _current: Tuning
 @export_group("Charge")
 ## Seconds of holding `jet` to go from empty to full charge.
 @export_range(0.2, 5.0, 0.05, "suffix:s") var charge_time: float
-## Launch power = charge ^ charge_curve (charge 0-1, linear in hold time).
-## 1 is linear. Below 1, short holds gain kick while a click stays a nudge.
-@export_range(0.2, 2.0, 0.05) var charge_curve: float
+## How fast launch power (the meter) fills at the start of a charge, relative
+## to an even fill (1). Low keeps a click a tiny nudge.
+@export_range(0.0, 3.0, 0.05, "suffix:x") var charge_start_rate: float
+## How fast launch power fills at the top of a charge, relative to an even
+## fill. Above 1, low and medium power fill slower and the top rushes past,
+## so a measured high burst takes timing.
+@export_range(0.0, 3.0, 0.05, "suffix:x") var charge_top_rate: float
 ## Seconds a release must last before the jetpack launches. A re-press within
 ## it continues the charge, so a chattering mouse switch cannot cut a hold
 ## short. Charge and aim are taken from the moment of release.

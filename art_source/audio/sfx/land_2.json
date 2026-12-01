@@ -1,0 +1,10 @@
+{
+  "brief": "Land (touching down on a platform top). Work boots meeting a steel grate, cushioned: a dull, low 'tunk' with a short, damped metallic ring on top (two inharmonic partials, a strike on a thick plate, gone in about 120 ms) and a tiny dust thud underneath. The same steel as the tank that rattles in the charge, never a bright clang or a ping. Three variants (the grate rings a little differently where you step): the game never plays the same one twice in a row, adds a few percent of random pitch and plays harder landings louder. A second layer under everything else. Variant 2 of 3.",
+  "output": "player/land_2.wav",
+  "layers": [
+    {"sfxr": {"wave_type": 3, "p_base_freq": 0.11, "p_env_attack": 0.05, "p_env_sustain": 0.05, "p_env_decay": 0.17, "p_lpf_freq": 0.35, "sound_vol": 0.45}},
+    {"sfxr": {"wave_type": 2, "p_base_freq": 0.2139, "p_freq_ramp": -0.15, "p_env_attack": 0.04, "p_env_sustain": 0.06, "p_env_decay": 0.18, "p_env_punch": 0.25, "sound_vol": 0.5}},
+    {"delay": 0.002, "sfxr": {"wave_type": 2, "p_base_freq": 0.3972, "p_env_attack": 0.02, "p_env_sustain": 0.03, "p_env_decay": 0.22, "sound_vol": 0.22}},
+    {"delay": 0.002, "sfxr": {"wave_type": 2, "p_base_freq": 0.6269, "p_env_attack": 0.02, "p_env_sustain": 0.02, "p_env_decay": 0.16, "sound_vol": 0.11}}
+  ]
+}

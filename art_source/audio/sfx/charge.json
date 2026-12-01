@@ -1,0 +1,35 @@
+{
+  "brief": "Charge (loop, while holding jet). A tired little burner idling up inside a dented steel tank: a soft, muffled putt-putt of a pilot flame, uneven like a worn two-stroke (puffs not quite evenly spaced, every other one weaker), with a faint tick of a loose panel rattling on the tank. Same muffled noise colour as the launch, so the launch reads as this charge letting go. Round and low (energy 60 Hz - 2 kHz, nothing hissy), no sharp transients. No sweep baked in: the game raises the pitch with the meter's power, so the putts speed up and climb together like an engine revving. A second layer: felt more than heard, gone behind music.",
+  "output": "player/charge.wav",
+  "loop_seconds": 0.578,
+  "layers": [
+    { "instrument": { "wave_type": 0, "p_duty": 0.35, "p_freq_ramp": -0.12, "p_env_attack": 0.03, "p_env_decay": 0.15, "p_env_punch": 0.1, "p_lpf_freq": 0.3, "p_lpf_resonance": 0.2, "sound_vol": 0.5 },
+      "notes": [
+        ["D2", 0.07, 0.012],
+        ["D2", 0.075, 0.01, { "sound_vol": 0.32 }],
+        ["D2", 0.064, 0.012, { "sound_vol": 0.45 }],
+        ["D2", 0.081, 0.01, { "sound_vol": 0.28 }],
+        ["D2", 0.069, 0.012],
+        ["D2", 0.073, 0.01, { "sound_vol": 0.34 }],
+        ["D2", 0.066, 0.012, { "sound_vol": 0.44 }],
+        ["D2", 0.08, 0.01, { "sound_vol": 0.3 }]
+      ] },
+    { "instrument": { "wave_type": 3, "p_env_attack": 0.03, "p_env_decay": 0.13, "p_lpf_freq": 0.46, "sound_vol": 0.3 },
+      "notes": [
+        ["A2", 0.07, 0.01],
+        ["A2", 0.075, 0.008, { "sound_vol": 0.2 }],
+        ["A2", 0.064, 0.01, { "sound_vol": 0.27 }],
+        ["A2", 0.081, 0.008, { "sound_vol": 0.18 }],
+        ["A2", 0.069, 0.01],
+        ["A2", 0.073, 0.008, { "sound_vol": 0.21 }],
+        ["A2", 0.066, 0.01, { "sound_vol": 0.26 }],
+        ["A2", 0.08, 0.008, { "sound_vol": 0.19 }]
+      ] },
+    { "instrument": { "wave_type": 0, "p_duty": 0.5, "p_env_decay": 0.09, "p_lpf_freq": 0.5, "sound_vol": 0.09 },
+      "notes": [
+        ["rest", 0.1],
+        ["C#6", 0.289, 0.005],
+        ["D6", 0.2, 0.005]
+      ] }
+  ]
+}

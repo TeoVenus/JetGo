@@ -53,7 +53,7 @@ Organize by feature, not by file type: keep assets close to the scenes that use 
 Fill in as it forms. Keep rules in one place:
 
 - One node owns the game rules: current level, attempt counter, fail and restart, level complete, camera pan to the next level. It is `main.gd`; the play order is its `levels` list in `main.tscn`.
-- A level is `levels/level_NN.tscn`: a `Level` root (thrust multiplier), a `Start` marker on the start platform top, and `Platform` children, exactly one with `exit` set. Only the first level has its own start platform; later levels put `Start` on the previous exit's top (start at y 150, exit top at y 40, so each clear scrolls 110 px) and `main.gd` positions them to match. Keep platforms out of the arcs that leave lower platforms (no ledge hanging over a takeoff spot).
+- A level is `levels/level_NN.tscn`: a `Level` root (thrust multiplier), a `Start` marker on the start platform top, and `Platform` children, exactly one with `exit` set. Only the first level has its own start platform; later levels put `Start` on the previous exit's top (start at y 150, exit top at y 40, so each clear scrolls 110 px) and `main.gd` positions them to match. Keep platforms out of the arcs that leave lower platforms (no ledge hanging over a takeoff spot). No exit may be reachable in one jump from anywhere on the start platform (see "No one-jump clears" in `docs/GDD.md`).
 - The player only charges, flies and lands, and reports through signals (e.g. launched, landed, failed with a fail kind). It never restarts levels or counts attempts.
 - Presentation (sounds, effects, fail animations, background collapse) listens to those signals and never decides rules.
 

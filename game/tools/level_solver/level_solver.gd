@@ -11,9 +11,11 @@ extends SceneTree
 ##   godot --headless --path game --fixed-fps 60 -s res://tools/level_solver/level_solver.gd -- 3 4
 ##
 ## Each level is built like main.gd builds it: on top of the previous level,
-## its Start on that level's exit. The search starts at Start, then launches
-## again from every platform of the level a shot landed on (from its leftmost,
-## middle and rightmost landing spot), until no new platform is reached.
+## its Start on that level's exit. The search starts at Start and, as the first
+## attempt starts wherever the worker landed on the previous exit, at both ends
+## of that platform. It then launches again from every platform of the level a
+## shot landed on (from its leftmost, middle and rightmost landing spot), until
+## no new platform is reached.
 
 ## Shots simulated at once (each one its own worker; workers never collide).
 const BATCH := 6000
@@ -64,6 +66,17 @@ func _solve_level(levels: Array[PackedScene], index: int) -> void:
 	var exit_name := _platform_name(level.exit_platform())
 	# Standing spots still to launch from, and every platform reached so far.
 	var spots: Array[Dictionary] = [{"name": "Start", "feet": level.start.global_position}]
+	if previous:
+		# The outermost spots the worker can stand on: one pixel of the body
+		# still over the platform.
+		var top := _top_rect(previous.exit_platform())
+		var reach := Player.SIZE.x / 2.0 - 1.0
+		for x in [top.position.x - reach, top.end.x + reach]:
+			# Skip an end the worker cannot stand at (a wall is in the way).
+			var body := Rect2(Vector2(x - Player.SIZE.x / 2.0, top.position.y - Player.SIZE.y), Player.SIZE)
+			if _overlaps_platform([previous, level], body):
+				continue
+			spots.append({"name": "Start platform @x%d" % x, "feet": Vector2(x, top.position.y)})
 	var expanded := {}
 	var edges: Array[String] = []
 	while not spots.is_empty():
@@ -88,7 +101,7 @@ func _solve_level(levels: Array[PackedScene], index: int) -> void:
 		unique[edge] = true
 	for edge: String in unique:
 		var mark := ""
-		if edge.begins_with("Start -> ") and edge.ends_with(exit_name) and _platform_count(level) > 1:
+		if edge.begins_with("Start") and edge.ends_with(exit_name) and _platform_count(level) > 1:
 			mark = "   <- skips every platform between"
 		print("  %s%s" % [edge, mark])
 	world.queue_free()
@@ -244,6 +257,20 @@ func _landing_spots(hits: Array) -> Array[float]:
 		if not spots.has(x):
 			spots.append(x)
 	return spots
+
+
+## Whether `rect` (global) overlaps any platform of the given levels.
+func _overlaps_platform(levels: Array, rect: Rect2) -> bool:
+	for level: Level in levels:
+		for child in level.get_children():
+			if child is Platform and _top_rect(child).intersects(rect):
+				return true
+	return false
+
+
+## A platform's rectangle in global coordinates.
+func _top_rect(platform: Platform) -> Rect2:
+	return Rect2(platform.global_position, platform.size)
 
 
 func _top_of(level: Level, dest: String) -> float:

@@ -120,6 +120,15 @@ func reset(feet_position: Vector2) -> void:
 	queue_redraw()
 
 
+## Launches at once, as if `jet` had been held for `hold_seconds` and released
+## with the nozzle at `angle_deg`. For tools (the level solver): play always
+## goes through input. Holds past the full charge fire at full power.
+func launch_now(hold_seconds: float, angle_deg: float) -> void:
+	aim_angle_deg = angle_deg
+	charge_seconds = hold_seconds
+	_launch()
+
+
 ## Holds the player still and ignoring launches (e.g. while the camera pans
 ## to the next level) until the next reset. Input is still tracked, so a press
 ## held through the wait is ignored after the reset until pressed again.
@@ -284,7 +293,7 @@ func _skid(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, _tuning.skid_friction * delta)
 	if velocity.x == 0.0:
 		# Whole pixels, like a landing, so the spot repeats exactly.
-		global_position = global_position.round()
+		_snap_to_pixels()
 		_stand()
 		return
 	var collision := move_and_collide(Vector2(velocity.x * delta, 0.0))
@@ -297,6 +306,26 @@ func _skid(delta: float) -> void:
 		bounced.emit(collision.get_collider())
 	if not test_move(global_transform, Vector2.DOWN):
 		state = State.FLYING
+
+
+## Moves to whole pixels, so a resting spot reads cleanly and repeats exactly,
+## keeping at least a pixel of the body over the ground: a worker who only
+## just reached a platform's corner would otherwise be rounded off it and
+## stand on nothing. `ground` is the collision with the platform underfoot
+## (looked up when not given).
+func _snap_to_pixels(ground: KinematicCollision2D = null) -> void:
+	if ground == null:
+		ground = move_and_collide(Vector2.DOWN, true)
+	global_position = global_position.round()
+	var shape_node := ground.get_collider_shape() as CollisionShape2D if ground else null
+	if shape_node == null:
+		return
+	var top := shape_node.global_transform * shape_node.shape.get_rect()
+	var half_width := SIZE.x / 2.0
+	var left := maxf(global_position.x - half_width, top.position.x)
+	var right := minf(global_position.x + half_width, top.end.x)
+	if right - left < 1.0:
+		global_position.x += signf(top.get_center().x - global_position.x) * ceilf(1.0 - (right - left))
 
 
 func _stand() -> void:
@@ -327,7 +356,7 @@ func _fly(delta: float) -> void:
 		elif collision.get_normal().y <= LANDING_NORMAL_Y:
 			# Stand exactly where it touched down, on whole pixels so the
 			# landing spot reads cleanly and repeats exactly.
-			global_position = global_position.round()
+			_snap_to_pixels(collision)
 			touched_down.emit(velocity.y)
 			_stand()
 		else:
@@ -338,7 +367,14 @@ func _fly(delta: float) -> void:
 ## surface turns around, both parts shrink to the tuning's bounce_keep, and
 ## any upward speed is lost, so the worker falls.
 func _bounce(collision: KinematicCollision2D) -> void:
-	velocity = velocity.bounce(collision.get_normal()) * _tuning.bounce_keep
+	var normal := collision.get_normal()
+	if is_zero_approx(velocity.x) and absf(normal.x) > absf(normal.y):
+		# Rising or falling straight along a side it is exactly flush with
+		# (pixel-aligned platforms do this): step clear and keep going, or it
+		# would bounce off that side every frame and hang in the air.
+		global_position.x += signf(normal.x)
+		return
+	velocity = velocity.bounce(normal) * _tuning.bounce_keep
 	velocity.y = maxf(velocity.y, 0.0)
 	bounced.emit(collision.get_collider())
 

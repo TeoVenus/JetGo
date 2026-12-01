@@ -27,6 +27,11 @@ static var _current: Tuning
 ## it continues the charge, so a chattering mouse switch cannot cut a hold
 ## short. Charge and aim are taken from the moment of release.
 @export_range(0.0, 0.3, 0.01, "suffix:s") var debounce_time: float
+## Seconds the worker must stand after a landing (or a restart) before a press
+## can start a charge. A press made earlier, in the air included, is ignored
+## until released and pressed again, so a click aimed at the landing moment
+## never fires a stray tiny jump.
+@export_range(0.0, 0.5, 0.01, "suffix:s") var land_settle_time: float
 ## Seconds past full during which the jetpack shows no warning yet.
 ## A release anywhere before explode_time still fires at full power.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var grace_time: float

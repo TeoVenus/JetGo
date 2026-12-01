@@ -1,0 +1,261 @@
+extends SceneTree
+## Level solver: a debug tool, never part of the game. For each level, fires
+## every shot a player can make (every whole-degree angle in the tuning's aim
+## range times every hold, frame by frame, up to a full charge; any longer hold
+## that does not explode fires the same full-power shot) with the real
+## Player flight code, and reports which platforms each standing spot reaches,
+## with the angle and hold windows. Use it to tune layouts by the numbers and
+## to catch unintended routes, like skipping a platform.
+##
+## Usage, from the repository root (level numbers optional, default all):
+##   godot --headless --path game --fixed-fps 60 -s res://tools/level_solver/level_solver.gd -- 3 4
+##
+## Each level is built like main.gd builds it: on top of the previous level,
+## its Start on that level's exit. The search starts at Start, then launches
+## again from every platform of the level a shot landed on (from its leftmost,
+## middle and rightmost landing spot), until no new platform is reached.
+
+## Shots simulated at once (each one its own worker; workers never collide).
+const BATCH := 6000
+## A flight still going after this long is reported as stuck.
+const MAX_FLIGHT_FRAMES := 900
+## Physics frames per second the hold windows are counted in.
+const FPS := 60.0
+
+var _tuning := Tuning.current()
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var main_scene := load("res://main.tscn") as PackedScene
+	var main := main_scene.instantiate()
+	var levels: Array[PackedScene] = main.levels
+	main.free()
+	var chosen: Array[int] = []
+	for arg in OS.get_cmdline_user_args():
+		chosen.append(int(arg) - 1)
+	if chosen.is_empty():
+		chosen.assign(range(levels.size()))
+	for index in chosen:
+		if index < 0 or index >= levels.size():
+			printerr("No level %d (there are %d)" % [index + 1, levels.size()])
+			continue
+		await _solve_level(levels, index)
+	quit()
+
+
+## Builds level `index` on top of the one before it and searches its routes.
+func _solve_level(levels: Array[PackedScene], index: int) -> void:
+	var world := Node2D.new()
+	root.add_child(world)
+	var previous: Level
+	var level := levels[index].instantiate() as Level
+	if index > 0:
+		previous = levels[index - 1].instantiate() as Level
+		world.add_child(previous)
+		var exit := previous.exit_platform()
+		level.position.y = exit.global_position.y - (level.get_node("Start") as Node2D).position.y
+	world.add_child(level)
+	await physics_frame
+	print("\n=== Level %d: %s, thrust x%.1f ===" % [index + 1, level.name, level.thrust_multiplier])
+	var exit_name := _platform_name(level.exit_platform())
+	# Standing spots still to launch from, and every platform reached so far.
+	var spots: Array[Dictionary] = [{"name": "Start", "feet": level.start.global_position}]
+	var expanded := {}
+	var edges: Array[String] = []
+	while not spots.is_empty():
+		var spot: Dictionary = spots.pop_front()
+		var results := await _fire_all(world, level, spot.feet)
+		var by_dest := _group(results)
+		print("\nFrom %s, feet at (%d, %d):" % [spot.name, spot.feet.x - level.position.x, spot.feet.y - level.position.y])
+		_print_destinations(by_dest)
+		for dest: String in by_dest:
+			if dest.begins_with("fail") or dest == "stuck":
+				continue
+			edges.append("%s -> %s" % [spot.name.get_slice(" @", 0), dest])
+			# Only the level's own platforms lead on; the exit ends the level.
+			if dest == exit_name or not dest.begins_with(String(level.name) + "/") or expanded.has(dest):
+				continue
+			expanded[dest] = true
+			for x in _landing_spots(by_dest[dest]):
+				spots.append({"name": "%s @x%d" % [dest, x - level.position.x], "feet": Vector2(x, _top_of(level, dest))})
+	print("\nRoutes found (from -> to):")
+	var unique := {}
+	for edge in edges:
+		unique[edge] = true
+	for edge: String in unique:
+		var mark := ""
+		if edge.begins_with("Start -> ") and edge.ends_with(exit_name) and _platform_count(level) > 1:
+			mark = "   <- skips every platform between"
+		print("  %s%s" % [edge, mark])
+	world.queue_free()
+	await physics_frame
+
+
+## Fires every shot from `feet` and returns one result per shot:
+## {angle, frames, dest, x, bounced}.
+func _fire_all(world: Node2D, level: Level, feet: Vector2) -> Array[Dictionary]:
+	var shots: Array[Vector2i] = []
+	var full_frames := _full_frames()
+	for angle in range(ceili(_tuning.min_aim_angle_deg), floori(_tuning.max_aim_angle_deg) + 1):
+		for frames in range(1, full_frames + 1):
+			shots.append(Vector2i(angle, frames))
+	var results: Array[Dictionary] = []
+	for start in range(0, shots.size(), BATCH):
+		results.append_array(await _fire_batch(world, level, feet, shots.slice(start, start + BATCH)))
+	return results
+
+
+func _fire_batch(world: Node2D, level: Level, feet: Vector2, shots: Array[Vector2i]) -> Array[Dictionary]:
+	var results: Array[Dictionary] = []
+	var workers: Array[Player] = []
+	for shot in shots:
+		var result := {"angle": shot.x, "frames": shot.y, "dest": "stuck", "x": 0.0, "bounced": false}
+		results.append(result)
+		var worker := Player.new()
+		var shape := CollisionShape2D.new()
+		shape.shape = RectangleShape2D.new()
+		(shape.shape as RectangleShape2D).size = Player.SIZE
+		worker.add_child(shape)
+		# Workers fly through each other; they only meet the platforms.
+		worker.collision_layer = 0
+		world.add_child(worker)
+		worker.configure(level.thrust_multiplier, level.bounds())
+		worker.reset(feet)
+		worker.bounced.connect(func(_platform: Node) -> void: result.bounced = true)
+		worker.landed.connect(func(ground: Node) -> void:
+			result.dest = _platform_name(ground)
+			result.x = worker.global_position.x)
+		worker.failed.connect(func(kind: StringName) -> void: result.dest = "fail: %s" % kind)
+		worker.launch_now(shot.y / FPS, shot.x)
+		workers.append(worker)
+	for frame in MAX_FLIGHT_FRAMES:
+		await physics_frame
+		# Done workers leave at once, so the physics only steps live flights.
+		var flying: Array[Player] = []
+		for worker in workers:
+			if worker.state == Player.State.FLYING or worker.state == Player.State.SKIDDING:
+				flying.append(worker)
+			else:
+				worker.free()
+		workers = flying
+		if workers.is_empty():
+			break
+	for worker in workers:
+		worker.free()
+	return results
+
+
+## Hold frames that reach a full charge. Any longer hold that does not
+## explode fires the same full-power shot.
+func _full_frames() -> int:
+	return ceili(_tuning.charge_time * FPS)
+
+
+## How long, in ms, a full-power release stays possible: from full charge
+## until the jetpack explodes.
+func _full_window_ms() -> int:
+	return roundi(_tuning.explode_time * 1000.0)
+
+
+## Results grouped by destination: {dest: Array of results}.
+func _group(results: Array[Dictionary]) -> Dictionary:
+	var by_dest := {}
+	for result in results:
+		if not by_dest.has(result.dest):
+			by_dest[result.dest] = []
+		by_dest[result.dest].append(result)
+	return by_dest
+
+
+func _print_destinations(by_dest: Dictionary) -> void:
+	var fails: Array[String] = []
+	var names := by_dest.keys()
+	names.sort()
+	for dest: String in names:
+		var hits: Array = by_dest[dest]
+		if dest.begins_with("fail") or dest == "stuck":
+			fails.append("%s %d" % [dest.trim_prefix("fail: "), hits.size()])
+			continue
+		var bounced := hits.filter(func(hit: Dictionary) -> bool: return hit.bounced).size()
+		print("  %-26s %5d shots (%d after a bounce)  angles %s" % [dest, hits.size(), bounced, _angle_ranges(hits)])
+		var measured := hits.filter(func(hit: Dictionary) -> bool: return hit.frames < _full_frames())
+		if not measured.is_empty():
+			var window := _widest_hold_window(measured)
+			print("  %-26s below full: widest hold window %d frames (%d ms) at %d deg, holds %d-%d frames" % [
+					"", window.size, roundi(window.size / FPS * 1000.0), window.angle, window.from, window.to])
+		var full := hits.filter(func(hit: Dictionary) -> bool: return hit.frames == _full_frames())
+		if not full.is_empty():
+			print("  %-26s full charge (any release in %d ms): angles %s" % ["", _full_window_ms(), _angle_ranges(full)])
+	print("  fails and other: %s" % ", ".join(fails))
+
+
+## The longest run of consecutive hold frames at one angle that all reach the
+## same destination: how forgiving the easiest version of the shot is.
+func _widest_hold_window(hits: Array) -> Dictionary:
+	var frames_by_angle := {}
+	for hit: Dictionary in hits:
+		if not frames_by_angle.has(hit.angle):
+			frames_by_angle[hit.angle] = []
+		frames_by_angle[hit.angle].append(hit.frames)
+	var best := {"size": 0, "angle": 0, "from": 0, "to": 0}
+	for angle: int in frames_by_angle:
+		var frames: Array = frames_by_angle[angle]
+		frames.sort()
+		var run_start: int = frames[0]
+		for i in frames.size():
+			if i > 0 and frames[i] != frames[i - 1] + 1:
+				run_start = frames[i]
+			var size: int = frames[i] - run_start + 1
+			if size > best.size:
+				best = {"size": size, "angle": angle, "from": run_start, "to": frames[i]}
+	return best
+
+
+## Angles that reach a destination, as compact ranges ("100..120, 135").
+func _angle_ranges(hits: Array) -> String:
+	var seen := {}
+	for hit: Dictionary in hits:
+		seen[hit.angle] = true
+	var angles := seen.keys()
+	angles.sort()
+	var parts: Array[String] = []
+	var first: int = angles[0]
+	for i in angles.size():
+		var last: bool = i == angles.size() - 1
+		if last or angles[i + 1] != angles[i] + 1:
+			parts.append(str(first) if first == angles[i] else "%d..%d" % [first, angles[i]])
+			if not last:
+				first = angles[i + 1]
+	return ", ".join(parts)
+
+
+## Leftmost, middle and rightmost landing x on a platform (feet, whole pixels).
+func _landing_spots(hits: Array) -> Array[float]:
+	var xs: Array[float] = []
+	for hit: Dictionary in hits:
+		xs.append(hit.x)
+	xs.sort()
+	var spots: Array[float] = []
+	for x in [xs[0], xs[floori(xs.size() / 2.0)], xs[-1]]:
+		if not spots.has(x):
+			spots.append(x)
+	return spots
+
+
+func _top_of(level: Level, dest: String) -> float:
+	return (level.get_node(dest.get_slice("/", 1)) as Node2D).global_position.y
+
+
+func _platform_count(level: Level) -> int:
+	return level.get_children().filter(func(child: Node) -> bool:
+		return child is Platform and not child.deadly).size()
+
+
+func _platform_name(ground: Node) -> String:
+	if ground == null:
+		return "nothing"
+	return "%s/%s" % [ground.get_parent().name, ground.name]

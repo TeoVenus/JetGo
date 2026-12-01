@@ -37,7 +37,7 @@ Read the gauge, aim, charge, release, watch the flight, land or fail, adjust, re
 | Charge jump (hold), launch (release) | Left mouse button **or** Space | Hold on screen | A / Cross |
 | Pause | Esc | Pause button in HUD | Start |
 
-- **No restart button.** A level restarts only after a fail animation. If the player lands somewhere hopeless, they can hold until the jetpack explodes (see 5.1), which works as the restart. The tutorial section teaches this.
+- **No restart button.** A level restarts only after a fail animation. If the player lands somewhere hopeless, they can hold until the jetpack explodes (see 5.1), which works as the restart. This is a side effect of over-charging, not a mechanic: the tutorial does not teach it and levels never need it (no pits without a way out).
 
 - **Movement:** The player never walks. All movement comes from the jetpack's launch. Horizontal and vertical distance both come from one launch: the player aims the angle and charges the power (see 5.1).
 - **Input feel:** Charging starts the moment the button goes down. The launch happens a moment (about 0.1 s, tunable) after the button goes up, with the charge and aim from the moment of release. The short wait means a worn mouse switch that flickers open mid-hold cannot cut the jump short. A press made in the air or during a restart counts once the player stands: holding through a landing starts the charge at touchdown. Releasing before that drops it.
@@ -53,7 +53,7 @@ Balance numbers live in the tuning data file, not here.
 - Holding the button fills a charge meter from 0 to full over a fixed time (about 0.75 s, tunable, kept short so attempts come fast).
 - On release, launch speed = power x level thrust multiplier x base thrust, at the aimed angle. The meter shows power. It fills slowly through low and medium power, then rushes over the top stretch (fill speeds tunable), so jumps span a wide range: a click barely nudges the worker, low and medium jumps are easy to measure, and a measured high burst is a skill shot. A full charge carries across the whole screen.
 - **Aiming into the ground:** A burst aimed level or downward cannot lift off. A charged burst slams the worker into the floor: a fail, the price of charging the jetpack the wrong way. Only a click or very short hold (up to about 0.15 s, tunable) is safe: the ground takes the downward push and the worker skids a few pixels along the platform top, slowed by friction, or off the edge into a fall. Straight down does nothing. Skidding into a screen wall is a fail; skidding into a platform's side bounces the worker back.
-- **Over-charge:** Holding a little past full (a short grace window, about 0.25 s, tunable) still fires at full power. Holding well past full makes the jetpack explode on the spot, which counts as a fail. Before it blows, the jetpack gives clear warnings: violent shaking, a flashing red light and a rising whine.
+- **Over-charge:** Holding a little past full (a short grace window, about 0.35 s, tunable) still fires at full power. Holding well past full makes the jetpack explode on the spot, which counts as a fail. Before it blows, the jetpack gives clear warnings: violent shaking, a flashing red light and a rising whine.
 - **No trajectory preview.** The player gets only the nozzle direction and the charge meter. Judging the arc is the skill.
 - **Feel:** The jetpack rattles and sputters harder as the charge builds (sound pitch rising, sprite shaking, sparks). The launch is a loud, satisfying burst.
 
@@ -108,10 +108,17 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 - **Tone:** Comic. The factory is falling apart and the jetpack is a lemon, and every fail should get a laugh.
 - **Levels:** Single-screen levels, 30-60 s each when played well. Levels are stacked vertically: clearing one pans the camera up to the next screen, so the whole game reads as one continuous climb. Each screen is still fully visible, which planning needs.
 - **Sections:** Four sections, bottom to top, 32 levels in all. Each section is longer than the one before it. The first teaches the basics, and each of the others adds new hazards. Section names are **Proposed**:
-  1. **Reactor Core** (5 levels): the tutorial. No hazards: charge, launch, landing spot, the gauge changing, and over-charging (including using the explosion as a restart).
+  1. **Reactor Core** (5 levels): the tutorial. No hazards: charge, launch, landing spot, the gauge changing, bouncing off platforms, and over-charging.
   2. **Coolant Pumps** (7 levels): pipes, steam vents, flooded floors.
   3. **Assembly Line** (9 levels): conveyors, robot arms, crushers.
   4. **Smokestacks** (11 levels): the final climb up the chimneys into open sky, the escape.
+- **Every level has a goal (Proposed):** Each level is built around one idea the player should leave with. The layout teaches it, text only helps. The first meeting with a new idea is safe, then the level asks for it. Each level adds one new idea and reuses the old ones.
+- **Reactor Core level plan (Proposed):**
+  1. **Lift-off** (x1.0): hold, release, aim. One short gap to a wide exit, walls far away. Hard to fail; the player learns that a longer hold means a longer jump.
+  2. **Glitched gauge** (x2.0, double level 1): the same layout as level 1, shifted a little, but the level 1 charge overshoots. The lesson: read the number every level. A second, different jump confirms it.
+  3. **Live walls** (around x1.3): narrow platforms close to the screen walls. Overshooting means a wall splat, and where you land sets up the next jump. The lesson: walls kill, platforms don't, and the landing spot matters.
+  4. **Low ceiling** (x0.9): a slab over the direct route. A high lob bonks it and the worker drops onto a floor below and carries on. The lesson: the angle is a choice, and bouncing off a platform is safe.
+  5. **Full power** (low, e.g. x0.6): every jump needs a near-full charge, so the player meets the over-charge warning naturally and learns to let go in time. It also combines everything before it as the section's final exam. No new mechanic.
 - **The collapsing factory:** Background and atmosphere first, with no effect on gameplay in the MVP. Periodic rumbles with light screen shake, dust falling from above, flickering lights, debris and machinery falling in a parallax background layer, sirens and warning lights. Damage gets worse section by section, and the reactor glow below brightens as you climb. Gameplay forms come later (see 5.4).
 - **MVP content:** The Reactor Core tutorial plus the first Coolant Pumps levels, about 10 levels with static platforms only (see section 11).
 

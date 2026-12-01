@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://c58ew7rg36ekm"]
+
+[ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_fl8gq"]
+[ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="2_07l6b"]
+
+[node name="Level05" type="Node2D" unique_id=784968606]
+script = ExtResource("1_fl8gq")
+thrust_multiplier = 0.6
+
+[node name="Start" type="Marker2D" parent="." unique_id=2090798459]
+position = Vector2(40, 124)
+
+[node name="WallLeft" parent="." unique_id=103628782 instance=ExtResource("2_07l6b")]
+size = Vector2(8, 180)
+deadly = true
+
+[node name="WallRight" parent="." unique_id=1876953225 instance=ExtResource("2_07l6b")]
+position = Vector2(312, 0)
+size = Vector2(8, 180)
+deadly = true
+
+[node name="StartPlatform" parent="." unique_id=1027641622 instance=ExtResource("2_07l6b")]
+position = Vector2(16, 124)
+size = Vector2(48, 56)
+
+[node name="Step1" parent="." unique_id=1895341435 instance=ExtResource("2_07l6b")]
+position = Vector2(96, 104)
+size = Vector2(40, 76)
+
+[node name="Step2" parent="." unique_id=663776464 instance=ExtResource("2_07l6b")]
+position = Vector2(160, 96)
+size = Vector2(40, 84)
+
+[node name="Step3" parent="." unique_id=169889132 instance=ExtResource("2_07l6b")]
+position = Vector2(232, 72)
+size = Vector2(32, 108)
+
+[node name="ExitPlatform" parent="." unique_id=1139436695 instance=ExtResource("2_07l6b")]
+position = Vector2(272, 44)
+size = Vector2(32, 16)
+exit = true

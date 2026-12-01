@@ -57,7 +57,7 @@ Still mostly greybox. Goal: a complete short game from title screen to the end o
 - [ ] End-of-MVP screen ("to be continued")
 
 ### Levels
-- [ ] Reactor Core: 5 tutorial levels teaching charge, landing spot, a changing gauge, and over-charge (including the explosion as a restart)
+- [x] Reactor Core: 5 tutorial levels teaching charge, landing spot, a changing gauge, bouncing off platforms, and over-charge
 - [ ] Coolant Pumps: first 5 levels with static platforms only, combining the basics
 - [ ] Playtest checkpoint: someone new plays the MVP without help; fix where they get stuck
 

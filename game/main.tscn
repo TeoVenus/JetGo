@@ -3,12 +3,14 @@
 [ext_resource type="Script" uid="uid://bmsb0jr2etsbu" path="res://main.gd" id="1_h2yge"]
 [ext_resource type="PackedScene" uid="uid://c84uiph0x847b" path="res://player/player.tscn" id="3_lquwl"]
 [ext_resource type="PackedScene" uid="uid://dbkg81ejo5x7r" path="res://levels/level_01.tscn" id="4_lv01"]
+[ext_resource type="PackedScene" uid="uid://bxo3pyrar808j" path="res://levels/level_04.tscn" id="5_272bh"]
 [ext_resource type="PackedScene" uid="uid://b22bbu3gp511y" path="res://levels/level_02.tscn" id="5_lv02"]
+[ext_resource type="PackedScene" uid="uid://c58ew7rg36ekm" path="res://levels/level_05.tscn" id="6_5vw27"]
 [ext_resource type="PackedScene" uid="uid://bufq41o142nmu" path="res://levels/level_03.tscn" id="6_lv03"]
 
 [node name="Main" type="Node2D" unique_id=374799190]
 script = ExtResource("1_h2yge")
-levels = Array[PackedScene]([ExtResource("4_lv01"), ExtResource("5_lv02"), ExtResource("6_lv03")])
+levels = Array[PackedScene]([ExtResource("4_lv01"), ExtResource("5_lv02"), ExtResource("6_lv03"), ExtResource("5_272bh"), ExtResource("6_5vw27")])
 
 [node name="Player" parent="." unique_id=721488730 instance=ExtResource("3_lquwl")]
 

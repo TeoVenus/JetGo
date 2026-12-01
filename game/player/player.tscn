@@ -2,6 +2,12 @@
 
 [ext_resource type="Script" uid="uid://b08x3cggm4f0w" path="res://player/player.gd" id="1_oul6g"]
 [ext_resource type="Script" uid="uid://binwfobrpc73q" path="res://player/player_fx.gd" id="2_rkbax"]
+[ext_resource type="Script" path="res://player/player_sfx.gd" id="3_rgyib"]
+[ext_resource type="AudioStream" uid="uid://b3n1yqy5tu203" path="res://player/land_1.wav" id="4_hg6s5"]
+[ext_resource type="AudioStream" uid="uid://b8ym47w61f0o1" path="res://player/land_2.wav" id="5_8t03j"]
+[ext_resource type="AudioStream" uid="uid://w2f2jycc3dj3" path="res://player/land_3.wav" id="6_2ieo8"]
+[ext_resource type="AudioStream" uid="uid://dvmrqkdt4vbep" path="res://player/charge.wav" id="7_ebec5"]
+[ext_resource type="AudioStream" uid="uid://yplpfjir7qux" path="res://player/launch.wav" id="8_yllr7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rkbax"]
 size = Vector2(12, 20)
@@ -14,3 +20,21 @@ shape = SubResource("RectangleShape2D_rkbax")
 
 [node name="Fx" type="Node2D" parent="." unique_id=72682983]
 script = ExtResource("2_rkbax")
+
+[node name="Sfx" type="Node" parent="." unique_id=1847548232]
+script = ExtResource("3_rgyib")
+land_sounds = Array[AudioStream]([ExtResource("4_hg6s5"), ExtResource("5_8t03j"), ExtResource("6_2ieo8")])
+
+[node name="Charge" type="AudioStreamPlayer" parent="Sfx" unique_id=1724922897]
+stream = ExtResource("7_ebec5")
+volume_db = -16.0
+bus = &"SFX"
+
+[node name="Launch" type="AudioStreamPlayer" parent="Sfx" unique_id=1256630139]
+stream = ExtResource("8_yllr7")
+volume_db = -11.0
+bus = &"SFX"
+
+[node name="Land" type="AudioStreamPlayer" parent="Sfx" unique_id=637027391]
+volume_db = -12.0
+bus = &"SFX"

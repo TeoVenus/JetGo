@@ -55,7 +55,7 @@ Balance numbers live in the tuning data file, not here.
 - **Aiming into the ground:** A burst aimed level or downward cannot lift off. A charged burst slams the worker into the floor: a fail, the price of charging the jetpack the wrong way. Only a click or very short hold (up to about 0.15 s, tunable) is safe: the ground takes the downward push and the worker skids a few pixels along the platform top, slowed by friction, or off the edge into a fall. Straight down does nothing. Skidding into a screen wall is a fail; skidding into a platform's side bounces the worker back.
 - **Over-charge:** Holding a little past full (a short grace window, about 0.35 s, tunable) still fires at full power. Holding well past full makes the jetpack explode on the spot, which counts as a fail. Before it blows, the jetpack gives clear warnings: violent shaking, a flashing red light and a rising whine.
 - **No trajectory preview.** The player gets only the nozzle direction and the charge meter. Judging the arc is the skill.
-- **Feel:** The jetpack rattles and sputters harder as the charge builds (sound pitch rising, sprite shaking, sparks). The launch is a loud, satisfying burst.
+- **Feel:** The jetpack rattles and sputters harder as the charge builds (sound pitch rising, sprite shaking, sparks). The launch is a soft, satisfying burst: the frequent sounds stay a second layer under the louder fail and level-complete moments.
 
 ### 5.2 The glitched thrust gauge
 

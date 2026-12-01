@@ -6,11 +6,16 @@
 //
 // A definition file:
 // {
+//   "brief": "What it should sound like", // the sound designer's brief; not rendered
 //   "output": "player/hop.wav",        // path inside the Godot project
 //   "gain_db": -2,                     // optional: after normalizing, e.g. to level variants
+//   "loop_seconds": 0.5,               // optional: a seamless loop of exactly this length;
+//                                      // sound past the end wraps onto the start. Set the
+//                                      // .wav's import Loop Mode to Forward in Godot.
 //   "layers": [                        // mixed together; one layer is enough
 //     { "sfxr": { ...jsfxr params... } },                      // a single sfxr sound
 //     { "delay": 0.05, "sfxr": { ... } },                      // starts 50 ms later
+//     { "gain_db": -6, "swoosh": { ... } },                    // any layer: mix level
 //     { "instrument": { ...jsfxr params... },                  // a melody: one sfxr
 //       "notes": [["C5", 0.08], ["E5", 0.08], ["G5", 0.25]] }, // note per entry
 //     { "swoosh": { "seconds": 0.12, "swell": 0.4,              // smooth air: filtered
@@ -149,13 +154,27 @@ function mix(parts) {
   return out;
 }
 
-function finish(samples, gainDb = 0) {
-  let end = samples.length;
-  while (end > 0 && Math.abs(samples[end - 1]) < SILENCE) end--;
-  const out = samples.slice(0, end);
+// Folds the samples into exactly `seconds`: everything past the end is added back onto
+// the start, so a sound that rings over the loop point continues seamlessly.
+function wrapLoop(samples, seconds) {
+  const out = new Float32Array(Math.round(seconds * SAMPLE_RATE));
+  samples.forEach((value, i) => { out[i % out.length] += value; });
+  return out;
+}
+
+function finish(samples, gainDb = 0, loopSeconds = 0) {
+  let out;
+  if (loopSeconds) {
+    out = wrapLoop(samples, loopSeconds);
+  } else {
+    let end = samples.length;
+    while (end > 0 && Math.abs(samples[end - 1]) < SILENCE) end--;
+    out = samples.slice(0, end);
+  }
   const peak = out.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
   const gain = (peak > 0 ? Math.pow(10, PEAK_DBFS / 20) / peak : 1) * Math.pow(10, gainDb / 20);
-  const fade = Math.min(out.length, Math.round(FADE_OUT_SECONDS * SAMPLE_RATE));
+  // A loop has no end to fade: its last sample runs on into its first.
+  const fade = loopSeconds ? 0 : Math.min(out.length, Math.round(FADE_OUT_SECONDS * SAMPLE_RATE));
   for (let i = 0; i < out.length; i++) {
     const fadeGain = i >= out.length - fade ? (out.length - i) / fade : 1;
     out[i] *= gain * fadeGain;
@@ -254,12 +273,13 @@ console.log("sound".padEnd(16), "output".padEnd(32), "ms".padStart(5), "rms dB".
 for (const file of files) {
   const definition = JSON.parse(readFileSync(join(SFX_DIR, file), "utf8"));
   Math.random = seededRandom(hashString(file));
-  const parts = definition.layers.map((layer) => ({
-    start: layer.delay ?? 0,
-    samples: layer.notes ? renderNotes(layer.instrument, layer.notes)
-      : layer.swoosh ? renderSwoosh(layer.swoosh) : renderSfxr(layer.sfxr),
-  }));
-  const samples = finish(mix(parts), definition.gain_db);
+  const parts = definition.layers.map((layer) => {
+    const samples = layer.notes ? renderNotes(layer.instrument, layer.notes)
+      : layer.swoosh ? renderSwoosh(layer.swoosh) : renderSfxr(layer.sfxr);
+    const gain = Math.pow(10, (layer.gain_db ?? 0) / 20);
+    return { start: layer.delay ?? 0, samples: samples.map((value) => value * gain) };
+  });
+  const samples = finish(mix(parts), definition.gain_db, definition.loop_seconds);
   const outPath = join(PROJECT_DIR, definition.output);
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, wavBytes(samples));

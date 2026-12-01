@@ -65,6 +65,9 @@ static var _current: Tuning
 ## Seconds between a fail and the level restart (the fail animation slot).
 ## Short, so failing and trying again stays snappy.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var restart_delay: float
+## Seconds the worker stands still on the exit platform before the level
+## counts as cleared and the camera pans, so the landing reads clearly.
+@export_range(0.0, 2.0, 0.05, "suffix:s") var level_clear_delay: float
 ## Seconds the camera takes to pan up to the next level after a clear.
 @export_range(0.1, 3.0, 0.05, "suffix:s") var level_pan_time: float
 

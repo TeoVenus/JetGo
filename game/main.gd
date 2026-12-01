@@ -78,11 +78,13 @@ func _on_player_landed(ground: Node) -> void:
 
 
 func _complete_level() -> void:
+	# Held still on the exit for a moment, so the player sees the landing
+	# before the camera moves on.
 	_player.wait()
+	await get_tree().create_timer(_tuning.level_clear_delay, false, true).timeout
 	if _index + 1 >= levels.size():
 		# Past the last level: back to the first (greybox loop until there
 		# is an end screen).
-		await get_tree().create_timer(_tuning.restart_delay).timeout
 		_enter_level(0)
 		_start_level()
 		return

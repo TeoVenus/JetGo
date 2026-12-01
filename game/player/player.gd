@@ -66,10 +66,14 @@ var aim_angle_deg := 90.0
 ## than the global Input state so clicks handled by UI, or made in another
 ## window such as the tuning panel, never charge the jetpack.
 var _jet_held := false
-## A `jet` press is waiting to start a charge. A press made in the air or
-## during a restart waits for the player to stand, so holding through a
-## landing charges from touchdown. Releasing before that drops it.
+## A `jet` press made while ready to charge (see _ready_to_charge) is waiting
+## for the next physics frame to start the charge. Presses made at any other
+## time are ignored: holding through a landing or restart does nothing until
+## the button is released and pressed again.
 var _jet_press_pending := false
+## Seconds the player has been standing still and idle since the last landing
+## or reset.
+var _standing_for := 0.0
 ## Seconds since `jet` was released during a charge. The launch waits until the
 ## release outlasts the tuning's debounce_time, so a worn mouse switch
 ## that briefly opens mid-hold does not cut the charge short.
@@ -97,6 +101,8 @@ func reset(feet_position: Vector2) -> void:
 	velocity = Vector2.ZERO
 	charge_seconds = 0.0
 	_released_for = 0.0
+	_standing_for = 0.0
+	_jet_press_pending = false
 	state = State.IDLE
 	_update_aim()
 	queue_redraw()
@@ -104,7 +110,7 @@ func reset(feet_position: Vector2) -> void:
 
 ## Holds the player still and ignoring launches (e.g. while the camera pans
 ## to the next level) until the next reset. Input is still tracked, so a press
-## held through the wait starts the charge after the reset.
+## held through the wait is ignored after the reset until pressed again.
 func wait() -> void:
 	velocity = Vector2.ZERO
 	charge_seconds = 0.0
@@ -168,9 +174,14 @@ static func aim_angle_toward(offset: Vector2, min_deg: float, max_deg: float) ->
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action("jet") and not event.is_echo():
 		_jet_held = event.is_pressed()
-		# A press waits only while held: the release drops it, so a chatter
-		# re-press during a charge cannot start a ghost charge after landing.
-		_jet_press_pending = _jet_held
+		# Only a fresh press while ready counts; the release drops it.
+		_jet_press_pending = _jet_held and _ready_to_charge()
+
+
+## Standing idle long enough after a landing or reset for a press to start a
+## charge (the tuning's land_settle_time).
+func _ready_to_charge() -> bool:
+	return state == State.IDLE and _standing_for >= _tuning.land_settle_time
 
 
 func _notification(what: int) -> void:
@@ -184,6 +195,7 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.IDLE:
 			_update_aim()
+			_standing_for += delta
 			if _jet_press_pending:
 				_jet_press_pending = false
 				charge_seconds = 0.0
@@ -269,6 +281,8 @@ func _skid(delta: float) -> void:
 
 func _stand() -> void:
 	velocity = Vector2.ZERO
+	_standing_for = 0.0
+	_jet_press_pending = false
 	state = State.IDLE
 	queue_redraw()
 	var ground := move_and_collide(Vector2.DOWN, true)

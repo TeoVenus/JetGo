@@ -34,3 +34,7 @@ size = Vector2(64, 16)
 position = Vector2(240, 40)
 size = Vector2(64, 16)
 exit = true
+
+[node name="Block" parent="." unique_id=46443397 instance=ExtResource("2_platform")]
+position = Vector2(88, 32)
+size = Vector2(40, 32)

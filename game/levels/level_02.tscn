@@ -20,9 +20,9 @@ size = Vector2(8, 180)
 deadly = true
 
 [node name="Step1" parent="." unique_id=1268217710 instance=ExtResource("2_platform")]
-position = Vector2(152, 114)
-size = Vector2(64, 16)
+position = Vector2(168, 126)
 
 [node name="ExitPlatform" parent="." unique_id=569575308 instance=ExtResource("2_platform")]
-position = Vector2(16, 40)
+position = Vector2(232, 40)
+size = Vector2(80, 16)
 exit = true

@@ -8,7 +8,7 @@ script = ExtResource("1_level")
 thrust_multiplier = 2.0
 
 [node name="Start" type="Marker2D" parent="." unique_id=623362156]
-position = Vector2(36, 132)
+position = Vector2(272, 150)
 
 [node name="WallLeft" parent="." unique_id=103628782 instance=ExtResource("2_platform")]
 size = Vector2(8, 180)
@@ -19,14 +19,10 @@ position = Vector2(312, 0)
 size = Vector2(8, 180)
 deadly = true
 
-[node name="StartPlatform" parent="." unique_id=997036993 instance=ExtResource("2_platform")]
-position = Vector2(16, 132)
-
 [node name="Step1" parent="." unique_id=1268217710 instance=ExtResource("2_platform")]
-position = Vector2(128, 112)
-size = Vector2(56, 16)
+position = Vector2(152, 114)
+size = Vector2(64, 16)
 
 [node name="ExitPlatform" parent="." unique_id=569575308 instance=ExtResource("2_platform")]
-position = Vector2(248, 48)
-size = Vector2(56, 16)
+position = Vector2(16, 40)
 exit = true

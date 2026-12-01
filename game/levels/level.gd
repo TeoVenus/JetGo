@@ -10,7 +10,8 @@ signal gauge_changed
 
 ## Size of one level screen, matching the base resolution.
 const SIZE := Vector2(320, 180)
-## Group of the active level(s), used by debug tools to find them.
+## Group holding only the current level (the rules node keeps it up to date),
+## used by debug tools to find it.
 const GROUP := &"level"
 
 ## Thrust multiplier the glitched gauge shows for this level (always honest).
@@ -21,10 +22,6 @@ const GROUP := &"level"
 
 ## Where the player's feet start, on the start platform's top edge.
 @onready var start: Marker2D = $Start
-
-
-func _ready() -> void:
-	add_to_group(GROUP)
 
 
 ## The platform that clears the level when landed on.

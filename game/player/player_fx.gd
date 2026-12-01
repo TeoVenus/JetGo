@@ -52,7 +52,6 @@ var _flame_dir := Vector2.DOWN
 var _dust_ramp := Gradient.new()
 
 @onready var _player: Player = get_parent()
-@onready var _tuning := Tuning.current()
 
 
 func _ready() -> void:

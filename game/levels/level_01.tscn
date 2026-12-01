@@ -7,7 +7,7 @@
 script = ExtResource("1_level")
 
 [node name="Start" type="Marker2D" parent="." unique_id=623362156]
-position = Vector2(36, 128)
+position = Vector2(44, 150)
 
 [node name="WallLeft" parent="." unique_id=103628782 instance=ExtResource("2_platform")]
 size = Vector2(8, 180)
@@ -19,13 +19,18 @@ size = Vector2(8, 180)
 deadly = true
 
 [node name="StartPlatform" parent="." unique_id=997036993 instance=ExtResource("2_platform")]
-position = Vector2(16, 128)
+position = Vector2(16, 150)
+size = Vector2(56, 30)
 
 [node name="Step1" parent="." unique_id=1268217710 instance=ExtResource("2_platform")]
-position = Vector2(136, 108)
-size = Vector2(56, 16)
+position = Vector2(96, 120)
+size = Vector2(64, 16)
+
+[node name="Step2" parent="." unique_id=1337121932 instance=ExtResource("2_platform")]
+position = Vector2(176, 84)
+size = Vector2(64, 16)
 
 [node name="ExitPlatform" parent="." unique_id=569575308 instance=ExtResource("2_platform")]
-position = Vector2(240, 76)
-size = Vector2(56, 16)
+position = Vector2(240, 40)
+size = Vector2(64, 16)
 exit = true

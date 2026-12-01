@@ -1,10 +1,14 @@
 extends Node2D
 ## The game rules node (see CLAUDE.md, Architecture): owns the current level,
-## the attempt counter, fail and restart, level complete and the camera pan up
-## to the next level. Levels stack upward, one screen each: level i sits at
-## y = -i * Level.SIZE.y. Only the current level exists during play, so the
-## player can never touch the next screen's platforms; the next one is added
-## for the pan, and the cleared one is freed after it.
+## the attempt counter, fail and restart, level complete and the camera scroll
+## up to the next level.
+##
+## Levels form one continuous climb. The first level brings its own start
+## platform; every later level starts on the previous level's exit: it is
+## placed so its Start marker sits on that exit's top. On a clear the camera
+## scrolls up to the next level while the worker keeps standing. The next level
+## is only added on the clear, so the player can never reach it early. The
+## cleared level stays (solid, on screen) until the one after it is cleared.
 
 ## The levels in play order, bottom to top.
 @export var levels: Array[PackedScene] = []
@@ -13,6 +17,9 @@ var _index := 0
 ## Attempt at the current level, starting at 1, one more after every fail.
 var _attempt := 1
 var _level: Level
+## The cleared level below the current one, still on screen. Its exit is the
+## current level's start platform.
+var _previous: Level
 
 @onready var _player: Player = $Player
 @onready var _camera: Camera2D = $Camera
@@ -25,24 +32,26 @@ func _ready() -> void:
 	_player.failed.connect(_on_player_failed)
 	_player.landed.connect(_on_player_landed)
 	_player.aim_changed.connect(_update_hud.unbind(1))
-	_enter_level(0)
+	_restart_climb()
+
+
+## Starts the climb over from the first level, removing every level in play.
+func _restart_climb() -> void:
+	for level: Level in [_previous, _level]:
+		if level:
+			level.queue_free()
+	_previous = null
+	_index = 0
+	_attempt = 1
+	_set_current(_spawn_level(0, 0.0))
+	_camera.position = _level.position
 	_start_level()
 
 
-## Makes level `index` the current one (spawning it) and frames it, without
-## placing the player.
-func _enter_level(index: int) -> void:
-	if _level:
-		_level.queue_free()
-	_index = index
-	_attempt = 1
-	_level = _spawn_level(index)
-	_camera.position = _level.position
-
-
-func _spawn_level(index: int) -> Level:
+## Adds level `index` with its screen's top at `top`.
+func _spawn_level(index: int, top: float) -> Level:
 	var level := levels[index].instantiate() as Level
-	level.position = Vector2(0, -index * Level.SIZE.y)
+	level.position = Vector2(0, top)
 	level.gauge_changed.connect(_apply_gauge)
 	add_child(level)
 	# Below the player in draw order.
@@ -50,6 +59,16 @@ func _spawn_level(index: int) -> Level:
 	return level
 
 
+## Makes `level` the one the rules and debug tools act on.
+func _set_current(level: Level) -> void:
+	if _level:
+		_level.remove_from_group(Level.GROUP)
+	_level = level
+	_level.add_to_group(Level.GROUP)
+
+
+## Places the worker on the current level's start, after a fail or at the
+## beginning of the climb.
 func _start_level() -> void:
 	_apply_gauge()
 	_player.reset(_level.start.global_position)
@@ -85,19 +104,37 @@ func _complete_level() -> void:
 	if _index + 1 >= levels.size():
 		# Past the last level: back to the first (greybox loop until there
 		# is an end screen).
-		_enter_level(0)
-		_start_level()
+		_restart_climb()
 		return
-	var cleared := _level
-	_level = _spawn_level(_index + 1)
+	var exit := _level.exit_platform()
+	var next := levels[_index + 1].instantiate() as Level
+	var start_y := (next.get_node("Start") as Node2D).position.y
+	next.free()
+	# The cleared exit is now just the next level's start platform.
+	exit.exit = false
+	# The next screen sits so its Start marker lands on this exit's top.
+	var gone := _previous
+	_previous = _level
 	_index += 1
 	_attempt = 1
-	# The worker rides up with the camera to the next start.
-	var feet := _level.start.global_position
-	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_set_current(_spawn_level(_index, exit.global_position.y - start_y))
+	_warn_if_start_off_exit(exit)
+	# The gauge shows the new level's number as its screen scrolls in.
+	_apply_gauge()
+	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(_camera, "position", _level.position, _tuning.level_pan_time)
-	tween.tween_property(_player, "global_position",
-			feet - Vector2(0, Player.SIZE.y / 2), _tuning.level_pan_time)
 	await tween.finished
-	cleared.queue_free()
-	_start_level()
+	# Two levels down has scrolled out of view by now.
+	if gone:
+		gone.queue_free()
+	# The worker never moved: they start the new level where they stand.
+	_player.reset(_player.global_position + Vector2(0, Player.SIZE.y / 2))
+
+
+## A level's Start marker must sit on the previous exit, or restarts would
+## drop the worker into the air.
+func _warn_if_start_off_exit(exit: Platform) -> void:
+	var start := _level.start.global_position
+	if start.x < exit.global_position.x or start.x > exit.global_position.x + exit.size.x \
+			or not is_equal_approx(start.y, exit.global_position.y):
+		push_warning("%s: Start %s is not on the previous exit %s" % [_level.name, start, exit.name])

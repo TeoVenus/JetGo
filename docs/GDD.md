@@ -96,7 +96,7 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 
 ## 6. Progression and goals
 
-- **Win:** Land on the exit platform to finish the level. The worker holds still there for a moment (about 0.2 s, tunable) so the landing reads clearly, then the camera pans up.
+- **Win:** Land on the exit platform to finish the level. The worker holds still there for a moment (about 0.4 s, tunable) so the landing reads clearly, then the camera pans up.
 - **Fail:** Any fail restarts the current level, never an earlier one. There are no lives and no game over.
 - **Carry-over:** Unlocked levels persist between sessions (saved locally in the browser).
 - **Score:** An attempt counter for the current level, shown in the HUD. It starts at 1 and goes up with every fail.

@@ -73,7 +73,7 @@ Balance numbers live in the tuning data file, not here.
 - **Bouncing off platforms:** Hitting a platform's side or underside is not a fail. The worker bonks off it, loses most of their sideways speed and falls. They may land on a lower platform of the same level and carry on from there, or fall to the bottom of the screen. Like every flight, the bounce is deterministic.
 - **Electrified screen walls:** The left and right screen edges kill (a wall splat). They must look deadly at a glance (electric fence, live cables, warning signs), and platforms must never look like them.
 - Falling off the bottom of the screen, hitting the screen walls or a hazard, and slamming or over-charging the jetpack are fails. A comic fail animation plays, then the level restarts instantly at its start platform.
-- **Every level has a bottom:** A fall never drops the player into an earlier level. Losing whole screens of progress clashes with pillar 3, and the fall would replace the fail animation. A fall fail can still show the plunge (e.g. the camera briefly follows the worker down) before the restart.
+- **Every level has a bottom:** The screen's bottom edge is the fall line. A fall never drops the player into an earlier level, even though the level below is still there. Losing whole screens of progress clashes with pillar 3, and the fall would replace the fail animation. A fall fail can still show the plunge (e.g. the camera briefly follows the worker down) before the restart.
 - **Fail variety:** Each kind of fail has its own animation, e.g. splatting against a wall, falling into a vat, getting carried away on a conveyor, the jetpack exploding. More variants are added over time, chosen at random per fail type.
 - **Gore is cartoon, never realistic:** soot-blackened worker blinking in a smoke cloud, boots and helmet left behind, a skeleton flash, bouncy limbs. Slapstick, not grim.
 - **Feel:** The restart takes about a second at most. The fail is the punchline, not a punishment.
@@ -105,20 +105,20 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 
 - **Setting:** A huge 1980s-style industrial factory built over a nuclear reactor: humming machines, warning stripes, conveyor belts, chemical vats, catwalks, flickering control panels.
 - **Story:** The player is a worker in the nuclear core at the very bottom of the factory. An earthquake hits, the factory starts crumbling, and the only way out is up, using a faulty company jetpack. The goal is to reach the surface.
-- **Tone:** Comic. The factory is falling apart and the jetpack is a lemon, and every fail should get a laugh.
-- **Levels:** Single-screen levels, 30-60 s each when played well. Levels are stacked vertically: clearing one pans the camera up to the next screen, so the whole game reads as one continuous climb. Each screen is still fully visible, which planning needs.
+- **Tone:** Comic. The factory is falling apart around the worker, and every fail should get a laugh.
+- **Levels:** Single-screen levels, 30-60 s each when played well. Levels are connected into one continuous climb: each level starts on the platform where the previous one ended, and clearing it scrolls the camera up to the next screen while the worker keeps standing. The next level's platforms appear only on the clear, so it cannot be reached early; the cleared level stays below while it is on screen. Each screen is still fully visible, which planning needs.
 - **Sections:** Four sections, bottom to top, 32 levels in all. Each section is longer than the one before it. The first teaches the basics, and each of the others adds new hazards. Section names are **Proposed**:
   1. **Reactor Core** (5 levels): the tutorial. No hazards: charge, launch, landing spot, the gauge changing, bouncing off platforms, and over-charging.
   2. **Coolant Pumps** (7 levels): pipes, steam vents, flooded floors.
   3. **Assembly Line** (9 levels): conveyors, robot arms, crushers.
   4. **Smokestacks** (11 levels): the final climb up the chimneys into open sky, the escape.
 - **Every level has a goal (Proposed):** Each level is built around one idea the player should leave with. The layout teaches it, text only helps. The first meeting with a new idea is safe, then the level asks for it. Each level adds one new idea and reuses the old ones.
-- **Reactor Core level plan (Proposed):**
-  1. **Lift-off** (x1.0): hold, release, aim. One short gap to a wide exit, walls far away. Hard to fail; the player learns that a longer hold means a longer jump.
-  2. **Glitched gauge** (x2.0, double level 1): the same layout as level 1, shifted a little, but the level 1 charge overshoots. The lesson: read the number every level. A second, different jump confirms it.
-  3. **Live walls** (around x1.3): narrow platforms close to the screen walls. Overshooting means a wall splat, and where you land sets up the next jump. The lesson: walls kill, platforms don't, and the landing spot matters.
-  4. **Low ceiling** (x0.9): a slab over the direct route. A high lob bonks it and the worker drops onto a floor below and carries on. The lesson: the angle is a choice, and bouncing off a platform is safe.
-  5. **Full power** (low, e.g. x0.6): every jump needs a near-full charge, so the player meets the over-charge warning naturally and learns to let go in time. It also combines everything before it as the section's final exam. No new mechanic.
+- **Reactor Core level plan** (one climb, zigzagging up the shaft):
+  1. **Lift-off** (x1.0): get used to the jetpack. Three wide steps up and to the right, each a different size, walls far away. Hard to fail; the player learns that a longer hold means a longer jump and that the cursor aims.
+  2. **Read the gauge** (x2.0): the first jump is level 1's middle jump mirrored, but the gauge says x2.0, so the hold that just worked overshoots. The lesson: read the number every level. A long second jump to the left confirms the new scale.
+  3. **Live walls** (x1.3): ledges pressed against the electrified walls, right then left. Overshooting means a wall splat, and where you land sets up the next jump. The lesson: walls kill, platforms don't, and the landing spot matters.
+  4. **Low ceiling** (x0.9): a slab over the way to the left ledge. A flat arc slips under it; a high lob bonks it and the worker drops onto a floor below and carries on. The lesson: the angle is a choice, and bouncing off a platform is safe.
+  5. **Full power** (x0.6): every jump needs a near-full charge, so the player meets the over-charge warning naturally and learns to let go in time. It also combines everything before it as the section's final exam. No new mechanic. Level 4's slab still shows at the bottom and catches short jumps (kept for now, under playtest).
 - **The collapsing factory:** Background and atmosphere first, with no effect on gameplay in the MVP. Periodic rumbles with light screen shake, dust falling from above, flickering lights, debris and machinery falling in a parallax background layer, sirens and warning lights. Damage gets worse section by section, and the reactor glow below brightens as you climb. Gameplay forms come later (see 5.4).
 - **MVP content:** The Reactor Core tutorial plus the first Coolant Pumps levels, about 10 levels with static platforms only (see section 11).
 

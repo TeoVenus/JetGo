@@ -29,7 +29,8 @@ signal aim_changed(angle_deg: float)
 enum State { IDLE, CHARGING, SKIDDING, FLYING, DEAD, WAITING }
 
 const SIZE := Vector2(12, 20)
-## Distance outside the level bounds (sides and bottom) that counts as a fall.
+## Distance outside the level's sides that counts as a fall (the bottom edge
+## itself is the fall line).
 const OUT_MARGIN := 16.0
 ## A collision normal at least this much upward counts as landing on a top.
 const LANDING_NORMAL_Y := -0.7
@@ -323,8 +324,11 @@ func _fly(delta: float) -> void:
 		else:
 			_bounce(collision)
 		return
+	# The screen's bottom edge is the fall line: once half the body is below
+	# it, the worker is gone, before any platform of the level below (still
+	# there, just off screen) can catch them.
 	var outer := _bounds.grow(OUT_MARGIN)
-	if global_position.y > outer.end.y or global_position.x < outer.position.x \
+	if global_position.y > _bounds.end.y or global_position.x < outer.position.x \
 			or global_position.x > outer.end.x:
 		_fail(&"fall")
 

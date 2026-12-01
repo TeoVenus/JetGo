@@ -1,0 +1,37 @@
+{
+  "brief": "Launch, full power (on release after a near-full charge). The tired diesel burner of the charge opening its throttle wide: a quick run of eight hard, chugging putts, the same putt as the charge loop but punchier, starting at the pitch and rate the charge had reached at full power and slowing and dropping like a released throttle over about half a second, ending in the two small cough putts of the faulty jetpack. Underneath, a short round 'whoomp' of air shoved out of the nozzle (pitch falling from about 150 Hz) and a muffled exhaust rush in the charge's noise colour. Rounded attack, energy 60 Hz - 2 kHz, never hissy. The game shifts the pitch a little so the first putt continues the charge exactly. A second layer, but the biggest of the three launch strengths.",
+  "output": "player/launch_full.wav",
+  "layers": [
+    { "sfxr": {
+      "wave_type": 2, "p_base_freq": 0.2, "p_freq_ramp": -0.22,
+      "p_env_attack": 0.06, "p_env_sustain": 0.1, "p_env_decay": 0.2, "p_env_punch": 0.2,
+      "sound_vol": 0.32 } },
+    { "gain_db": 6, "swoosh": { "seconds": 0.28, "swell": 0.1, "from_hz": 800, "to_hz": 360, "q": 0.8, "lowpass_hz": 2000 } },
+    { "instrument": { "wave_type": 0, "p_duty": 0.35, "p_freq_ramp": -0.12, "p_env_attack": 0.02, "p_env_decay": 0.13, "p_env_punch": 0.25, "p_lpf_freq": 0.32, "p_lpf_resonance": 0.2, "sound_vol": 0.6 },
+      "notes": [
+        ["A2", 0.045, 0.012],
+        ["G#2", 0.048, 0.012, { "sound_vol": 0.5 }],
+        ["G#2", 0.052, 0.012, { "sound_vol": 0.56 }],
+        ["G2", 0.057, 0.012, { "sound_vol": 0.46 }],
+        ["F#2", 0.063, 0.012, { "sound_vol": 0.48 }],
+        ["F2", 0.07, 0.012, { "sound_vol": 0.38 }],
+        ["E2", 0.078, 0.01, { "sound_vol": 0.36 }],
+        ["D#2", 0.118, 0.01, { "sound_vol": 0.27 }],
+        ["D2", 0.1, 0.01, { "sound_vol": 0.3 }],
+        ["C#2", 0.1, 0.008, { "sound_vol": 0.13 }]
+      ] },
+    { "instrument": { "wave_type": 3, "p_env_attack": 0.02, "p_env_decay": 0.12, "p_lpf_freq": 0.48, "sound_vol": 0.36 },
+      "notes": [
+        ["E3", 0.045, 0.01],
+        ["D#3", 0.048, 0.01, { "sound_vol": 0.3 }],
+        ["D#3", 0.052, 0.01, { "sound_vol": 0.33 }],
+        ["D3", 0.057, 0.01, { "sound_vol": 0.27 }],
+        ["C#3", 0.063, 0.01, { "sound_vol": 0.28 }],
+        ["C3", 0.07, 0.01, { "sound_vol": 0.22 }],
+        ["B2", 0.078, 0.008, { "sound_vol": 0.21 }],
+        ["A#2", 0.118, 0.008, { "sound_vol": 0.16 }],
+        ["A2", 0.1, 0.008, { "sound_vol": 0.18 }],
+        ["G#2", 0.1, 0.008, { "sound_vol": 0.08 }]
+      ] }
+  ]
+}

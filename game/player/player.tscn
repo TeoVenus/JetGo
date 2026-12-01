@@ -2,12 +2,16 @@
 
 [ext_resource type="Script" uid="uid://b08x3cggm4f0w" path="res://player/player.gd" id="1_oul6g"]
 [ext_resource type="Script" uid="uid://binwfobrpc73q" path="res://player/player_fx.gd" id="2_rkbax"]
-[ext_resource type="Script" path="res://player/player_sfx.gd" id="3_rgyib"]
+[ext_resource type="Script" uid="uid://28yiyb83ts4p" path="res://player/player_sfx.gd" id="3_rgyib"]
+[ext_resource type="AudioStream" uid="uid://c5h75dldy57qy" path="res://player/launch_small.wav" id="4_ebec5"]
 [ext_resource type="AudioStream" uid="uid://b3n1yqy5tu203" path="res://player/land_1.wav" id="4_hg6s5"]
 [ext_resource type="AudioStream" uid="uid://b8ym47w61f0o1" path="res://player/land_2.wav" id="5_8t03j"]
+[ext_resource type="AudioStream" uid="uid://v6vgj88rpqyr" path="res://player/launch_medium.wav" id="5_yllr7"]
 [ext_resource type="AudioStream" uid="uid://w2f2jycc3dj3" path="res://player/land_3.wav" id="6_2ieo8"]
+[ext_resource type="AudioStream" uid="uid://532t12oqvqis" path="res://player/launch_full.wav" id="6_kb6p2"]
 [ext_resource type="AudioStream" uid="uid://dvmrqkdt4vbep" path="res://player/charge.wav" id="7_ebec5"]
-[ext_resource type="AudioStream" uid="uid://yplpfjir7qux" path="res://player/launch.wav" id="8_yllr7"]
+[ext_resource type="AudioStream" uid="uid://d0y0tqp3240hv" path="res://player/fall_1.wav" id="10_wodsf"]
+[ext_resource type="AudioStream" uid="uid://cdw401t6vq2ub" path="res://player/fall_2.wav" id="11_32hag"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rkbax"]
 size = Vector2(12, 20)
@@ -23,7 +27,11 @@ script = ExtResource("2_rkbax")
 
 [node name="Sfx" type="Node" parent="." unique_id=1847548232]
 script = ExtResource("3_rgyib")
+launch_small = ExtResource("4_ebec5")
+launch_medium = ExtResource("5_yllr7")
+launch_full = ExtResource("6_kb6p2")
 land_sounds = Array[AudioStream]([ExtResource("4_hg6s5"), ExtResource("5_8t03j"), ExtResource("6_2ieo8")])
+fall_sounds = Array[AudioStream]([ExtResource("10_wodsf"), ExtResource("11_32hag")])
 
 [node name="Charge" type="AudioStreamPlayer" parent="Sfx" unique_id=1724922897]
 stream = ExtResource("7_ebec5")
@@ -31,10 +39,14 @@ volume_db = -16.0
 bus = &"SFX"
 
 [node name="Launch" type="AudioStreamPlayer" parent="Sfx" unique_id=1256630139]
-stream = ExtResource("8_yllr7")
+stream = ExtResource("6_kb6p2")
 volume_db = -11.0
 bus = &"SFX"
 
 [node name="Land" type="AudioStreamPlayer" parent="Sfx" unique_id=637027391]
 volume_db = -12.0
+bus = &"SFX"
+
+[node name="Fail" type="AudioStreamPlayer" parent="Sfx" unique_id=2028397358]
+volume_db = -13.0
 bus = &"SFX"

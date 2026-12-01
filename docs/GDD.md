@@ -145,7 +145,7 @@ Audio direction only. The sound list and its status are in `docs/AUDIO.md`.
 - **Screens:** Title, level select (per section), pause, level complete, section complete.
 - **Font:** m5x7 for HUD and menu text, m6x11 for headings (both by Daniel Linssen, pixel fonts made for low resolutions, with very readable numbers). Check the license before adding them.
 - **Gauge digits:** A custom 7-segment display drawn as sprites, like an 80s control panel, instead of a font. Each segment can flicker on its own for the glitch effect.
-- **Game feel:** Shaking and sparking while charging, a squash and stretch on launch and landing, screen shake on hard fails, a short hit pause before fail animations, steam and spark particles.
+- **Game feel:** Shaking and sparking while charging, a crouch before launch, a squash and stretch on launch and landing, dust puffs on the platform at launch and landing (bigger for hard landings), screen shake on hard fails, a short hit pause before fail animations, steam and spark particles.
 
 ## 11. Scope and platforms
 

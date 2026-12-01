@@ -15,6 +15,9 @@ signal charge_started
 signal launched(speed: float)
 ## Came to rest standing on `ground` (the platform under the feet).
 signal landed(ground: Node)
+## Touched down on a platform top from a flight, falling at `speed` px/s.
+## Emitted just before landed.
+signal touched_down(speed: float)
 ## Bounced off the side or underside of `platform`.
 signal bounced(platform: Node)
 signal failed(kind: StringName)
@@ -61,6 +64,14 @@ var charge_seconds := 0.0
 ## above 180 points into the ground. Whole degrees, so the angle the HUD shows
 ## always reproduces the same flight.
 var aim_angle_deg := 90.0
+## Squash and stretch of the drawn body, set by the presentation (PlayerFx):
+## positive is wider and shorter, negative taller and thinner. Drawing only:
+## the collision box never changes.
+var visual_squash := 0.0:
+	set(value):
+		if value != visual_squash:
+			visual_squash = value
+			queue_redraw()
 
 ## `jet` state from input events this player received. Read from events rather
 ## than the global Input state so clicks handled by UI, or made in another
@@ -129,6 +140,14 @@ func overcharge_warning_ratio() -> float:
 	if warning_length <= 0.0:
 		return 1.0
 	return clampf(past_full / warning_length, 0.0, 1.0)
+
+
+## How far the wait between a release and the launch (the tuning's
+## debounce_time) has run, from 0 to 1. 0 while held or not charging.
+func release_ratio() -> float:
+	if state != State.CHARGING or _jet_held or _tuning.debounce_time <= 0.0:
+		return 0.0
+	return clampf(_released_for / _tuning.debounce_time, 0.0, 1.0)
 
 
 ## Charge from 0 (empty) to 1 (full), linear in hold time.
@@ -299,6 +318,7 @@ func _fly(delta: float) -> void:
 			# Stand exactly where it touched down, on whole pixels so the
 			# landing spot reads cleanly and repeats exactly.
 			global_position = global_position.round()
+			touched_down.emit(velocity.y)
 			_stand()
 		else:
 			_bounce(collision)
@@ -333,6 +353,8 @@ func _fail(kind: StringName) -> void:
 
 func _draw() -> void:
 	var body := Rect2(-SIZE / 2, SIZE)
+	if state != State.DEAD:
+		body = _squashed_body(body)
 	if state == State.DEAD and _fail_kind == &"explode":
 		# Greybox blast until the explosion animation exists: a soot-black
 		# worker in a blast ring.
@@ -351,7 +373,7 @@ func _draw() -> void:
 		# Flashing red light on the jetpack, blinking faster as it nears the blast.
 		var blink := lerpf(WARNING_BLINK_START, WARNING_BLINK_END, warning)
 		var lit := fmod(_warning_seconds * blink, 1.0) < 0.5
-		var lamp := Rect2(body.position + Vector2(SIZE.x / 2 - 3, 2), Vector2(4, 4))
+		var lamp := Rect2(body.position + Vector2(roundf(body.size.x / 2) - 3, 2), Vector2(4, 4))
 		draw_rect(lamp, COLOR_LAMP_HOUSING)
 		draw_rect(lamp.grow(-1), COLOR_LAMP_ON if lit else COLOR_LAMP_OFF)
 	if state == State.IDLE or state == State.CHARGING:
@@ -365,3 +387,11 @@ func _draw() -> void:
 		# The meter shows launch power, so it reads what the jump will do.
 		fill.size.x = roundf(meter.size.x * power_ratio())
 		draw_rect(fill, COLOR_METER_FULL if charge_ratio() >= 1.0 else COLOR_METER)
+
+
+## `body` resized by visual_squash on whole pixels, feet kept on the ground
+## line and the body centered.
+func _squashed_body(body: Rect2) -> Rect2:
+	var size := Vector2(roundf(SIZE.x * (1.0 + visual_squash)),
+			roundf(SIZE.y * (1.0 - visual_squash)))
+	return Rect2(Vector2(-roundf(size.x / 2), body.end.y - size.y), size)

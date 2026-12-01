@@ -15,8 +15,8 @@ Production tracker for every visual asset in the game. Art direction (style, pal
 
 | Status | Asset | Size (px) | Animations (frames) | File | Source |
 |:---:|---|---|---|---|---|
-| ⬜ | Worker | 16x24 | idle, charging (shake builds up), flying, landing, teeter | | |
-| ⬜ | Jetpack thrust flame | about 8x8 | launch burst, short trail | | |
+| ⬜ | Worker | 16x24 | idle, charging (shake builds up, crouches deeper with power), flying (stretched when fast, round at the top of the arc), landing (squash), teeter. Match the greybox squash and stretch in `player/player_fx.gd`, or replace it with drawn frames | | |
+| ⬜ | Jetpack thrust flame | about 8x8 | launch burst, short trail. Greybox: a shrinking line opposite the launch, in `player/player_fx.gd` | | |
 | ⬜ | Over-charge warning | on the worker | violent shake, flashing red light | | |
 | ⬜ | Fail: jetpack explosion | about 32x32 | blast, soot-blackened worker blinking, skeleton flash, boots left behind | | |
 | ⬜ | Fail: wall splat | about 24x24 | flattened against the wall, slides down | | |
@@ -49,7 +49,7 @@ Production tracker for every visual asset in the game. Art direction (style, pal
 | ⬜ | Attempt counter | text | m5x7 | | |
 | ⬜ | Title logo | about 160x48 | JetJetGoGo | | |
 | ⬜ | Menu buttons and panels | various | m5x7 text, m6x11 headings | | |
-| ⬜ | Particles: sparks, steam, dust | 2-4 px | launch, landing, collapse | | |
+| ⬜ | Particles: sparks, steam, dust | 2-4 px | launch, landing, collapse. Greybox dust puffs (1-2 px squares) at launch and landing, sized by landing speed, in `player/player_fx.gd` | | |
 | ⬜ | itch.io cover image | 630x500 | plus screenshots and a short GIF | | |
 
 ## Workflow

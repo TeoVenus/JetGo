@@ -1,0 +1,26 @@
+{
+  "brief": "Fall (the worker drops off the bottom of the screen). Same idea as variant 1 with a different joke: the diesel burner coughs once and gives a tiny backfire pop, then the square-wave 'oops' a step lower, the tumbling arpeggio with a little skip in it, and a sadder 'wah-wah' cadence that sags a semitone. Round and slightly muffled, energy under 2 kHz, about a second long. An original tune, not a copy of any game's. The game never plays the same variant twice in a row. Variant 2 of 2.",
+  "output": "player/fall_2.wav",
+  "layers": [
+    { "instrument": { "wave_type": 0, "p_duty": 0.35, "p_freq_ramp": -0.12, "p_env_attack": 0.02, "p_env_decay": 0.15, "p_env_punch": 0.1, "p_lpf_freq": 0.3, "p_lpf_resonance": 0.2, "sound_vol": 0.36 },
+      "notes": [
+        ["C#2", 0.1, 0.012]
+      ] },
+    { "delay": 0.1, "sfxr": {"wave_type": 3, "p_base_freq": 0.2, "p_env_attack": 0.015, "p_env_sustain": 0.02, "p_env_decay": 0.08, "p_env_punch": 0.4, "p_lpf_freq": 0.42, "sound_vol": 0.26}},
+    { "delay": 0.17,
+      "instrument": { "wave_type": 0, "p_duty": 0.5, "p_env_attack": 0.02, "p_env_decay": 0.1, "p_lpf_freq": 0.55, "sound_vol": 0.36 },
+      "notes": [
+        ["D5", 0.07, 0.05],
+        ["A#4", 0.07, 0.05],
+        ["rest", 0.08],
+        ["G4", 0.075, 0.045],
+        ["E4", 0.075, 0.045],
+        ["rest", 0.04],
+        ["C#4", 0.075, 0.045],
+        ["A#3", 0.075, 0.045],
+        ["rest", 0.06],
+        ["F3", 0.13, 0.08],
+        ["E3", 0.3, 0.22, { "p_freq_ramp": -0.08 }]
+      ] }
+  ]
+}

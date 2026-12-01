@@ -1,0 +1,23 @@
+{
+  "brief": "Launch, small (on release after a short tap or low charge). The diesel burner of the charge giving a quick little blip of throttle: two putts, the same putt as the charge loop at its low idle pitch, then one small cough. Just a little puff of air under it. Rounded attack, energy 60 Hz - 2 kHz, never hissy. The game shifts the pitch a little so the first putt continues the charge exactly. A second layer, the quietest launch.",
+  "output": "player/launch_small.wav",
+  "layers": [
+    { "sfxr": {
+      "wave_type": 2, "p_base_freq": 0.22, "p_freq_ramp": -0.2,
+      "p_env_attack": 0.05, "p_env_sustain": 0.04, "p_env_decay": 0.13, "p_env_punch": 0.15,
+      "sound_vol": 0.2 } },
+    { "swoosh": { "seconds": 0.12, "swell": 0.15, "from_hz": 700, "to_hz": 420, "q": 0.8, "lowpass_hz": 2000 } },
+    { "instrument": { "wave_type": 0, "p_duty": 0.35, "p_freq_ramp": -0.12, "p_env_attack": 0.02, "p_env_decay": 0.13, "p_env_punch": 0.2, "p_lpf_freq": 0.3, "p_lpf_resonance": 0.2, "sound_vol": 0.5 },
+      "notes": [
+        ["D2", 0.065, 0.012],
+        ["C#2", 0.11, 0.01, { "sound_vol": 0.36 }],
+        ["C2", 0.1, 0.008, { "sound_vol": 0.14 }]
+      ] },
+    { "instrument": { "wave_type": 3, "p_env_attack": 0.02, "p_env_decay": 0.12, "p_lpf_freq": 0.46, "sound_vol": 0.3 },
+      "notes": [
+        ["A2", 0.065, 0.01],
+        ["G#2", 0.11, 0.008, { "sound_vol": 0.21 }],
+        ["G2", 0.1, 0.008, { "sound_vol": 0.08 }]
+      ] }
+  ]
+}

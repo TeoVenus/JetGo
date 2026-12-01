@@ -13,9 +13,9 @@ Production tracker for every sound in the game. Audio direction lives in `docs/G
 
 ## Sound palette
 
-The worker's jetpack is one worn little burner in a dented steel tank, and every sound it makes comes from the same two ingredients, so they read as one machine:
+The worker's jetpack is one worn little diesel burner in a dented steel tank, and every sound it makes comes from the same two ingredients, so they read as one machine:
 
-- **The burner:** soft putts (a low-passed square thump plus muffled sfxr noise). The charge is a loop of putts, the launch ends with two of the same putts coughing.
+- **The burner:** soft putts (a low-passed square thump plus muffled sfxr noise). The charge is a loop of putts revving up, the launch is the same engine opening its throttle (a run of putts slowing down, ending in two coughs), and a fail is the engine dying in its own way.
 - **The steel:** short, damped sine partials, like a strike on a thick plate. A dull ring, never a bright clang or ping.
 
 Shared rules: rounded onsets (peak after 5 ms or more), energy between 60 Hz and 2 kHz, nothing above 6 kHz. The frequent sounds (charge, launch, land) are a second layer, mixed around -11 to -16 dB with strength scaling below that; the rare, comic moments (fails, level complete) get to be louder. Each definition's `brief` is the sound designer's description of what it should sound like.
@@ -27,13 +27,15 @@ List every moment that needs a sound before making any. Mark the ones the player
 | Status | Sound | Plays when | Character | File |
 |:---:|---|---|---|---|
 | 🟡 | Charge (frequent) | while holding `jet` | soft sputtering burner loop, pitch and putt rate rising with power | `player/charge.wav` |
-| 🟡 | Launch (frequent) | on release | soft, round "fwump" with two cough putts, louder for stronger launches | `player/launch.wav` |
+| 🟡 | Launch (frequent) | on release | the diesel opening its throttle: a run of chugging putts slowing down over a soft "whoomp", then two coughs. Three strengths picked by power (a blip, a part rev, a full rev), pitched to carry on from the charge | `player/launch_small.wav`, `launch_medium.wav`, `launch_full.wav` |
 | 🟡 | Land (frequent) | landing on a platform | cushioned boot "tunk" on a steel grate, 3 variants, louder for harder landings | `player/land_1..3.wav` |
 | ⬜ | Teeter | landing near an edge | wobbly, comic | |
 | ⬜ | Over-charge warning | held past full | rising whine with beeping | |
-| ⬜ | Explosion | jetpack explodes | cartoon boom | |
-| ⬜ | Wall splat | hitting a wall | comic splat | |
-| ⬜ | Fall into the reactor | falling off the bottom | long falling whistle, then a splash | |
+| ⬜ | Explosion | jetpack explodes | the engine revving into the redline and knocking, then a cartoon boom, the tank ringing and a bolt tinkling down | |
+| ⬜ | Wall splat | hitting an electrified wall | a sharp electric buzz, the engine stalling with a backfire pop, a puff of soot | |
+| ⬜ | Slam | a charged burst into the floor | a heavy steel thud, then the engine knocking "clunk... clunk" and dying | |
+| ⬜ | Restart | the worker reappears after a fail | a starter motor cranks and the diesel catches | |
+| 🟡 | Fall | falling off the bottom of the screen | the engine sputtering out, then a short comic chiptune jingle (an "oops", a tumbling arpeggio, a low "wah-wah"), in the spirit of 80s console platformers but an original tune. About a second, 2 variants | `player/fall_1..2.wav` |
 | ⬜ | Gauge glitch | level start | electronic flicker and click | |
 | ⬜ | Level complete | reaching the exit platform | short rising jingle | |
 | ⬜ | Camera pan | moving up to the next level | soft whoosh | |

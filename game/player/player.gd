@@ -312,6 +312,15 @@ func _stand() -> void:
 func _fly(delta: float) -> void:
 	velocity.y += _tuning.gravity * delta
 	var collision := move_and_collide(velocity * delta)
+	# The screen's bottom edge is the fall line: once half the body is below
+	# it, the worker is gone. Checked before the collision, so a platform of
+	# the level below (still there, just off screen) can never catch them,
+	# even one close enough to be touched in the frame the line is crossed.
+	var outer := _bounds.grow(OUT_MARGIN)
+	if global_position.y > _bounds.end.y or global_position.x < outer.position.x \
+			or global_position.x > outer.end.x:
+		_fail(&"fall")
+		return
 	if collision:
 		if _is_deadly(collision):
 			_fail(&"wall")
@@ -323,14 +332,6 @@ func _fly(delta: float) -> void:
 			_stand()
 		else:
 			_bounce(collision)
-		return
-	# The screen's bottom edge is the fall line: once half the body is below
-	# it, the worker is gone, before any platform of the level below (still
-	# there, just off screen) can catch them.
-	var outer := _bounds.grow(OUT_MARGIN)
-	if global_position.y > _bounds.end.y or global_position.x < outer.position.x \
-			or global_position.x > outer.end.x:
-		_fail(&"fall")
 
 
 ## Knocked back off a platform's side or underside: the speed into the

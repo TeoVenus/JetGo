@@ -57,7 +57,7 @@ Still mostly greybox. Goal: a complete short game from title screen to the end o
 - [ ] End-of-MVP screen ("to be continued")
 
 ### Levels
-- [ ] Reactor Core: 5 tutorial levels teaching charge, landing spot, a changing gauge, and over-charge (including the explosion as a restart)
+- [x] Reactor Core: 5 tutorial levels teaching charge, landing spot, a changing gauge, bouncing off platforms, and over-charge
 - [ ] Coolant Pumps: first 5 levels with static platforms only, combining the basics
 - [ ] Playtest checkpoint: someone new plays the MVP without help; fix where they get stuck
 
@@ -87,6 +87,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [ ] Fail animations: jetpack explosion, wall splat, fall into the reactor
 - [ ] Factory collapse in the background: falling debris, dust, flickering lights
 - [ ] HUD, title screen and menus with m5x7 / m6x11 fonts
+- [ ] Set review: look at all textures together in the game (worker, tilesets, backgrounds, walls, effects, HUD) and fix anything that does not fit the set: palette use, shading and outline style, light direction, detail density, contrast between foreground and background
 
 ### Gameplay
 - [ ] Game feel: squash and stretch on launch and landing, screen shake on hard fails, hit pause before fail animations, spark and steam particles

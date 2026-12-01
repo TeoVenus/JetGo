@@ -57,3 +57,4 @@ Production tracker for every visual asset in the game. Art direction (style, pal
 1. **Style test first.** Make one character and one background tile, put them in the game together, and adjust palette and proportions before making anything else.
 2. **Key poses, then in-betweens.** For each animation, draw the extreme poses first, check the timing in the game, then fill in the frames between them.
 3. **Export** sprite sheets or single frames into the feature's folder in the Godot project (e.g. `player/player_idle.png`), with nearest-neighbor filtering for pixel art.
+4. **Review as a set.** Once a section's assets are in the game, look at them all together and fix whatever does not belong: palette use, shading and outline style, light direction, detail density, foreground/background contrast.

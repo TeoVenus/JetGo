@@ -150,10 +150,11 @@ It is judged on three questions: is he readable as a worker with a jetpack at 1x
 
 ## 8. How it gets made
 
-1. **Concept (optional, with AI image tools or sketches).** Use the prompts in section 9 to explore the worker's look and the factory mood. Treat the output as **reference only**: AI pixel art has a broken pixel grid, off-palette colors and wrong sizes, and cannot go into the game.
+1. **Concept (optional, with AI image tools or sketches).** Use the prompts in section 9 to explore the worker's look and the factory mood. Output of general image models is **reference only**: its pixel grid is broken, its colors are off-palette and its sizes are wrong.
+   **PixelLab** (the pixel-art generator, used through its MCP tools) may make game art, but only as a draft: it goes into the game once it passes every check of section 2 (native size, clean pixel grid, Endesga 32 only, outline and shading rules, alpha fully on or off). The steps and checks are in `.claude/skills/pixellab-art/SKILL.md`. Its art is judged like hand-drawn art (step 2 and step 6).
 2. **Style test.** In Aseprite (or LibreSprite), with the Endesga 32 palette loaded, draw the worker idle frame (see "The first drawing") and one catwalk platform. Put both into the game on the Reactor Core background color and check readability at 1x and 4x. Adjust before anything else gets drawn.
 3. **Key poses.** For each animation, draw the extreme poses, export, check the timing in the game, then draw the in-betweens.
-4. **Files.** One `.aseprite` per object in `art_source/` mirroring the game folders (e.g. `art_source/player/worker.aseprite`), one tag per animation, named exactly as in the tables above (`idle_up`, `charge_level_2`, `land`...).
+4. **Files.** One `.aseprite` per object in `art_source/` mirroring the game folders (e.g. `art_source/player/worker.aseprite`), one tag per animation, named exactly as in the tables above (`idle_up`, `charge_level_2`, `land`...). For PixelLab art, the source is a note at `art_source/<feature>/<asset>.md` with the PixelLab ids and the prompt used, so it can be regenerated or edited.
 5. **Export.** Sprite sheet PNG (packed, no padding needed for 9-slices) plus Aseprite's JSON into the feature's folder in the Godot project (e.g. `game/player/worker.png`). Godot uses nearest-neighbor filtering project-wide.
 6. **Review as a set.** Once a section is in, look at everything together and fix what does not belong.
 

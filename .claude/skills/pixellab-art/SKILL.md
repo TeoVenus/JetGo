@@ -1,0 +1,46 @@
+---
+name: pixellab-art
+description: How this project makes art with the PixelLab MCP tools (mcp__pixellab__*). Load it before the first PixelLab call of a session, for any sprite, animation, tile, prop, effect or UI image, and also before free calls such as pixelart_workbench or search_help.
+---
+
+# Making JetJetGoGo art with PixelLab
+
+PixelLab generates and edits pixel art. It does not know this project: these are the project's rules for using it. The art rules themselves live in `docs/ART_BRIEF.md` (color roles, sizes, animation lists) and `docs/GDD.md` section 8; read the brief's section for the asset before generating it.
+
+## Before a paid call
+
+- **Know the tool.** Tool options, sizes and prices change. Get the current reference with `search_help(tool="<name>")` (free), not from memory. For "which tool or workflow fits", ask `search_help(question=...)`, naming Godot 4 and a side-view platformer. Full docs: https://api.pixellab.ai/mcp/docs (large; read only the part you need).
+- **Check the balance** with `get_balance`. The account is on a trial with a small number of generations. Say what a call costs before making it, and ask the user first for anything over 5 generations or any batch of calls.
+- **One asset at a time, style test first.** Follow the order in `docs/ART_BRIEF.md` section 4 ("The first drawing") and section 8: one approved worker idle frame and one platform before anything else. Show the user each result before building on it.
+- Never call delete tools without the user asking. They are immediate.
+
+## What every request must carry
+
+- **Side view.** `view="side"` (or the tool's side-scroller option). The worker faces right; the game mirrors him.
+- **Exact size from the brief**, e.g. the worker on a 48x64 canvas, debris 16x16, 9-slice platforms 48x48. Pick the size at generation. Never scale pixel art afterwards; if a tool cannot produce the size, ask the user.
+- **The Endesga 32 palette** as hex, on every tool that accepts a palette (some need `mode="pro"`; `search_help` says which):
+  `181425 262b44 3a4466 5a6988 8b9bb4 c0cbdc ffffff 3e2731 733e39 be4a2f d77643 e4a672 ead4aa b86f50 a22633 e43b44 ff0044 f77622 feae34 fee761 63c74d 3e8948 265c42 193c3e 124e89 0099db 2ce8f5 68386c b55088 f6757a e8b796 c28569`.
+  Pass only the colors of the asset's role from the brief's color roles table when the tool allows it: no red outside hazards, no green outside the exit.
+- **Style words from the brief:** 1 px `181425` outline (worker, debris, foreground objects; none on platforms and backgrounds), light from the top left, flat shading with 2-3 tones, no dithering on sprites, transparent background. Add the tone words (chunky, grimy, warm, 80s industrial) and the character description from the brief.
+- **Consistency:** once an asset is approved, use it as the style reference (style image or `style_character_id`) for later ones.
+
+## Before anything goes into the game
+
+Generated art is a draft until it passes every check, done with `pixelart_workbench` (free):
+
+1. **Palette:** `extract-palette <id>`; every color must be in the list above. Fix off-palette pixels with `edit ... map_colors` or `reduce_colors` with the palette, then check again.
+2. **Grid and cleanliness:** `lint <id>` and `score <id>`; fix strays with `repair` or exact `edit` changes. No soft edges, no mixed pixel sizes.
+3. **Alpha:** only fully transparent or fully opaque pixels.
+4. **Size and pivot:** the exact canvas from the brief; for the worker, feet on the bottom row at the horizontal center, the same pixel in every frame.
+5. **Look at it** with `inspect <id> --scale 8`, and judge it against the brief's questions (readable at 1x, pops on `181425`).
+
+## Saving into the project
+
+- Download the final PNG from the result's no-auth URL (`curl -o`) straight into the feature's folder in `game/`, named in `snake_case` (e.g. `game/player/worker_idle.png`). Sheets: one row per animation, frames left to right, with the frame size in the file name or noted in `docs/ART.md`.
+- Keep the source: save the PixelLab id(s) and the prompt used in `art_source/<feature>/<asset>.md`, so the asset can be regenerated or edited later.
+- After adding files, run a filesystem scan in Godot (MCP `filesystem_manage`) and check the import uses nearest filtering. Put it in the game and take a screenshot at 1x and 4x before calling it done.
+- Update the asset's row in `docs/ART.md` (status, file, source).
+
+## When something worked or failed
+
+If a PixelLab gotcha cost time, add one line here, so the next session does not hit it again.

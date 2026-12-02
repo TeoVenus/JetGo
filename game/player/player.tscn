@@ -17,6 +17,7 @@
 [ext_resource type="AudioStream" uid="uid://1mday6xide8h" path="res://player/sounds/bonk_2.wav" id="11_tqiix"]
 [ext_resource type="AudioStream" uid="uid://b3qwepch4xoea" path="res://player/sounds/bonk_3.wav" id="12_e7oew"]
 [ext_resource type="AudioStream" uid="uid://dl2tbi2835ihu" path="res://player/sounds/fall_3.wav" id="12_yllr7"]
+[ext_resource type="Script" uid="uid://bns7npvaxlpdp" path="res://player/aim_arrow.gd" id="18_e7oew"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tqiix"]
 size = Vector2(16, 40)
@@ -68,3 +69,6 @@ bus = &"SFX"
 [node name="Fail" type="AudioStreamPlayer" parent="Sfx" unique_id=2028397358]
 volume_db = -15.0
 bus = &"SFX"
+
+[node name="AimArrow" type="Node2D" parent="." unique_id=795553022]
+script = ExtResource("18_e7oew")

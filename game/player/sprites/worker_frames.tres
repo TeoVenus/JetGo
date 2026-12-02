@@ -66,6 +66,14 @@ region = Rect2(144, 0, 48, 64)
 atlas = ExtResource("1_idle")
 region = Rect2(0, 0, 48, 64)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_1"]
+atlas = ExtResource("9_breathe")
+region = Rect2(0, 0, 48, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_2"]
+atlas = ExtResource("9_breathe")
+region = Rect2(48, 0, 48, 64)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_land_0"]
 atlas = ExtResource("7_land")
 region = Rect2(0, 0, 48, 64)
@@ -98,32 +106,13 @@ region = Rect2(0, 0, 48, 64)
 atlas = ExtResource("8_skid")
 region = Rect2(48, 0, 48, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_idle_1"]
-atlas = ExtResource("9_breathe")
-region = Rect2(0, 0, 48, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_idle_2"]
-atlas = ExtResource("9_breathe")
-region = Rect2(48, 0, 48, 64)
-
 [resource]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_skid_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_skid_1")
-}],
-"loop": true,
-"name": &"skid",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
 "texture": SubResource("AtlasTexture_apex_0")
 }],
-"loop": false,
+"loop": 0,
 "name": &"apex",
 "speed": 5.0
 }, {
@@ -140,7 +129,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_crouch_3")
 }],
-"loop": false,
+"loop": 0,
 "name": &"crouch",
 "speed": 0.0
 }, {
@@ -157,7 +146,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_fall_3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"fall",
 "speed": 8.0
 }, {
@@ -174,7 +163,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_fly_3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"fly",
 "speed": 7.0
 }, {
@@ -191,7 +180,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_idle_1")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 4.0
 }, {
@@ -205,7 +194,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_land_2")
 }],
-"loop": false,
+"loop": 0,
 "name": &"land",
 "speed": 8.0
 }, {
@@ -219,7 +208,18 @@ animations = [{
 "duration": 2.0,
 "texture": SubResource("AtlasTexture_launch_2")
 }],
-"loop": false,
+"loop": 0,
 "name": &"launch",
 "speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_skid_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_skid_1")
+}],
+"loop": 1,
+"name": &"skid",
+"speed": 10.0
 }]

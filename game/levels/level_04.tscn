@@ -8,32 +8,32 @@ script = ExtResource("1_fdgl0")
 thrust_multiplier = 0.9
 
 [node name="Start" type="Marker2D" parent="." unique_id=723487857]
-position = Vector2(272, 150)
+position = Vector2(544, 300)
 
 [node name="WallLeft" parent="." unique_id=103628782 instance=ExtResource("2_hgv6m")]
-size = Vector2(8, 180)
+size = Vector2(16, 360)
 deadly = true
 
 [node name="WallRight" parent="." unique_id=1198925965 instance=ExtResource("2_hgv6m")]
-position = Vector2(312, 0)
-size = Vector2(8, 180)
+position = Vector2(624, 0)
+size = Vector2(16, 360)
 deadly = true
 
 [node name="Ceiling" parent="." unique_id=1491288310 instance=ExtResource("2_hgv6m")]
-position = Vector2(96, 56)
-size = Vector2(64, 12)
+position = Vector2(192, 112)
+size = Vector2(128, 24)
 
 [node name="Floor" parent="." unique_id=1899350379 instance=ExtResource("2_hgv6m")]
-position = Vector2(136, 140)
+position = Vector2(272, 280)
 
 [node name="Step1" parent="." unique_id=1353319550 instance=ExtResource("2_hgv6m")]
-position = Vector2(40, 108)
+position = Vector2(80, 216)
 
 [node name="ExitPlatform" parent="." unique_id=1778885251 instance=ExtResource("2_hgv6m")]
-position = Vector2(160, 40)
-size = Vector2(56, 16)
+position = Vector2(320, 80)
+size = Vector2(112, 32)
 exit = true
 
 [node name="Roof" parent="." unique_id=924231237 instance=ExtResource("2_hgv6m")]
-position = Vector2(224, 56)
-size = Vector2(80, 12)
+position = Vector2(448, 112)
+size = Vector2(160, 24)

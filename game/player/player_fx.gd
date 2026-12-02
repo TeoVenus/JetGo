@@ -15,20 +15,20 @@ const CHARGE_SQUASH := 0.1
 const RELEASE_SQUASH := 0.12
 ## Stretch at the moment of launch, at a launch speed of LAUNCH_STRETCH_SPEED.
 const LAUNCH_STRETCH := 0.3
-const LAUNCH_STRETCH_SPEED := 300.0
+const LAUNCH_STRETCH_SPEED := 600.0
 ## Most stretch in flight, reached at FLIGHT_STRETCH_SPEED vertical speed.
 const FLIGHT_STRETCH := 0.18
-const FLIGHT_STRETCH_SPEED := 300.0
+const FLIGHT_STRETCH_SPEED := 600.0
 ## Squash on touchdown at LANDING_SQUASH_SPEED falling speed or more.
 const LANDING_SQUASH := 0.35
-const LANDING_SQUASH_SPEED := 300.0
+const LANDING_SQUASH_SPEED := 600.0
 ## How fast the shape eases back toward its resting shape, per second.
 const RECOVER_RATE := 14.0
 
 ## Seconds the thrust flame shows after a launch, shrinking away.
 const FLAME_TIME := 0.18
 ## Flame length in pixels from the body's center at the moment of launch.
-const FLAME_LENGTH := 16.0
+const FLAME_LENGTH := 32.0
 const COLOR_FLAME_OUTER := Color("f77622")
 const COLOR_FLAME_INNER := Color("fee761")
 
@@ -40,8 +40,8 @@ const DUST_LIFETIME := 0.45
 ## strength). The ground takes the push, so even a nudge kicks up some dust.
 const LAUNCH_DUST := 0.3
 ## Outward speed of the dust for the smallest and the hardest puff.
-const DUST_SPEED_MIN := 30.0
-const DUST_SPEED_MAX := 70.0
+const DUST_SPEED_MIN := 60.0
+const DUST_SPEED_MAX := 140.0
 const COLOR_DUST := Color("c0cbdc")
 const COLOR_DUST_FADE := Color("8b9bb4", 0.0)
 
@@ -111,7 +111,7 @@ func _puff(strength: float) -> void:
 		# Stays where it was kicked up, not riding along with the worker.
 		dust.top_level = true
 		# From the body's edges, so it is not hidden behind the worker.
-		dust.global_position = feet + Vector2(side * (Player.SIZE.x / 2 - 1), -1)
+		dust.global_position = feet + Vector2(side * (Player.SIZE.x / 2 - 2), -2)
 		dust.one_shot = true
 		dust.explosiveness = 1.0
 		dust.amount = roundi(lerpf(DUST_MIN, DUST_MAX, strength))
@@ -121,11 +121,11 @@ func _puff(strength: float) -> void:
 		dust.spread = 25.0
 		dust.initial_velocity_min = lerpf(DUST_SPEED_MIN, DUST_SPEED_MAX, strength) * 0.5
 		dust.initial_velocity_max = lerpf(DUST_SPEED_MIN, DUST_SPEED_MAX, strength)
-		dust.damping_min = 60.0
-		dust.damping_max = 90.0
-		dust.gravity = Vector2(0, 20)
-		dust.scale_amount_min = 1.0
-		dust.scale_amount_max = 2.0
+		dust.damping_min = 120.0
+		dust.damping_max = 180.0
+		dust.gravity = Vector2(0, 40)
+		dust.scale_amount_min = 2.0
+		dust.scale_amount_max = 4.0
 		dust.color_ramp = _dust_ramp
 		dust.finished.connect(dust.queue_free)
 		add_child(dust)
@@ -138,5 +138,5 @@ func _draw() -> void:
 	# Greybox thrust flame from the jetpack, shrinking as it dies out.
 	var length := FLAME_LENGTH * _flame_left / FLAME_TIME
 	var tip := (_flame_dir * length).round()
-	draw_line(Vector2.ZERO, tip, COLOR_FLAME_OUTER, 3.0)
-	draw_line(Vector2.ZERO, (tip * 0.6).round(), COLOR_FLAME_INNER, 1.0)
+	draw_line(Vector2.ZERO, tip, COLOR_FLAME_OUTER, 6.0)
+	draw_line(Vector2.ZERO, (tip * 0.6).round(), COLOR_FLAME_INNER, 2.0)

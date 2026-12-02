@@ -29,10 +29,10 @@ signal aim_changed(angle_deg: float)
 
 enum State { IDLE, CHARGING, SKIDDING, FLYING, DEAD, WAITING }
 
-const SIZE := Vector2(12, 20)
+const SIZE := Vector2(24, 40)
 ## Distance outside the level's sides that counts as a fall (the bottom edge
 ## itself is the fall line).
-const OUT_MARGIN := 16.0
+const OUT_MARGIN := 32.0
 ## A collision normal at least this much upward counts as landing on a top.
 const LANDING_NORMAL_Y := -0.7
 
@@ -51,12 +51,12 @@ const COLOR_SOOT := Color("3e2731")
 const COLOR_BLAST := Color("feae34")
 ## Largest sideways shake of the greybox body, in pixels, just before it
 ## blows. Sideways only, so the feet stay on the platform top.
-const WARNING_SHAKE := 2.0
+const WARNING_SHAKE := 4.0
 ## Blinks per second of the warning light, rising to the end of the warning.
 const WARNING_BLINK_START := 6.0
 const WARNING_BLINK_END := 20.0
 ## Radius of the greybox blast ring drawn on an explosion.
-const BLAST_RADIUS := 14.0
+const BLAST_RADIUS := 28.0
 
 var state: State = State.IDLE
 ## Seconds `jet` has been held in the current charge.
@@ -97,7 +97,7 @@ var _fail_kind: StringName
 var _warning_seconds := 0.0
 
 var _thrust_multiplier := 1.0
-var _bounds := Rect2(0, 0, 320, 180)
+var _bounds := Rect2(Vector2.ZERO, Level.SIZE)
 var _tuning := Tuning.current()
 
 
@@ -403,8 +403,8 @@ func _draw() -> void:
 		# Greybox blast until the explosion animation exists: a soot-black
 		# worker in a blast ring.
 		draw_rect(body, COLOR_SOOT)
-		draw_rect(body.grow(-0.5), COLOR_DEAD, false, 1.0)
-		draw_arc(Vector2.ZERO, BLAST_RADIUS, 0.0, TAU, 24, COLOR_BLAST, 2.0)
+		draw_rect(body.grow(-1.0), COLOR_DEAD, false, 2.0)
+		draw_arc(Vector2.ZERO, BLAST_RADIUS, 0.0, TAU, 24, COLOR_BLAST, 4.0)
 		return
 	var warning := overcharge_warning_ratio() if state == State.CHARGING else 0.0
 	if warning > 0.0:
@@ -417,15 +417,15 @@ func _draw() -> void:
 		# Flashing red light on the jetpack, blinking faster as it nears the blast.
 		var blink := lerpf(WARNING_BLINK_START, WARNING_BLINK_END, warning)
 		var lit := fmod(_warning_seconds * blink, 1.0) < 0.5
-		var lamp := Rect2(body.position + Vector2(roundf(body.size.x / 2) - 3, 2), Vector2(4, 4))
+		var lamp := Rect2(body.position + Vector2(roundf(body.size.x / 2) - 6, 4), Vector2(8, 8))
 		draw_rect(lamp, COLOR_LAMP_HOUSING)
-		draw_rect(lamp.grow(-1), COLOR_LAMP_ON if lit else COLOR_LAMP_OFF)
+		draw_rect(lamp.grow(-2), COLOR_LAMP_ON if lit else COLOR_LAMP_OFF)
 	if state == State.IDLE or state == State.CHARGING:
 		# Greybox nozzle: a pointer from the body's center out past its edge.
-		var tip := (launch_direction() * 20.0).round()
-		draw_line(Vector2.ZERO, tip, COLOR_NOZZLE)
+		var tip := (launch_direction() * 40.0).round()
+		draw_line(Vector2.ZERO, tip, COLOR_NOZZLE, 2.0)
 	if state == State.CHARGING:
-		var meter := Rect2(-8, -SIZE.y / 2 - 6, 16, 3)
+		var meter := Rect2(-16, -SIZE.y / 2 - 12, 32, 6)
 		draw_rect(meter, COLOR_METER_BG)
 		var fill := meter
 		# The meter shows launch power, so it reads what the jump will do.

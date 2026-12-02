@@ -13,7 +13,7 @@ const COLOR_EXIT := Color("63c74d")
 ## Hazard warning color, so deadly surfaces never look like safe platforms.
 const COLOR_DEADLY := Color("e43b44")
 
-@export var size := Vector2(48, 16):
+@export var size := Vector2(96, 32):
 	set(value):
 		size = value.round()
 		_update_shape()
@@ -53,4 +53,4 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), COLOR_DEADLY)
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), COLOR_BODY)
-	draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 2)), COLOR_EXIT if exit else COLOR_TOP)
+	draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 4)), COLOR_EXIT if exit else COLOR_TOP)

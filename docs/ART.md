@@ -15,41 +15,41 @@ Production tracker for every visual asset in the game. Art direction (style, pal
 
 | Status | Asset | Size (px) | Animations (frames) | File | Source |
 |:---:|---|---|---|---|---|
-| ⬜ | Worker | 16x24 | idle, charging (shake builds up, crouches deeper with power), flying (stretched when fast, round at the top of the arc), landing (squash), teeter. Match the greybox squash and stretch in `player/player_fx.gd`, or replace it with drawn frames | | |
-| ⬜ | Jetpack thrust flame | about 8x8 | launch burst, short trail. Greybox: a shrinking line opposite the launch, in `player/player_fx.gd` | | |
+| ⬜ | Worker | 48x64 canvas (24x40 body) | idle, charging (shake builds up, crouches deeper with power), flying (stretched when fast, round at the top of the arc), landing (squash), teeter. Match the greybox squash and stretch in `player/player_fx.gd`, or replace it with drawn frames | | |
+| ⬜ | Jetpack thrust flame | about 16x24 | launch burst, short trail. Greybox: a shrinking line opposite the launch, in `player/player_fx.gd` | | |
 | ⬜ | Over-charge warning | on the worker | violent shake, flashing red light | | |
-| ⬜ | Fail: jetpack explosion | about 32x32 | blast, soot-blackened worker blinking, skeleton flash, boots left behind | | |
-| ⬜ | Fail: wall splat | about 24x24 | flattened against the wall, slides down | | |
-| ⬜ | Fail: fall into the reactor | about 24x32 | splash and glow, helmet floats up | | |
-| ⬜ | Debris (helmet, boots) | 8x8 each | bounce | | |
+| ⬜ | Fail: jetpack explosion | about 64x64 | blast, soot-blackened worker blinking, skeleton flash, boots left behind | | |
+| ⬜ | Fail: wall splat | about 48x64 | flattened against the wall, slides down | | |
+| ⬜ | Fail: fall into the reactor | about 48x64 | splash and glow, helmet floats up | | |
+| ⬜ | Debris (helmet, boots) | 16x16 each | bounce | | |
 
 ## Environment and tiles
 
 | Status | Asset | Size (px) | Notes | File | Source |
 |:---:|---|---|---|---|---|
-| ⬜ | Reactor Core tileset | 16x16 tiles | platforms, walls, catwalks, reactor glow below | | |
-| ⬜ | Reactor Core background | 320x180 layers | parallax machinery, gets more damaged per level | | |
-| ⬜ | Coolant Pumps tileset | 16x16 tiles | pipes, tanks, flooded floor | | |
-| ⬜ | Coolant Pumps background | 320x180 layers | parallax pipes and pumps | | |
-| ⬜ | Electrified screen walls | 16x16 tiles, full screen height | The left and right screen edges kill (wall splat), platforms do not, so the walls must look deadly at a glance. One look per section in the hazard warning color: Reactor Core electric fence with arcing sparks, Coolant Pumps live cables spitting into puddles, Assembly Line sparking busbars, Smokestacks scorching hot chimney walls. Warning signs vary per level (high voltage, skull, "KEEP OFF") | | |
-| ⬜ | Start and exit platform markers | 16x16 | exit must read as "go here" (e.g. hatch, arrow sign) | | |
+| ⬜ | Reactor Core tileset | 48x48 9-slices, 16 px grid | platforms, walls, catwalks, reactor glow below | | |
+| ⬜ | Reactor Core background | 640x360 layers | parallax machinery, gets more damaged per level | | |
+| ⬜ | Coolant Pumps tileset | 48x48 9-slices, 16 px grid | pipes, tanks, flooded floor | | |
+| ⬜ | Coolant Pumps background | 640x360 layers | parallax pipes and pumps | | |
+| ⬜ | Electrified screen walls | 16 px wide, full screen height | The left and right screen edges kill (wall splat), platforms do not, so the walls must look deadly at a glance. One look per section in the hazard warning color: Reactor Core electric fence with arcing sparks, Coolant Pumps live cables spitting into puddles, Assembly Line sparking busbars, Smokestacks scorching hot chimney walls. Warning signs vary per level (high voltage, skull, "KEEP OFF") | | |
+| ⬜ | Start and exit platform markers | 32x32 | exit must read as "go here" (e.g. hatch, arrow sign) | | |
 | ⬜ | Falling debris (background) | various | girders, panels, machine parts falling behind the level | | |
-| ⬜ | Warning lights | 8x8 | flashing, used in the collapse ambience | | |
-| ⬜ | Assembly Line tileset and background | 16x16 tiles | conveyors, robot arms, crushers (Milestone 5) | | |
-| ⬜ | Smokestacks tileset and background | 16x16 tiles | chimneys, open sky at the top (Milestone 5) | | |
+| ⬜ | Warning lights | 16x16 | flashing, used in the collapse ambience | | |
+| ⬜ | Assembly Line tileset and background | 48x48 9-slices, 16 px grid | conveyors, robot arms, crushers (Milestone 5) | | |
+| ⬜ | Smokestacks tileset and background | 48x48 9-slices, 16 px grid | chimneys, open sky at the top (Milestone 5) | | |
 
 ## UI and effects
 
 | Status | Asset | Size (px) | Notes | File | Source |
 |:---:|---|---|---|---|---|
-| ⬜ | Thrust gauge panel | about 48x24 | 80s control panel housing for the digits | | |
-| ⬜ | 7-segment digits | about 5x9 per digit | 0-9, "x" and decimal point; each segment can flicker for the glitch | | |
-| ⬜ | Nozzle angle indicator | about 16x16 | shows the aimed launch angle | | |
-| ⬜ | Charge meter | about 32x6 | fills while holding, flashes red past full | | |
+| ⬜ | Thrust gauge panel | about 96x48 | 80s control panel housing for the digits | | |
+| ⬜ | 7-segment digits | about 10x18 per digit | 0-9, "x" and decimal point; each segment can flicker for the glitch | | |
+| ⬜ | Nozzle angle indicator | about 32x32 | shows the aimed launch angle | | |
+| ⬜ | Charge meter | about 64x12 | fills while holding, flashes red past full | | |
 | ⬜ | Attempt counter | text | m5x7 | | |
-| ⬜ | Title logo | about 160x48 | JetJetGoGo | | |
+| ⬜ | Title logo | about 320x96 | JetJetGoGo | | |
 | ⬜ | Menu buttons and panels | various | m5x7 text, m6x11 headings | | |
-| ⬜ | Particles: sparks, steam, dust | 2-4 px | launch, landing, collapse. Greybox dust puffs (1-2 px squares) at launch and landing, sized by landing speed, in `player/player_fx.gd` | | |
+| ⬜ | Particles: sparks, steam, dust | 4-8 px | launch, landing, collapse. Greybox dust puffs (2-4 px squares) at launch and landing, sized by landing speed, in `player/player_fx.gd` | | |
 | ⬜ | itch.io cover image | 630x500 | plus screenshots and a short GIF | | |
 
 ## Workflow

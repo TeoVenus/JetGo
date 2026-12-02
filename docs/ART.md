@@ -1,6 +1,6 @@
 # JetJetGoGo - Art
 
-Production tracker for every visual asset in the game. Art direction (style, palette, resolution) lives in `docs/GDD.md` section 8; this file lists the individual assets and their status.
+Production tracker for every visual asset in the game. Art direction (style, palette, resolution) lives in `docs/GDD.md` section 8, the full brief for making each asset (color roles, sizes, animation frames, workflow, concept prompts) in `docs/ART_BRIEF.md`; this file lists the individual assets and their status.
 
 **Status:** ✅ Final · 🟡 Draft (in the game, not final yet) · ⬜ To do
 

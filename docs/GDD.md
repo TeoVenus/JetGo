@@ -40,7 +40,7 @@ Read the gauge, aim, charge, release, watch the flight, land or fail, adjust, re
 - **No restart button.** A level restarts only after a fail animation. If the player lands somewhere hopeless, they can hold until the jetpack explodes (see 5.1), which works as the restart. This is a side effect of over-charging, not a mechanic: the tutorial does not teach it and levels never need it (no pits without a way out).
 
 - **Movement:** The player never walks. All movement comes from the jetpack's launch. Horizontal and vertical distance both come from one launch: the player aims the angle and charges the power (see 5.1).
-- **Input feel:** Charging starts the moment the button goes down. The launch happens a moment (about 0.1 s, tunable) after the button goes up, with the charge and aim from the moment of release. The short wait means a worn mouse switch that flickers open mid-hold cannot cut the jump short. Only a press made once the worker stands counts, and only after they have stood for a moment (about 0.1 s, tunable). A press made in the air, during a restart, or right at touchdown does nothing, even if held: release and press again. This way a click timed at the landing never fires a stray tiny jump.
+- **Input feel:** Charging starts the moment the button goes down. The launch happens a moment (about 0.1 s, tunable) after the button goes up, with the charge and aim from the moment of release. The short wait means a worn mouse switch that flickers open mid-hold cannot cut the jump short. Only a press made once the worker stands counts, and only after he has stood for a moment (about 0.1 s, tunable). A press made in the air, during a restart, or right at touchdown does nothing, even if held: release and press again. This way a click timed at the landing never fires a stray tiny jump.
 - **Camera:** Fixed, framing the whole level on one screen, and panning up to the next screen when a level is cleared (see 7). The player always sees the target platform, which planning needs.
 
 ## 5. Mechanics
@@ -67,10 +67,10 @@ Balance numbers live in the tuning data file, not here.
 
 ### 5.3 Landing and failing
 
-- Landing on a platform's top surface counts as a success. The player stays exactly where they touched down (no sliding, no snapping to a fixed spot; only a skid, see 5.1, slides) and charges the next jump from there.
+- Landing on a platform's top surface counts as a success. The worker stays exactly where he touched down (no sliding, no snapping to a fixed spot; only a skid, see 5.1, slides) and charges the next jump from there.
 - **Why stay put:** The landing spot shows how close the jump was, and it sets the distance for the next jump, so landing well is part of the skill. Early levels use wide platforms where the landing spot barely matters. Later levels can depend on it (e.g. only a landing near the far edge reaches the next gap).
 - **Near-miss teeter:** Landing within a few pixels of an edge plays a short teeter animation (arms windmilling) before the character steadies. It is only for show and does not affect the jump.
-- **Bouncing off platforms:** Hitting a platform's side or underside is not a fail. The worker bonks off it, loses most of their sideways speed and falls. They may land on a lower platform of the same level and carry on from there, or fall to the bottom of the screen. Like every flight, the bounce is deterministic.
+- **Bouncing off platforms:** Hitting a platform's side or underside is not a fail. The worker bonks off it, loses most of his sideways speed and falls. He may land on a lower platform of the same level and carry on from there, or fall to the bottom of the screen. Like every flight, the bounce is deterministic.
 - **Electrified screen walls:** The left and right screen edges kill (a wall splat). They must look deadly at a glance (electric fence, live cables, warning signs), and platforms must never look like them.
 - Falling off the bottom of the screen, hitting the screen walls or a hazard, and slamming or over-charging the jetpack are fails. A comic fail animation plays, then the level restarts instantly at its start platform.
 - **Every level has a bottom:** The screen's bottom edge is the fall line. A fall never drops the player into an earlier level, even though the level below is still there. Losing whole screens of progress clashes with pillar 3, and the fall would replace the fail animation. A fall fail can still show the plunge (e.g. the camera briefly follows the worker down) before the restart.
@@ -104,7 +104,7 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 ## 7. World and content
 
 - **Setting:** A huge 1980s-style industrial factory built over a nuclear reactor: humming machines, warning stripes, conveyor belts, chemical vats, catwalks, flickering control panels.
-- **Story:** The player is a worker in the nuclear core at the very bottom of the factory. An earthquake hits, the factory starts crumbling, and the only way out is up, using a faulty company jetpack. The goal is to reach the surface.
+- **Story:** The player is a reactor worker, a stocky middle-aged man, in the nuclear core at the very bottom of the factory. An earthquake hits, the factory starts crumbling, and the only way out is up, using a faulty company jetpack. The goal is to reach the surface.
 - **Tone:** Comic. The factory is falling apart around the worker, and every fail should get a laugh.
 - **Levels:** Single-screen levels, 30-60 s each when played well. Levels are connected into one continuous climb: each level starts on the platform where the previous one ended, and clearing it scrolls the camera up to the next screen while the worker keeps standing. The next level's platforms appear only on the clear, so it cannot be reached early; the cleared level stays below while it is on screen. Each screen is still fully visible, which planning needs.
 - **Sections:** Four sections, bottom to top, 32 levels in all. Each section is longer than the one before it. The first teaches the basics, and each of the others adds new hazards. Section names are **Proposed**:
@@ -131,8 +131,8 @@ Art direction only. The asset list and its status are in `docs/ART.md`.
 - **Visual direction:** 80s industrial with a comic edge. Chunky machines, rust and safety yellow, glowing monitors. References (**Proposed**): 80s industrial safety posters, retro arcade cabinets.
 - **Tile / sprite size:** 16x16 tiles. Player is about 16x24 (**Proposed**).
 - **Base resolution:** 320x180, integer scaling, nearest-neighbor filtering (scales cleanly to 1280x720, 1920x1080 and 2560x1440).
-- **Palette:** [Endesga 32](https://lospec.com/palette-list/endesga-32). Use only colors from this palette. It has rust oranges, safety yellow, steel blues and greys, and a toxic green for the reactor glow, enough for each section to have its own mood. Color roles are assigned during the art milestone: dark background machinery, platform surfaces, hazards, player and jetpack, gauge and UI text.
-- **Readability rule:** Platform tops and the player must always stand out from the background. Hazards use one warning color that nothing safe uses. The gauge number is the most readable thing on screen.
+- **Palette:** [Endesga 32](https://lospec.com/palette-list/endesga-32). Use only colors from this palette. It has rust oranges, safety yellow, steel blues and greys, and bright cyan-blues for the reactor glow (the blue glow of reactor water), enough for each section to have its own mood. Color roles are assigned during the art milestone: dark background machinery, platform surfaces, hazards, player and jetpack, gauge and UI text.
+- **Readability rule:** Platform tops and the player must always stand out from the background. Hazards use one warning color (red) that nothing safe uses. Green is used only by the exit, which is why the reactor glows blue. The gauge number is the most readable thing on screen.
 
 ## 9. Audio
 

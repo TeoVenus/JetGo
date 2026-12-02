@@ -41,7 +41,7 @@ const WORKER_IDLE: Texture2D = preload("res://player/worker_idle.png")
 ## The sprite pixel at the feet: centered on the bottom of the collision box.
 const SPRITE_PIVOT := Vector2(24, 64)
 ## The jetpack's warning lamp in the sprite, lit in the over-charge warning.
-const SPRITE_LAMP := Rect2(13, 30, 3, 2)
+const SPRITE_LAMP := Rect2(11, 27, 2, 2)
 ## Top of the charge meter above the body's center, clear of the hard hat.
 const METER_Y := -38.0
 

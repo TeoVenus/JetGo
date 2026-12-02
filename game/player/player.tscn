@@ -2,20 +2,21 @@
 
 [ext_resource type="Script" uid="uid://b08x3cggm4f0w" path="res://player/player.gd" id="1_oul6g"]
 [ext_resource type="Script" uid="uid://binwfobrpc73q" path="res://player/player_fx.gd" id="2_rkbax"]
+[ext_resource type="SpriteFrames" path="res://player/sprites/worker_frames.tres" id="2_tqiix"]
 [ext_resource type="Script" uid="uid://28yiyb83ts4p" path="res://player/player_sfx.gd" id="3_rgyib"]
-[ext_resource type="AudioStream" uid="uid://c5h75dldy57qy" path="res://player/launch_small.wav" id="4_ebec5"]
-[ext_resource type="AudioStream" uid="uid://b3n1yqy5tu203" path="res://player/land_1.wav" id="4_hg6s5"]
-[ext_resource type="AudioStream" uid="uid://b8ym47w61f0o1" path="res://player/land_2.wav" id="5_8t03j"]
-[ext_resource type="AudioStream" uid="uid://v6vgj88rpqyr" path="res://player/launch_medium.wav" id="5_yllr7"]
-[ext_resource type="AudioStream" uid="uid://w2f2jycc3dj3" path="res://player/land_3.wav" id="6_2ieo8"]
-[ext_resource type="AudioStream" uid="uid://532t12oqvqis" path="res://player/launch_full.wav" id="6_kb6p2"]
-[ext_resource type="AudioStream" uid="uid://dvmrqkdt4vbep" path="res://player/charge.wav" id="7_ebec5"]
-[ext_resource type="AudioStream" uid="uid://b33kj6ck0a3ji" path="res://player/bonk_1.wav" id="10_32hag"]
-[ext_resource type="AudioStream" uid="uid://d0y0tqp3240hv" path="res://player/fall_1.wav" id="10_wodsf"]
-[ext_resource type="AudioStream" uid="uid://cdw401t6vq2ub" path="res://player/fall_2.wav" id="11_32hag"]
-[ext_resource type="AudioStream" uid="uid://1mday6xide8h" path="res://player/bonk_2.wav" id="11_tqiix"]
-[ext_resource type="AudioStream" uid="uid://b3qwepch4xoea" path="res://player/bonk_3.wav" id="12_e7oew"]
-[ext_resource type="AudioStream" uid="uid://dl2tbi2835ihu" path="res://player/fall_3.wav" id="12_yllr7"]
+[ext_resource type="AudioStream" uid="uid://c5h75dldy57qy" path="res://player/sounds/launch_small.wav" id="4_ebec5"]
+[ext_resource type="AudioStream" uid="uid://b3n1yqy5tu203" path="res://player/sounds/land_1.wav" id="4_hg6s5"]
+[ext_resource type="AudioStream" uid="uid://b8ym47w61f0o1" path="res://player/sounds/land_2.wav" id="5_8t03j"]
+[ext_resource type="AudioStream" uid="uid://v6vgj88rpqyr" path="res://player/sounds/launch_medium.wav" id="5_yllr7"]
+[ext_resource type="AudioStream" uid="uid://w2f2jycc3dj3" path="res://player/sounds/land_3.wav" id="6_2ieo8"]
+[ext_resource type="AudioStream" uid="uid://532t12oqvqis" path="res://player/sounds/launch_full.wav" id="6_kb6p2"]
+[ext_resource type="AudioStream" uid="uid://dvmrqkdt4vbep" path="res://player/sounds/charge.wav" id="7_ebec5"]
+[ext_resource type="AudioStream" uid="uid://b33kj6ck0a3ji" path="res://player/sounds/bonk_1.wav" id="10_32hag"]
+[ext_resource type="AudioStream" uid="uid://d0y0tqp3240hv" path="res://player/sounds/fall_1.wav" id="10_wodsf"]
+[ext_resource type="AudioStream" uid="uid://cdw401t6vq2ub" path="res://player/sounds/fall_2.wav" id="11_32hag"]
+[ext_resource type="AudioStream" uid="uid://1mday6xide8h" path="res://player/sounds/bonk_2.wav" id="11_tqiix"]
+[ext_resource type="AudioStream" uid="uid://b3qwepch4xoea" path="res://player/sounds/bonk_3.wav" id="12_e7oew"]
+[ext_resource type="AudioStream" uid="uid://dl2tbi2835ihu" path="res://player/sounds/fall_3.wav" id="12_yllr7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rkbax"]
 size = Vector2(24, 40)
@@ -25,6 +26,14 @@ script = ExtResource("1_oul6g")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=717315011]
 shape = SubResource("RectangleShape2D_rkbax")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1864968641]
+show_behind_parent = true
+position = Vector2(0, 20)
+sprite_frames = ExtResource("2_tqiix")
+animation = &"idle"
+centered = false
+offset = Vector2(-24, -64)
 
 [node name="Fx" type="Node2D" parent="." unique_id=72682983]
 script = ExtResource("2_rkbax")

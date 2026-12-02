@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://08s21j2lkp70"
-path="res://.godot/imported/worker_fly.png-227ac8d28baecbad86d4e75dd69f74b9.ctex"
+uid="uid://ce4j6txs4dtpl"
+path="res://.godot/imported/worker_land.png-1f46dc3dd100ce537a8abeb9c0cb8513.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://player/worker_fly.png"
-dest_files=["res://.godot/imported/worker_fly.png-227ac8d28baecbad86d4e75dd69f74b9.ctex"]
+source_file="res://player/sprites/worker_land.png"
+dest_files=["res://.godot/imported/worker_land.png-1f46dc3dd100ce537a8abeb9c0cb8513.ctex"]
 
 [params]
 

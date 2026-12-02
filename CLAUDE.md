@@ -35,7 +35,7 @@ One-button 2D pixel-art platformer for the web: a reactor worker climbs out of a
 
 Organize by feature, not by file type: keep assets close to the scenes that use them.
 
-- Each game object or feature gets a folder holding its scene, script, sprites and sounds together, e.g. `player/player.tscn`, `player/player.gd`, `player/player_idle.png`, `player/jump.wav`.
+- Each game object or feature gets a folder holding its scene, script, sprites and sounds together, e.g. `player/player.tscn`, `player/player.gd`, `player/sprites/worker_idle.png`, `player/sounds/land_1.wav`. Images go in a `sprites/` subfolder and sounds in `sounds/` once a feature has more than a few; the scene and scripts stay at the top.
 - Assets used by two or more features go in `shared/` (`shared/audio/`, `shared/fonts/`, `shared/shaders/`, `shared/themes/`).
 - Global singletons (autoloads) go in `autoload/`. Levels in `levels/`, menus and HUD in `ui/`.
 - Files and folders in `snake_case`; node names in `PascalCase`.

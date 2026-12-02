@@ -26,17 +26,17 @@ List every moment that needs a sound before making any. Mark the ones the player
 
 | Status | Sound | Plays when | Character | File |
 |:---:|---|---|---|---|
-| 🟡 | Charge (frequent) | while holding `jet` | soft sputtering burner loop, pitch and putt rate rising with power | `player/charge.wav` |
-| 🟡 | Launch (frequent) | on release | the diesel opening its throttle: a run of chugging putts slowing down over a soft "whoomp", then two coughs. Three strengths picked by power (a blip, a part rev, a full rev), pitched to carry on from the charge | `player/launch_small.wav`, `launch_medium.wav`, `launch_full.wav` |
-| 🟡 | Land (frequent) | landing on a platform | cushioned boot "tunk" on a steel grate, 3 variants, louder for harder landings | `player/land_1..3.wav` |
-| 🟡 | Bonk (frequent) | hitting a platform's side or underside | a small, dry "tok" (helmet on a steel plate), no ring so it never reads as a landing; the quietest sound, softer for softer hits. One sound for side hits and head bonks, 3 variants | `player/bonk_1..3.wav` |
+| 🟡 | Charge (frequent) | while holding `jet` | soft sputtering burner loop, pitch and putt rate rising with power | `player/sounds/charge.wav` |
+| 🟡 | Launch (frequent) | on release | the diesel opening its throttle: a run of chugging putts slowing down over a soft "whoomp", then two coughs. Three strengths picked by power (a blip, a part rev, a full rev), pitched to carry on from the charge | `player/sounds/launch_small.wav`, `launch_medium.wav`, `launch_full.wav` |
+| 🟡 | Land (frequent) | landing on a platform | cushioned boot "tunk" on a steel grate, 3 variants, louder for harder landings | `player/sounds/land_1..3.wav` |
+| 🟡 | Bonk (frequent) | hitting a platform's side or underside | a small, dry "tok" (helmet on a steel plate), no ring so it never reads as a landing; the quietest sound, softer for softer hits. One sound for side hits and head bonks, 3 variants | `player/sounds/bonk_1..3.wav` |
 | ⬜ | Teeter | landing near an edge | wobbly, comic | |
 | ⬜ | Over-charge warning | held past full | rising whine with beeping | |
 | ⬜ | Explosion | jetpack explodes | the engine revving into the redline and knocking, then a cartoon boom, the tank ringing and a bolt tinkling down | |
 | ⬜ | Wall splat | hitting an electrified wall | a sharp electric buzz, the engine stalling with a backfire pop, a puff of soot | |
 | ⬜ | Slam | a charged burst into the floor | a heavy steel thud, then the engine knocking "clunk... clunk" and dying | |
 | ⬜ | Restart | the worker reappears after a fail | a starter motor cranks and the diesel catches | |
-| 🟡 | Fall | falling off the bottom of the screen | a cartoon plunge, no jingle (the most common fail must never sound like a verdict): the engine's last putt, a soft slide-whistle drop fading as the worker falls away, then a faint distant clank in the scrap heap below. About 0.7 s, 3 variants | `player/fall_1..3.wav` |
+| 🟡 | Fall | falling off the bottom of the screen | a cartoon plunge, no jingle (the most common fail must never sound like a verdict): the engine's last putt, a soft slide-whistle drop fading as the worker falls away, then a faint distant clank in the scrap heap below. About 0.7 s, 3 variants | `player/sounds/fall_1..3.wav` |
 | ⬜ | Gauge glitch | level start | electronic flicker and click | |
 | ⬜ | Level complete | reaching the exit platform | short rising jingle | |
 | ⬜ | Camera pan | moving up to the next level | soft whoosh | |

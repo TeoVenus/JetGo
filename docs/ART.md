@@ -15,7 +15,7 @@ Production tracker for every visual asset in the game. Art direction (style, pal
 
 | Status | Asset | Size (px) | Animations (frames) | File | Source |
 |:---:|---|---|---|---|---|
-| 🟡 | Worker | 48x64 canvas (24x40 body) | Style test: idle frame (white hazmat suit, from the outfit reference), 4 crouch frames while charging, 3 launch frames, a 4-frame arm-flailing loop while rising, 1 curled-up apex frame, a 4-frame arms-up fall loop, 2 land frames (squash, rise); the idle frame is used in every other state (mirrored to face left), not yet approved. To do: idle, charging (shake builds up, crouches deeper with power), flying (stretched when fast, round at the top of the arc), landing (squash), teeter. Replace the greybox squash and stretch in `player/player_fx.gd` with drawn frames (the sprite is never scaled, so it is off until then) | `game/player/worker_idle.png`, `game/player/worker_crouch.png`, `game/player/worker_launch.png`, `game/player/worker_fly.png`, `game/player/worker_apex.png`, `game/player/worker_fall.png`, `game/player/worker_land.png` | PixelLab, `art_source/player/worker_*.md` |
+| 🟡 | Worker | 48x64 canvas (24x40 body) | White hazmat suit, from the outfit reference. Animations in `worker_frames.tres` (open it in the SpriteFrames panel for frames, speed and loop): idle (1 frame), crouch (4, picked by charge power), launch (3), fly (4, loop), apex (1), fall (4, loop), land (2); mirrored to face left. To do: idle loop, overcharge, skid, bonk, teeter, restart. Replace the greybox squash and stretch in `player/player_fx.gd` with drawn frames (the sprite is never scaled, so it is off until then) | `game/player/sprites/worker_*.png`, `game/player/sprites/worker_frames.tres` | PixelLab, `art_source/player/worker_*.md` |
 | ⬜ | Jetpack thrust flame | about 16x24 | launch burst, short trail. Greybox: a shrinking line opposite the launch, in `player/player_fx.gd` | | |
 | ⬜ | Over-charge warning | on the worker | violent shake, flashing red light | | |
 | ⬜ | Fail: jetpack explosion | about 64x64 | blast, soot-blackened worker blinking, skeleton flash, boots left behind | | |
@@ -56,5 +56,5 @@ Production tracker for every visual asset in the game. Art direction (style, pal
 
 1. **Style test first.** Make one character and one background tile, put them in the game together, and adjust palette and proportions before making anything else.
 2. **Key poses, then in-betweens.** For each animation, draw the extreme poses first, check the timing in the game, then fill in the frames between them.
-3. **Export** sprite sheets or single frames into the feature's folder in the Godot project (e.g. `player/player_idle.png`), with nearest-neighbor filtering for pixel art.
+3. **Export** sprite sheets or single frames into the feature's folder in the Godot project (e.g. `player/sprites/worker_idle.png`), with nearest-neighbor filtering for pixel art.
 4. **Review as a set.** Once a section's assets are in the game, look at them all together and fix whatever does not belong: palette use, shading and outline style, light direction, detail density, foreground/background contrast.

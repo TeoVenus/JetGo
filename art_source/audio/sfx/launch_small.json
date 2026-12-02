@@ -1,6 +1,6 @@
 {
   "brief": "Launch, small (on release after a short tap or low charge). The diesel burner of the charge giving a quick little blip of throttle: two putts, the same putt as the charge loop at its low idle pitch, then one small cough. Just a little puff of air under it. Rounded attack, energy 60 Hz - 2 kHz, never hissy. The game shifts the pitch a little so the first putt continues the charge exactly. A second layer, the quietest launch.",
-  "output": "player/launch_small.wav",
+  "output": "player/sounds/launch_small.wav",
   "layers": [
     { "sfxr": {
       "wave_type": 2, "p_base_freq": 0.22, "p_freq_ramp": -0.2,

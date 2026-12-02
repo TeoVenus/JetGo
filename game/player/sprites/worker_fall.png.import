@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dcxxaiyeejlxc"
-path="res://.godot/imported/worker_crouch.png-4913f5fbcbb18e29ba0788c5dbc3b162.ctex"
+uid="uid://bx1n2be6mgyed"
+path="res://.godot/imported/worker_fall.png-4002b900f0c2c36db0024eaf9cbba8fd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://player/worker_crouch.png"
-dest_files=["res://.godot/imported/worker_crouch.png-4913f5fbcbb18e29ba0788c5dbc3b162.ctex"]
+source_file="res://player/sprites/worker_fall.png"
+dest_files=["res://.godot/imported/worker_fall.png-4002b900f0c2c36db0024eaf9cbba8fd.ctex"]
 
 [params]
 

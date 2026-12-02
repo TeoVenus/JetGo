@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8g4w1l5y6njw"
-path="res://.godot/imported/worker_apex.png-d274e2766dc902e57b763f8891e603e1.ctex"
+uid="uid://dcxxaiyeejlxc"
+path="res://.godot/imported/worker_crouch.png-9a9f87a0415de4f043fc483d71d4c7d4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://player/worker_apex.png"
-dest_files=["res://.godot/imported/worker_apex.png-d274e2766dc902e57b763f8891e603e1.ctex"]
+source_file="res://player/sprites/worker_crouch.png"
+dest_files=["res://.godot/imported/worker_crouch.png-9a9f87a0415de4f043fc483d71d4c7d4.ctex"]
 
 [params]
 

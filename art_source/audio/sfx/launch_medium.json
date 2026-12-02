@@ -1,6 +1,6 @@
 {
   "brief": "Launch, medium power (on release after a medium charge). The diesel burner of the charge opening its throttle part way: five chugging putts, the same putt as the charge loop but punchier, starting at the pitch and rate the charge reaches at medium power and slowing and dropping like a released throttle, then the two small cough putts. A smaller 'whoomp' of air and exhaust rush than the full launch. Rounded attack, energy 60 Hz - 2 kHz, never hissy. The game shifts the pitch a little so the first putt continues the charge exactly. A second layer.",
-  "output": "player/launch_medium.wav",
+  "output": "player/sounds/launch_medium.wav",
   "layers": [
     { "sfxr": {
       "wave_type": 2, "p_base_freq": 0.21, "p_freq_ramp": -0.22,

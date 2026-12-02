@@ -155,7 +155,7 @@ It is judged on three questions: is he readable as a worker with a jetpack at 1x
 2. **Style test.** In Aseprite (or LibreSprite), with the Endesga 32 palette loaded, draw the worker idle frame (see "The first drawing") and one catwalk platform. Put both into the game on the Reactor Core background color and check readability at 1x and 4x. Adjust before anything else gets drawn.
 3. **Key poses.** For each animation, draw the extreme poses, export, check the timing in the game, then draw the in-betweens.
 4. **Files.** One `.aseprite` per object in `art_source/` mirroring the game folders (e.g. `art_source/player/worker.aseprite`), one tag per animation, named exactly as in the tables above (`idle_up`, `charge_level_2`, `land`...). For PixelLab art, the source is a note at `art_source/<feature>/<asset>.md` with the PixelLab ids and the prompt used, so it can be regenerated or edited.
-5. **Export.** Sprite sheet PNG (packed, no padding needed for 9-slices) plus Aseprite's JSON into the feature's folder in the Godot project (e.g. `game/player/worker.png`). Godot uses nearest-neighbor filtering project-wide.
+5. **Export.** Sprite sheet PNG (packed, no padding needed for 9-slices) plus Aseprite's JSON into the feature's folder in the Godot project (e.g. `game/player/sprites/worker_idle.png`). Godot uses nearest-neighbor filtering project-wide.
 6. **Review as a set.** Once a section is in, look at everything together and fix what does not belong.
 
 ## 9. Prompts for concept images (reference only)

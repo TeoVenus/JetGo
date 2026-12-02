@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://b8ym47w61f0o1"
-path="res://.godot/imported/land_2.wav-aaa5d41ca188dbf641178be9321996a7.sample"
+uid="uid://dl2tbi2835ihu"
+path="res://.godot/imported/fall_3.wav-bb5c1154558f46bed93162230024f832.sample"
 
 [deps]
 
-source_file="res://player/land_2.wav"
-dest_files=["res://.godot/imported/land_2.wav-aaa5d41ca188dbf641178be9321996a7.sample"]
+source_file="res://player/sounds/fall_3.wav"
+dest_files=["res://.godot/imported/fall_3.wav-bb5c1154558f46bed93162230024f832.sample"]
 
 [params]
 

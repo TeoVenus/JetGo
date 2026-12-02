@@ -7,7 +7,7 @@
 // A definition file:
 // {
 //   "brief": "What it should sound like", // the sound designer's brief; not rendered
-//   "output": "player/hop.wav",        // path inside the Godot project
+//   "output": "player/sounds/hop.wav",        // path inside the Godot project
 //   "gain_db": -2,                     // optional: after normalizing, e.g. to level variants
 //   "loop_seconds": 0.5,               // optional: a seamless loop of exactly this length;
 //                                      // sound past the end wraps onto the start. Set the

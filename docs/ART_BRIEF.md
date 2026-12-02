@@ -145,7 +145,7 @@ It is judged on three questions: is he readable as a worker with a jetpack at 1x
 | Thrust gauge panel | about 96x48                           | A battered beige-and-steel control panel housing with screws and a "THRUST" label plate, a dark window for the digits.                                          |
 | 7-segment digits   | 10x18 per digit                       | 0-9, "x", decimal point. Lit `fee761`, unlit `3e2731` (ghost segments always visible). Each segment a separate shape so the glitch can flicker single segments. |
 | Aim arrow          | about 50 px long                      | A dotted arrow from the worker toward the cursor, at the exact aimed angle: drawn by the game pixel by pixel (1 px `181425` outline, steel `c0cbdc` / `8b9bb4`, white tip), never a rotated image. It stays steel while charging; the charge meter shows power and warning. |
-| Charge meter       | 64x12                                 | Above the worker's head; fills yellow, flashes red `e43b44` past full.                                                                                          |
+| Charge meter       | 40x12                                 | Above the worker's head: a steel panel housing with a dark `262b44` window, filled by the game pixel by pixel: yellow `fee761` while charging, red `e43b44` at full, flashing `ff0044` with the jetpack lamp past full. |
 | Title logo         | about 320x96                          | "JetJetGoGo" in chunky 80s chrome-and-hazard-stripe lettering, with a little jetpack flame.                                                                     |
 
 ## 8. How it gets made

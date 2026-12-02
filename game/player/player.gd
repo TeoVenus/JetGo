@@ -48,13 +48,8 @@ const SPRITE_PIVOT := Vector2(24, 64)
 ## The jetpack's warning lamp in the deepest crouch frame (the over-charge
 ## warning only comes at full power), lit in the warning.
 const SPRITE_LAMP := Rect2(11, 32, 3, 2)
-## Top of the charge meter above the body's center, clear of the hard hat.
-const METER_Y := -38.0
 
 const COLOR_DEAD := Color("e43b44")
-const COLOR_METER_BG := Color("262b44")
-const COLOR_METER := Color("fee761")
-const COLOR_METER_FULL := Color("e43b44")
 const COLOR_LAMP_ON := Color("ff0044")
 ## Darker than the body but not the background color, so the blackened
 ## worker still reads.
@@ -180,6 +175,17 @@ func release_ratio() -> float:
 	if state != State.CHARGING or _jet_held or _tuning.debounce_time <= 0.0:
 		return 0.0
 	return clampf(_released_for / _tuning.debounce_time, 0.0, 1.0)
+
+
+## Whether the jetpack's warning lamp is lit right now: in the over-charge
+## warning it blinks, faster as the blast nears. The charge meter flashes with
+## it.
+func warning_lamp_lit() -> bool:
+	var warning := overcharge_warning_ratio() if state == State.CHARGING else 0.0
+	if warning <= 0.0:
+		return false
+	var blink := lerpf(WARNING_BLINK_START, WARNING_BLINK_END, warning)
+	return fmod(_warning_seconds * blink, 1.0) < 0.5
 
 
 ## Charge from 0 (empty) to 1 (full), linear in hold time.
@@ -435,23 +441,12 @@ func _draw() -> void:
 		return
 	if state == State.DEAD:
 		draw_rect(body, COLOR_DEAD)
-	var warning := overcharge_warning_ratio() if state == State.CHARGING else 0.0
-	if warning > 0.0:
-		# Flashing red light on the jetpack, blinking faster as it nears the
-		# blast. Drawn over the sprite (it shows behind this node's drawing),
-		# in the sprite's own pixels.
-		var blink := lerpf(WARNING_BLINK_START, WARNING_BLINK_END, warning)
-		if fmod(_warning_seconds * blink, 1.0) < 0.5:
-			draw_set_transform(_sprite.position, 0.0, _sprite.scale)
-			draw_rect(Rect2(_sprite.offset + SPRITE_LAMP.position, SPRITE_LAMP.size), COLOR_LAMP_ON)
-			draw_set_transform(Vector2.ZERO)
-	if state == State.CHARGING:
-		var meter := Rect2(-16, METER_Y, 32, 6)
-		draw_rect(meter, COLOR_METER_BG)
-		var fill := meter
-		# The meter shows launch power, so it reads what the jump will do.
-		fill.size.x = roundf(meter.size.x * power_ratio())
-		draw_rect(fill, COLOR_METER_FULL if charge_ratio() >= 1.0 else COLOR_METER)
+	if warning_lamp_lit():
+		# Flashing red light on the jetpack. Drawn over the sprite (it shows
+		# behind this node's drawing), in the sprite's own pixels.
+		draw_set_transform(_sprite.position, 0.0, _sprite.scale)
+		draw_rect(Rect2(_sprite.offset + SPRITE_LAMP.position, SPRITE_LAMP.size), COLOR_LAMP_ON)
+		draw_set_transform(Vector2.ZERO)
 
 
 ## Picks the Sprite's animation for the current state, faces it where the

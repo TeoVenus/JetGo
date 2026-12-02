@@ -14,7 +14,7 @@ extends Node
 ##   pitched so its first putt carries on from the charge loop.
 ## - Land: one of the variants, never the same twice in a row, with a little
 ##   random pitch, louder the harder the touchdown.
-## - Fall: the engine dying, then a short comic chiptune jingle.
+## - Fall: the engine's last putt, a slide-whistle drop and a distant clank.
 
 ## Charge loop pitch at empty and at full power.
 const CHARGE_PITCH_EMPTY := 0.85

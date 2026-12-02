@@ -1,15 +1,15 @@
 extends Node2D
 ## The aim arrow: a dotted arrow from the worker toward the cursor, at the
-## exact aimed angle. Presentation only (see CLAUDE.md, Architecture): it
-## reads the player's public state and never changes gameplay.
+## exact aimed angle, shown while standing and charging. Presentation only
+## (see CLAUDE.md, Architecture): it reads the player's public state and never
+## changes gameplay. Always steel: the charge bar shows the power and the
+## warning.
 ##
 ## Drawn pixel by pixel on the whole-pixel grid, never a rotated image, so it
 ## stays crisp at every whole degree: the shaft is three 2x2 dots, the head is
 ## the PixelLab arrowhead design (art_source/player/aim_arrow.md) rasterized
 ## at the angle: steel fill, the side facing the top-left light lighter, a
-## white tip pixel and a 1 px outline. While charging, the dots light up from
-## the worker outward with the power, yellow to orange, and the head lights at
-## full charge. In the over-charge warning the whole arrow flashes red.
+## white tip pixel and a 1 px outline.
 
 ## Distances from the body's center, in pixels, of the shaft dots and the
 ## center of the head.
@@ -23,31 +23,23 @@ const COLOR_OUTLINE := Color("181425")
 const COLOR_STEEL := Color("c0cbdc")
 const COLOR_STEEL_SHADE := Color("8b9bb4")
 const COLOR_TIP := Color("ffffff")
-## Lit by the charge, low to high power: (color, shade) pairs.
-const LIT_LOW: Array[Color] = [Color("fee761"), Color("feae34")]
-const LIT_MID: Array[Color] = [Color("feae34"), Color("f77622")]
-const LIT_HIGH: Array[Color] = [Color("f77622"), Color("be4a2f")]
-## The over-charge warning flash (hazard colors).
-const COLOR_WARNING := Color("e43b44")
-const COLOR_WARNING_FLASH := Color("ff0044")
 
-## Pixels of the arrow per aimed angle (whole degrees), worked out once:
-## {Vector2i: kind} with kind one of the PIXEL_* values below.
+## Kinds of arrow pixel, and their colors.
 const PIXEL_OUTLINE := 0
 const PIXEL_LIGHT := 1
 const PIXEL_SHADE := 2
 const PIXEL_TIP := 3
 const PIXEL_DOT := 4
+const COLORS: Array[Color] = [COLOR_OUTLINE, COLOR_STEEL, COLOR_STEEL_SHADE, COLOR_TIP, COLOR_STEEL]
 
+## Pixels of the arrow per aimed angle (whole degrees), worked out once:
+## {Vector2i: kind}.
 var _shapes := {}
-var _warning_seconds := 0.0
 
 @onready var _player := get_parent() as Player
 
 
-func _process(delta: float) -> void:
-	var warning := _player.overcharge_warning_ratio() if _player.state == Player.State.CHARGING else 0.0
-	_warning_seconds = _warning_seconds + delta if warning > 0.0 else 0.0
+func _process(_delta: float) -> void:
 	queue_redraw()
 
 
@@ -58,49 +50,8 @@ func _draw() -> void:
 	if not _shapes.has(angle):
 		_shapes[angle] = _rasterize(_player.launch_direction())
 	var shape: Dictionary = _shapes[angle]
-	var charging := _player.state == Player.State.CHARGING
-	var power := _player.power_ratio() if charging else 0.0
-	var lit := _lit_colors(power)
-	var head_lit := charging and _player.charge_ratio() >= 1.0
-	var warning := _player.overcharge_warning_ratio() if charging else 0.0
-	var flash_on := false
-	if warning > 0.0:
-		var blink := lerpf(Player.WARNING_BLINK_START, Player.WARNING_BLINK_END, warning)
-		flash_on = fmod(_warning_seconds * blink, 1.0) < 0.5
 	for pixel: Vector2i in shape:
-		var kind: int = shape[pixel]
-		var color: Color
-		if kind == PIXEL_OUTLINE:
-			color = COLOR_OUTLINE
-		elif warning > 0.0:
-			color = COLOR_WARNING_FLASH if flash_on else COLOR_WARNING
-		elif kind == PIXEL_DOT:
-			color = lit[0] if charging and power > _dot_index(pixel) / float(DOT_RADII.size()) else COLOR_STEEL
-		elif kind == PIXEL_TIP:
-			color = COLOR_TIP
-		elif head_lit:
-			color = lit[0] if kind == PIXEL_LIGHT else lit[1]
-		else:
-			color = COLOR_STEEL if kind == PIXEL_LIGHT else COLOR_STEEL_SHADE
-		draw_rect(Rect2(pixel, Vector2.ONE), color)
-
-
-static func _lit_colors(power: float) -> Array[Color]:
-	if power < 0.4:
-		return LIT_LOW
-	if power < 0.8:
-		return LIT_MID
-	return LIT_HIGH
-
-
-## Which shaft dot (0 nearest the worker) a dot pixel belongs to.
-static func _dot_index(pixel: Vector2i) -> int:
-	var distance := (Vector2(pixel) + Vector2(0.5, 0.5)).length()
-	var nearest := 0
-	for i in DOT_RADII.size():
-		if absf(distance - DOT_RADII[i]) < absf(distance - DOT_RADII[nearest]):
-			nearest = i
-	return nearest
+		draw_rect(Rect2(pixel, Vector2.ONE), COLORS[shape[pixel]])
 
 
 ## The arrow's pixels for the aim `direction`, in this node's space (the

@@ -28,6 +28,7 @@ One-button 2D pixel-art platformer for the web: a reactor worker climbs out of a
 - `docs/GDD.md` - game design document: what the game is. Source of truth for mechanics and style.
 - `docs/ROADMAP.md` - feature checklist by milestone.
 - `docs/ART.md` - visual asset list and status.
+- `docs/ART_BRIEF.md` - art director's brief: color roles, sprite sizes, animation lists, how assets are made.
 - `docs/AUDIO.md` - sound list and how sounds are made (settings in `art_source/audio/`, rendered with `npm run render`).
 
 ## Project structure (Godot's recommended organization)

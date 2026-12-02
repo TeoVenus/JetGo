@@ -15,7 +15,7 @@ Production tracker for every visual asset in the game. Art direction (style, pal
 
 | Status | Asset | Size (px) | Animations (frames) | File | Source |
 |:---:|---|---|---|---|---|
-| ⬜ | Worker | 48x64 canvas (24x40 body) | idle, charging (shake builds up, crouches deeper with power), flying (stretched when fast, round at the top of the arc), landing (squash), teeter. Match the greybox squash and stretch in `player/player_fx.gd`, or replace it with drawn frames | | |
+| 🟡 | Worker | 48x64 canvas (24x40 body) | Style test: one idle frame, used in every state (mirrored to face left), not yet approved. To do: idle, charging (shake builds up, crouches deeper with power), flying (stretched when fast, round at the top of the arc), landing (squash), teeter. Replace the greybox squash and stretch in `player/player_fx.gd` with drawn frames (the sprite is never scaled, so it is off until then) | `game/player/worker_idle.png` | PixelLab, `art_source/player/worker_idle.md` |
 | ⬜ | Jetpack thrust flame | about 16x24 | launch burst, short trail. Greybox: a shrinking line opposite the launch, in `player/player_fx.gd` | | |
 | ⬜ | Over-charge warning | on the worker | violent shake, flashing red light | | |
 | ⬜ | Fail: jetpack explosion | about 64x64 | blast, soot-blackened worker blinking, skeleton flash, boots left behind | | |
@@ -27,7 +27,7 @@ Production tracker for every visual asset in the game. Art direction (style, pal
 
 | Status | Asset | Size (px) | Notes | File | Source |
 |:---:|---|---|---|---|---|
-| ⬜ | Reactor Core tileset | 48x48 9-slices, 16 px grid | platforms, walls, catwalks, reactor glow below | | |
+| 🟡 | Reactor Core tileset | 48x48 9-slices, 16 px grid | Style test: the catwalk 9-slice, used for every platform, not yet approved. To do: machine block, start platform, walls, reactor glow below | `game/platform/platform_catwalk.png` | Drawn in code, `art_source/platform/platform_catwalk.py` |
 | ⬜ | Reactor Core background | 640x360 layers | parallax machinery, gets more damaged per level | | |
 | ⬜ | Coolant Pumps tileset | 48x48 9-slices, 16 px grid | pipes, tanks, flooded floor | | |
 | ⬜ | Coolant Pumps background | 640x360 layers | parallax pipes and pumps | | |

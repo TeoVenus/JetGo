@@ -36,15 +36,21 @@ const OUT_MARGIN := 32.0
 ## A collision normal at least this much upward counts as landing on a top.
 const LANDING_NORMAL_Y := -0.7
 
-const COLOR_BODY := Color("f77622")
+## The worker, facing right, feet centered on the bottom row (docs/ART_BRIEF.md).
+const WORKER_IDLE: Texture2D = preload("res://player/worker_idle.png")
+## The sprite pixel at the feet: centered on the bottom of the collision box.
+const SPRITE_PIVOT := Vector2(24, 64)
+## The jetpack's warning lamp in the sprite, lit in the over-charge warning.
+const SPRITE_LAMP := Rect2(11, 24, 3, 2)
+## Top of the charge meter above the body's center, clear of the hard hat.
+const METER_Y := -38.0
+
 const COLOR_DEAD := Color("e43b44")
 const COLOR_NOZZLE := Color("feae34")
 const COLOR_METER_BG := Color("262b44")
 const COLOR_METER := Color("fee761")
 const COLOR_METER_FULL := Color("e43b44")
-const COLOR_LAMP_HOUSING := Color("181425")
 const COLOR_LAMP_ON := Color("ff0044")
-const COLOR_LAMP_OFF := Color("3e2731")
 ## Darker than the body but not the background color, so the blackened
 ## worker still reads.
 const COLOR_SOOT := Color("3e2731")
@@ -68,7 +74,8 @@ var charge_seconds := 0.0
 var aim_angle_deg := 90.0
 ## Squash and stretch of the drawn body, set by the presentation (PlayerFx):
 ## positive is wider and shorter, negative taller and thinner. Drawing only:
-## the collision box never changes.
+## the collision box never changes. Not applied to the sprite (pixel art is
+## never scaled); kept for the squash and stretch frames to come.
 var visual_squash := 0.0:
 	set(value):
 		if value != visual_squash:
@@ -91,6 +98,9 @@ var _standing_for := 0.0
 ## release outlasts the tuning's debounce_time, so a worn mouse switch
 ## that briefly opens mid-hold does not cut the charge short.
 var _released_for := 0.0
+## The worker faces left (the sprite is mirrored). Kept while aiming or
+## flying straight up or down.
+var _faces_left := false
 ## Kind of the last fail, for the greybox drawing of the dead player.
 var _fail_kind: StringName
 ## Seconds spent in the over-charge warning, drives the blinking light.
@@ -397,8 +407,6 @@ func _fail(kind: StringName) -> void:
 
 func _draw() -> void:
 	var body := Rect2(-SIZE / 2, SIZE)
-	if state != State.DEAD:
-		body = _squashed_body(body)
 	if state == State.DEAD and _fail_kind == &"explode":
 		# Greybox blast until the explosion animation exists: a soot-black
 		# worker in a blast ring.
@@ -406,26 +414,16 @@ func _draw() -> void:
 		draw_rect(body.grow(-1.0), COLOR_DEAD, false, 2.0)
 		draw_arc(Vector2.ZERO, BLAST_RADIUS, 0.0, TAU, 24, COLOR_BLAST, 4.0)
 		return
-	var warning := overcharge_warning_ratio() if state == State.CHARGING else 0.0
-	if warning > 0.0:
-		# Shake the drawing only, never the physics body: the worker still
-		# launches from exactly where it stands. Random jitter is presentation.
-		var shake := roundf(WARNING_SHAKE * (0.5 + 0.5 * warning))
-		body.position.x += roundf(randf_range(-shake, shake))
-	draw_rect(body, COLOR_DEAD if state == State.DEAD else COLOR_BODY)
-	if warning > 0.0:
-		# Flashing red light on the jetpack, blinking faster as it nears the blast.
-		var blink := lerpf(WARNING_BLINK_START, WARNING_BLINK_END, warning)
-		var lit := fmod(_warning_seconds * blink, 1.0) < 0.5
-		var lamp := Rect2(body.position + Vector2(roundf(body.size.x / 2) - 6, 4), Vector2(8, 8))
-		draw_rect(lamp, COLOR_LAMP_HOUSING)
-		draw_rect(lamp.grow(-2), COLOR_LAMP_ON if lit else COLOR_LAMP_OFF)
+	if state == State.DEAD:
+		draw_rect(body, COLOR_DEAD)
+	else:
+		_draw_worker()
 	if state == State.IDLE or state == State.CHARGING:
 		# Greybox nozzle: a pointer from the body's center out past its edge.
 		var tip := (launch_direction() * 40.0).round()
 		draw_line(Vector2.ZERO, tip, COLOR_NOZZLE, 2.0)
 	if state == State.CHARGING:
-		var meter := Rect2(-16, -SIZE.y / 2 - 12, 32, 6)
+		var meter := Rect2(-16, METER_Y, 32, 6)
 		draw_rect(meter, COLOR_METER_BG)
 		var fill := meter
 		# The meter shows launch power, so it reads what the jump will do.
@@ -433,9 +431,29 @@ func _draw() -> void:
 		draw_rect(fill, COLOR_METER_FULL if charge_ratio() >= 1.0 else COLOR_METER)
 
 
-## `body` resized by visual_squash on whole pixels, feet kept on the ground
-## line and the body centered.
-func _squashed_body(body: Rect2) -> Rect2:
-	var size := Vector2(roundf(SIZE.x * (1.0 + visual_squash)),
-			roundf(SIZE.y * (1.0 - visual_squash)))
-	return Rect2(Vector2(-roundf(size.x / 2), body.end.y - size.y), size)
+## Draws the worker sprite with its feet on the bottom of the collision box,
+## facing where he aims (standing) or flies, shaking and blinking the jetpack
+## lamp in the over-charge warning. Never scaled: squash and stretch come as
+## drawn frames (docs/ART_BRIEF.md), so visual_squash is not applied here.
+func _draw_worker() -> void:
+	var direction_x := velocity.x if state == State.FLYING else launch_direction().x
+	if absf(direction_x) > 0.01:
+		_faces_left = direction_x < 0.0
+	var feet := Vector2(0, SIZE.y / 2)
+	var warning := overcharge_warning_ratio() if state == State.CHARGING else 0.0
+	if warning > 0.0:
+		# Shake the drawing only, never the physics body: the worker still
+		# launches from exactly where it stands. Random jitter is presentation.
+		var shake := roundf(WARNING_SHAKE * (0.5 + 0.5 * warning))
+		feet.x += roundf(randf_range(-shake, shake))
+	# Mirrored, the texture is shifted one pixel more so the pivot column
+	# lands on the same screen column as when facing right.
+	draw_set_transform(feet, 0.0, Vector2(-1.0 if _faces_left else 1.0, 1.0))
+	var origin := -SPRITE_PIVOT - Vector2(1.0 if _faces_left else 0.0, 0.0)
+	draw_texture(WORKER_IDLE, origin)
+	if warning > 0.0:
+		# Flashing red light on the jetpack, blinking faster as it nears the blast.
+		var blink := lerpf(WARNING_BLINK_START, WARNING_BLINK_END, warning)
+		if fmod(_warning_seconds * blink, 1.0) < 0.5:
+			draw_rect(Rect2(origin + SPRITE_LAMP.position, SPRITE_LAMP.size), COLOR_LAMP_ON)
+	draw_set_transform(Vector2.ZERO)

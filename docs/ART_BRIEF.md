@@ -43,7 +43,7 @@ Every color has one job. This is what keeps the game readable at speed.
 
 **Character:** a short, stocky, middle-aged man, a reactor worker tired of this job. The look below is **Proposed** until the concept sketch is approved. Oversized yellow hard hat, round goggles pushed up or over the eyes, orange coveralls with a name patch, chunky boots. On his back: a dented, cheap company-issue jetpack built around a fire-extinguisher-sized steel tank, one patched exhaust nozzle pointing down, a pressure dial and a red warning lamp on top. The helmet and boots must be separate readable shapes (they fly off in fails).
 
-**Size:** body about 24x40 px (the collision box), drawn on a **48x64 canvas** so squash, stretch, the jetpack and small effects fit. Pivot: feet at bottom center, the same pixel in every frame. Roughly 2.5 heads tall: the hat and head are a third of the height.
+**Size:** body about 16x40 px (the collision box, as wide as the boots), drawn on a **48x64 canvas** so squash, stretch, the jetpack and small effects fit. Pivot: feet at bottom center, the same pixel in every frame. Roughly 2.5 heads tall: the hat and head are a third of the height.
 
 **Facing:** drawn facing right; the game mirrors it for left. He faces the side he is aiming or flying toward.
 
@@ -104,7 +104,7 @@ Frame times at 60 fps. Draw key poses first, test them in the game, then add in-
 The first thing to ask for, before any animation: **one frame of the worker standing idle, facing right, at native size**, with the jetpack, on the layers listed above.
 
 - Canvas 48x64, Endesga 32 palette, feet on the bottom row of pixels at the horizontal center.
-- The body inside a 24x40 box (the collision box): the hat may poke out above it, the jetpack may poke out to the left.
+- The boots inside a 16x40 box (the collision box), so the worker only stands where his boots do: the hat may poke out above it, the jetpack to the left and the belly and hands about 4 px to the right.
 - Delivered as the `.aseprite` file plus a PNG at 1x and at 4x, and a screenshot of it standing on a grey platform on the `181425` background, at 1x and 4x.
 - Optional, and first if the look is still open: a loose concept sketch at any size (front and side view, the jetpack from behind), so the design can be agreed before pixels are placed.
 

@@ -19,6 +19,7 @@ extends SceneTree
 
 ## Shots simulated at once (each one its own worker; workers never collide).
 const BATCH := 6000
+const PLAYER_SCENE := preload("res://player/player.tscn")
 ## A flight still going after this long is reported as stuck.
 const MAX_FLIGHT_FRAMES := 900
 ## Physics frames per second the hold windows are counted in.
@@ -128,11 +129,11 @@ func _fire_batch(world: Node2D, level: Level, feet: Vector2, shots: Array[Vector
 	for shot in shots:
 		var result := {"angle": shot.x, "frames": shot.y, "dest": "stuck", "x": 0.0, "bounced": false}
 		results.append(result)
-		var worker := Player.new()
-		var shape := CollisionShape2D.new()
-		shape.shape = RectangleShape2D.new()
-		(shape.shape as RectangleShape2D).size = Player.SIZE
-		worker.add_child(shape)
+		# The real worker scene, so the collision box always matches the
+		# game; effects and sounds are left out, they never change a flight.
+		var worker := PLAYER_SCENE.instantiate() as Player
+		for presentation: String in ["Fx", "Sfx"]:
+			worker.get_node(presentation).free()
 		# Workers fly through each other; they only meet the platforms.
 		worker.collision_layer = 0
 		world.add_child(worker)

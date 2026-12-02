@@ -38,10 +38,16 @@ const LANDING_NORMAL_Y := -0.7
 
 ## The worker, facing right, feet centered on the bottom row (docs/ART_BRIEF.md).
 const WORKER_IDLE: Texture2D = preload("res://player/worker_idle.png")
+## The crouch while charging: CROUCH_FRAMES frames left to right, each
+## SPRITE_SIZE, deeper as the power builds.
+const WORKER_CROUCH: Texture2D = preload("res://player/worker_crouch.png")
+const CROUCH_FRAMES := 4
+const SPRITE_SIZE := Vector2(48, 64)
 ## The sprite pixel at the feet: centered on the bottom of the collision box.
 const SPRITE_PIVOT := Vector2(24, 64)
-## The jetpack's warning lamp in the sprite, lit in the over-charge warning.
-const SPRITE_LAMP := Rect2(11, 27, 2, 2)
+## The jetpack's warning lamp in the deepest crouch frame (the over-charge
+## warning only comes at full power), lit in the warning.
+const SPRITE_LAMP := Rect2(11, 32, 3, 2)
 ## Top of the charge meter above the body's center, clear of the hard hat.
 const METER_Y := -38.0
 
@@ -450,7 +456,15 @@ func _draw_worker() -> void:
 	# lands on the same screen column as when facing right.
 	draw_set_transform(feet, 0.0, Vector2(-1.0 if _faces_left else 1.0, 1.0))
 	var origin := -SPRITE_PIVOT - Vector2(1.0 if _faces_left else 0.0, 0.0)
-	draw_texture(WORKER_IDLE, origin)
+	if state == State.CHARGING:
+		# Deeper with power; the deepest while waiting out the release debounce.
+		var frame := mini(floori(power_ratio() * CROUCH_FRAMES), CROUCH_FRAMES - 1)
+		if release_ratio() > 0.0:
+			frame = CROUCH_FRAMES - 1
+		draw_texture_rect_region(WORKER_CROUCH, Rect2(origin, SPRITE_SIZE),
+				Rect2(Vector2(frame * SPRITE_SIZE.x, 0), SPRITE_SIZE))
+	else:
+		draw_texture(WORKER_IDLE, origin)
 	if warning > 0.0:
 		# Flashing red light on the jetpack, blinking faster as it nears the blast.
 		var blink := lerpf(WARNING_BLINK_START, WARNING_BLINK_END, warning)

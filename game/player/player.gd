@@ -42,6 +42,11 @@ const WORKER_IDLE: Texture2D = preload("res://player/worker_idle.png")
 ## SPRITE_SIZE, deeper as the power builds.
 const WORKER_CROUCH: Texture2D = preload("res://player/worker_crouch.png")
 const CROUCH_FRAMES := 4
+## The launch out of the crouch, LAUNCH_FRAMES frames of LAUNCH_FRAME_TIME
+## seconds; the last (the full stretch) holds while rising.
+const WORKER_LAUNCH: Texture2D = preload("res://player/worker_launch.png")
+const LAUNCH_FRAMES := 3
+const LAUNCH_FRAME_TIME := 0.05
 const SPRITE_SIZE := Vector2(48, 64)
 ## The sprite pixel at the feet: centered on the bottom of the collision box.
 const SPRITE_PIVOT := Vector2(24, 64)
@@ -107,6 +112,8 @@ var _released_for := 0.0
 ## The worker faces left (the sprite is mirrored). Kept while aiming or
 ## flying straight up or down.
 var _faces_left := false
+## Seconds since the last launch, for the launch frames.
+var _flight_seconds := 0.0
 ## Kind of the last fail, for the greybox drawing of the dead player.
 var _fail_kind: StringName
 ## Seconds spent in the over-charge warning, drives the blinking light.
@@ -273,7 +280,9 @@ func _physics_process(delta: float) -> void:
 		State.SKIDDING:
 			_skid(delta)
 		State.FLYING:
+			_flight_seconds += delta
 			_fly(delta)
+			queue_redraw()
 
 
 func _update_aim() -> void:
@@ -291,6 +300,7 @@ func _launch() -> void:
 	velocity = launch_direction() * speed
 	charge_seconds = 0.0
 	_released_for = 0.0
+	_flight_seconds = 0.0
 	# Level or downward: the ground under the feet takes the vertical push.
 	var into_ground := velocity.y >= 0.0
 	state = State.SKIDDING if into_ground else State.FLYING
@@ -456,15 +466,23 @@ func _draw_worker() -> void:
 	# lands on the same screen column as when facing right.
 	draw_set_transform(feet, 0.0, Vector2(-1.0 if _faces_left else 1.0, 1.0))
 	var origin := -SPRITE_PIVOT - Vector2(1.0 if _faces_left else 0.0, 0.0)
-	if state == State.CHARGING:
-		# Deeper with power; the deepest while waiting out the release debounce.
-		var frame := mini(floori(power_ratio() * CROUCH_FRAMES), CROUCH_FRAMES - 1)
-		if release_ratio() > 0.0:
-			frame = CROUCH_FRAMES - 1
-		draw_texture_rect_region(WORKER_CROUCH, Rect2(origin, SPRITE_SIZE),
-				Rect2(Vector2(frame * SPRITE_SIZE.x, 0), SPRITE_SIZE))
-	else:
-		draw_texture(WORKER_IDLE, origin)
+	var sheet := WORKER_IDLE
+	var frame := 0
+	match state:
+		State.CHARGING:
+			# Deeper with power; the deepest while waiting out the release debounce.
+			sheet = WORKER_CROUCH
+			frame = mini(floori(power_ratio() * CROUCH_FRAMES), CROUCH_FRAMES - 1)
+			if release_ratio() > 0.0:
+				frame = CROUCH_FRAMES - 1
+		State.FLYING:
+			# Springs up out of the crouch, then holds the stretch while rising.
+			var launch_frame := mini(floori(_flight_seconds / LAUNCH_FRAME_TIME), LAUNCH_FRAMES - 1)
+			if launch_frame < LAUNCH_FRAMES - 1 or velocity.y < 0.0:
+				sheet = WORKER_LAUNCH
+				frame = launch_frame
+	draw_texture_rect_region(sheet, Rect2(origin, SPRITE_SIZE),
+			Rect2(Vector2(frame * SPRITE_SIZE.x, 0), SPRITE_SIZE))
 	if warning > 0.0:
 		# Flashing red light on the jetpack, blinking faster as it nears the blast.
 		var blink := lerpf(WARNING_BLINK_START, WARNING_BLINK_END, warning)

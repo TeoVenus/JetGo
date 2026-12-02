@@ -54,6 +54,15 @@ const LAUNCH_HOLD_TIME := 0.1
 const WORKER_FLY: Texture2D = preload("res://player/worker_fly.png")
 const FLY_FRAMES := 4
 const FLY_FRAME_TIME := 0.15
+## Curled up at the top of the arc, "uh-oh": shown while the vertical speed
+## is within APEX_SPEED pixels a second of zero.
+const WORKER_APEX: Texture2D = preload("res://player/worker_apex.png")
+const APEX_SPEED := 150.0
+## Falling: arms waving above the head, the hat bobbing, FALL_FRAMES frames of
+## FALL_FRAME_TIME seconds, looping.
+const WORKER_FALL: Texture2D = preload("res://player/worker_fall.png")
+const FALL_FRAMES := 4
+const FALL_FRAME_TIME := 0.12
 const SPRITE_SIZE := Vector2(48, 64)
 ## The sprite pixel at the feet: centered on the bottom of the collision box.
 const SPRITE_PIVOT := Vector2(24, 64)
@@ -483,14 +492,20 @@ func _draw_worker() -> void:
 			if release_ratio() > 0.0:
 				frame = CROUCH_FRAMES - 1
 		State.FLYING:
-			# Springs up out of the crouch, holds the stretch, then flails.
+			# Springs up out of the crouch, holds the stretch, flails while
+			# rising, curls up at the top, then waves his arms on the way down.
 			var launch_time := (LAUNCH_FRAMES - 1) * LAUNCH_FRAME_TIME + LAUNCH_HOLD_TIME
 			if _flight_seconds < launch_time:
 				sheet = WORKER_LAUNCH
 				frame = mini(floori(_flight_seconds / LAUNCH_FRAME_TIME), LAUNCH_FRAMES - 1)
-			else:
+			elif velocity.y < -APEX_SPEED:
 				sheet = WORKER_FLY
 				frame = floori((_flight_seconds - launch_time) / FLY_FRAME_TIME) % FLY_FRAMES
+			elif velocity.y <= APEX_SPEED:
+				sheet = WORKER_APEX
+			else:
+				sheet = WORKER_FALL
+				frame = floori(_flight_seconds / FALL_FRAME_TIME) % FALL_FRAMES
 	draw_texture_rect_region(sheet, Rect2(origin, SPRITE_SIZE),
 			Rect2(Vector2(frame * SPRITE_SIZE.x, 0), SPRITE_SIZE))
 	if warning > 0.0:

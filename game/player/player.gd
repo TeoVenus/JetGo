@@ -460,15 +460,17 @@ func _draw() -> void:
 
 
 ## Picks the Sprite's animation for the current state, faces it where the
-## worker aims (standing) or flies, and shakes it in the over-charge warning.
-## Frames, speeds and loops come from the SpriteFrames; only the crouch frame
-## is set here, from the charge power. Never scaled: squash and stretch come
-## as drawn frames (docs/ART_BRIEF.md), so visual_squash is not applied.
+## worker aims (standing) or moves (flying, skidding), and shakes it in the
+## over-charge warning. Frames, speeds and loops come from the SpriteFrames;
+## only the crouch frame is set here, from the charge power. Never scaled:
+## squash and stretch come as drawn frames (docs/ART_BRIEF.md), so
+## visual_squash is not applied.
 func _update_sprite() -> void:
 	_sprite.visible = state != State.DEAD
 	if state == State.DEAD:
 		return
-	var direction_x := velocity.x if state == State.FLYING else launch_direction().x
+	var moving := state == State.FLYING or state == State.SKIDDING
+	var direction_x := velocity.x if moving else launch_direction().x
 	if absf(direction_x) > 0.01:
 		_faces_left = direction_x < 0.0
 	_shake_x = 0.0
@@ -503,8 +505,11 @@ func _update_sprite() -> void:
 				_play(&"apex")
 			else:
 				_play(&"fall")
+		State.SKIDDING:
+			# Leans back with the boots dragging, facing the way he slides.
+			_play(&"skid")
 		_:
-			# Standing or skidding; a touchdown plays land (started by _fly) first.
+			# Standing; a touchdown plays land (started by _fly) first.
 			if not (_sprite.animation == &"land" and _sprite.is_playing()):
 				_play(&"idle")
 

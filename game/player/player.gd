@@ -67,7 +67,7 @@ const FALL_FRAME_TIME := 0.12
 ## LAND_FRAMES frames of LAND_FRAME_TIME seconds, once.
 const WORKER_LAND: Texture2D = preload("res://player/worker_land.png")
 const LAND_FRAMES := 2
-const LAND_FRAME_TIME := 0.08
+const LAND_FRAME_TIME := 0.13
 const SPRITE_SIZE := Vector2(48, 64)
 ## The sprite pixel at the feet: centered on the bottom of the collision box.
 const SPRITE_PIVOT := Vector2(24, 64)

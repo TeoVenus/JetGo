@@ -1,6 +1,6 @@
 # worker_land.png
 
-Two land frames, 48x64 each, left to right (96x64 sheet), facing right, boots on the bottom row at x 17-32 like `worker_idle.png`. After touching down from a flight (not after a skid stops or a restart) the game plays them once at 80 ms each, then the idle frame: a deep squash with the arms forward, then rising back up.
+Two land frames, 48x64 each, left to right (96x64 sheet), facing right, boots on the bottom row at x 17-32 like `worker_idle.png`. After touching down from a flight (not after a skid stops or a restart) the game plays them once at 130 ms each, then the idle frame: a deep squash with the arms forward, then rising back up.
 
 1. `animate_character` on character `dd37b6de-3768-4d5e-84f8-584c547b1ff7`, mode pixminimax, east, 8 frames, keep first frame, Endesga 32 subset palette, start = frame 0 of `worker_fall.png`, end = `worker_idle.png` (both padded to 64x64 at x + 8). Animation group `8ecbe128-9aec-4a07-9356-c62a715b3233` ("land side"), job `0ef6f6ac-5f40-42c4-a277-e1f8dd80ed6c`. Output canvas 64x96, the start frame sits at y + 16.
 2. Used frames 4 (squash) and 7 (rising), cropped to 48x64 at (8, 16). Checked: Endesga 32 only, alpha 0 or 255.

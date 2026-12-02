@@ -15,7 +15,7 @@ Production tracker for every visual asset in the game. Art direction (style, pal
 
 | Status | Asset | Size (px) | Animations (frames) | File | Source |
 |:---:|---|---|---|---|---|
-| 🟡 | Worker | 48x64 canvas (24x40 body) | Style test: one idle frame, used in every state (mirrored to face left), not yet approved. To do: idle, charging (shake builds up, crouches deeper with power), flying (stretched when fast, round at the top of the arc), landing (squash), teeter. Replace the greybox squash and stretch in `player/player_fx.gd` with drawn frames (the sprite is never scaled, so it is off until then) | `game/player/worker_idle.png` | PixelLab, `art_source/player/worker_idle.md` |
+| 🟡 | Worker | 48x64 canvas (24x40 body) | Style test: one idle frame (every state but charging) and one hand-drawn deep crouch (charging), mirrored to face left, not yet approved. To do: idle, charging (shake builds up, crouches deeper with power), flying (stretched when fast, round at the top of the arc), landing (squash), teeter. Replace the greybox squash and stretch in `player/player_fx.gd` with drawn frames (the sprite is never scaled, so it is off until then) | `game/player/worker_idle.png`, `game/player/worker_crouch.png` | idle: PixelLab, `art_source/player/worker_idle.md`; crouch: drawn in code from the idle frame, `art_source/player/worker_crouch.py` |
 | ⬜ | Jetpack thrust flame | about 16x24 | launch burst, short trail. Greybox: a shrinking line opposite the launch, in `player/player_fx.gd` | | |
 | ⬜ | Over-charge warning | on the worker | violent shake, flashing red light | | |
 | ⬜ | Fail: jetpack explosion | about 64x64 | blast, soot-blackened worker blinking, skeleton flash, boots left behind | | |

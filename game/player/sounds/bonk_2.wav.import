@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://b33kj6ck0a3ji"
-path="res://.godot/imported/bonk_1.wav-f2ba5836ba0b547a2d011374a7a11f16.sample"
+uid="uid://1mday6xide8h"
+path="res://.godot/imported/bonk_2.wav-eec5376834d4326b6f56f73de0df78e1.sample"
 
 [deps]
 
-source_file="res://player/bonk_1.wav"
-dest_files=["res://.godot/imported/bonk_1.wav-f2ba5836ba0b547a2d011374a7a11f16.sample"]
+source_file="res://player/sounds/bonk_2.wav"
+dest_files=["res://.godot/imported/bonk_2.wav-eec5376834d4326b6f56f73de0df78e1.sample"]
 
 [params]
 

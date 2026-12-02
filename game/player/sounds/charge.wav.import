@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://dvmrqkdt4vbep"
-path="res://.godot/imported/charge.wav-ccdea43b0e4c8e99d7f53265a95364fe.sample"
+path="res://.godot/imported/charge.wav-3e83510dcc935916136dca7ed1f59bbb.sample"
 
 [deps]
 
-source_file="res://player/charge.wav"
-dest_files=["res://.godot/imported/charge.wav-ccdea43b0e4c8e99d7f53265a95364fe.sample"]
+source_file="res://player/sounds/charge.wav"
+dest_files=["res://.godot/imported/charge.wav-3e83510dcc935916136dca7ed1f59bbb.sample"]
 
 [params]
 

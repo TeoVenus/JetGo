@@ -36,7 +36,7 @@ Generated art is a draft until it passes every check, done with `pixelart_workbe
 
 ## Saving into the project
 
-- Download the final PNG from the result's no-auth URL (`curl -o`) straight into the feature's folder in `game/`, named in `snake_case` (e.g. `game/player/worker_idle.png`). Sheets: one row per animation, frames left to right, with the frame size in the file name or noted in `docs/ART.md`.
+- Download the final PNG from the result's no-auth URL (`curl -o`) straight into the feature's folder in `game/`, named in `snake_case` (e.g. `game/player/sprites/worker_idle.png`). Sheets: one per animation, frames left to right, with the frame size noted in `docs/ART.md`. Add a character's animation to its SpriteFrames (e.g. `game/player/sprites/worker_frames.tres`: frames as AtlasTexture regions, speed in FPS, loop), so it can be seen and tuned in the editor's SpriteFrames panel.
 - Keep the source: save the PixelLab id(s) and the prompt used in `art_source/<feature>/<asset>.md`, so the asset can be regenerated or edited later.
 - After adding files, run a filesystem scan in Godot (MCP `filesystem_manage`) and check the import uses nearest filtering. Scan before any script `preload`s the new file: a preload written first leaves a stale "no resource loaders" error in VS Code until the script is edited again. Put it in the game and take a screenshot at 1x and 4x before calling it done.
 - Update the asset's row in `docs/ART.md` (status, file, source).

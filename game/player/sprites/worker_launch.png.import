@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8foharfks71w"
-path="res://.godot/imported/worker_idle.png-b1fc7308353d40842949b36058308150.ctex"
+uid="uid://c2h7gm6ng5vin"
+path="res://.godot/imported/worker_launch.png-a2fd0cdf5939e9e3e414f4b8e935a34e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://player/worker_idle.png"
-dest_files=["res://.godot/imported/worker_idle.png-b1fc7308353d40842949b36058308150.ctex"]
+source_file="res://player/sprites/worker_launch.png"
+dest_files=["res://.godot/imported/worker_launch.png-a2fd0cdf5939e9e3e414f4b8e935a34e.ctex"]
 
 [params]
 

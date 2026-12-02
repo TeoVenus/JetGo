@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://cdw401t6vq2ub"
-path="res://.godot/imported/fall_2.wav-e0c912133d9a3dcc215ae39839da563d.sample"
+path="res://.godot/imported/fall_2.wav-706e1b5b7ca4b0134dc6148d2dc59b93.sample"
 
 [deps]
 
-source_file="res://player/fall_2.wav"
-dest_files=["res://.godot/imported/fall_2.wav-e0c912133d9a3dcc215ae39839da563d.sample"]
+source_file="res://player/sounds/fall_2.wav"
+dest_files=["res://.godot/imported/fall_2.wav-706e1b5b7ca4b0134dc6148d2dc59b93.sample"]
 
 [params]
 

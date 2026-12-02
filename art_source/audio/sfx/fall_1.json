@@ -1,6 +1,6 @@
 {
   "brief": "Fall (the worker drops off the bottom of the screen). A cartoon plunge, not a verdict: no melody, no minor notes, no closing cadence, nothing that says you lost, because it is the most common fail. The diesel burner gives one last weak putt (the same putt as the charge), then a soft slide-whistle drop (a rounded sine sliding down a little over an octave with a faint wobble, getting quieter as the worker falls away), then a beat later a faint, distant clank far below: a dull steel thud with a short damped ring, landing in the scrap heap down in the factory. Round and muffled, energy under 2 kHz, about 0.7 s so it ends before the restart. The game never plays the same variant twice in a row and adds a little random pitch. Variant 1 of 3: one clank and a small tink of scrap settling.",
-  "output": "player/fall_1.wav",
+  "output": "player/sounds/fall_1.wav",
   "layers": [
     { "instrument": { "wave_type": 0, "p_duty": 0.35, "p_freq_ramp": -0.12, "p_env_attack": 0.02, "p_env_decay": 0.15, "p_env_punch": 0.1, "p_lpf_freq": 0.3, "p_lpf_resonance": 0.2, "sound_vol": 0.36 }, "notes": [["D2", 0.09, 0.012]] },
     { "delay": 0.07, "sfxr": {"wave_type": 2, "p_base_freq": 0.4985, "p_freq_ramp": -0.17, "p_vib_strength": 0.06, "p_vib_speed": 0.45, "p_env_attack": 0.16, "p_env_sustain": 0.25, "p_env_decay": 0.36, "sound_vol": 0.42}},

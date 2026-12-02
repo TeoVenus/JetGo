@@ -1,6 +1,6 @@
 {
   "brief": "Launch, full power (on release after a near-full charge). The tired diesel burner of the charge opening its throttle wide: a quick run of eight hard, chugging putts, the same putt as the charge loop but punchier, starting at the pitch and rate the charge had reached at full power and slowing and dropping like a released throttle over about half a second, ending in the two small cough putts of the faulty jetpack. Underneath, a short round 'whoomp' of air shoved out of the nozzle (pitch falling from about 150 Hz) and a muffled exhaust rush in the charge's noise colour. Rounded attack, energy 60 Hz - 2 kHz, never hissy. The game shifts the pitch a little so the first putt continues the charge exactly. A second layer, but the biggest of the three launch strengths.",
-  "output": "player/launch_full.wav",
+  "output": "player/sounds/launch_full.wav",
   "layers": [
     { "sfxr": {
       "wave_type": 2, "p_base_freq": 0.2, "p_freq_ramp": -0.22,

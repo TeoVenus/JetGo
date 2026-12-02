@@ -1,0 +1,7 @@
+# Aim arrow
+
+The dotted arrow from the worker toward the cursor, drawn by `game/player/aim_arrow.gd` pixel by pixel at the exact aimed angle (whole degrees), never as a rotated image: three 2x2 shaft dots and an arrowhead 10 px long and 7 px wide, steel `c0cbdc` on the side facing the top-left light and `8b9bb4` on the other, a white `ffffff` tip pixel and a 1 px `181425` outline. It stays steel while charging: the charge bar shows the power and the over-charge warning.
+
+The head's design (a solid wedge, light upper half, shaded lower half, white tip) comes from PixelLab: `create_image_pixen`, 16x16, transparent, direction east, single color black outline, low detail, seeds 1-3 (jobs `9514223b-6a0b-4850-bc33-016e784e0a1d`, `6ffa9e4e-516c-4c71-b3ac-cefb44b7e171`, `e4574b17-7135-4276-80ba-abe958b8c17f`). Seed 2 was picked: `aim_arrow_pixellab.png` (raw, off-palette). Its outline had gaps, so the game draws the shape itself; a pre-drawn head in 16 directions would point up to 11 degrees off the real aim.
+
+Prompt: "Single pixel-art UI arrowhead for a 16-bit platformer, pointing straight right, centered on the canvas. A chunky solid triangular arrowhead about 9 px wide and 9 px tall, flat pale steel grey fill with one row of darker shade along the bottom edge and a single white highlight pixel near the tip, 1 px dark purple-black outline all around. Crisp hard pixel edges, no anti-aliasing, no dithering, no glow, no shadow, transparent background, no text. 80s industrial control-panel style."

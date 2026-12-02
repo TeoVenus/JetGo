@@ -52,7 +52,6 @@ const SPRITE_LAMP := Rect2(11, 32, 3, 2)
 const METER_Y := -38.0
 
 const COLOR_DEAD := Color("e43b44")
-const COLOR_NOZZLE := Color("feae34")
 const COLOR_METER_BG := Color("262b44")
 const COLOR_METER := Color("fee761")
 const COLOR_METER_FULL := Color("e43b44")
@@ -446,10 +445,6 @@ func _draw() -> void:
 			draw_set_transform(_sprite.position, 0.0, _sprite.scale)
 			draw_rect(Rect2(_sprite.offset + SPRITE_LAMP.position, SPRITE_LAMP.size), COLOR_LAMP_ON)
 			draw_set_transform(Vector2.ZERO)
-	if state == State.IDLE or state == State.CHARGING:
-		# Greybox nozzle: a pointer from the body's center out past its edge.
-		var tip := (launch_direction() * 40.0).round()
-		draw_line(Vector2.ZERO, tip, COLOR_NOZZLE, 2.0)
 	if state == State.CHARGING:
 		var meter := Rect2(-16, METER_Y, 32, 6)
 		draw_rect(meter, COLOR_METER_BG)

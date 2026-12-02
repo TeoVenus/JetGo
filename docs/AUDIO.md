@@ -35,7 +35,7 @@ List every moment that needs a sound before making any. Mark the ones the player
 | ⬜ | Wall splat | hitting an electrified wall | a sharp electric buzz, the engine stalling with a backfire pop, a puff of soot | |
 | ⬜ | Slam | a charged burst into the floor | a heavy steel thud, then the engine knocking "clunk... clunk" and dying | |
 | ⬜ | Restart | the worker reappears after a fail | a starter motor cranks and the diesel catches | |
-| 🟡 | Fall | falling off the bottom of the screen | the engine sputtering out, then a short comic chiptune jingle (an "oops", a tumbling arpeggio, a low "wah-wah"), in the spirit of 80s console platformers but an original tune. About a second, 2 variants | `player/fall_1..2.wav` |
+| 🟡 | Fall | falling off the bottom of the screen | a cartoon plunge, no jingle (the most common fail must never sound like a verdict): the engine's last putt, a soft slide-whistle drop fading as the worker falls away, then a faint distant clank in the scrap heap below. About 0.7 s, 3 variants | `player/fall_1..3.wav` |
 | ⬜ | Gauge glitch | level start | electronic flicker and click | |
 | ⬜ | Level complete | reaching the exit platform | short rising jingle | |
 | ⬜ | Camera pan | moving up to the next level | soft whoosh | |

@@ -1,25 +1,13 @@
 {
-  "brief": "Fall (the worker drops off the bottom of the screen). A comic chiptune death jingle in the spirit of 80s console platformers (an original tune, not a copy of any game's). The diesel burner of the charge dies first: two weak putts, the same putt as the charge. Then a soft square-wave 'oops' (two quick notes, up then down), a short beat, a staccato diminished arpeggio tumbling down, and a low two-note 'wah-wah' cadence to finish. Round and slightly muffled (low-passed square, rounded onsets), energy under 2 kHz, about a second long because it plays often. The game never plays the same variant twice in a row. Variant 1 of 2.",
+  "brief": "Fall (the worker drops off the bottom of the screen). A cartoon plunge, not a verdict: no melody, no minor notes, no closing cadence, nothing that says you lost, because it is the most common fail. The diesel burner gives one last weak putt (the same putt as the charge), then a soft slide-whistle drop (a rounded sine sliding down a little over an octave with a faint wobble, getting quieter as the worker falls away), then a beat later a faint, distant clank far below: a dull steel thud with a short damped ring, landing in the scrap heap down in the factory. Round and muffled, energy under 2 kHz, about 0.7 s so it ends before the restart. The game never plays the same variant twice in a row and adds a little random pitch. Variant 1 of 3: one clank and a small tink of scrap settling.",
   "output": "player/fall_1.wav",
   "layers": [
-    { "instrument": { "wave_type": 0, "p_duty": 0.35, "p_freq_ramp": -0.12, "p_env_attack": 0.02, "p_env_decay": 0.15, "p_env_punch": 0.1, "p_lpf_freq": 0.3, "p_lpf_resonance": 0.2, "sound_vol": 0.36 },
-      "notes": [
-        ["D2", 0.09, 0.012],
-        ["B1", 0.1, 0.008, { "sound_vol": 0.16 }]
-      ] },
-    { "delay": 0.16,
-      "instrument": { "wave_type": 0, "p_duty": 0.5, "p_env_attack": 0.02, "p_env_decay": 0.1, "p_lpf_freq": 0.55, "sound_vol": 0.36 },
-      "notes": [
-        ["E5", 0.07, 0.05],
-        ["C5", 0.07, 0.05],
-        ["rest", 0.08],
-        ["A4", 0.075, 0.045],
-        ["F#4", 0.075, 0.045],
-        ["D#4", 0.075, 0.045],
-        ["C4", 0.075, 0.045],
-        ["rest", 0.06],
-        ["G3", 0.13, 0.08],
-        ["C3", 0.3, 0.22]
-      ] }
+    { "instrument": { "wave_type": 0, "p_duty": 0.35, "p_freq_ramp": -0.12, "p_env_attack": 0.02, "p_env_decay": 0.15, "p_env_punch": 0.1, "p_lpf_freq": 0.3, "p_lpf_resonance": 0.2, "sound_vol": 0.36 }, "notes": [["D2", 0.09, 0.012]] },
+    { "delay": 0.07, "sfxr": {"wave_type": 2, "p_base_freq": 0.4985, "p_freq_ramp": -0.17, "p_vib_strength": 0.06, "p_vib_speed": 0.45, "p_env_attack": 0.16, "p_env_sustain": 0.25, "p_env_decay": 0.36, "sound_vol": 0.42}},
+    { "delay": 0.56, "gain_db": -7, "sfxr": {"wave_type": 3, "p_base_freq": 0.1, "p_env_attack": 0.05, "p_env_sustain": 0.04, "p_env_decay": 0.2, "p_lpf_freq": 0.25, "sound_vol": 0.45}},
+    { "delay": 0.56, "gain_db": -7, "sfxr": {"wave_type": 2, "p_base_freq": 0.2063, "p_freq_ramp": -0.12, "p_env_attack": 0.04, "p_env_sustain": 0.05, "p_env_decay": 0.22, "sound_vol": 0.5}},
+    { "delay": 0.562, "gain_db": -7, "sfxr": {"wave_type": 2, "p_base_freq": 0.3399, "p_env_attack": 0.02, "p_env_sustain": 0.03, "p_env_decay": 0.24, "sound_vol": 0.22}},
+    { "delay": 0.562, "gain_db": -7, "sfxr": {"wave_type": 2, "p_base_freq": 0.4419, "p_env_attack": 0.02, "p_env_sustain": 0.02, "p_env_decay": 0.18, "sound_vol": 0.1}},
+    { "delay": 0.66, "gain_db": -11, "sfxr": {"wave_type": 2, "p_base_freq": 0.6292, "p_env_attack": 0.02, "p_env_sustain": 0.01, "p_env_decay": 0.12, "sound_vol": 0.25}}
   ]
 }

@@ -10,8 +10,11 @@
 [ext_resource type="AudioStream" uid="uid://w2f2jycc3dj3" path="res://player/land_3.wav" id="6_2ieo8"]
 [ext_resource type="AudioStream" uid="uid://532t12oqvqis" path="res://player/launch_full.wav" id="6_kb6p2"]
 [ext_resource type="AudioStream" uid="uid://dvmrqkdt4vbep" path="res://player/charge.wav" id="7_ebec5"]
+[ext_resource type="AudioStream" uid="uid://b33kj6ck0a3ji" path="res://player/bonk_1.wav" id="10_32hag"]
 [ext_resource type="AudioStream" uid="uid://d0y0tqp3240hv" path="res://player/fall_1.wav" id="10_wodsf"]
 [ext_resource type="AudioStream" uid="uid://cdw401t6vq2ub" path="res://player/fall_2.wav" id="11_32hag"]
+[ext_resource type="AudioStream" uid="uid://1mday6xide8h" path="res://player/bonk_2.wav" id="11_tqiix"]
+[ext_resource type="AudioStream" uid="uid://b3qwepch4xoea" path="res://player/bonk_3.wav" id="12_e7oew"]
 [ext_resource type="AudioStream" uid="uid://dl2tbi2835ihu" path="res://player/fall_3.wav" id="12_yllr7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rkbax"]
@@ -32,6 +35,7 @@ launch_small = ExtResource("4_ebec5")
 launch_medium = ExtResource("5_yllr7")
 launch_full = ExtResource("6_kb6p2")
 land_sounds = Array[AudioStream]([ExtResource("4_hg6s5"), ExtResource("5_8t03j"), ExtResource("6_2ieo8")])
+bonk_sounds = Array[AudioStream]([ExtResource("10_32hag"), ExtResource("11_tqiix"), ExtResource("12_e7oew")])
 fall_sounds = Array[AudioStream]([ExtResource("10_wodsf"), ExtResource("11_32hag"), ExtResource("12_yllr7")])
 
 [node name="Charge" type="AudioStreamPlayer" parent="Sfx" unique_id=1724922897]
@@ -46,6 +50,10 @@ bus = &"SFX"
 
 [node name="Land" type="AudioStreamPlayer" parent="Sfx" unique_id=637027391]
 volume_db = -12.0
+bus = &"SFX"
+
+[node name="Bonk" type="AudioStreamPlayer" parent="Sfx" unique_id=1171761744]
+volume_db = -18.0
 bus = &"SFX"
 
 [node name="Fail" type="AudioStreamPlayer" parent="Sfx" unique_id=2028397358]

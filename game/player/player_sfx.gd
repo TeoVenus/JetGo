@@ -5,7 +5,8 @@ extends Node
 ## Random variant and pitch picks are presentation, so they never touch the
 ## flight. The charge, launch and landing play constantly, so they are mixed
 ## quietly as a second layer (see docs/AUDIO.md): each player's volume_db sets
-## the loudest it gets. Fails are the punchline and play louder.
+## the loudest it gets. The bonk can play several times in one fall, so it is
+## the quietest of all. Fails are the punchline and play louder.
 ## - Charge: a looping diesel sputter whose pitch (and so its putt rate) climbs
 ##   with the meter's power, like an engine revving. Stops at the launch or a
 ##   fail.
@@ -14,6 +15,8 @@ extends Node
 ##   pitched so its first putt carries on from the charge loop.
 ## - Land: one of the variants, never the same twice in a row, with a little
 ##   random pitch, louder the harder the touchdown.
+## - Bonk: a dry tok off a platform's side or underside, one of the variants
+##   like the landing, quieter for softer hits.
 ## - Fall: the engine's last putt, a slide-whistle drop and a distant clank.
 
 ## Charge loop pitch at empty and at full power.
@@ -35,16 +38,21 @@ const LAUNCH_SOFT_DB := 6.0
 ## Falling speed (px/s) that counts as a full-strength landing for the sound.
 const LAND_FULL_SPEED := 300.0
 const LAND_SOFT_DB := 10.0
-## Random pitch spread of the launch, landing and fails, as a ratio either way.
+## Speed into the surface (px/s) that counts as a full-strength bonk.
+const BONK_FULL_SPEED := 250.0
+const BONK_SOFT_DB := 10.0
+## Random pitch spread of the launch, landing, bonk and fails, as a ratio either way.
 const PITCH_JITTER := 0.04
 
 @export var launch_small: AudioStream
 @export var launch_medium: AudioStream
 @export var launch_full: AudioStream
 @export var land_sounds: Array[AudioStream] = []
+@export var bonk_sounds: Array[AudioStream] = []
 @export var fall_sounds: Array[AudioStream] = []
 
 var _last_land := -1
+var _last_bonk := -1
 var _last_fall := -1
 ## The meter's power on the last charging frame: the player has already
 ## emptied the charge when it reports the launch.
@@ -54,15 +62,18 @@ var _charge_power := 0.0
 @onready var _charge: AudioStreamPlayer = $Charge
 @onready var _launch: AudioStreamPlayer = $Launch
 @onready var _land: AudioStreamPlayer = $Land
+@onready var _bonk: AudioStreamPlayer = $Bonk
 @onready var _fail: AudioStreamPlayer = $Fail
 @onready var _launch_db := _launch.volume_db
 @onready var _land_db := _land.volume_db
+@onready var _bonk_db := _bonk.volume_db
 
 
 func _ready() -> void:
 	_player.charge_started.connect(_on_charge_started)
 	_player.launched.connect(_on_launched.unbind(1))
 	_player.touched_down.connect(_on_touched_down)
+	_player.bounced.connect(_on_bounced)
 	_player.failed.connect(_on_failed)
 
 
@@ -111,6 +122,17 @@ func _on_touched_down(speed: float) -> void:
 	_land.volume_db = _land_db - LAND_SOFT_DB * (1.0 - strength)
 	_land.pitch_scale = _jitter()
 	_land.play()
+
+
+func _on_bounced(_platform: Node, speed: float) -> void:
+	if bonk_sounds.is_empty():
+		return
+	var strength := clampf(speed / BONK_FULL_SPEED, 0.0, 1.0)
+	_last_bonk = _next_variant(bonk_sounds.size(), _last_bonk)
+	_bonk.stream = bonk_sounds[_last_bonk]
+	_bonk.volume_db = _bonk_db - BONK_SOFT_DB * (1.0 - strength)
+	_bonk.pitch_scale = _jitter()
+	_bonk.play()
 
 
 func _on_failed(kind: StringName) -> void:

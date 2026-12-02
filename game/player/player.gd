@@ -18,8 +18,9 @@ signal landed(ground: Node)
 ## Touched down on a platform top from a flight, falling at `speed` px/s.
 ## Emitted just before landed.
 signal touched_down(speed: float)
-## Bounced off the side or underside of `platform`.
-signal bounced(platform: Node)
+## Bounced off the side or underside of `platform`, hitting it at `speed`
+## (px/s, the part of the velocity into the surface).
+signal bounced(platform: Node, speed: float)
 signal failed(kind: StringName)
 ## The charge passed the grace window: the jetpack is about to explode.
 signal overcharge_warned
@@ -302,8 +303,9 @@ func _skid(delta: float) -> void:
 			_fail(&"wall")
 			return
 		# Bounced back off a platform's side; keeps skidding the other way.
+		var speed := absf(velocity.x)
 		velocity.x *= -_tuning.bounce_keep
-		bounced.emit(collision.get_collider())
+		bounced.emit(collision.get_collider(), speed)
 	if not test_move(global_transform, Vector2.DOWN):
 		state = State.FLYING
 
@@ -374,9 +376,10 @@ func _bounce(collision: KinematicCollision2D) -> void:
 		# would bounce off that side every frame and hang in the air.
 		global_position.x += signf(normal.x)
 		return
+	var speed := absf(velocity.dot(normal))
 	velocity = velocity.bounce(normal) * _tuning.bounce_keep
 	velocity.y = maxf(velocity.y, 0.0)
-	bounced.emit(collision.get_collider())
+	bounced.emit(collision.get_collider(), speed)
 
 
 static func _is_deadly(collision: KinematicCollision2D) -> bool:

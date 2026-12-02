@@ -138,7 +138,7 @@ func _fire_batch(world: Node2D, level: Level, feet: Vector2, shots: Array[Vector
 		world.add_child(worker)
 		worker.configure(level.thrust_multiplier, level.bounds())
 		worker.reset(feet)
-		worker.bounced.connect(func(_platform: Node) -> void: result.bounced = true)
+		worker.bounced.connect(func(_platform: Node, _speed: float) -> void: result.bounced = true)
 		worker.landed.connect(func(ground: Node) -> void:
 			result.dest = _platform_name(ground)
 			result.x = worker.global_position.x)

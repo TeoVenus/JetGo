@@ -129,7 +129,7 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 Art direction only. The asset list and its status are in `docs/ART.md`.
 
 - **Visual direction:** 80s industrial with a comic edge. Chunky machines, rust and safety yellow, glowing monitors. References (**Proposed**): 80s industrial safety posters, retro arcade cabinets.
-- **Tile / sprite size:** 16 px grid. The worker is about 24x40 on a 48x64 canvas (see `docs/ART_BRIEF.md`).
+- **Tile / sprite size:** 16 px grid. The worker is about 16x40 (his collision box, as wide as his boots) on a 48x64 canvas (see `docs/ART_BRIEF.md`).
 - **Base resolution:** 640x360, integer scaling, nearest-neighbor filtering (scales cleanly to 1280x720, 1920x1080 and 2560x1440). Chosen over 320x180 for twice the detail in every sprite.
 - **Palette:** [Endesga 32](https://lospec.com/palette-list/endesga-32). Use only colors from this palette. It has rust oranges, safety yellow, steel blues and greys, and bright cyan-blues for the reactor glow (the blue glow of reactor water), enough for each section to have its own mood. Color roles are assigned during the art milestone: dark background machinery, platform surfaces, hazards, player and jetpack, gauge and UI text.
 - **Readability rule:** Platform tops and the player must always stand out from the background. Hazards use one warning color (red) that nothing safe uses. Green is used only by the exit, which is why the reactor glows blue. The gauge number is the most readable thing on screen.

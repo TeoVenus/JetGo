@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b08x3cggm4f0w" path="res://player/player.gd" id="1_oul6g"]
 [ext_resource type="Script" uid="uid://binwfobrpc73q" path="res://player/player_fx.gd" id="2_rkbax"]
-[ext_resource type="SpriteFrames" path="res://player/sprites/worker_frames.tres" id="2_tqiix"]
+[ext_resource type="SpriteFrames" uid="uid://c0m5566y64iav" path="res://player/sprites/worker_frames.tres" id="2_tqiix"]
 [ext_resource type="Script" uid="uid://28yiyb83ts4p" path="res://player/player_sfx.gd" id="3_rgyib"]
 [ext_resource type="AudioStream" uid="uid://c5h75dldy57qy" path="res://player/sounds/launch_small.wav" id="4_ebec5"]
 [ext_resource type="AudioStream" uid="uid://b3n1yqy5tu203" path="res://player/sounds/land_1.wav" id="4_hg6s5"]
@@ -18,14 +18,14 @@
 [ext_resource type="AudioStream" uid="uid://b3qwepch4xoea" path="res://player/sounds/bonk_3.wav" id="12_e7oew"]
 [ext_resource type="AudioStream" uid="uid://dl2tbi2835ihu" path="res://player/sounds/fall_3.wav" id="12_yllr7"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_rkbax"]
-size = Vector2(24, 40)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tqiix"]
+size = Vector2(16, 40)
 
 [node name="Player" type="CharacterBody2D" unique_id=721488730]
 script = ExtResource("1_oul6g")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=717315011]
-shape = SubResource("RectangleShape2D_rkbax")
+shape = SubResource("RectangleShape2D_tqiix")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1864968641]
 show_behind_parent = true

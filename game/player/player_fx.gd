@@ -110,8 +110,8 @@ func _puff(strength: float) -> void:
 		var dust := CPUParticles2D.new()
 		# Stays where it was kicked up, not riding along with the worker.
 		dust.top_level = true
-		# From the body's edges, so it is not hidden behind the worker.
-		dust.global_position = feet + Vector2(side * (Player.SIZE.x / 2 - 2), -2)
+		# Just outside the boots (the body box), so it is not hidden behind them.
+		dust.global_position = feet + Vector2(side * (Player.SIZE.x / 2 + 2), -2)
 		dust.one_shot = true
 		dust.explosiveness = 1.0
 		dust.amount = roundi(lerpf(DUST_MIN, DUST_MAX, strength))

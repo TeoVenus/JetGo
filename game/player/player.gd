@@ -29,7 +29,7 @@ signal aim_changed(angle_deg: float)
 
 enum State { IDLE, CHARGING, SKIDDING, FLYING, DEAD, WAITING }
 
-const SIZE := Vector2(24, 40)
+const SIZE := Vector2(16, 40)
 ## Distance outside the level's sides that counts as a fall (the bottom edge
 ## itself is the fall line).
 const OUT_MARGIN := 32.0

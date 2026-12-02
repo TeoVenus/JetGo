@@ -17,25 +17,25 @@ levels = Array[PackedScene]([ExtResource("4_lv01"), ExtResource("5_lv02"), ExtRe
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1111112480]
 
 [node name="Gauge" type="Label" parent="HUD" unique_id=637439900]
-offset_left = 12.0
-offset_top = 4.0
-offset_right = 13.0
-offset_bottom = 27.0
+offset_left = 24.0
+offset_top = 8.0
+offset_right = 26.0
+offset_bottom = 54.0
 theme_override_colors/font_color = Color(0.99607843, 0.90588236, 0.38039216, 1)
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 16
 text = "THRUST x1.0   ANGLE 60"
 
 [node name="Status" type="Label" parent="HUD" unique_id=918374197]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -13.0
-offset_top = 4.0
-offset_right = -12.0
-offset_bottom = 27.0
+offset_left = -26.0
+offset_top = 8.0
+offset_right = -24.0
+offset_bottom = 54.0
 grow_horizontal = 0
 theme_override_colors/font_color = Color(0.99607843, 0.90588236, 0.38039216, 1)
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 16
 text = "LEVEL 1   TRY 1"
 horizontal_alignment = 2
 

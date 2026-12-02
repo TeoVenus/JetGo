@@ -9,7 +9,7 @@ extends Node2D
 signal gauge_changed
 
 ## Size of one level screen, matching the base resolution.
-const SIZE := Vector2(320, 180)
+const SIZE := Vector2(640, 360)
 ## Group holding only the current level (the rules node keeps it up to date),
 ## used by debug tools to find it.
 const GROUP := &"level"

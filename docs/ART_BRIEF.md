@@ -4,7 +4,7 @@ The art director's brief: what every asset must look like and how it gets made. 
 
 ## 1. The game in one paragraph (read this first)
 
-A one-button pixel-art platformer. A small reactor worker with a faulty company-issue diesel jetpack climbs out of a collapsing 1980s nuclear factory, one hop at a time. The player holds to charge and releases to launch; aiming follows the mouse. Every level is a single 320x180 screen. Failing is frequent and must be funny (cartoon slapstick, never gore): the worker is a lovable underdog, the factory is falling apart around him. Others have left already.
+A one-button pixel-art platformer. A small reactor worker with a faulty company-issue diesel jetpack climbs out of a collapsing 1980s nuclear factory, one hop at a time. The player holds to charge and releases to launch; aiming follows the mouse. Every level is a single 640x360 screen. Failing is frequent and must be funny (cartoon slapstick, never gore): the worker is a lovable underdog, the factory is falling apart around him. Others have left already.
 
 **Tone words:** chunky, grimy, warm, 80s industrial, readable.
 **Not:** realistic, grimdark, neon cyberpunk, cute-chibi, glossy, painterly.
@@ -14,13 +14,13 @@ A one-button pixel-art platformer. A small reactor worker with a faulty company-
 
 | Rule            | Value                                                                                                                                              |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Base resolution | 320x180, scaled up by whole numbers only. One art pixel is always one screen pixel at 1x.                                                          |
+| Base resolution | 640x360, scaled up by whole numbers only (2x at 720p, 3x at 1080p, 4x at 1440p). One art pixel is always one screen pixel at 1x.                  |
 | Pixel grid      | Every asset drawn at native size, pixel by pixel. No rotation, scaling, blur or anti-aliasing applied by tools; no sub-pixel or mixed pixel sizes. |
 | Palette         | [Endesga 32](https://lospec.com/palette-list/endesga-32) only. Load it as the palette in the editor and never pick a color outside it.             |
 | Outline         | 1 px outline in `181425` on the worker, debris and foreground objects. Platforms: no outline, edges made by value. Backgrounds: no outline.        |
 | Light           | From the top left, everywhere. Highlights top and left, shadows bottom and right.                                                                  |
 | Shading         | Flat, 2 to 3 tones per material (base, shadow, highlight). No dithering on sprites; light dithering allowed only in large background areas.        |
-| Tiles           | 8 px grid. Platforms in the levels are multiples of 8 px (e.g. 56x30, 40x32), not 16.                                                              |
+| Tiles           | 16 px grid. Platforms in the levels are multiples of 16 px (e.g. 128x32, 80x64).                                                                   |
 | Transparency    | PNG with alpha, fully transparent or fully opaque pixels only.                                                                                     |
 
 ## 3. Color roles
@@ -31,7 +31,7 @@ Every color has one job. This is what keeps the game readable at speed.
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | Background, far            | `181425` `262b44`                                                                                                                                               | Darkest values. Silhouettes only.                                                         |
 | Background, near machinery | `3a4466` `5a6988` (`3e2731` `733e39` for rust)                                                                                                                  | Never brighter than `5a6988`, so it never competes with platforms.                        |
-| Platforms                  | top edge `c0cbdc`, body `8b9bb4` `5a6988`, underside shadow `3a4466`, rust `b86f50` `733e39`                                                                    | The 1-2 px top edge is the brightest thing in its area: "you can stand here".             |
+| Platforms                  | top edge `c0cbdc`, body `8b9bb4` `5a6988`, underside shadow `3a4466`, rust `b86f50` `733e39`                                                                    | The 2-4 px top edge is the brightest thing in its area: "you can stand here".             |
 | Worker                     | jumpsuit `f77622` / `be4a2f` / `733e39`, hard hat `feae34` / `f77622`, skin `e8b796` / `c28569`, goggles `2ce8f5`, jetpack steel `c0cbdc` / `8b9bb4` / `5a6988` | The warmest, most saturated thing on screen.                                              |
 | Thrust flame               | `fee761` `feae34` `f77622`, white `ffffff` core only at launch                                                                                                  |                                                                                           |
 | Hazard (kills)             | `e43b44`, flashing `ff0044`, with `ffffff` arc cores                                                                                                            | Used by hazards and nothing else. No red on the worker, platforms or decoration.          |
@@ -43,7 +43,7 @@ Every color has one job. This is what keeps the game readable at speed.
 
 **Character:** a short, stocky, middle-aged man, a reactor worker tired of this job. The look below is **Proposed** until the concept sketch is approved. Oversized yellow hard hat, round goggles pushed up or over the eyes, orange coveralls with a name patch, chunky boots. On his back: a dented, cheap company-issue jetpack built around a fire-extinguisher-sized steel tank, one patched exhaust nozzle pointing down, a pressure dial and a red warning lamp on top. The helmet and boots must be separate readable shapes (they fly off in fails).
 
-**Size:** body about 12x20 px (the collision box), drawn on a **24x32 canvas** so squash, stretch, the jetpack and small effects fit. Pivot: feet at bottom center, the same pixel in every frame. Roughly 2.5 heads tall: the hat and head are a third of the height.
+**Size:** body about 24x40 px (the collision box), drawn on a **48x64 canvas** so squash, stretch, the jetpack and small effects fit. Pivot: feet at bottom center, the same pixel in every frame. Roughly 2.5 heads tall: the hat and head are a third of the height.
 
 **Facing:** drawn facing right; the game mirrors it for left. He faces the side he is aiming or flying toward.
 
@@ -73,7 +73,7 @@ Frame times at 60 fps. Draw key poses first, test them in the game, then add in-
 
 | Animation  | Frames                              | Timing           | Description                                                                                                                                    |
 | ---------- | ----------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| idle       | 4 per lean pose (x4 poses)          | 150 ms, loop     | Breathing, the jetpack putters: tank jiggles 1 px, a tiny smoke puff from the nozzle every other loop.                                         |
+| idle       | 4 per lean pose (x4 poses)          | 150 ms, loop     | Breathing, the jetpack putters: tank jiggles 1-2 px, a tiny smoke puff from the nozzle every other loop.                                         |
 | charge     | 3 intensities x 2 frames (x4 poses) | 50-80 ms, loop   | Crouches deeper with power; low: steady, mid: rattling, high: knees wobble, cheeks puffed, sparks at the nozzle. The code picks the intensity. |
 | overcharge | 2 frames                            | 50 ms, loop      | Eyes wide, hat lifting off the head, the jetpack lamp `ff0044` on/off. Played on top of the shaking the code already does.                     |
 | launch     | 2 frames                            | 50 ms each       | Deep crouch, then full stretch upward (legs straight, arms down).                                                                              |
@@ -81,8 +81,8 @@ Frame times at 60 fps. Draw key poses first, test them in the game, then add in-
 | apex       | 1 frame                             |                  | Round, arms out, "uh-oh" face. Shown near the top of the arc.                                                                                  |
 | fall       | 2 frames                            | 100 ms, loop     | Arms up, hat rising off the head.                                                                                                              |
 | land       | 2 frames                            | 50 ms, then idle | Squash (1 frame), slight overshoot, back to idle.                                                                                              |
-| skid       | 2 frames                            | 80 ms, loop      | Leaning back, boots dragging, 1-2 px sparks behind the heels.                                                                                  |
-| bonk       | 2 frames                            | 60 ms, then fall | Squashed against the surface, then dazed with 2-3 px stars circling.                                                                           |
+| skid       | 2 frames                            | 80 ms, loop      | Leaning back, boots dragging, 2-4 px sparks behind the heels.                                                                                  |
+| bonk       | 2 frames                            | 60 ms, then fall | Squashed against the surface, then dazed with 4-6 px stars circling.                                                                           |
 | teeter     | 4 frames                            | 100 ms, loop     | On a ledge: arms windmilling, one foot in the air.                                                                                             |
 | restart    | 4 frames                            | 60 ms            | Pops back in: puff of smoke, the jetpack cranks (tank shakes), lands in idle.                                                                  |
 
@@ -90,21 +90,21 @@ Frame times at 60 fps. Draw key poses first, test them in the game, then add in-
 
 | Fail       | Canvas                 | Frames  | Description                                                                                                                                                                                                                           |
 | ---------- | ---------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Explosion  | 32x32                  | about 8 | Flash-white frame, blast ring, then a soot-black worker (`3e2731` body, white eyes) standing still, blinking twice; the hat drifts back down onto his head. One frame of skeleton flash (white bones on `181425`) right at the blast. |
-| Wall splat | 24x32                  | about 6 | Flattened flat against the fence, electric skeleton flash, slides down leaving a soot smear.                                                                                                                                          |
-| Slam       | 24x32                  | about 5 | Accordioned into the floor, hat pops up, jetpack coughs a smoke ring.                                                                                                                                                                 |
+| Explosion  | 64x64                  | about 8 | Flash-white frame, blast ring, then a soot-black worker (`3e2731` body, white eyes) standing still, blinking twice; the hat drifts back down onto his head. One frame of skeleton flash (white bones on `181425`) right at the blast. |
+| Wall splat | 48x64                  | about 6 | Flattened flat against the fence, electric skeleton flash, slides down leaving a soot smear.                                                                                                                                          |
+| Slam       | 48x64                  | about 5 | Accordioned into the floor, hat pops up, jetpack coughs a smoke ring.                                                                                                                                                                 |
 | Fall       | (uses "fall") + debris |         | Tumbling off the bottom of the screen; the hat stays visible a moment longer.                                                                                                                                                         |
 
 ### Debris
 
-8x8 each: hard hat, left boot, right boot, a bolt, a spring. They bounce in the fail animations and can be left behind.
+16x16 each: hard hat, left boot, right boot, a bolt, a spring. They bounce in the fail animations and can be left behind.
 
 ### The first drawing
 
 The first thing to ask for, before any animation: **one frame of the worker standing idle, facing right, at native size**, with the jetpack, on the layers listed above.
 
-- Canvas 24x32, Endesga 32 palette, feet on the bottom row of pixels at the horizontal center.
-- The body inside a 12x20 box (the collision box): the hat may poke out above it, the jetpack may poke out to the left.
+- Canvas 48x64, Endesga 32 palette, feet on the bottom row of pixels at the horizontal center.
+- The body inside a 24x40 box (the collision box): the hat may poke out above it, the jetpack may poke out to the left.
 - Delivered as the `.aseprite` file plus a PNG at 1x and at 4x, and a screenshot of it standing on a grey platform on the `181425` background, at 1x and 4x.
 - Optional, and first if the look is still open: a loose concept sketch at any size (front and side view, the jetpack from behind), so the design can be agreed before pixels are placed.
 
@@ -112,16 +112,16 @@ It is judged on three questions: is he readable as a worker with a jetpack at 1x
 
 ## 5. Environment
 
-**Platforms (Proposed: 9-slice, not a tileset).** Level platforms come in any size that is a multiple of 8 px (56x30, 64x16, 40x32...), so each platform style is drawn once as a small 24x24 image split into a 3x3 grid of 8x8 pieces. The engine (a `NinePatchRect` set to tile) builds any size from it: the 4 corners are drawn once, the 4 edges repeat along the sides, the center repeats to fill. The artist draws one image per style and every platform in every level uses it. Make each style at 24x24 with 8 px slices:
+**Platforms (Proposed: 9-slice, not a tileset).** Level platforms come in any size that is a multiple of 16 px (112x60, 128x32, 80x64...), so each platform style is drawn once as a small 48x48 image split into a 3x3 grid of 16x16 pieces. The engine (a `NinePatchRect` set to tile) builds any size from it: the 4 corners are drawn once, the 4 edges repeat along the sides, the center repeats to fill. The artist draws one image per style and every platform in every level uses it. Make each style at 48x48 with 16 px slices:
 
-- **Catwalk grate** (16 px tall platforms): steel grate top with a bright `c0cbdc` lip, a darker steel underside, rivets, hazard-free yellow paint only on the end caps.
-- **Machine block** (tall platforms, e.g. 40x32): riveted steel housing, small dials or vents in the middle tile, rust streaks running down.
+- **Catwalk grate** (32 px tall platforms): steel grate top with a bright `c0cbdc` lip, a darker steel underside, rivets, hazard-free yellow paint only on the end caps.
+- **Machine block** (tall platforms, e.g. 80x64): riveted steel housing, small dials or vents in the middle tile, rust streaks running down.
 - **Start platform** (the first level's floor): concrete with a painted floor line.
 - **Exit platform:** a catwalk with a green `63c74d` lit hatch or a green arrow sign standing on it; it must read as "go here" from across the screen.
 
-**Electrified walls.** The left and right screen walls are 8 px wide and full height. Make an 8x16 strip that tiles vertically, plus a 4-frame animation (80 ms) of white-and-red arcs jumping between the posts, and 3-4 warning signs (8x8 or 16x16: lightning bolt, skull, "KEEP OFF") placed on top. They must look deadly instantly and look nothing like a platform.
+**Electrified walls.** The left and right screen walls are 16 px wide and full height. Make a 16x32 strip that tiles vertically, plus a 4-frame animation (80 ms) of white-and-red arcs jumping between the posts, and 3-4 warning signs (16x16 or 32x32: lightning bolt, skull, "KEEP OFF") placed on top. They must look deadly instantly and look nothing like a platform.
 
-**Background (Reactor Core).** 320x180, 2 layers:
+**Background (Reactor Core).** 640x360, 2 layers:
 
 - **Far:** silhouettes of the reactor hall in `181425` / `262b44`: cooling towers inside, gantry cranes, huge pipes, a giant cracked "SAFETY FIRST - 0 DAYS SINCE LAST ACCIDENT" board.
 - **Near:** dimly lit machinery in `3a4466` / `5a6988`: control panels with tiny blinking lights (2-frame animations), cable bundles, hanging chains, cracks. More damage on higher levels.
@@ -132,21 +132,21 @@ It is judged on three questions: is he readable as a worker with a jetpack at 1x
 
 | Effect       | Size | Frames             | Description                                                                                                     |
 | ------------ | ---- | ------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Thrust flame | 8x12 | 3 sizes x 2 frames | Puff of yellow-orange fire with a dark smoke edge, out of the nozzle. Big at launch, shrinking trail in flight. |
-| Dust puff    | 8x8  | 4                  | Landing and launch, grey `8b9bb4`.                                                                              |
-| Sparks       | 2x2  | 3                  | Charge, skid, bonk, walls.                                                                                      |
-| Smoke ring   | 8x8  | 4                  | Diesel coughs, slam.                                                                                            |
-| Stars        | 3x3  | 2                  | Bonk daze.                                                                                                      |
+| Thrust flame | 16x24 | 3 sizes x 2 frames | Puff of yellow-orange fire with a dark smoke edge, out of the nozzle. Big at launch, shrinking trail in flight. |
+| Dust puff    | 16x16 | 4                  | Landing and launch, grey `8b9bb4`.                                                                              |
+| Sparks       | 4x4  | 3                  | Charge, skid, bonk, walls.                                                                                      |
+| Smoke ring   | 16x16 | 4                  | Diesel coughs, slam.                                                                                            |
+| Stars        | 6x6  | 2                  | Bonk daze.                                                                                                      |
 
 ## 7. UI
 
 | Asset              | Size                                  | Description                                                                                                                                                     |
 | ------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Thrust gauge panel | about 48x24                           | A battered beige-and-steel control panel housing with screws and a "THRUST" label plate, a dark window for the digits.                                          |
-| 7-segment digits   | 5x9 per digit                         | 0-9, "x", decimal point. Lit `fee761`, unlit `3e2731` (ghost segments always visible). Each segment a separate shape so the glitch can flicker single segments. |
-| Aim arrow          | 16x16, 16 directions (22.5 deg steps) | A small dotted arrow from the worker toward the cursor. Pre-drawn per direction, never rotated by the engine.                                                   |
-| Charge meter       | 32x6                                  | Above the worker's head; fills yellow, flashes red `e43b44` past full.                                                                                          |
-| Title logo         | about 160x48                          | "JetJetGoGo" in chunky 80s chrome-and-hazard-stripe lettering, with a little jetpack flame.                                                                     |
+| Thrust gauge panel | about 96x48                           | A battered beige-and-steel control panel housing with screws and a "THRUST" label plate, a dark window for the digits.                                          |
+| 7-segment digits   | 10x18 per digit                       | 0-9, "x", decimal point. Lit `fee761`, unlit `3e2731` (ghost segments always visible). Each segment a separate shape so the glitch can flicker single segments. |
+| Aim arrow          | 32x32, 16 directions (22.5 deg steps) | A small dotted arrow from the worker toward the cursor. Pre-drawn per direction, never rotated by the engine.                                                   |
+| Charge meter       | 64x12                                 | Above the worker's head; fills yellow, flashes red `e43b44` past full.                                                                                          |
+| Title logo         | about 320x96                          | "JetJetGoGo" in chunky 80s chrome-and-hazard-stripe lettering, with a little jetpack flame.                                                                     |
 
 ## 8. How it gets made
 
@@ -167,7 +167,7 @@ Use these with any image model. They describe the mood and design; they are not 
 
 **Reactor Core level mood:**
 
-> 16-bit pixel art side-view game screen, 320x180, inside a collapsing 1980s nuclear reactor hall at night, dark blue-grey machinery silhouettes, cooling pipes, gantry cranes, cracked control panels with tiny blinking lights, a faint blue glow rising from below, a few grey steel catwalk platforms with bright top edges floating in the middle of the screen, red electric fences on the left and right screen edges with warning signs, a green-lit exit hatch on the top-right platform. Comic, grimy, readable, limited retro palette, no characters, no text.
+> 16-bit pixel art side-view game screen, 640x360, inside a collapsing 1980s nuclear reactor hall at night, dark blue-grey machinery silhouettes, cooling pipes, gantry cranes, cracked control panels with tiny blinking lights, a faint blue glow rising from below, a few grey steel catwalk platforms with bright top edges floating in the middle of the screen, red electric fences on the left and right screen edges with warning signs, a green-lit exit hatch on the top-right platform. Comic, grimy, readable, limited retro palette, no characters, no text.
 
 **Explosion fail gag:**
 

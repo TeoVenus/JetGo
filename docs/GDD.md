@@ -114,7 +114,7 @@ Later levels may need several jumps in a row with one plan. Whether the player q
   4. **Smokestacks** (11 levels): the final climb up the chimneys into open sky, the escape.
 - **Every level has a goal (Proposed):** Each level is built around one idea the player should leave with. The layout teaches it, text only helps. The first meeting with a new idea is safe, then the level asks for it. Each level adds one new idea and reuses the old ones.
 - **No one-jump clears:** A full charge lobs the worker far above the screen and down almost anywhere, and holding past full fires the same shot for up to a second, so it is easy. An exit must therefore never be reachable in one jump from anywhere on the start platform (the previous level's exit, where the first attempt starts). The reliable way is to put the exit directly above the start: with no mid-air control, a flight cannot go out and come back, so every level is a trip out and back. Otherwise a platform has to block every such lob. The level solver checks it.
-- **Jump length sets difficulty:** The hold window of a jump is roughly the target's width over the distance, at any multiplier, so a 230 px jump onto a 56 px ledge is about a 3-frame (50 ms) window. Tutorial jumps stay around 110 px or less.
+- **Jump length sets difficulty:** The hold window of a jump is roughly the target's width over the distance, at any multiplier, so a 460 px jump onto a 112 px ledge is about a 3-frame (50 ms) window. Tutorial jumps stay around 220 px or less.
 - **Reactor Core level plan** (one climb up the shaft):
   1. **Lift-off** (x1.0): get used to the jetpack. Three wide steps up and to the right, each a different size, walls far away. Hard to fail; the player learns that a longer hold means a longer jump and that the cursor aims. A pillar hangs from the top of the screen, so a full-charge lob from the start cannot drop onto the exit.
   2. **Read the gauge** (x2.0): the first jump is level 1's middle jump mirrored, but the gauge says x2.0, so the hold that just worked overshoots. The lesson: read the number every level. A high hop back to the right, onto the exit right above the start, confirms the new scale.
@@ -129,8 +129,8 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 Art direction only. The asset list and its status are in `docs/ART.md`.
 
 - **Visual direction:** 80s industrial with a comic edge. Chunky machines, rust and safety yellow, glowing monitors. References (**Proposed**): 80s industrial safety posters, retro arcade cabinets.
-- **Tile / sprite size:** 16x16 tiles. Player is about 16x24 (**Proposed**).
-- **Base resolution:** 320x180, integer scaling, nearest-neighbor filtering (scales cleanly to 1280x720, 1920x1080 and 2560x1440).
+- **Tile / sprite size:** 16 px grid. The worker is about 24x40 on a 48x64 canvas (see `docs/ART_BRIEF.md`).
+- **Base resolution:** 640x360, integer scaling, nearest-neighbor filtering (scales cleanly to 1280x720, 1920x1080 and 2560x1440). Chosen over 320x180 for twice the detail in every sprite.
 - **Palette:** [Endesga 32](https://lospec.com/palette-list/endesga-32). Use only colors from this palette. It has rust oranges, safety yellow, steel blues and greys, and bright cyan-blues for the reactor glow (the blue glow of reactor water), enough for each section to have its own mood. Color roles are assigned during the art milestone: dark background machinery, platform surfaces, hazards, player and jetpack, gauge and UI text.
 - **Readability rule:** Platform tops and the player must always stand out from the background. Hazards use one warning color (red) that nothing safe uses. Green is used only by the exit, which is why the reactor glows blue. The gauge number is the most readable thing on screen.
 

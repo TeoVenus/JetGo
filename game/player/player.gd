@@ -38,13 +38,10 @@ const LANDING_NORMAL_Y := -0.7
 
 ## The worker, facing right, feet centered on the bottom row (docs/ART_BRIEF.md).
 const WORKER_IDLE: Texture2D = preload("res://player/worker_idle.png")
-## The deep crouch, shown while charging.
-const WORKER_CROUCH: Texture2D = preload("res://player/worker_crouch.png")
 ## The sprite pixel at the feet: centered on the bottom of the collision box.
 const SPRITE_PIVOT := Vector2(24, 64)
-## The jetpack's warning lamp in the crouch sprite (the warning only shows
-## while charging), lit in the over-charge warning.
-const SPRITE_LAMP := Rect2(11, 29, 3, 2)
+## The jetpack's warning lamp in the sprite, lit in the over-charge warning.
+const SPRITE_LAMP := Rect2(13, 30, 3, 2)
 ## Top of the charge meter above the body's center, clear of the hard hat.
 const METER_Y := -38.0
 
@@ -453,7 +450,7 @@ func _draw_worker() -> void:
 	# lands on the same screen column as when facing right.
 	draw_set_transform(feet, 0.0, Vector2(-1.0 if _faces_left else 1.0, 1.0))
 	var origin := -SPRITE_PIVOT - Vector2(1.0 if _faces_left else 0.0, 0.0)
-	draw_texture(WORKER_CROUCH if state == State.CHARGING else WORKER_IDLE, origin)
+	draw_texture(WORKER_IDLE, origin)
 	if warning > 0.0:
 		# Flashing red light on the jetpack, blinking faster as it nears the blast.
 		var blink := lerpf(WARNING_BLINK_START, WARNING_BLINK_END, warning)

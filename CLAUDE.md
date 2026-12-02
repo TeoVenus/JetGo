@@ -62,5 +62,6 @@ Fill in as it forms. Keep rules in one place:
 
 - Make scene and node changes through the Godot AI MCP tools so the open editor stays in sync; save scenes after editing.
 - Verify by running the game (logs, screenshots, simulated input), not just by reading code. GDScript with static typing.
+- Before any PixelLab tool call (`mcp__pixellab__*`), load the `pixellab-art` skill.
 - Check level layouts with the level solver (`game/tools/level_solver/level_solver.gd`, usage at its top): every shot from every standing spot with the real flight code, which platforms each reaches and how wide the hold windows are. Rerun it after any level or flight change.
 - After creating a script with a new `class_name`, run a filesystem scan before anything else uses it.

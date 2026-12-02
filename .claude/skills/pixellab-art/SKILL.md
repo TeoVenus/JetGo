@@ -38,10 +38,11 @@ Generated art is a draft until it passes every check, done with `pixelart_workbe
 
 - Download the final PNG from the result's no-auth URL (`curl -o`) straight into the feature's folder in `game/`, named in `snake_case` (e.g. `game/player/worker_idle.png`). Sheets: one row per animation, frames left to right, with the frame size in the file name or noted in `docs/ART.md`.
 - Keep the source: save the PixelLab id(s) and the prompt used in `art_source/<feature>/<asset>.md`, so the asset can be regenerated or edited later.
-- After adding files, run a filesystem scan in Godot (MCP `filesystem_manage`) and check the import uses nearest filtering. Put it in the game and take a screenshot at 1x and 4x before calling it done.
+- After adding files, run a filesystem scan in Godot (MCP `filesystem_manage`) and check the import uses nearest filtering. Scan before any script `preload`s the new file: a preload written first leaves a stale "no resource loaders" error in VS Code until the script is edited again. Put it in the game and take a screenshot at 1x and 4x before calling it done.
 - Update the asset's row in `docs/ART.md` (status, file, source).
 
 ## When something worked or failed
 
 If a PixelLab gotcha cost time, add one line here, so the next session does not hit it again.
 - Big pose changes (apex, fall) with `edit_image_pro_flash` on the idle sprite lose the character (extra heads, missing head). Make new poses with `animate_character` mode pixminimax from one of our own frames (`custom_start_frame_url`, 1 generation) and pick frames from the clip.
+- `animate_character` can turn a side-view character toward the camera in mid-clip (it did on a landing squash). Start the prompt with "side view in profile facing right the whole time, never turning toward the viewer".

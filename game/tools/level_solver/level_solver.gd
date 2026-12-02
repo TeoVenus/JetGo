@@ -130,9 +130,10 @@ func _fire_batch(world: Node2D, level: Level, feet: Vector2, shots: Array[Vector
 		var result := {"angle": shot.x, "frames": shot.y, "dest": "stuck", "x": 0.0, "bounced": false}
 		results.append(result)
 		# The real worker scene, so the collision box always matches the
-		# game; effects, sounds and the aim arrow are left out, they never change a flight.
+		# game. Presentation (effects, sounds, the aim arrow and the charge
+		# meter) is left out: it never changes a flight.
 		var worker := PLAYER_SCENE.instantiate() as Player
-		for presentation: String in ["Fx", "Sfx", "AimArrow"]:
+		for presentation: String in ["Fx", "Sfx", "AimArrow", "ChargeMeter"]:
 			worker.get_node(presentation).free()
 		# Workers fly through each other; they only meet the platforms.
 		worker.collision_layer = 0

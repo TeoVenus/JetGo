@@ -45,7 +45,7 @@ Production tracker for every visual asset in the game. Art direction (style, pal
 | ⬜ | Thrust gauge panel | about 96x48 | 80s control panel housing for the digits | | |
 | ⬜ | 7-segment digits | about 10x18 per digit | 0-9, "x" and decimal point; each segment can flicker for the glitch | | |
 | 🟡 | Aim arrow | about 50 px long | Dotted arrow toward the cursor at the exact aim, drawn in code pixel by pixel (never rotated), always steel | `game/player/aim_arrow.gd` | PixelLab head design, `art_source/player/aim_arrow.md` |
-| ⬜ | Charge meter | about 64x12 | fills while holding, flashes red past full | | |
+| 🟡 | Charge meter | 40x12 | 80s panel gauge above the head while charging. The fill is drawn in code and shows launch power: yellow while charging, red at full, flashing brighter red with the jetpack lamp in the over-charge warning | `game/player/sprites/charge_meter.png`, `game/player/charge_meter.gd` | PixelLab housing, `art_source/player/charge_meter.md` |
 | ⬜ | Attempt counter | text | m5x7 | | |
 | ⬜ | Title logo | about 320x96 | JetJetGoGo | | |
 | ⬜ | Menu buttons and panels | various | m5x7 text, m6x11 headings | | |

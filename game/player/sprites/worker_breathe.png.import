@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://buvnqf5tdx6qe"
-path="res://.godot/imported/worker_inhale.png-e4f092ea4b31f97e9cb87b7f1e1bded4.ctex"
+uid="uid://brtjuvdn5utm"
+path="res://.godot/imported/worker_breathe.png-0ade9c9a7d713e923ebd2c04b8881a8a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://player/sprites/worker_inhale.png"
-dest_files=["res://.godot/imported/worker_inhale.png-e4f092ea4b31f97e9cb87b7f1e1bded4.ctex"]
+source_file="res://player/sprites/worker_breathe.png"
+dest_files=["res://.godot/imported/worker_breathe.png-0ade9c9a7d713e923ebd2c04b8881a8a.ctex"]
 
 [params]
 

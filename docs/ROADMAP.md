@@ -80,7 +80,7 @@ Still mostly greybox. Goal: a complete short game from title screen to the end o
 Replace the greybox with real art for the MVP levels, and add game feel. Asset list and status: `docs/ART.md`.
 
 ### Art
-- [ ] Style test: worker sprite and one Reactor Core tile together in the game, palette and proportions approved
+- [x] Style test: worker sprite and one Reactor Core tile together in the game, palette and proportions approved
 - [ ] Worker animations: idle, charging, flying, landing, teeter
 - [ ] Jetpack thrust flame and over-charge warning (shake, red light)
 - [ ] Thrust gauge with 7-segment digits and nozzle angle, charge meter

@@ -1,14 +1,16 @@
 @tool
 class_name Platform
 extends StaticBody2D
-## Greybox platform: a solid rectangle whose top edge the player lands on.
-## Its sides and underside bounce the player off, unless it is deadly (the
-## screen walls, later electrified platforms): then any touch is a fail.
-## The node's position is the rectangle's top-left corner. Resize it with
-## `size` in the inspector; the collision shape follows.
+## Platform: a solid rectangle whose top edge the player lands on, drawn as a
+## catwalk 9-slice. Its sides and underside bounce the player off, unless it
+## is deadly (the screen walls, later electrified platforms): then any touch
+## is a fail. The node's position is the rectangle's top-left corner. Resize
+## it with `size` in the inspector; the collision shape follows.
 
-const COLOR_TOP := Color("c0cbdc")
-const COLOR_BODY := Color("5a6988")
+## The catwalk style, a 48x48 9-slice (see docs/ART_BRIEF.md, Environment).
+const CATWALK: Texture2D = preload("res://platform/platform_catwalk.png")
+## Size of one 9-slice piece, in pixels.
+const SLICE := 16.0
 const COLOR_EXIT := Color("63c74d")
 ## Hazard warning color, so deadly surfaces never look like safe platforms.
 const COLOR_DEADLY := Color("e43b44")
@@ -52,5 +54,37 @@ func _draw() -> void:
 	if deadly:
 		draw_rect(Rect2(Vector2.ZERO, size), COLOR_DEADLY)
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), COLOR_BODY)
-	draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 4)), COLOR_EXIT if exit else COLOR_TOP)
+	_draw_nine_slice(CATWALK)
+	if exit:
+		# Greybox exit marker until the exit platform art exists.
+		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 2)), COLOR_EXIT)
+
+
+## Draws `texture` (a 3x3 grid of SLICE px pieces) over the whole platform:
+## corners once, edges and center tiled. A platform under two slices tall or
+## wide shows half of each edge slice, cut from the outer edges inward, so
+## the lip and the ends always show.
+func _draw_nine_slice(texture: Texture2D) -> void:
+	var tex_size := texture.get_size()
+	var cols := _slice_spans(size.x, tex_size.x)
+	var rows := _slice_spans(size.y, tex_size.y)
+	for row: Vector3 in rows:
+		for col: Vector3 in cols:
+			draw_texture_rect_region(texture,
+					Rect2(col.x, row.x, col.y, row.y),
+					Rect2(col.z, row.z, col.y, row.y))
+
+
+## Splits `length` into spans along one axis of a texture `tex_length` long,
+## as Vector3(destination start, length, source start).
+func _slice_spans(length: float, tex_length: float) -> Array[Vector3]:
+	var start_len := minf(SLICE, floorf(length / 2.0))
+	var end_len := minf(SLICE, length - start_len)
+	var spans: Array[Vector3] = [Vector3(0, start_len, 0)]
+	var x := start_len
+	while x < length - end_len:
+		var piece := minf(SLICE, length - end_len - x)
+		spans.append(Vector3(x, piece, SLICE))
+		x += piece
+	spans.append(Vector3(length - end_len, end_len, tex_length - end_len))
+	return spans

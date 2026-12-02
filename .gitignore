@@ -16,3 +16,6 @@ desktop.ini
 
 # Node tools (art_source/audio renderer)
 node_modules/
+
+# Python caches (art_source scripts)
+__pycache__/

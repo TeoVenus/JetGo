@@ -1,0 +1,11 @@
+# worker_crouch.png
+
+Four crouch frames, 48x64 each, left to right (192x64 sheet), facing right, feet on the bottom row like `worker_idle.png`. The game shows them while charging, deeper as the power builds; the deepest while waiting out the release debounce.
+
+1. `animate_character` on the PixelLab character `dd37b6de-3768-4d5e-84f8-584c547b1ff7`, mode pixminimax, direction east, 4 frames, start frame = `worker_idle.png` padded to 64x64 (x + 8). Animation group `0bb9d4ce-8909-4bcd-b8c5-53d44c249a6e` ("crouch (pixminimax)"). Frame 0 is the idle sprite; frames 1-4 drop the body 3, 6, 8 and 10 px with the boots in place.
+   Prompt: "crouching down: each frame lower than the one before, knees bending more and more, hips sinking toward the heels, back leaning forward, arms swinging back; the last frame is a deep squat. Boots stay planted on the same spot, never leaves the ground, no jump, no standing back up"
+2. Frames cropped back to 48x64 at (8, 14), the idle sprite's place in the 64x92 animation canvas.
+3. Frames 3 and 4 had a muddy jetpack: redrawn with `edit_image_pro_flash` (method reference, the idle sprite as reference, palette correction), jobs `28c8e2bf-94eb-47ef-899b-75de91f3f301` and `da761d21-0f34-4d25-9df1-f3057e1ae0af`. One off-palette color (`c4ccd8`) snapped to `c0cbdc`.
+4. The jetpack lamp in the deepest frame is at x 11-13, y 32-33 (`SPRITE_LAMP` in `player.gd`).
+
+A first try with mode v3 (group `36c7e77b-1e5c-49aa-b16f-f337e7638dd1`, "crouch") stood back up instead of holding the crouch; not used.

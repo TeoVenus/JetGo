@@ -18,7 +18,7 @@ The worker's jetpack is one worn little diesel burner in a dented steel tank, an
 - **The burner:** soft putts (a low-passed square thump plus muffled sfxr noise). The charge is a loop of putts revving up, the launch is the same engine opening its throttle (a run of putts slowing down, ending in two coughs), and a fail is the engine dying in its own way.
 - **The steel:** short, damped sine partials, like a strike on a thick plate. A dull ring, never a bright clang or ping.
 
-Shared rules: rounded onsets (peak after 5 ms or more), energy between 60 Hz and 2 kHz, nothing above 6 kHz. The frequent sounds (charge, launch, land) are a second layer, mixed around -11 to -16 dB with strength scaling below that; the rare, comic moments (fails, level complete) get to be louder. Each definition's `brief` is the sound designer's description of what it should sound like.
+Shared rules: rounded onsets (peak after 5 ms or more), energy between 60 Hz and 2 kHz, nothing above 6 kHz. The frequent sounds (charge, launch, land, bonk) are a second layer, mixed around -11 to -16 dB with strength scaling below that; the rare, comic moments (fails, level complete) get to be louder. Each definition's `brief` is the sound designer's description of what it should sound like.
 
 ## Sound effects
 
@@ -29,6 +29,7 @@ List every moment that needs a sound before making any. Mark the ones the player
 | 🟡 | Charge (frequent) | while holding `jet` | soft sputtering burner loop, pitch and putt rate rising with power | `player/charge.wav` |
 | 🟡 | Launch (frequent) | on release | the diesel opening its throttle: a run of chugging putts slowing down over a soft "whoomp", then two coughs. Three strengths picked by power (a blip, a part rev, a full rev), pitched to carry on from the charge | `player/launch_small.wav`, `launch_medium.wav`, `launch_full.wav` |
 | 🟡 | Land (frequent) | landing on a platform | cushioned boot "tunk" on a steel grate, 3 variants, louder for harder landings | `player/land_1..3.wav` |
+| 🟡 | Bonk (frequent) | hitting a platform's side or underside | a small, dry "tok" (helmet on a steel plate), no ring so it never reads as a landing; the quietest sound, softer for softer hits. One sound for side hits and head bonks, 3 variants | `player/bonk_1..3.wav` |
 | ⬜ | Teeter | landing near an edge | wobbly, comic | |
 | ⬜ | Over-charge warning | held past full | rising whine with beeping | |
 | ⬜ | Explosion | jetpack explodes | the engine revving into the redline and knocking, then a cartoon boom, the tank ringing and a bolt tinkling down | |

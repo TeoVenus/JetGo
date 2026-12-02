@@ -43,15 +43,17 @@ const WORKER_IDLE: Texture2D = preload("res://player/worker_idle.png")
 const WORKER_CROUCH: Texture2D = preload("res://player/worker_crouch.png")
 const CROUCH_FRAMES := 4
 ## The launch out of the crouch, LAUNCH_FRAMES frames of LAUNCH_FRAME_TIME
-## seconds, ending in the full stretch.
+## seconds, ending in the full stretch, held LAUNCH_HOLD_TIME seconds.
 const WORKER_LAUNCH: Texture2D = preload("res://player/worker_launch.png")
 const LAUNCH_FRAMES := 3
 const LAUNCH_FRAME_TIME := 0.05
-## Flying up after the launch: arms flailing, FLY_FRAMES frames of
-## FLY_FRAME_TIME seconds, looping while rising (the last is the stretch).
+const LAUNCH_HOLD_TIME := 0.1
+## Flying after the launch: arms flailing, FLY_FRAMES frames of
+## FLY_FRAME_TIME seconds, looping for the rest of the flight (the last is
+## the stretch).
 const WORKER_FLY: Texture2D = preload("res://player/worker_fly.png")
 const FLY_FRAMES := 4
-const FLY_FRAME_TIME := 0.1
+const FLY_FRAME_TIME := 0.15
 const SPRITE_SIZE := Vector2(48, 64)
 ## The sprite pixel at the feet: centered on the bottom of the collision box.
 const SPRITE_PIVOT := Vector2(24, 64)
@@ -481,12 +483,12 @@ func _draw_worker() -> void:
 			if release_ratio() > 0.0:
 				frame = CROUCH_FRAMES - 1
 		State.FLYING:
-			# Springs up out of the crouch, then flails while rising.
-			var launch_time := LAUNCH_FRAMES * LAUNCH_FRAME_TIME
+			# Springs up out of the crouch, holds the stretch, then flails.
+			var launch_time := (LAUNCH_FRAMES - 1) * LAUNCH_FRAME_TIME + LAUNCH_HOLD_TIME
 			if _flight_seconds < launch_time:
 				sheet = WORKER_LAUNCH
-				frame = floori(_flight_seconds / LAUNCH_FRAME_TIME)
-			elif velocity.y < 0.0:
+				frame = mini(floori(_flight_seconds / LAUNCH_FRAME_TIME), LAUNCH_FRAMES - 1)
+			else:
 				sheet = WORKER_FLY
 				frame = floori((_flight_seconds - launch_time) / FLY_FRAME_TIME) % FLY_FRAMES
 	draw_texture_rect_region(sheet, Rect2(origin, SPRITE_SIZE),

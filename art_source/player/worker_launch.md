@@ -1,6 +1,6 @@
 # worker_launch.png
 
-Three launch frames, 48x64 each, left to right (144x64 sheet), facing right, feet on the bottom row like `worker_idle.png`. After a launch the game plays them 50 ms each, then loop the fly frames (`worker_fly.md`) while rising.
+Three launch frames, 48x64 each, left to right (144x64 sheet), facing right, feet on the bottom row like `worker_idle.png`. After a launch the game plays them 50, 50 and 100 ms, then loops the fly frames (`worker_fly.md`).
 
 1. Key pose (frame 3): `edit_image_pro_flash` on `worker_idle.png` with palette correction, job `63a1ebb8-ab6a-40ff-89a9-f69d64ebf462` (image `900b9a32-a47b-5691-ac0f-e2129b4c12c5`), moved 1 px right so the toes (x 22-26) sit on the pivot.
    Prompt: "Change only the pose to a jetpack launch: the same worker pushing off the ground and stretching his whole body straight upward, legs fully straight, toes of the yellow boots pointing down and just touching the bottom of the image, body tall and slightly thinner, arms straight down along his sides, head up. Keep the same white hazmat suit, yellow hard hat, black respirator mask, cream gloves, yellow boots and the same grey jetpack tank on his back with the yellow hazard band, dial, lamp on top and nozzle pointing down. Facing right, side view, same size and style."

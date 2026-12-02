@@ -63,6 +63,11 @@ const APEX_SPEED := 150.0
 const WORKER_FALL: Texture2D = preload("res://player/worker_fall.png")
 const FALL_FRAMES := 4
 const FALL_FRAME_TIME := 0.12
+## Touching down from a flight: squash, then rising back to the idle frame,
+## LAND_FRAMES frames of LAND_FRAME_TIME seconds, once.
+const WORKER_LAND: Texture2D = preload("res://player/worker_land.png")
+const LAND_FRAMES := 2
+const LAND_FRAME_TIME := 0.08
 const SPRITE_SIZE := Vector2(48, 64)
 ## The sprite pixel at the feet: centered on the bottom of the collision box.
 const SPRITE_PIVOT := Vector2(24, 64)
@@ -130,6 +135,9 @@ var _released_for := 0.0
 var _faces_left := false
 ## Seconds since the last launch, for the launch frames.
 var _flight_seconds := 0.0
+## The worker is standing because he touched down from a flight (not a skid
+## stopping or a restart), so the land frames play.
+var _touched_down := false
 ## Kind of the last fail, for the greybox drawing of the dead player.
 var _fail_kind: StringName
 ## Seconds spent in the over-charge warning, drives the blinking light.
@@ -154,6 +162,7 @@ func reset(feet_position: Vector2) -> void:
 	charge_seconds = 0.0
 	_released_for = 0.0
 	_standing_for = 0.0
+	_touched_down = false
 	_jet_press_pending = false
 	state = State.IDLE
 	_update_aim()
@@ -265,6 +274,8 @@ func _physics_process(delta: float) -> void:
 		State.IDLE:
 			_update_aim()
 			_standing_for += delta
+			if _touched_down and _standing_for < LAND_FRAMES * LAND_FRAME_TIME + delta:
+				queue_redraw()
 			if _jet_press_pending:
 				_jet_press_pending = false
 				charge_seconds = 0.0
@@ -375,6 +386,7 @@ func _snap_to_pixels(ground: KinematicCollision2D = null) -> void:
 func _stand() -> void:
 	velocity = Vector2.ZERO
 	_standing_for = 0.0
+	_touched_down = false
 	_jet_press_pending = false
 	state = State.IDLE
 	queue_redraw()
@@ -403,6 +415,7 @@ func _fly(delta: float) -> void:
 			_snap_to_pixels(collision)
 			touched_down.emit(velocity.y)
 			_stand()
+			_touched_down = true
 		else:
 			_bounce(collision)
 
@@ -485,6 +498,10 @@ func _draw_worker() -> void:
 	var sheet := WORKER_IDLE
 	var frame := 0
 	match state:
+		State.IDLE:
+			if _touched_down and _standing_for < LAND_FRAMES * LAND_FRAME_TIME:
+				sheet = WORKER_LAND
+				frame = floori(_standing_for / LAND_FRAME_TIME)
 		State.CHARGING:
 			# Deeper with power; the deepest while waiting out the release debounce.
 			sheet = WORKER_CROUCH

@@ -45,3 +45,4 @@ Generated art is a draft until it passes every check, done with `pixelart_workbe
 
 If a PixelLab gotcha cost time, add one line here, so the next session does not hit it again.
 - Big pose changes (apex, fall) with `edit_image_pro_flash` on the idle sprite lose the character (extra heads, missing head). Make new poses with `animate_character` mode pixminimax from one of our own frames (`custom_start_frame_url`, 1 generation) and pick frames from the clip.
+- `animate_character` can turn a side-view character toward the camera in mid-clip (it did on a landing squash). Start the prompt with "side view in profile facing right the whole time, never turning toward the viewer".

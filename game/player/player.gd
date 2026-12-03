@@ -443,7 +443,7 @@ func _draw() -> void:
 ## worker aims (standing) or moves (flying, skidding), and shakes it in the
 ## over-charge warning. Frames, speeds and loops come from the SpriteFrames;
 ## only the crouch frame is set here, from the charge power. Never scaled:
-## squash and stretch come as drawn frames (docs/ART_BRIEF.md), so
+## squash and stretch come as drawn frames (docs/ART.md), so
 ## visual_squash is not applied.
 func _update_sprite() -> void:
 	_sprite.visible = state != State.DEAD

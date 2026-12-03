@@ -3,7 +3,7 @@
 Six 16x24 frames left to right: big A, big B, medium A, medium B, small A,
 small B. Each size flickers between its two frames. The flame hangs down from
 the nozzle: columns 7-8 of row 0 sit right under the nozzle's two pixels.
-Colors from the thrust flame role in docs/ART_BRIEF.md (white core only in the
+Colors from the thrust flame role in docs/ART.md (white core only in the
 big launch flame), with a dark red-brown sooty edge on the tail.
 
 Run: python art_source/player/thrust_flame.py

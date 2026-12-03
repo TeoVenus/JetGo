@@ -7,7 +7,7 @@ extends StaticBody2D
 ## is a fail. The node's position is the rectangle's top-left corner. Resize
 ## it with `size` in the inspector; the collision shape follows.
 
-## The catwalk style, a 48x48 9-slice (see docs/ART_BRIEF.md, Environment).
+## The catwalk style, a 48x48 9-slice (see docs/ART.md, Environment).
 const CATWALK: Texture2D = preload("res://platform/platform_catwalk.png")
 ## Size of one 9-slice piece, in pixels.
 const SLICE := 16.0

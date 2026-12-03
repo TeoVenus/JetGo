@@ -2,7 +2,7 @@
 
 > Status: v0.1 concept.
 > **Proposed** marks a suggestion that still needs the designer's confirmation. **TBD** marks an open decision.
-> Keep this document about the game itself, short enough to update every week (5-15 pages). Rules that shape the code also get a one-line summary in `CLAUDE.md`. Detailed asset lists live in `docs/ART.md` and `docs/AUDIO.md`.
+> The rundown of the game: what it is and how it plays, short enough to update every week. Each area has its own document with every detail: `docs/LEVELS.md` (level rules and plans), `docs/ART.md` (everything visual), `docs/AUDIO.md` (everything sound), `docs/ROADMAP.md` (every step).
 
 ## 1. Pitch
 
@@ -49,7 +49,7 @@ Balance numbers live in the tuning data file, not here.
 
 ### 5.1 Charge and launch
 
-- **Aim:** The jetpack's nozzle points at the mouse cursor, standing or charging, in whole degrees in whole degrees anywhere around the player (the range is tunable). Aiming down is allowed, see Skid below. The HUD shows the angle, so a good jump can be repeated exactly. The aim locks on release.
+- **Aim:** The jetpack's nozzle points at the mouse cursor, standing or charging, in whole degrees anywhere around the player (the range is tunable). Aiming down is allowed, see Skid below. The HUD shows the angle, so a good jump can be repeated exactly. The aim locks on release.
 - Holding the button fills a charge meter from 0 to full over a fixed time (about 0.75 s, tunable, kept short so attempts come fast).
 - On release, launch speed = power x level thrust multiplier x base thrust, at the aimed angle. The meter shows power. It fills slowly through low and medium power, then rushes over the top stretch (fill speeds tunable), so jumps span a wide range: a click barely nudges the worker, low and medium jumps are easy to measure, and a measured high burst is a skill shot. A full charge carries across the whole screen.
 - **Aiming into the ground:** A burst aimed level or downward cannot lift off. A charged burst slams the worker into the floor: a fail, the price of charging the jetpack the wrong way. Only a click or very short hold (up to about 0.15 s, tunable) is safe: the ground takes the downward push and the worker skids a few pixels along the platform top, slowed by friction, or off the edge into a fall. Straight down does nothing. Skidding into a screen wall is a fail; skidding into a platform's side bounces the worker back.
@@ -112,41 +112,23 @@ Later levels may need several jumps in a row with one plan. Whether the player q
   2. **Coolant Pumps** (7 levels): pipes, steam vents, flooded floors.
   3. **Assembly Line** (9 levels): conveyors, robot arms, crushers.
   4. **Smokestacks** (11 levels): the final climb up the chimneys into open sky, the escape.
-- **Every level has a goal (Proposed):** Each level is built around one idea the player should leave with. The layout teaches it, text only helps. The first meeting with a new idea is safe, then the level asks for it. Each level adds one new idea and reuses the old ones.
-- **No one-jump clears:** A full charge lobs the worker far above the screen and down almost anywhere, and holding past full fires the same shot for up to a second, so it is easy. An exit must therefore never be reachable in one jump from anywhere on the start platform (the previous level's exit, where the first attempt starts). The reliable way is to put the exit directly above the start: with no mid-air control, a flight cannot go out and come back, so every level is a trip out and back. Otherwise a platform has to block every such lob. The level solver checks it.
-- **Jump length sets difficulty:** The hold window of a jump is roughly the target's width over the distance, at any multiplier, so a 460 px jump onto a 112 px ledge is about a 3-frame (50 ms) window. Tutorial jumps stay around 220 px or less.
-- **Reactor Core level plan** (one climb up the shaft):
-  1. **Lift-off** (x1.0): get used to the jetpack. Three wide steps up and to the right, each a different size, walls far away. Hard to fail; the player learns that a longer hold means a longer jump and that the cursor aims. A pillar hangs from the top of the screen, so a full-charge lob from the start cannot drop onto the exit.
-  2. **Read the gauge** (x2.0): the first jump is level 1's middle jump mirrored, but the gauge says x2.0, so the hold that just worked overshoots. The lesson: read the number every level. A high hop back to the right, onto the exit right above the start, confirms the new scale.
-  3. **Live walls** (x1.3): the start and the exit are pressed against the electrified right wall, the exit right above the start. Out to a ledge in the middle and back: overshooting the exit means a wall splat, and where you land on the ledge sets up the jump back. The lesson: walls kill, platforms don't, and the landing spot matters.
-  4. **Low ceiling** (x0.9): a slab over the way to the left ledge. A flat arc slips under it; a high lob bonks it and the worker drops onto a floor below and carries on. The lesson: the angle is a choice, and bouncing off a platform is safe. A roof over the start, right of the exit, stops a lob from the start reaching the exit (a redesign that requires the bonk is next).
-  5. **Full power** (x0.6): every jump needs a near-full charge, so the player meets the over-charge warning naturally and learns to let go in time. It also combines everything before it as the section's final exam. No new mechanic. Level 4's slab still shows at the bottom and catches short jumps (kept for now, under playtest).
+- **Level design:** each level teaches one idea, no exit is reachable in one jump from the start, and the jump length sets the difficulty. The rules and every level's plan are in `docs/LEVELS.md`.
 - **The collapsing factory:** Background and atmosphere first, with no effect on gameplay in the MVP. Periodic rumbles with light screen shake, dust falling from above, flickering lights, debris and machinery falling in a parallax background layer, sirens and warning lights. Damage gets worse section by section, and the reactor glow below brightens as you climb. Gameplay forms come later (see 5.4).
 - **MVP content:** The Reactor Core tutorial plus the first Coolant Pumps levels, about 10 levels with static platforms only (see section 11).
 
 ## 8. Art style
 
-Art direction only. The asset list and its status are in `docs/ART.md`.
-
-- **Visual direction:** 80s industrial with a comic edge. Chunky machines, rust and safety yellow, glowing monitors. References (**Proposed**): 80s industrial safety posters, retro arcade cabinets.
-- **Tile / sprite size:** 16 px grid. The worker is about 16x40 (his collision box, as wide as his boots) on a 48x64 canvas (see `docs/ART_BRIEF.md`).
-- **Base resolution:** 640x360, integer scaling, nearest-neighbor filtering (scales cleanly to 1280x720, 1920x1080 and 2560x1440). Chosen over 320x180 for twice the detail in every sprite.
-- **Palette:** [Endesga 32](https://lospec.com/palette-list/endesga-32). Use only colors from this palette. It has rust oranges, safety yellow, steel blues and greys, and bright cyan-blues for the reactor glow (the blue glow of reactor water), enough for each section to have its own mood. Color roles are assigned during the art milestone: dark background machinery, platform surfaces, hazards, player and jetpack, gauge and UI text.
-- **Readability rule:** Platform tops and the player must always stand out from the background. Hazards use one warning color (red) that nothing safe uses. Green is used only by the exit, which is why the reactor glows blue. The gauge number is the most readable thing on screen.
+80s industrial pixel art with a comic edge: chunky machines, rust and safety yellow, glowing monitors. 640x360 with integer scaling, a 16 px grid, the Endesga 32 palette only. Readability comes first: platform tops and the worker always stand out, red means only "this kills", green means only "exit". Everything else (rules, color roles, every sprite, the asset list, how art is made) is in `docs/ART.md`.
 
 ## 9. Audio
 
-Audio direction only. The sound list and its status are in `docs/AUDIO.md`.
-
-- **Sound effects:** Retro synthesized effects made with the sound renderer in `art_source/audio/`. Key sounds: rising charge rattle, launch burst, landing clank, gauge glitch, one sound per fail type, level complete.
-- **Music:** TBD. **Proposed:** A looping 80s synth track with an industrial beat, quiet enough to stay under the effects. It fades in after the first click, since browsers block audio until the player interacts.
+Retro synthesized effects, all from one worn diesel jetpack, so they read as one machine: rising charge rattle, launch burst, landing clank, gauge glitch, one sound per fail type, level complete. Music is TBD (**Proposed:** a looping 80s synth track with an industrial beat, under the effects, fading in after the first click since browsers block audio until then). Everything else (the sound list, the palette of sounds, how sounds are made) is in `docs/AUDIO.md`.
 
 ## 10. UI and feel
 
 - **HUD:** Thrust gauge (multiplier and aimed angle), charge meter, level number, attempt counter. Kept small and at the edges, apart from the gauge.
 - **Screens:** Title, level select (per section), pause, level complete, section complete.
-- **Font:** m5x7 for HUD and menu text, m6x11 for headings (both by Daniel Linssen, pixel fonts made for low resolutions, with very readable numbers). Check the license before adding them.
-- **Gauge digits:** A custom 7-segment display drawn as sprites, like an 80s control panel, instead of a font. Each segment can flicker on its own for the glitch effect.
+- **Look:** pixel fonts, and the gauge as an 80s 7-segment display whose segments flicker for the glitch (see `docs/ART.md`).
 - **Game feel:** Shaking and sparking while charging, a crouch before launch, a squash and stretch on launch and landing, dust puffs on the platform at launch and landing (bigger for hard landings), screen shake on hard fails, a short hit pause before fail animations, steam and spark particles.
 
 ## 11. Scope and platforms

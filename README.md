@@ -14,8 +14,9 @@ Built in Godot 4.7 with Claude Code.
 | Path | What it is |
 |---|---|
 | `game/` | The Godot project. |
-| `docs/GDD.md` | Game design document. |
-| `docs/ROADMAP.md` | Feature checklist by milestone. |
-| `docs/ART.md`, `docs/AUDIO.md` | Asset lists with status. |
+| `docs/GDD.md` | Game design document: the rundown. |
+| `docs/ROADMAP.md` | Every step, by milestone. |
+| `docs/LEVELS.md` | Level design rules and each level's plan. |
+| `docs/ART.md`, `docs/AUDIO.md` | Everything about art and sound, with asset lists and status. |
 | `art_source/` | Art working files and the sound renderer (`art_source/audio/`, `npm run render`). |
 | `CLAUDE.md` | Project rules for Claude Code. |

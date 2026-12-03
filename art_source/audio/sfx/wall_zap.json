@@ -1,12 +1,10 @@
 {
-  "brief": "Wall zap (the worker touches the electric fence; a fail). A comic electrocution, louder than the frequent sounds, with no pitched tone at all (a steady pitch, even a buzz, sounds like a bowed string): all arcing noise. A bright spark snap on contact, then a gritty, crunchy static 'KZZZZT' (coarse sampled noise) surging in pulses at 16 Hz with the convulsions, an arcing sizzle that hums at mains rate (120 Hz) and sparks crackling densely over it, for as long as he hangs on the fence and shakes (the zap animation, 0.86 s). As it cuts out the fire catches: a soft 'fwoomp' of flame rising, a low burning roar and a few sparse fire crackles that fade before the restart (1.4 s). The voice (wall_voice) plays over it. Rounded onset, energy 60 Hz - 5 kHz, nothing hissy.",
+  "brief": "Wall zap (the worker touches the electric fence; a fail). A comic electrocution, louder than the frequent sounds, with nothing steady or evenly repeating in it (a held pitch, an even buzz or a pulse rings like a bowed string): a bright spark snap on contact, then irregular bursts of crunchy electric noise, 'kzt-KZZT-zt-kzzzt', each a different length and grit, jumping up or down, for as long as he hangs on the fence and shakes (the zap animation, 0.86 s), with sparks crackling over them. As it cuts out the fire catches: a soft 'fwoomp' of flame rising, a low burning roar and a few sparse fire crackles that fade before the restart (1.4 s). The voice (wall_voice) plays over it. Rounded onset, energy 60 Hz - 5 kHz, nothing hissy.",
   "output": "player/sounds/wall_zap.wav",
   "layers": [
-    {"sfxr": {"wave_type": 3, "p_base_freq": 0.6, "p_freq_ramp": -0.2, "p_env_attack": 0.05, "p_env_sustain": 0.02, "p_env_decay": 0.14, "p_lpf_freq": 0.6, "sound_vol": 0.5}},
-    {"tremolo": {"hz": 16, "depth": 0.75, "until": 0.8}, "sfxr": {"wave_type": 3, "p_base_freq": 0.15, "p_env_attack": 0.07, "p_env_sustain": 0.59, "p_env_decay": 0.3, "p_lpf_freq": 0.5, "p_hpf_freq": 0.1, "sound_vol": 0.5}},
-    {"gain_db": -5, "tremolo": {"hz": 16, "depth": 0.6, "until": 0.8}, "sfxr": {"wave_type": 3, "p_base_freq": 0.3, "p_env_attack": 0.07, "p_env_sustain": 0.57, "p_env_decay": 0.25, "p_lpf_freq": 0.55, "p_hpf_freq": 0.2, "sound_vol": 0.5}},
-    {"gain_db": 2, "tremolo": {"hz": 120, "depth": 0.9, "until": 0.85}, "crackle": {"seconds": 0.88, "rate": [[0, 3000], [0.6, 2400], [0.85, 0]], "click_ms": 0.4, "from_hz": 2000, "to_hz": 4500}},
-    {"gain_db": 1, "crackle": {"seconds": 0.88, "rate": [[0, 400], [0.6, 260], [0.85, 0]], "click_ms": 1.5, "from_hz": 1500, "to_hz": 5000}},
+    {"sfxr": {"wave_type": 3, "p_base_freq": 0.6, "p_freq_ramp": -0.2, "p_env_attack": 0.05, "p_env_sustain": 0.02, "p_env_decay": 0.14, "p_lpf_freq": 0.5, "sound_vol": 0.5}},
+    {"zaps": {"seconds": 0.86, "rate": [[0, 30], [0.6, 22], [0.84, 0]], "length_ms": [25, 90], "hold_hz": [300, 2500], "from_hz": 150, "to_hz": 3500}},
+    {"gain_db": 1, "crackle": {"seconds": 0.88, "rate": [[0, 400], [0.6, 260], [0.85, 0]], "click_ms": 1.5, "from_hz": 1200, "to_hz": 3500}},
 
     {"delay": 0.8, "gain_db": 4, "swoosh": {"seconds": 0.5, "swell": 0.35, "from_hz": 300, "to_hz": 750, "q": 0.7, "lowpass_hz": 2000}},
     {"delay": 0.85, "gain_db": -2, "swoosh": {"seconds": 0.55, "swell": 0.3, "from_hz": 260, "to_hz": 170, "q": 0.5, "lowpass_hz": 900}},

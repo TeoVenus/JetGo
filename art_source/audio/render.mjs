@@ -22,6 +22,8 @@
 //       "from_hz": 1900, "to_hz": 1200, "q": 0.9 } },          // white noise, see below
 //     { "crackle": { "seconds": 0.5, "rate": [[0, 200], [0.5, 20]], // random clicks of
 //       "click_ms": 2, "from_hz": 1500, "to_hz": 5000 } },     // noise, see below
+//     { "zaps": { "seconds": 0.8, "rate": [[0, 20]],          // random bursts of
+//       "length_ms": [20, 90], "hold_hz": [400, 4000] } },     // crunchy noise, see below
 //     { "voice": { "pitch": [[0, 220], [0.5, 260]],             // a voice, see below
 //       "vowels": [[0, "ng"], [0.5, "a"]], "amp": [[0, 0], [0.05, 1], [0.5, 0]] } },
 //     { "tremolo": { "hz": 16, "depth": 0.6, "until": 0.8 }, "sfxr": { ... } } // any layer:
@@ -182,6 +184,47 @@ function renderCrackle({ seconds, rate, click_ms = 2, from_hz = 600, to_hz = 400
     level *= decay;
     hp += high * (x - hp);
     lp1 += low * (x - hp - lp1);
+    lp2 += low * (lp1 - lp2);
+    out[i] = lp2;
+  }
+  return out;
+}
+
+// Zaps: short bursts of crunchy noise at random times, `rate` (a time curve) bursts a
+// second, none alike, so nothing repeats evenly and no pitch can form (an even buzz or
+// pulse rings like a string). Each burst lasts a random time within length_ms, and is
+// noise held for steps at a random rate within hold_hz (its grit: low is crunchy, high
+// is fizzy) that sweeps up or down by up to an octave over the burst; it snaps in and
+// dies away, at a random strength. All is band-passed between from_hz and to_hz.
+function renderZaps({ seconds, rate, length_ms = [20, 90], hold_hz = [400, 4000],
+  from_hz = 150, to_hz = 4500 }) {
+  const n = Math.round(seconds * SAMPLE_RATE);
+  const out = new Float32Array(n);
+  const between = (low, high) => low + (high - low) * Math.random();
+  for (let i = 0; i < n; i++) {
+    if (Math.random() >= curveAt(rate, i / SAMPLE_RATE) / SAMPLE_RATE) continue;
+    const length = Math.round((between(...length_ms) / 1000) * SAMPLE_RATE);
+    const startHz = hold_hz[0] * Math.pow(hold_hz[1] / hold_hz[0], Math.random());
+    const sweep = Math.pow(2, between(-1, 1));
+    const strength = between(0.4, 1);
+    let step = 0, value = 0;
+    for (let j = 0; j < length && i + j < n; j++) {
+      const t = j / length;
+      step += (startHz * Math.pow(sweep, t)) / SAMPLE_RATE;
+      if (step >= 1 || j === 0) {
+        step %= 1;
+        value = Math.random() * 2 - 1;
+      }
+      const envelope = Math.min(1, j / (0.002 * SAMPLE_RATE)) * (1 - t) ** 1.5;
+      out[i + j] += value * envelope * strength;
+    }
+  }
+  const high = 1 - Math.exp((-2 * Math.PI * from_hz) / SAMPLE_RATE);
+  const low = 1 - Math.exp((-2 * Math.PI * to_hz) / SAMPLE_RATE);
+  let hp = 0, lp1 = 0, lp2 = 0;
+  for (let i = 0; i < n; i++) {
+    hp += high * (out[i] - hp);
+    lp1 += low * (out[i] - hp - lp1);
     lp2 += low * (lp1 - lp2);
     out[i] = lp2;
   }
@@ -415,6 +458,7 @@ for (const file of files) {
     let samples = layer.notes ? renderNotes(layer.instrument, layer.notes)
       : layer.swoosh ? renderSwoosh(layer.swoosh)
       : layer.crackle ? renderCrackle(layer.crackle)
+      : layer.zaps ? renderZaps(layer.zaps)
       : layer.voice ? renderVoice(layer.voice) : renderSfxr(layer.sfxr);
     if (layer.tremolo) samples = applyTremolo(samples, layer.tremolo);
     const gain = Math.pow(10, (layer.gain_db ?? 0) / 20);

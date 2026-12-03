@@ -71,8 +71,9 @@ static var _current: Tuning
 ## already shown its plunge before the fail.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var explode_restart_delay: float
 ## Seconds between a wall splat and the restart: the worker is zapped on the
-## fence (player/sprites/worker_zap.png, about 1 s), then drops off it on
-## fire, so it needs time to read like the explosion.
+## fence (player/sprites/worker_zap.png, about 1.1 s), burns on it for
+## PlayerFx.BURN_ON_FENCE_TIME, then drops off it on fire, so it needs time
+## to read like the explosion.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var wall_restart_delay: float
 ## Seconds the worker stands still on the exit platform before the level
 ## counts as cleared and the camera pans, so the landing reads clearly.

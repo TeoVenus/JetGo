@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://b08x3cggm4f0w" path="res://player/player.gd" id="1_oul6g"]
 [ext_resource type="Script" uid="uid://binwfobrpc73q" path="res://player/player_fx.gd" id="2_rkbax"]
 [ext_resource type="SpriteFrames" uid="uid://c0m5566y64iav" path="res://player/sprites/worker_frames.tres" id="2_tqiix"]
+[ext_resource type="SpriteFrames" uid="uid://codnudfx11mvq" path="res://player/sprites/thrust_flame_frames.tres" id="3_65viv"]
 [ext_resource type="Script" uid="uid://28yiyb83ts4p" path="res://player/player_sfx.gd" id="3_rgyib"]
 [ext_resource type="AudioStream" uid="uid://c5h75dldy57qy" path="res://player/sounds/launch_small.wav" id="4_ebec5"]
 [ext_resource type="AudioStream" uid="uid://b3n1yqy5tu203" path="res://player/sounds/land_1.wav" id="4_hg6s5"]
@@ -36,6 +37,12 @@ sprite_frames = ExtResource("2_tqiix")
 animation = &"idle"
 centered = false
 offset = Vector2(-24, -64)
+
+[node name="Flame" type="AnimatedSprite2D" parent="Sprite" unique_id=1617767113]
+visible = false
+sprite_frames = ExtResource("3_65viv")
+animation = &"big"
+centered = false
 
 [node name="Fx" type="Node2D" parent="." unique_id=72682983]
 script = ExtResource("2_rkbax")

@@ -24,6 +24,8 @@ SLICE = 16
 X0, X1 = 2, 126          # the drawing's columns
 EXTEND_ROW = 19          # the panel row repeated to make the bridge 32 px tall
 EXTRA = 11
+END_W = 12               # end plate width
+STENCIL_ROWS = range(12, 19)  # rows of the yellow stencil on the end plates
 # Source rows, top to bottom: deck, top rail and panel (5-19), the repeated
 # row, bottom rail and cyan underglow (20-25).
 ROWS = list(range(5, 20)) + [EXTEND_ROW] * EXTRA + list(range(20, 26))
@@ -37,9 +39,14 @@ deck = src.getpixel((3, 5))  # the pale deck edge color
 bridge = Image.new("RGBA", (X1 - X0, len(ROWS)))
 for ny, sy in enumerate(ROWS):
     for x in range(X0, X1):
+        end_plate = x < X0 + END_W or x >= X1 - END_W
+        if end_plate and sy in STENCIL_ROWS:
+            sy = EXTEND_ROW  # the plain plate: the stencil read as a red X
         c = src.getpixel((x, sy))
-        if c[3] == 0:
-            c = deck  # chips in the deck edge would be holes in a solid platform
+        if c[3] == 0 or (ny == 1 and X0 < x < X1 - 1):
+            # Chips in the deck edge would be holes in a solid platform, and
+            # a 2 px edge (rows 0-1) reads at game speed where 1 px did not.
+            c = deck
         bridge.putpixel((x - X0, ny), c)
 assert bridge.getchannel("A").getextrema() == (255, 255)
 

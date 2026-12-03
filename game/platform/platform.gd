@@ -15,6 +15,20 @@ const SLICE := 16.0
 const COLOR_EXIT := Color("63c74d")
 ## Hazard warning color, so deadly surfaces never look like safe platforms.
 const COLOR_DEADLY := Color("e43b44")
+## A dark truss beam that bolts a platform to a screen wall, drawn behind it
+## (see docs/ART.md, Environment): a TRUSS_LENGTH px piece that repeats
+## along the beam, then the wall plate. Drawn for the right wall, mirrored
+## for the left.
+const WALL_BRACKET: Texture2D = preload("res://platform/wall_bracket.png")
+const BRACKET_TRUSS_LENGTH := 33.0
+## How far below the deck the beam's top runs, so the platform sits on it.
+const BRACKET_DROP := 12.0
+## How far the beam reaches under the platform from its far end.
+const BRACKET_TUCK := 8.0
+
+## Which screen wall a bracket bolts the platform to, if any.
+enum Bracket { NONE, LEFT_WALL, RIGHT_WALL }
+
 ## The physics layer deadly platforms are on as well as the platform layer
 ## (1): the player checks his whole drawn body against it, so touching one
 ## always kills, while standing and bouncing use his narrower collision box.
@@ -39,8 +53,80 @@ const HAZARD_LAYER := 2
 		set_collision_layer_value(HAZARD_LAYER, deadly)
 		queue_redraw()
 
+## Bolts the platform to a screen wall with a dark beam behind it, so it is
+## held up by something. Decoration only: the beam never collides.
+@export var bracket := Bracket.NONE:
+	set(value):
+		bracket = value
+		_update_bracket()
+
+## Draws the bracket behind every platform and the player. Made in code and
+## never saved with the scene.
+var _bracket_node: Node2D
+
+
 func _ready() -> void:
 	_update_shape()
+	_update_bracket()
+	if Engine.is_editor_hint():
+		# Moving a platform in the editor changes how far its wall is.
+		set_notify_transform(true)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED and is_instance_valid(_bracket_node):
+		_bracket_node.queue_redraw()
+
+
+func _update_bracket() -> void:
+	if not is_node_ready():
+		return
+	# The editor can free the node while it rebuilds a scene, so test it with
+	# is_instance_valid, not against null.
+	if bracket == Bracket.NONE:
+		if is_instance_valid(_bracket_node):
+			_bracket_node.queue_free()
+		_bracket_node = null
+		return
+	if not is_instance_valid(_bracket_node):
+		# One left over from before a script reload in the editor is
+		# connected to the old script: replace it.
+		var stale := get_node_or_null(^"Bracket")
+		if stale != null:
+			remove_child(stale)
+			stale.queue_free()
+		_bracket_node = Node2D.new()
+		_bracket_node.name = "Bracket"
+		_bracket_node.z_index = -1
+		_bracket_node.draw.connect(_draw_bracket)
+		add_child(_bracket_node)
+	_bracket_node.queue_redraw()
+
+
+## Draws the beam from the wall to under the platform's far end, the wall
+## plate against the wall and truss pieces repeating out from it. Positions
+## are in the level's frame, where the walls are.
+func _draw_bracket() -> void:
+	var right := bracket == Bracket.RIGHT_WALL
+	var wall_x := Level.SIZE.x - Level.WALL_WIDTH if right else Level.WALL_WIDTH
+	var far_x := position.x + BRACKET_TUCK if right else position.x + size.x - BRACKET_TUCK
+	var length := absf(wall_x - far_x)
+	var tex_size := WALL_BRACKET.get_size()
+	var plate := tex_size.x - BRACKET_TRUSS_LENGTH
+	# Local frame: the wall at x 0, the room toward -x (mirrored on the left).
+	_bracket_node.draw_set_transform(Vector2(wall_x - position.x, BRACKET_DROP),
+			0.0, Vector2(1.0 if right else -1.0, 1.0))
+	_bracket_node.draw_texture_rect_region(WALL_BRACKET,
+			Rect2(-plate, 0, plate, tex_size.y),
+			Rect2(BRACKET_TRUSS_LENGTH, 0, plate, tex_size.y))
+	var x := plate
+	while x < length:
+		var piece := minf(BRACKET_TRUSS_LENGTH, length - x)
+		# A short last piece keeps the truss end next to the previous piece.
+		_bracket_node.draw_texture_rect_region(WALL_BRACKET,
+				Rect2(-x - piece, 0, piece, tex_size.y),
+				Rect2(BRACKET_TRUSS_LENGTH - piece, 0, piece, tex_size.y))
+		x += piece
 
 
 func _update_shape() -> void:

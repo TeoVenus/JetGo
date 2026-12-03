@@ -70,6 +70,12 @@ static var _current: Tuning
 ## (player/sprites/worker_explode.png) needs the time to read. A fall has
 ## already shown its plunge before the fail.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var explode_restart_delay: float
+## Seconds between a wall splat and the restart: the zapped worker sticks to
+## the fence for PlayerFx.ZAP_STICK_TIME, then drops off it burning
+## (player/sprites/worker_zap.png) and leaves the screen in about 1.1 s from
+## the top of a level. Long enough to see him go, short enough that a fail
+## never holds up play.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var wall_restart_delay: float
 ## Seconds the worker stands still on the exit platform before the level
 ## counts as cleared and the camera pans, so the landing reads clearly.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var level_clear_delay: float

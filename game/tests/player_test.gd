@@ -215,6 +215,16 @@ func test_a_fail_restarts_the_level_at_its_start_and_counts_the_attempt() -> voi
 	assert_that(_player.global_position).is_equal(_feet_to_body(_level().start.global_position))
 
 
+func test_a_wall_fail_waits_the_wall_restart_delay_for_its_animation() -> void:
+	await _settle()
+	_player.launch_now(_tuning.charge_time * 0.8, 165.0)
+	await _until(func() -> bool: return _count(&"failed") > 0)
+	await _ticks(_frames(_tuning.wall_restart_delay) - 5)
+	assert_that(_player.state).is_equal(Player.State.DEAD)
+	await _ticks(10)
+	assert_that(_player.state).is_equal(Player.State.IDLE)
+
+
 # --- Helpers -----------------------------------------------------------------------
 
 

@@ -14,6 +14,11 @@ extends Node2D
 ## - Explosion fail: the over-charged jetpack blows up (skeleton flash, blast,
 ##   only the smouldering boots left standing, the hard hat dropping onto
 ##   them), facing the way the worker faced. Hidden again on the restart.
+## - Wall fail: zapped on the electric fence (convulsions with arcs, skeleton
+##   flashes, charred). After a short hit-stop he hops off it with the zap
+##   playing on, catches fire (hunched over), then falls flailing on fire,
+##   down to the first platform top below (in flames there) or off the
+##   screen. Hidden again on the restart.
 
 ## Crouch at full charge (0.1 = 10 % wider and 10 % shorter).
 const CHARGE_SQUASH := 0.1
@@ -71,7 +76,29 @@ const DUST_SPEED_MAX := 140.0
 const COLOR_DUST := Color("c0cbdc")
 const COLOR_DUST_FADE := Color("8b9bb4", 0.0)
 
+## Seconds the zapped worker sticks to the fence before he drops (the zap
+## plays on as he falls): a short hit-stop, so a fail never holds up play.
+const ZAP_STICK_TIME := 0.25
+## Upward speed he pops off the fence with, pixels a second (the cartoon death
+## hop): a little more time on screen for the burning to show.
+const ZAP_HOP_SPEED := 240.0
+## Seconds of the hunched in-flames pose after the zap, as the fire catches,
+## before the flailing fall loop.
+const BURN_POSE_TIME := 0.3
+
 var _squash := 0.0
+## Seconds left stuck to the fence; below 0 not stuck.
+var _zap_stick := -1.0
+## Seconds left in the in-flames pose before the fall loop; below 0 not
+## waiting.
+var _burn_wait := -1.0
+## The zapped worker is in the air, off the fence (not stuck, not at rest).
+var _zap_falling := false
+## His vertical speed while in the air, pixels a second, down positive.
+var _zap_fall_speed := 0.0
+## The zapped worker came to rest on a platform top.
+var _zap_landed := false
+var _tuning := Tuning.current()
 ## Seconds since the launch while the flame burns; below 0 it is out.
 var _burn_time := -1.0
 var _dust_ramp := Gradient.new()
@@ -82,6 +109,9 @@ var _dust_ramp := Gradient.new()
 @onready var _flame: AnimatedSprite2D = $"../Sprite/Flame"
 ## The explosion fail, feet on the worker's feet like the sprite.
 @onready var _explosion: AnimatedSprite2D = $"../Explosion"
+## The wall fail, feet on the worker's feet like the sprite.
+@onready var _zap: AnimatedSprite2D = $"../Zap"
+@onready var _zap_rest := _zap.position
 
 
 func _ready() -> void:
@@ -89,6 +119,8 @@ func _ready() -> void:
 	show_behind_parent = true
 	_flame.visible = false
 	_explosion.visible = false
+	_zap.visible = false
+	_zap.animation_finished.connect(_on_zap_finished)
 	_dust_ramp.set_color(0, COLOR_DUST)
 	_dust_ramp.set_color(1, COLOR_DUST_FADE)
 	_player.launched.connect(_on_launched)
@@ -107,6 +139,12 @@ func _process(delta: float) -> void:
 		# Restarted: the worker is back in one piece.
 		_explosion.visible = false
 		_explosion.stop()
+	if _zap.visible:
+		if _player.state != Player.State.DEAD:
+			_zap.visible = false
+			_zap.stop()
+		else:
+			_update_zapped(delta)
 
 
 ## The shape the body eases toward in the player's current state.
@@ -130,15 +168,78 @@ func _on_launched(speed: float) -> void:
 
 
 func _on_failed(kind: StringName) -> void:
-	if kind != &"explode":
-		return
-	# Mirrored like the sprite (one pixel over, so the feet stay on the same
-	# column), without the warning's shake.
+	match kind:
+		&"explode":
+			_show_fail(_explosion, &"explode")
+		&"wall":
+			_zap.position = _zap_rest
+			_zap_stick = ZAP_STICK_TIME
+			_burn_wait = -1.0
+			_zap_falling = false
+			_zap_landed = false
+			_show_fail(_zap, &"zap")
+
+
+## Plays a fail animation on the worker's spot, mirrored like the sprite (one
+## pixel over, so the feet stay on the same column), without the warning's
+## shake.
+func _show_fail(fail: AnimatedSprite2D, animation: StringName) -> void:
 	var faces_left := _sprite.scale.x < 0.0
-	_explosion.scale.x = -1.0 if faces_left else 1.0
-	_explosion.position.x = 1.0 if faces_left else 0.0
-	_explosion.visible = true
-	_explosion.play(&"explode")
+	fail.scale.x = -1.0 if faces_left else 1.0
+	fail.position.x = 1.0 if faces_left else 0.0
+	fail.visible = true
+	fail.play(animation)
+
+
+## Zapped and charred: he catches fire (hunched over in flames, then flailing
+## once he is falling).
+func _on_zap_finished() -> void:
+	if _zap.animation != &"zap" or _player.state != Player.State.DEAD:
+		return
+	_zap.play(&"burn")
+	if not _zap_landed:
+		_burn_wait = BURN_POSE_TIME
+
+
+## The wall fail after the hit-stop: he hops off the fence and falls while the
+## zap plays on, and switches to the flailing fall once the fire has caught.
+func _update_zapped(delta: float) -> void:
+	if _zap_stick >= 0.0:
+		_zap_stick -= delta
+		if _zap_stick < 0.0:
+			_zap_falling = true
+			_zap_fall_speed = -ZAP_HOP_SPEED
+	if _burn_wait >= 0.0:
+		_burn_wait -= delta
+		if _burn_wait < 0.0 and not _zap_landed:
+			_zap.play(&"fall")
+	if _zap_falling:
+		_fall_burning(delta)
+
+
+## Moves him with the game's gravity until his feet come down on a platform
+## top (he stays there, the zap playing out into the in-flames pose) or
+## forever below the screen.
+func _fall_burning(delta: float) -> void:
+	_zap_fall_speed += _tuning.gravity * delta
+	var step := _zap_fall_speed * delta
+	if step <= 0.0:
+		_zap.position.y += step
+		return
+	var feet := _zap.global_position
+	# From a pixel above the feet, so a platform he already stands on counts.
+	var query := PhysicsRayQueryParameters2D.create(feet + Vector2(0, -1), feet + Vector2(0, step))
+	query.exclude = [_player.get_rid()]
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	var ground := hit.get("collider") as Platform
+	if ground != null and not ground.deadly:
+		_zap.global_position.y = roundf(hit["position"].y)
+		_zap_falling = false
+		_zap_landed = true
+		if _zap.animation == &"fall":
+			_zap.play(&"burn")
+	else:
+		_zap.position.y += step
 
 
 func _on_touched_down(speed: float) -> void:

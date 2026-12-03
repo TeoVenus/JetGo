@@ -10,6 +10,8 @@ signal gauge_changed
 
 ## Size of one level screen, matching the base resolution.
 const SIZE := Vector2(640, 360)
+## Width of the electrified wall on each side of the screen.
+const WALL_WIDTH := 16.0
 ## Group holding only the current level (the rules node keeps it up to date),
 ## used by debug tools to find it.
 const GROUP := &"level"

@@ -1,43 +1,68 @@
-"""Draws the catwalk platform 9-slice (48x48, 16 px slices) pixel by pixel.
+"""Builds the catwalk platform 9-slice from the PixelLab drawing.
 
-Source of game/platform/platform_catwalk.png. Run with Pillow installed, then
-copy platform_catwalk.png into game/platform/ (the 8x copy is a preview).
+Source of game/platform/platform_catwalk.png: 96x43, a 16 px left end, a 64 px
+repeating middle (two bolted posts, so posts stand 32 px apart) and a 16 px
+right end; rows 16 (deck), 11 (repeating), 16 (bottom rail).
+game/platform/platform.gd draws it.
+
+The PixelLab bridge (platform_catwalk_pixellab.png, see platform_catwalk.md) is
+21 px tall (x 2-125, y 5-25). Platforms are 32 px tall, so one plain panel row
+(EXTEND_ROW) is repeated 11 times: posts and rust drips run vertically, so
+they just get longer, and nothing repeats as a pattern. The texture's middle
+row is only those repeated rows, so tall platforms stretch the same way.
+Run from this folder with Pillow:
+
+    python platform_catwalk.py
 """
+from pathlib import Path
+
 from PIL import Image
-C = {k: tuple(int(v[i:i+2],16) for i in (0,2,4))+(255,) for k,v in dict(
-    lip="c0cbdc", steel="8b9bb4", mid="5a6988", dark="3a4466",
-    rust="b86f50", rust_d="733e39", paint="feae34", paint_d="f77622").items()}
-W = H = 48
-im = Image.new("RGBA", (W, H)); p = im.load()
-for y in range(H):
-    for x in range(W):
-        if y < 2: c = "lip"                      # bright top lip: "stand here"
-        elif y == 2: c = "steel"
-        elif y == 3: c = "dark"
-        elif y < 12: c = ["steel", "mid", "dark", "dark"][x % 4]  # grate band
-        elif y == 12: c = "dark"
-        elif y == 13: c = "steel"                 # beam highlight under the grate
-        elif y >= 44: c = "dark"                  # underside shadow
-        else: c = "mid"                           # riveted plate body
-        p[x, y] = C[c]
-# one rivet per 16 px tile on the plate rows, lit from the top left
-for ty in (16, 32):
-    for tx in range(0, W, 16):
-        rx, ry = tx + 7, ty + 4
-        p[rx, ry] = C["steel"]; p[rx+1, ry] = C["dark"]; p[rx, ry+1] = C["dark"]
-# dark plate seam every 16 px
-for x in range(15, W, 16):
-    for y in range(14, 44): p[x, y] = C["dark"]
-# rust streaks running down from a few rivets
-# only in the end tiles: the middle tiles repeat, so a streak there would stamp
-for (x, y0, n) in ((8, 21, 7), (8, 37, 5), (40, 22, 4), (40, 37, 3)):
-    for i in range(n): p[x, y0 + i] = C["rust"] if i < n - 2 else C["rust_d"]
-# end caps: plain yellow paint on the grate band; lit left edge, dark right edge
-for y in range(4, 12):
-    for x in (1, 2): p[x, y] = C["paint"]
-    p[3, y] = C["paint_d"]
-    p[45, y] = C["paint"]; p[46, y] = C["paint_d"]
-for y in range(2, 44):
-    p[0, y] = C["steel"]; p[47, y] = C["dark"]
-im.save("platform_catwalk.png")
-im.resize((W*8, H*8), Image.NEAREST).save("platform_catwalk_8x.png")
+
+HERE = Path(__file__).parent
+OUT = HERE.parent.parent / "game" / "platform" / "platform_catwalk.png"
+SLICE = 16
+X0, X1 = 2, 126          # the drawing's columns
+EXTEND_ROW = 19          # the panel row repeated to make the bridge 32 px tall
+EXTRA = 11
+END_W = 12               # end plate width
+STENCIL_ROWS = range(12, 19)  # rows of the yellow stencil on the end plates
+# Source rows, top to bottom: deck, top rail and panel (5-19), the repeated
+# row, bottom rail and cyan underglow (20-25).
+ROWS = list(range(5, 20)) + [EXTEND_ROW] * EXTRA + list(range(20, 26))
+assert len(ROWS) == 32
+MIDDLE_X = 40            # repeating 64 px piece: posts at +16 and +48
+RIGHT_X = 110            # right end, 16 px
+
+src = Image.open(HERE / "platform_catwalk_pixellab.png").convert("RGBA")
+deck = src.getpixel((3, 5))  # the pale deck edge color
+
+bridge = Image.new("RGBA", (X1 - X0, len(ROWS)))
+for ny, sy in enumerate(ROWS):
+    for x in range(X0, X1):
+        end_plate = x < X0 + END_W or x >= X1 - END_W
+        if end_plate and sy in STENCIL_ROWS:
+            sy = EXTEND_ROW  # the plain plate: the stencil read as a red X
+        c = src.getpixel((x, sy))
+        if c[3] == 0 or (ny == 1 and X0 < x < X1 - 1):
+            # Chips in the deck edge would be holes in a solid platform, and
+            # a 2 px edge (rows 0-1) reads at game speed where 1 px did not.
+            c = deck
+        bridge.putpixel((x - X0, ny), c)
+assert bridge.getchannel("A").getextrema() == (255, 255)
+
+
+def strip(x: int, w: int) -> Image.Image:
+    return bridge.crop((x - X0, 0, x - X0 + w, len(ROWS)))
+
+
+pieces = [strip(X0, SLICE), strip(MIDDLE_X, 64), strip(RIGHT_X, SLICE)]
+tex = Image.new("RGBA", (SLICE + 64 + SLICE, SLICE + EXTRA + SLICE))
+x = 0
+for piece in pieces:
+    w = piece.width
+    tex.paste(piece.crop((0, 0, w, 16)), (x, 0))                  # deck and top rail
+    tex.paste(piece.crop((0, 15, w, 15 + EXTRA)), (x, 16))        # repeated row, for tall platforms
+    tex.paste(piece.crop((0, 16, w, 32)), (x, 16 + EXTRA))        # bottom rail and underglow
+    x += w
+tex.save(OUT)
+print("wrote", OUT)

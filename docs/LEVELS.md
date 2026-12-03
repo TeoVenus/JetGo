@@ -11,6 +11,7 @@ Check every layout with the level solver (`game/tools/level_solver/level_solver.
 - Levels form one continuous climb. Only the first level has its own start platform; every later level starts on the previous level's exit: its `Start` marker sits at y 300 and the exit's top at y 80, so each clear scrolls the camera up 220 px while the worker keeps standing.
 - The next level appears only on the clear, so it cannot be reached early. The screen's bottom edge is the fall line: a fall never drops into an earlier level.
 - Each level sets one thrust multiplier, shown on the gauge.
+- A level's background is a `Background` sprite (640x360, `z_index` -10) in the level scene. Each catwalk platform is bolted to the nearer screen wall with its `bracket` setting (decoration only), unless it is meant to look free-standing.
 
 ## 2. Design rules
 

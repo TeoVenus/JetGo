@@ -1,3 +1,4 @@
+class_name PlayerFx
 extends Node2D
 ## Greybox game feel for the worker. Presentation only (see CLAUDE.md,
 ## Architecture): it listens to the player's signals and reads its public
@@ -35,6 +36,12 @@ const FLAME_OUT_SPEED := 260.0
 ## The big flame, with its white core, only burns in strong launches.
 const FLAME_BIG_SPEED := 600.0
 const FLAME_MEDIUM_SPEED := 400.0
+## Climbing speed at which the thrust counts as full strength (see
+## thrust_strength), about a full straight-up launch at x1.0.
+const FLAME_FULL_SPEED := 900.0
+## thrust_strength while the flame burns, even when the climb is slow (the
+## shortest burn of a weak shot).
+const THRUST_MIN_STRENGTH := 0.05
 ## Shortest burn, in seconds, so even a nudge shows a puff of fire.
 const FLAME_MIN_TIME := 0.1
 ## Where the flame's top-left pixel goes in each frame of the worker's
@@ -146,6 +153,14 @@ func _puff(strength: float) -> void:
 		add_child(dust)
 		dust.emitting = true
 
+
+
+## How strongly the thrust flame burns now: 0 when it is out, up to 1 in the
+## fastest climb. For the thrust sound, so it follows the flame.
+func thrust_strength() -> float:
+	if _burn_time < 0.0:
+		return 0.0
+	return clampf(-_player.velocity.y / FLAME_FULL_SPEED, THRUST_MIN_STRENGTH, 1.0)
 
 
 ## Burns the thrust flame while the worker climbs fast: sized by the climbing

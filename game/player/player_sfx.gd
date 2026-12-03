@@ -13,6 +13,10 @@ extends Node
 ## - Launch: the same engine opening its throttle. One of three strengths
 ##   (a blip, a part rev, a full rev), picked by the power at the release and
 ##   pitched so its first putt carries on from the charge loop.
+## - Thrust: a rocket roar under the launch for as long as the thrust flame
+##   burns (PlayerFx.thrust_strength): loud and high at a strong launch, its
+##   level and pitch dropping as the climb slows (a "wroooom"), fading out
+##   with the flame just before the apex.
 ## - Land: one of the variants, never the same twice in a row, with a little
 ##   random pitch, louder the harder the touchdown.
 ## - Bonk: a dry tok off a platform's side or underside, one of the variants
@@ -35,6 +39,15 @@ const LAUNCH_MEDIUM_BASE_PITCH := 1.26
 const LAUNCH_FULL_BASE_PITCH := 1.5
 ## How much quieter (dB) the weakest launch is than the strongest.
 const LAUNCH_SOFT_DB := 6.0
+## Thrust roar pitch at no and at full thrust strength.
+const THRUST_PITCH_LOW := 0.7
+const THRUST_PITCH_HIGH := 1.2
+## How much quieter (dB) the roar is at no thrust than at full.
+const THRUST_SOFT_DB := 12.0
+## Seconds the roar takes to swell in at the launch and to die away after
+## the flame goes out.
+const THRUST_FADE_IN := 0.06
+const THRUST_FADE_OUT := 0.15
 ## Falling speed (px/s) that counts as a full-strength landing for the sound.
 const LAND_FULL_SPEED := 300.0
 const LAND_SOFT_DB := 10.0
@@ -57,13 +70,20 @@ var _last_fall := -1
 ## The meter's power on the last charging frame: the player has already
 ## emptied the charge when it reports the launch.
 var _charge_power := 0.0
+## Thrust roar: its fade (0 silent to 1 full) and the thrust strength it
+## last followed, held while it fades out.
+var _thrust_fade := 0.0
+var _thrust_strength := 0.0
 
 @onready var _player: Player = get_parent()
+@onready var _fx: PlayerFx = $"../Fx"
 @onready var _charge: AudioStreamPlayer = $Charge
 @onready var _launch: AudioStreamPlayer = $Launch
 @onready var _land: AudioStreamPlayer = $Land
 @onready var _bonk: AudioStreamPlayer = $Bonk
 @onready var _fail: AudioStreamPlayer = $Fail
+@onready var _thrust: AudioStreamPlayer = $Thrust
+@onready var _thrust_db := _thrust.volume_db
 @onready var _launch_db := _launch.volume_db
 @onready var _land_db := _land.volume_db
 @onready var _bonk_db := _bonk.volume_db
@@ -77,7 +97,34 @@ func _ready() -> void:
 	_player.failed.connect(_on_failed)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_update_thrust(delta)
+	_update_charge()
+
+
+## Follows the thrust flame with the roar: plays while it burns, its level
+## and pitch set by the thrust strength, and fades out once it is out.
+func _update_thrust(delta: float) -> void:
+	var strength := _fx.thrust_strength()
+	if strength > 0.0:
+		if not _thrust.playing:
+			# From a random spot in the loop, so no two flights roar alike.
+			_thrust_fade = 0.0
+			_thrust.play(randf() * _thrust.stream.get_length())
+		_thrust_fade = minf(_thrust_fade + delta / THRUST_FADE_IN, 1.0)
+		_thrust_strength = strength
+	elif _thrust.playing:
+		_thrust_fade -= delta / THRUST_FADE_OUT
+		if _thrust_fade <= 0.0:
+			_thrust.stop()
+			return
+	else:
+		return
+	_thrust.pitch_scale = lerpf(THRUST_PITCH_LOW, THRUST_PITCH_HIGH, _thrust_strength)
+	_thrust.volume_db = _thrust_db - THRUST_SOFT_DB * (1.0 - _thrust_strength) 			+ linear_to_db(_thrust_fade)
+
+
+func _update_charge() -> void:
 	if not _charge.playing:
 		return
 	if _player.state != Player.State.CHARGING:

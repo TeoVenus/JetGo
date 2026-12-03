@@ -20,6 +20,7 @@
 [ext_resource type="AudioStream" uid="uid://dl2tbi2835ihu" path="res://player/sounds/fall_3.wav" id="12_yllr7"]
 [ext_resource type="Script" uid="uid://bns7npvaxlpdp" path="res://player/aim_arrow.gd" id="18_e7oew"]
 [ext_resource type="Script" uid="uid://b1xlkglkuhws3" path="res://player/charge_meter.gd" id="19_c35mf"]
+[ext_resource type="AudioStream" uid="uid://bdjg4mqvovic1" path="res://player/sounds/thrust.wav" id="19_x7c3f"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tqiix"]
 size = Vector2(16, 40)
@@ -76,6 +77,11 @@ bus = &"SFX"
 
 [node name="Fail" type="AudioStreamPlayer" parent="Sfx" unique_id=2028397358]
 volume_db = -15.0
+bus = &"SFX"
+
+[node name="Thrust" type="AudioStreamPlayer" parent="Sfx" unique_id=539937408]
+stream = ExtResource("19_x7c3f")
+volume_db = -13.0
 bus = &"SFX"
 
 [node name="AimArrow" type="Node2D" parent="." unique_id=795553022]

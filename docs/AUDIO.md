@@ -28,6 +28,7 @@ List every moment that needs a sound before making any. Mark the ones the player
 |:---:|---|---|---|---|
 | 🟡 | Charge (frequent) | while holding `jet` | soft sputtering burner loop, pitch and putt rate rising with power | `player/sounds/charge.wav` |
 | 🟡 | Launch (frequent) | on release | the diesel opening its throttle: a run of chugging putts slowing down over a soft "whoomp", then two coughs. Three strengths picked by power (a blip, a part rev, a full rev), pitched to carry on from the charge | `player/sounds/launch_small.wav`, `launch_medium.wav`, `launch_full.wav` |
+| 🟡 | Thrust (frequent) | while the thrust flame burns, from the launch to just before the apex | a rocket "wrooom" under the launch putts: a deep rumbling roar with a little burner crackle, loop. The game plays it louder and higher at a strong launch and drops its level and pitch as the climb slows, fading out with the flame | `player/sounds/thrust.wav` |
 | 🟡 | Land (frequent) | landing on a platform | cushioned boot "tunk" on a steel grate, 3 variants, louder for harder landings | `player/sounds/land_1..3.wav` |
 | 🟡 | Bonk (frequent) | hitting a platform's side or underside | a small, dry "tok" (helmet on a steel plate), no ring so it never reads as a landing; the quietest sound, softer for softer hits. One sound for side hits and head bonks, 3 variants | `player/sounds/bonk_1..3.wav` |
 | ⬜ | Teeter | landing near an edge | wobbly, comic | |

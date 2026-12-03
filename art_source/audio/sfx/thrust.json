@@ -1,0 +1,112 @@
+{
+  "brief": "Thrust (loop, while the flame burns). The jetpack's burner finally roaring like a tiny rocket taking off: a full, round 'wrooom' of exhaust, a deep rumbling body with a breathy roar on top and a little gritty crackle of the cheap burner, steady with no rhythm or sweep baked in. The game starts it at the launch's putts, plays it higher and louder at a strong launch and drops its pitch and level as the climb slows, so each flight sounds like a 'wroooom' dying away, and fades it out with the flame just before the apex. Energy 60 Hz - 2 kHz, never hissy. A second layer, under the launch.",
+  "output": "player/sounds/thrust.wav",
+  "loop_seconds": 1.2,
+  "layers": [
+    {
+      "gain_db": 6,
+      "swoosh": {
+        "seconds": 1.2,
+        "swell": 0.5,
+        "from_hz": 95,
+        "to_hz": 95,
+        "q": 0.7,
+        "lowpass_hz": 500
+      }
+    },
+    {
+      "gain_db": 6,
+      "delay": 0.4,
+      "swoosh": {
+        "seconds": 1.2,
+        "swell": 0.5,
+        "from_hz": 95,
+        "to_hz": 95,
+        "q": 0.7,
+        "lowpass_hz": 500
+      }
+    },
+    {
+      "gain_db": 6,
+      "delay": 0.8,
+      "swoosh": {
+        "seconds": 1.2,
+        "swell": 0.5,
+        "from_hz": 95,
+        "to_hz": 95,
+        "q": 0.7,
+        "lowpass_hz": 500
+      }
+    },
+    {
+      "swoosh": {
+        "seconds": 1.2,
+        "swell": 0.5,
+        "from_hz": 340,
+        "to_hz": 340,
+        "q": 0.5,
+        "lowpass_hz": 1400
+      }
+    },
+    {
+      "delay": 0.4,
+      "swoosh": {
+        "seconds": 1.2,
+        "swell": 0.5,
+        "from_hz": 340,
+        "to_hz": 340,
+        "q": 0.5,
+        "lowpass_hz": 1400
+      }
+    },
+    {
+      "delay": 0.8,
+      "swoosh": {
+        "seconds": 1.2,
+        "swell": 0.5,
+        "from_hz": 340,
+        "to_hz": 340,
+        "q": 0.5,
+        "lowpass_hz": 1400
+      }
+    },
+    {
+      "gain_db": -8,
+      "sfxr": {
+        "wave_type": 3,
+        "p_base_freq": 0.09,
+        "p_env_attack": 0.514,
+        "p_env_sustain": 0.0,
+        "p_env_decay": 0.514,
+        "p_lpf_freq": 0.3,
+        "sound_vol": 0.5
+      }
+    },
+    {
+      "gain_db": -8,
+      "delay": 0.4,
+      "sfxr": {
+        "wave_type": 3,
+        "p_base_freq": 0.09,
+        "p_env_attack": 0.514,
+        "p_env_sustain": 0.0,
+        "p_env_decay": 0.514,
+        "p_lpf_freq": 0.3,
+        "sound_vol": 0.5
+      }
+    },
+    {
+      "gain_db": -8,
+      "delay": 0.8,
+      "sfxr": {
+        "wave_type": 3,
+        "p_base_freq": 0.09,
+        "p_env_attack": 0.514,
+        "p_env_sustain": 0.0,
+        "p_env_decay": 0.514,
+        "p_lpf_freq": 0.3,
+        "sound_vol": 0.5
+      }
+    }
+  ]
+}

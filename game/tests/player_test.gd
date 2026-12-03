@@ -201,6 +201,18 @@ func test_flying_into_a_screen_wall_is_a_wall_fail() -> void:
 	assert_that(_last(&"failed")).is_equal(&"wall")
 
 
+func test_the_wall_zaps_as_soon_as_the_drawn_body_touches_it() -> void:
+	await _settle()
+	_player.launch_now(_tuning.charge_time * 0.8, 165.0)
+	await _until(func() -> bool: return _count(&"failed") > 0 or _count(&"landed") > 0)
+	assert_that(_last(&"failed")).is_equal(&"wall")
+	# Facing left into level 1's left wall, his mask's edge (mirrored, a pixel
+	# over) is on the wall's face, not inside the fence or short of it.
+	var wall: Platform = _level().get_node("WallLeft")
+	var body_edge := _player.global_position.x - (Player.HURT_FRONT - 1.0)
+	assert_float(body_edge).is_equal_approx(wall.global_position.x + wall.size.x, 0.5)
+
+
 # --- Rules node (main.gd) --------------------------------------------------------
 
 

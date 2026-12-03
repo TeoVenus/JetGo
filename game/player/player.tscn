@@ -96,7 +96,7 @@ bus = &"SFX"
 
 [node name="WallZap" type="AudioStreamPlayer" parent="Sfx" unique_id=413006418]
 stream = ExtResource("21_7pqkx")
-volume_db = -11.0
+volume_db = -8.0
 bus = &"SFX"
 
 [node name="WallVoice" type="AudioStreamPlayer" parent="Sfx" unique_id=672203090]

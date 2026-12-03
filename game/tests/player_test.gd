@@ -190,6 +190,17 @@ func test_a_long_downward_burst_is_a_slam_fail() -> void:
 	assert_that(_last(&"failed")).is_equal(&"slam")
 
 
+# --- Walls -------------------------------------------------------------------------
+
+
+func test_flying_into_a_screen_wall_is_a_wall_fail() -> void:
+	# Level 1's start is near the left wall: a shallow shot to the left hits it.
+	await _settle()
+	_player.launch_now(_tuning.charge_time * 0.8, 165.0)
+	await _until(func() -> bool: return _count(&"failed") > 0 or _count(&"landed") > 0)
+	assert_that(_last(&"failed")).is_equal(&"wall")
+
+
 # --- Rules node (main.gd) --------------------------------------------------------
 
 

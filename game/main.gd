@@ -85,9 +85,10 @@ func _update_hud() -> void:
 	_status.text = "LEVEL %d   TRY %d" % [_index + 1, _attempt]
 
 
-func _on_player_failed(_kind: StringName) -> void:
+func _on_player_failed(kind: StringName) -> void:
 	_attempt += 1
-	await get_tree().create_timer(_tuning.restart_delay).timeout
+	var delay := _tuning.explode_restart_delay if kind == &"explode" else _tuning.restart_delay
+	await get_tree().create_timer(delay).timeout
 	_start_level()
 
 

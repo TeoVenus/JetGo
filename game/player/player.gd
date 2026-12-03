@@ -51,18 +51,12 @@ const SPRITE_LAMP := Rect2(11, 32, 3, 2)
 
 const COLOR_DEAD := Color("e43b44")
 const COLOR_LAMP_ON := Color("ff0044")
-## Darker than the body but not the background color, so the blackened
-## worker still reads.
-const COLOR_SOOT := Color("3e2731")
-const COLOR_BLAST := Color("feae34")
 ## Largest sideways shake of the greybox body, in pixels, just before it
 ## blows. Sideways only, so the feet stay on the platform top.
 const WARNING_SHAKE := 4.0
 ## Blinks per second of the warning light, rising to the end of the warning.
 const WARNING_BLINK_START := 6.0
 const WARNING_BLINK_END := 20.0
-## Radius of the greybox blast ring drawn on an explosion.
-const BLAST_RADIUS := 28.0
 
 var state: State = State.IDLE
 ## Seconds `jet` has been held in the current charge.
@@ -103,7 +97,8 @@ var _released_for := 0.0
 var _faces_left := false
 ## Sideways jitter of the sprite in the over-charge warning, in pixels.
 var _shake_x := 0.0
-## Kind of the last fail, for the greybox drawing of the dead player.
+## Kind of the last fail, for the greybox drawing of the dead player (the
+## explosion has its own animation, played by PlayerFx).
 var _fail_kind: StringName
 ## Seconds spent in the over-charge warning, drives the blinking light.
 var _warning_seconds := 0.0
@@ -432,15 +427,10 @@ func _fail(kind: StringName) -> void:
 
 func _draw() -> void:
 	var body := Rect2(-SIZE / 2, SIZE)
-	if state == State.DEAD and _fail_kind == &"explode":
-		# Greybox blast until the explosion animation exists: a soot-black
-		# worker in a blast ring.
-		draw_rect(body, COLOR_SOOT)
-		draw_rect(body.grow(-1.0), COLOR_DEAD, false, 2.0)
-		draw_arc(Vector2.ZERO, BLAST_RADIUS, 0.0, TAU, 24, COLOR_BLAST, 4.0)
-		return
 	if state == State.DEAD:
-		draw_rect(body, COLOR_DEAD)
+		if _fail_kind != &"explode":
+			draw_rect(body, COLOR_DEAD)
+		return
 	if warning_lamp_lit():
 		# Flashing red light on the jetpack. Drawn over the sprite (it shows
 		# behind this node's drawing), in the sprite's own pixels.

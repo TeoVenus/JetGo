@@ -1,0 +1,21 @@
+{
+  "brief": "Explosion (the over-charged jetpack blows up; a fail). A big, round cartoon boom, the comic punchline, louder than the frequent sounds: a soft-edged crack and a deep thump (pitch falling from about 85 Hz) under a muffled rumbling roar of noise that rolls off over about 0.7 s, with a rush of air blown out of it. Right after, the burst steel tank rings dully (the same inharmonic steel partials as the landing tunk, a thick plate, never a bright clang), a couple of small scrap tinks come down, and at 0.91 s the hard hat drops onto the boots left standing: a hollow plastic tok and a smaller one on its bounce, timed to the animation (player/sprites/worker_explode.png). Rounded onset, energy 60 Hz - 2 kHz, nothing hissy, about 1.1 s so it ends before the restart.",
+  "output": "player/sounds/explode.wav",
+  "layers": [
+    { "sfxr": { "wave_type": 3, "p_base_freq": 0.07, "p_freq_ramp": -0.04, "p_env_attack": 0.05, "p_env_sustain": 0.25, "p_env_decay": 0.55, "p_env_punch": 0.5, "p_lpf_freq": 0.28, "sound_vol": 0.6 } },
+    { "sfxr": { "wave_type": 2, "p_base_freq": 0.15, "p_freq_ramp": -0.25, "p_env_attack": 0.05, "p_env_sustain": 0.12, "p_env_decay": 0.42, "p_env_punch": 0.3, "sound_vol": 0.6 } },
+    { "gain_db": -4, "sfxr": { "wave_type": 3, "p_base_freq": 0.24, "p_env_attack": 0.05, "p_env_sustain": 0.03, "p_env_decay": 0.18, "p_lpf_freq": 0.42, "sound_vol": 0.5 } },
+    { "gain_db": 2, "swoosh": { "seconds": 0.6, "swell": 0.06, "from_hz": 900, "to_hz": 220, "q": 0.6, "lowpass_hz": 2000 } },
+
+    { "delay": 0.03, "gain_db": -5, "sfxr": { "wave_type": 2, "p_base_freq": 0.2237, "p_freq_ramp": -0.05, "p_env_attack": 0.03, "p_env_sustain": 0.08, "p_env_decay": 0.34, "sound_vol": 0.5 } },
+    { "delay": 0.032, "gain_db": -5, "sfxr": { "wave_type": 2, "p_base_freq": 0.418, "p_env_attack": 0.02, "p_env_sustain": 0.04, "p_env_decay": 0.3, "sound_vol": 0.22 } },
+    { "delay": 0.032, "gain_db": -5, "sfxr": { "wave_type": 2, "p_base_freq": 0.6578, "p_env_attack": 0.02, "p_env_sustain": 0.02, "p_env_decay": 0.22, "sound_vol": 0.1 } },
+
+    { "delay": 0.36, "gain_db": -13, "sfxr": { "wave_type": 2, "p_base_freq": 0.6292, "p_env_attack": 0.02, "p_env_sustain": 0.01, "p_env_decay": 0.12, "sound_vol": 0.3 } },
+    { "delay": 0.52, "gain_db": -16, "sfxr": { "wave_type": 2, "p_base_freq": 0.5512, "p_env_attack": 0.02, "p_env_sustain": 0.01, "p_env_decay": 0.1, "sound_vol": 0.3 } },
+
+    { "delay": 0.91, "gain_db": -7, "sfxr": { "wave_type": 3, "p_base_freq": 0.26, "p_env_attack": 0.04, "p_env_sustain": 0.02, "p_env_decay": 0.09, "p_lpf_freq": 0.38, "sound_vol": 0.3 } },
+    { "delay": 0.91, "gain_db": -7, "sfxr": { "wave_type": 2, "p_base_freq": 0.33, "p_freq_ramp": -0.22, "p_env_attack": 0.05, "p_env_sustain": 0.04, "p_env_decay": 0.13, "p_env_punch": 0.2, "sound_vol": 0.5 } },
+    { "delay": 0.97, "gain_db": -13, "sfxr": { "wave_type": 2, "p_base_freq": 0.35, "p_freq_ramp": -0.22, "p_env_attack": 0.05, "p_env_sustain": 0.02, "p_env_decay": 0.1, "p_env_punch": 0.2, "sound_vol": 0.5 } }
+  ]
+}

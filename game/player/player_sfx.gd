@@ -22,6 +22,9 @@ extends Node
 ## - Bonk: a dry tok off a platform's side or underside, one of the variants
 ##   like the landing, quieter for softer hits.
 ## - Fall: the engine's last putt, a slide-whistle drop and a distant clank.
+## - Explode: a big cartoon boom, the tank ringing, scrap tinks and the hard
+##   hat's tok as it lands on the boots, timed to the explosion animation, so
+##   it plays at its own pitch (no random jitter).
 
 ## Charge loop pitch at empty and at full power.
 const CHARGE_PITCH_EMPTY := 0.85
@@ -83,6 +86,7 @@ var _thrust_strength := 0.0
 @onready var _bonk: AudioStreamPlayer = $Bonk
 @onready var _fail: AudioStreamPlayer = $Fail
 @onready var _thrust: AudioStreamPlayer = $Thrust
+@onready var _explode: AudioStreamPlayer = $Explode
 @onready var _thrust_db := _thrust.volume_db
 @onready var _launch_db := _launch.volume_db
 @onready var _land_db := _land.volume_db
@@ -183,7 +187,11 @@ func _on_bounced(_platform: Node, speed: float) -> void:
 
 
 func _on_failed(kind: StringName) -> void:
-	# Only the fall has its sound so far (see docs/AUDIO.md).
+	if kind == &"explode":
+		_explode.play()
+		return
+	# Only the fall and the explosion have their sounds so far (see
+	# docs/AUDIO.md).
 	if kind != &"fall" or fall_sounds.is_empty():
 		return
 	_last_fall = _next_variant(fall_sounds.size(), _last_fall)

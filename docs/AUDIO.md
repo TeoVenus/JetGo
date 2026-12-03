@@ -33,7 +33,7 @@ List every moment that needs a sound before making any. Mark the ones the player
 | 🟡 | Bonk (frequent) | hitting a platform's side or underside | a small, dry "tok" (helmet on a steel plate), no ring so it never reads as a landing; the quietest sound, softer for softer hits. One sound for side hits and head bonks, 3 variants | `player/sounds/bonk_1..3.wav` |
 | ⬜ | Teeter | landing near an edge | wobbly, comic | |
 | ⬜ | Over-charge warning | held past full | rising whine with beeping | |
-| ⬜ | Explosion | jetpack explodes | the engine revving into the redline and knocking, then a cartoon boom, the tank ringing and a bolt tinkling down | |
+| 🟡 | Explosion | jetpack explodes | a big round cartoon boom (crack, deep thump, rumbling roar and a rush of air), the burst tank ringing dully, two scrap tinks, then the hard hat's hollow tok as it lands on the boots (with its bounce), timed to the explosion animation. About 1 s | `player/sounds/explode.wav` |
 | ⬜ | Wall splat | hitting an electrified wall | a sharp electric buzz, the engine stalling with a backfire pop, a puff of soot | |
 | ⬜ | Slam | a charged burst into the floor | a heavy steel thud, then the engine knocking "clunk... clunk" and dying | |
 | ⬜ | Restart | the worker reappears after a fail | a starter motor cranks and the diesel catches | |

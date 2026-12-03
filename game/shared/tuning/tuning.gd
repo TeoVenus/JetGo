@@ -65,6 +65,11 @@ static var _current: Tuning
 ## Seconds between a fail and the level restart (the fail animation slot).
 ## Short, so failing and trying again stays snappy.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var restart_delay: float
+## Seconds between a jetpack explosion and the restart: longer than
+## restart_delay, because the blast happens on the spot and its animation
+## (player/sprites/worker_explode.png) needs the time to read. A fall has
+## already shown its plunge before the fail.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var explode_restart_delay: float
 ## Seconds the worker stands still on the exit platform before the level
 ## counts as cleared and the camera pans, so the landing reads clearly.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var level_clear_delay: float

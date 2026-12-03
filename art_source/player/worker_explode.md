@@ -1,0 +1,10 @@
+# worker_explode.png
+
+The jetpack explosion fail: 19 frames of 96x124, left to right, facing right, the worker's feet (the pivot) at (48, 112). Built by `worker_explode.py` (run it after changing any source below); the frame times are in its `FRAME_MS` and in `game/player/sprites/worker_explode_frames.tres` (speed 100 FPS, each frame's duration in 10 ms steps).
+
+1. Skeleton flash: `edit_image_pro_flash` on the deepest crouch frame (frame 4 of `worker_crouch.png`), job `08b8b241-5226-44dc-93fd-084c1c9c41fe` (image `61e44f62-fcd3-595d-aa4e-3725b842fb0d`), saved as `worker_explode_skeleton_pixellab.png`. The script snaps it to exactly `181425` and white.
+   Prompt: "Cartoon X-ray skeleton flash, the classic comic electrocution gag: keep the exact same crouched silhouette, size and position, but fill the whole body, suit, hat and jetpack with flat dark navy #181425, and draw a bright white #ffffff cartoon skeleton inside it: a round skull with two dark eye holes where the head is, a spine, ribs, arm bones and crouched leg bones, chunky and readable at this small size. The hard hat and the jetpack tank stay as plain white outlines. Only two colours: dark navy and white. Side view, facing right, pixel art."
+2. Blast: PixelLab VFX Creator (`vfx_workbench`, free), part `cartoon_boom` around the crouch frame, size 1.3, amount 1.4, throw 0.8, colour ramp `3e2731 733e39 be4a2f f77622 feae34 fee761 ffffff`. Saved in My effects as "JetJetGoGo jetpack explosion" (effect `b0e7f3e1-53f8-4eda-a4fe-4b64463c744f`), exported with `--part cartoon_boom` as `worker_explode_blast_pixellab.png` (82x72 cells, feet anchor at (42, 63)). The script maps its few off-palette colors (outline, smoke greys) to Endesga 32.
+3. White flash silhouette, boots, smoke wisps and the hat's lob: drawn in the script. The hat is cut from `worker_idle.png`; it tumbles (flipped upside down every other pair of frames) and lands on the boots with a 2 px bounce.
+
+Checked: Endesga 32 only, alpha 0 or 255, played in the game facing right and left.

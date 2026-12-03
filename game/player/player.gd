@@ -59,7 +59,7 @@ const APEX_SPEED := 150.0
 const SPRITE_PIVOT := Vector2(24, 64)
 ## The jetpack's warning lamp in the deepest crouch frame (the over-charge
 ## warning only comes at full power), lit in the warning.
-const SPRITE_LAMP := Rect2(11, 32, 3, 2)
+const SPRITE_LAMP := Rect2(13, 32, 2, 2)
 
 const COLOR_DEAD := Color("e43b44")
 const COLOR_LAMP_ON := Color("ff0044")

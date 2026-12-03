@@ -14,6 +14,10 @@ const SLICE := 16.0
 const COLOR_EXIT := Color("63c74d")
 ## Hazard warning color, so deadly surfaces never look like safe platforms.
 const COLOR_DEADLY := Color("e43b44")
+## The physics layer deadly platforms are on as well as the platform layer
+## (1): the player checks his whole drawn body against it, so touching one
+## always kills, while standing and bouncing use his narrower collision box.
+const HAZARD_LAYER := 2
 
 @export var size := Vector2(96, 32):
 	set(value):
@@ -31,6 +35,7 @@ const COLOR_DEADLY := Color("e43b44")
 @export var deadly := false:
 	set(value):
 		deadly = value
+		set_collision_layer_value(HAZARD_LAYER, deadly)
 		queue_redraw()
 
 func _ready() -> void:

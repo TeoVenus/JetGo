@@ -1,66 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://xu5ko7h187xl"]
 
-[ext_resource type="Texture2D" path="res://player/sprites/worker_zap.png" id="1_zap"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_zap_0"]
-atlas = ExtResource("1_zap")
-region = Rect2(0, 0, 64, 112)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_zap_1"]
-atlas = ExtResource("1_zap")
-region = Rect2(64, 0, 64, 112)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_zap_2"]
-atlas = ExtResource("1_zap")
-region = Rect2(128, 0, 64, 112)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_zap_3"]
-atlas = ExtResource("1_zap")
-region = Rect2(192, 0, 64, 112)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_zap_4"]
-atlas = ExtResource("1_zap")
-region = Rect2(256, 0, 64, 112)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_zap_5"]
-atlas = ExtResource("1_zap")
-region = Rect2(320, 0, 64, 112)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_zap_6"]
-atlas = ExtResource("1_zap")
-region = Rect2(384, 0, 64, 112)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_zap_7"]
-atlas = ExtResource("1_zap")
-region = Rect2(448, 0, 64, 112)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_zap_8"]
-atlas = ExtResource("1_zap")
-region = Rect2(512, 0, 64, 112)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_zap_9"]
-atlas = ExtResource("1_zap")
-region = Rect2(576, 0, 64, 112)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_zap_10"]
-atlas = ExtResource("1_zap")
-region = Rect2(640, 0, 64, 112)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_zap_11"]
-atlas = ExtResource("1_zap")
-region = Rect2(704, 0, 64, 112)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_zap_12"]
-atlas = ExtResource("1_zap")
-region = Rect2(768, 0, 64, 112)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_zap_13"]
-atlas = ExtResource("1_zap")
-region = Rect2(832, 0, 64, 112)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_zap_14"]
-atlas = ExtResource("1_zap")
-region = Rect2(896, 0, 64, 112)
+[ext_resource type="Texture2D" uid="uid://bryfyg2bkpj7p" path="res://player/sprites/worker_zap.png" id="1_zap"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_zap_15"]
 atlas = ExtResource("1_zap")
@@ -270,6 +210,66 @@ region = Rect2(4160, 0, 64, 112)
 atlas = ExtResource("1_zap")
 region = Rect2(4224, 0, 64, 112)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_zap_0"]
+atlas = ExtResource("1_zap")
+region = Rect2(0, 0, 64, 112)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_zap_1"]
+atlas = ExtResource("1_zap")
+region = Rect2(64, 0, 64, 112)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_zap_2"]
+atlas = ExtResource("1_zap")
+region = Rect2(128, 0, 64, 112)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_zap_3"]
+atlas = ExtResource("1_zap")
+region = Rect2(192, 0, 64, 112)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_zap_4"]
+atlas = ExtResource("1_zap")
+region = Rect2(256, 0, 64, 112)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_zap_5"]
+atlas = ExtResource("1_zap")
+region = Rect2(320, 0, 64, 112)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_zap_6"]
+atlas = ExtResource("1_zap")
+region = Rect2(384, 0, 64, 112)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_zap_7"]
+atlas = ExtResource("1_zap")
+region = Rect2(448, 0, 64, 112)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_zap_8"]
+atlas = ExtResource("1_zap")
+region = Rect2(512, 0, 64, 112)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_zap_9"]
+atlas = ExtResource("1_zap")
+region = Rect2(576, 0, 64, 112)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_zap_10"]
+atlas = ExtResource("1_zap")
+region = Rect2(640, 0, 64, 112)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_zap_11"]
+atlas = ExtResource("1_zap")
+region = Rect2(704, 0, 64, 112)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_zap_12"]
+atlas = ExtResource("1_zap")
+region = Rect2(768, 0, 64, 112)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_zap_13"]
+atlas = ExtResource("1_zap")
+region = Rect2(832, 0, 64, 112)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_zap_14"]
+atlas = ExtResource("1_zap")
+region = Rect2(896, 0, 64, 112)
+
 [resource]
 animations = [{
 "frames": [{
@@ -357,7 +357,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_zap_42")
 }],
-"loop": true,
+"loop": 1,
 "name": &"burn",
 "speed": 12.0
 }, {
@@ -434,7 +434,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_zap_66")
 }],
-"loop": true,
+"loop": 1,
 "name": &"fall",
 "speed": 12.0
 }, {
@@ -484,7 +484,7 @@ animations = [{
 "duration": 10.0,
 "texture": SubResource("AtlasTexture_zap_14")
 }],
-"loop": false,
+"loop": 0,
 "name": &"zap",
 "speed": 100.0
 }]

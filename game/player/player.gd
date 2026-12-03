@@ -29,7 +29,19 @@ signal aim_changed(angle_deg: float)
 
 enum State { IDLE, CHARGING, SKIDDING, FLYING, DEAD, WAITING }
 
+## The collision box, for standing on, landing on and bouncing off platforms.
 const SIZE := Vector2(16, 40)
+## How far the worker's drawn body reaches behind (the jetpack) and in front
+## of (mask and hands) the feet column, in pixels, facing right, measured on
+## his flight frames. Deadly surfaces (the electric walls) kill on contact
+## with this body, not with the narrower collision box, so touching the fence
+## always zaps.
+const HURT_BACK := 18.0
+const HURT_FRONT := 16.0
+
+## The drawn body's box for the wall check (as wide facing either way), made
+## once and shared by every worker.
+static var _hurt_shape: RectangleShape2D
 ## Distance outside the level's sides that counts as a fall (the bottom edge
 ## itself is the fall line).
 const OUT_MARGIN := 32.0
@@ -326,7 +338,9 @@ func _skid(delta: float) -> void:
 		_snap_to_pixels()
 		_stand()
 		return
-	var collision := move_and_collide(Vector2(velocity.x * delta, 0.0))
+	var motion := Vector2(velocity.x * delta, 0.0)
+	var safe := _safe_from_walls(motion)
+	var collision := move_and_collide(motion * safe)
 	if collision:
 		if _is_deadly(collision):
 			_fail(&"wall")
@@ -335,6 +349,9 @@ func _skid(delta: float) -> void:
 		var speed := absf(velocity.x)
 		velocity.x *= -_tuning.bounce_keep
 		bounced.emit(collision.get_collider(), speed)
+	elif safe < 1.0:
+		_fail(&"wall")
+		return
 	if not test_move(global_transform, Vector2.DOWN):
 		state = State.FLYING
 
@@ -371,7 +388,10 @@ func _stand() -> void:
 
 func _fly(delta: float) -> void:
 	velocity.y += _tuning.gravity * delta
-	var collision := move_and_collide(velocity * delta)
+	var motion := velocity * delta
+	# Stops where his body touches the fence (unless a platform is hit first).
+	var safe := _safe_from_walls(motion)
+	var collision := move_and_collide(motion * safe)
 	# The screen's bottom edge is the fall line: once half the body is below
 	# it, the worker is gone. Checked before the collision, so a platform of
 	# the level below (still there, just off screen) can never catch them,
@@ -393,6 +413,8 @@ func _fly(delta: float) -> void:
 			_sprite.play(&"land")
 		else:
 			_bounce(collision)
+	elif safe < 1.0:
+		_fail(&"wall")
 
 
 ## Knocked back off a platform's side or underside: the speed into the
@@ -410,6 +432,27 @@ func _bounce(collision: KinematicCollision2D) -> void:
 	velocity = velocity.bounce(normal) * _tuning.bounce_keep
 	velocity.y = maxf(velocity.y, 0.0)
 	bounced.emit(collision.get_collider(), speed)
+
+
+## The share (0 to 1) of `motion` the worker can move before his drawn body
+## touches a deadly wall; 1 when it never does.
+func _safe_from_walls(motion: Vector2) -> float:
+	# Facing the way he moves, like the sprite; straight up or down, the way
+	# he faced last.
+	var faces_left := motion.x < 0.0 if absf(motion.x) > 0.001 else _faces_left
+	# Mirrored, the drawing sits one pixel over (see _update_sprite).
+	var left := -(HURT_FRONT - 1.0) if faces_left else -HURT_BACK
+	var right := HURT_BACK + 1.0 if faces_left else HURT_FRONT
+	if _hurt_shape == null:
+		_hurt_shape = RectangleShape2D.new()
+		_hurt_shape.size = Vector2(HURT_BACK + HURT_FRONT, SIZE.y)
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = _hurt_shape
+	query.transform = Transform2D(0.0, global_position + Vector2((left + right) / 2.0, 0.0))
+	query.motion = motion
+	# Deadly surfaces only, so the body-wide check never catches a platform.
+	query.collision_mask = 1 << (Platform.HAZARD_LAYER - 1)
+	return get_world_2d().direct_space_state.cast_motion(query)[0]
 
 
 static func _is_deadly(collision: KinematicCollision2D) -> bool:

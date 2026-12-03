@@ -14,6 +14,9 @@ extends Node2D
 ## - Explosion fail: the over-charged jetpack blows up (skeleton flash, blast,
 ##   only the smouldering boots left standing, the hard hat dropping onto
 ##   them), facing the way the worker faced. Hidden again on the restart.
+## - Wall fail: zapped on the electric fence (jitter with arcs, skeleton
+##   flashes, charred), then he drops off it on fire, down to the first
+##   platform top below or off the screen. Hidden again on the restart.
 
 ## Crouch at full charge (0.1 = 10 % wider and 10 % shorter).
 const CHARGE_SQUASH := 0.1
@@ -72,6 +75,10 @@ const COLOR_DUST := Color("c0cbdc")
 const COLOR_DUST_FADE := Color("8b9bb4", 0.0)
 
 var _squash := 0.0
+## The burning worker's falling speed after the zap, pixels a second; below
+## 0 he is not falling (still on the fence, or come to rest).
+var _zap_fall_speed := -1.0
+var _tuning := Tuning.current()
 ## Seconds since the launch while the flame burns; below 0 it is out.
 var _burn_time := -1.0
 var _dust_ramp := Gradient.new()
@@ -82,6 +89,9 @@ var _dust_ramp := Gradient.new()
 @onready var _flame: AnimatedSprite2D = $"../Sprite/Flame"
 ## The explosion fail, feet on the worker's feet like the sprite.
 @onready var _explosion: AnimatedSprite2D = $"../Explosion"
+## The wall fail, feet on the worker's feet like the sprite.
+@onready var _zap: AnimatedSprite2D = $"../Zap"
+@onready var _zap_rest := _zap.position
 
 
 func _ready() -> void:
@@ -89,6 +99,8 @@ func _ready() -> void:
 	show_behind_parent = true
 	_flame.visible = false
 	_explosion.visible = false
+	_zap.visible = false
+	_zap.animation_finished.connect(_on_zap_finished)
 	_dust_ramp.set_color(0, COLOR_DUST)
 	_dust_ramp.set_color(1, COLOR_DUST_FADE)
 	_player.launched.connect(_on_launched)
@@ -107,6 +119,13 @@ func _process(delta: float) -> void:
 		# Restarted: the worker is back in one piece.
 		_explosion.visible = false
 		_explosion.stop()
+	if _zap.visible:
+		if _player.state != Player.State.DEAD:
+			_zap.visible = false
+			_zap.stop()
+			_zap_fall_speed = -1.0
+		elif _zap_fall_speed >= 0.0:
+			_fall_burning(delta)
 
 
 ## The shape the body eases toward in the player's current state.
@@ -130,15 +149,50 @@ func _on_launched(speed: float) -> void:
 
 
 func _on_failed(kind: StringName) -> void:
-	if kind != &"explode":
-		return
-	# Mirrored like the sprite (one pixel over, so the feet stay on the same
-	# column), without the warning's shake.
+	match kind:
+		&"explode":
+			_show_fail(_explosion, &"explode")
+		&"wall":
+			_zap.position = _zap_rest
+			_zap_fall_speed = -1.0
+			_show_fail(_zap, &"zap")
+
+
+## Plays a fail animation on the worker's spot, mirrored like the sprite (one
+## pixel over, so the feet stay on the same column), without the warning's
+## shake.
+func _show_fail(fail: AnimatedSprite2D, animation: StringName) -> void:
 	var faces_left := _sprite.scale.x < 0.0
-	_explosion.scale.x = -1.0 if faces_left else 1.0
-	_explosion.position.x = 1.0 if faces_left else 0.0
-	_explosion.visible = true
-	_explosion.play(&"explode")
+	fail.scale.x = -1.0 if faces_left else 1.0
+	fail.position.x = 1.0 if faces_left else 0.0
+	fail.visible = true
+	fail.play(animation)
+
+
+## Zapped and charred: he drops off the fence, burning.
+func _on_zap_finished() -> void:
+	if _zap.animation != &"zap" or _player.state != Player.State.DEAD:
+		return
+	_zap.play(&"burn")
+	_zap_fall_speed = 0.0
+
+
+## Falls with the game's gravity until his feet reach a platform top (he
+## stays there, burning) or forever below the screen.
+func _fall_burning(delta: float) -> void:
+	_zap_fall_speed += _tuning.gravity * delta
+	var step := _zap_fall_speed * delta
+	var feet := _zap.global_position
+	# From a pixel above the feet, so a platform he already stands on counts.
+	var query := PhysicsRayQueryParameters2D.create(feet + Vector2(0, -1), feet + Vector2(0, step))
+	query.exclude = [_player.get_rid()]
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	var ground := hit.get("collider") as Platform
+	if ground != null and not ground.deadly:
+		_zap.global_position.y = roundf(hit["position"].y)
+		_zap_fall_speed = -1.0
+	else:
+		_zap.position.y += step
 
 
 func _on_touched_down(speed: float) -> void:

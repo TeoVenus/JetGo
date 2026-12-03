@@ -87,7 +87,12 @@ func _update_hud() -> void:
 
 func _on_player_failed(kind: StringName) -> void:
 	_attempt += 1
-	var delay := _tuning.explode_restart_delay if kind == &"explode" else _tuning.restart_delay
+	var delay := _tuning.restart_delay
+	match kind:
+		&"explode":
+			delay = _tuning.explode_restart_delay
+		&"wall":
+			delay = _tuning.wall_restart_delay
 	await get_tree().create_timer(delay).timeout
 	_start_level()
 

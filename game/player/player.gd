@@ -428,7 +428,8 @@ func _fail(kind: StringName) -> void:
 func _draw() -> void:
 	var body := Rect2(-SIZE / 2, SIZE)
 	if state == State.DEAD:
-		if _fail_kind != &"explode":
+		# Greybox red body for fails that have no animation yet.
+		if _fail_kind not in [&"explode", &"wall"]:
 			draw_rect(body, COLOR_DEAD)
 		return
 	if warning_lamp_lit():

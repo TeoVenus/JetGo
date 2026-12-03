@@ -1,0 +1,16 @@
+# worker_zap.png
+
+The wall fail (zapped by the electric fence): 38 frames of 64x112, left to right, facing right, the worker's feet (the pivot) at (32, 98). Built by `worker_zap.py` (run it after changing any source below); it also writes `game/player/sprites/worker_zap_frames.tres` and the 3x preview `worker_zap_3x.png`.
+
+- `zap` (frames 0-13, 100 FPS with each frame's duration in 10 ms steps, about 1.1 s, no loop): six jitter frames with arcs running through the body, the skeleton flashing three times between jitter frames, then charred black with the eyes blinking.
+- `burn` (frames 14-37, 12 FPS, loop): the charred worker on fire. `player/player_fx.gd` plays it while he drops off the fence with the game's gravity, down to the first platform top below or off the screen.
+
+1. Jitter poses: `animate_character` mode pixminimax on character `dd37b6de-3768-4d5e-84f8-584c547b1ff7`, from a fly frame as `custom_start_frame_url`. Group `de4ab6d3-32bf-4913-b841-6cd2940781cf`, job `b95c366b-6d74-4f9b-a327-beb0641d3f65`, saved as `worker_zap_pixellab.png` (3x3 frames of 64x96). Frames 1 and 2 are used.
+   Prompt: "side view in profile facing right the whole time, never turning toward the viewer. Getting electrocuted in a cartoon way: the whole body locks stiff and straight, arms and legs splayed out rigid, fingers spread, the body jitters and shakes violently a couple of pixels left and right every frame, the yellow hard hat pops up off the head and jitters above it, knees locked, the jetpack stays on his back unchanged. Stays in place, does not fall."
+2. Skeleton flash: `edit_image_pro_flash` on jitter pose 1, job `4151d2a6-ade2-40fa-b695-1c6fb22ab0ad`, saved as `worker_zap_skeleton_pixellab.png`. The script keeps only its white bones and draws them on the pose's silhouette in `181425`.
+   Prompt: "Cartoon X-ray skeleton flash, the classic comic electrocution gag: keep the exact same stiff spread-out silhouette, size and position, but fill the whole body, suit, hard hat, gloves, boots and jetpack with flat dark navy #181425, and draw a bright white #ffffff cartoon skeleton inside it: a round skull with two dark eye holes where the head is, a spine, ribs, a pelvis, both arm bones spread out with finger bones, and straight leg bones. The hard hat floating above the head and the jetpack tank stay as plain white outlines. Only two colours: dark navy and white. Side view, facing right, pixel art."
+3. Arcs: PixelLab VFX Creator (`vfx_workbench`, free), part `lightning_arcs` around the pose, ramp `a22633 e43b44 ffffff`, amount 3, thickness 1, size 1.25. Effect `d29efd65-be7f-4be3-aca6-a7216bc9ea02`, exported as `worker_zap_arcs_pixellab.png` (4x3 frames of 48x54).
+4. Burning: VFX Creator part `on_fire` on the charred pose, ramp `733e39 be4a2f f77622 feae34 fee761`, size 0.8. Effect `677e8620-19c8-479e-b733-ad9cf5d40393`, exported whole with the sprite as `worker_zap_burn_pixellab.png` (5x5 frames of 49x91, 24 used). The script snaps its colors to the fire ramp.
+5. Charred recolor and the blinking eyes: done in the script (`CHARRED`, `EYES`).
+
+Checked: Endesga 32 only, alpha 0 or 255, played in the game against the left wall (mirrored) with the burning drop down the gap.

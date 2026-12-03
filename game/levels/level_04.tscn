@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bxo3pyrar808j"]
 
 [ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_fdgl0"]
+[ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_5p57d"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="2_hgv6m"]
 
 [node name="Level04" type="Node2D" unique_id=2059564299]
@@ -10,14 +11,15 @@ thrust_multiplier = 0.9
 [node name="Start" type="Marker2D" parent="." unique_id=723487857]
 position = Vector2(544, 300)
 
-[node name="WallLeft" parent="." unique_id=103628782 instance=ExtResource("2_hgv6m")]
-size = Vector2(16, 360)
-deadly = true
+[node name="WallLeft" parent="." unique_id=1814156980 instance=ExtResource("2_5p57d")]
+high_voltage_signs = PackedInt32Array(196)
+skull_signs = PackedInt32Array(36)
 
-[node name="WallRight" parent="." unique_id=1198925965 instance=ExtResource("2_hgv6m")]
+[node name="WallRight" parent="." unique_id=1565758195 instance=ExtResource("2_5p57d")]
 position = Vector2(624, 0)
-size = Vector2(16, 360)
-deadly = true
+side = 1
+high_voltage_signs = PackedInt32Array(100)
+skull_signs = PackedInt32Array(260)
 
 [node name="Ceiling" parent="." unique_id=1491288310 instance=ExtResource("2_hgv6m")]
 position = Vector2(192, 112)

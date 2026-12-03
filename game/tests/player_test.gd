@@ -134,7 +134,7 @@ func test_a_release_shorter_than_the_debounce_continues_the_charge() -> void:
 	_jet(true)
 	await _ticks(10)
 	_jet(false)
-	await _ticks(maxi(_frames(_tuning.debounce_time) / 2, 1))
+	await _ticks(maxi(floori(_frames(_tuning.debounce_time) / 2.0), 1))
 	_jet(true)
 	await _ticks(10)
 	assert_int(_count(&"launched")).is_equal(0)
@@ -188,6 +188,17 @@ func test_a_long_downward_burst_is_a_slam_fail() -> void:
 	await _settle()
 	_player.launch_now(_tuning.ground_burst_safe_time * 2.0, -45.0)
 	assert_that(_last(&"failed")).is_equal(&"slam")
+
+
+# --- Walls -------------------------------------------------------------------------
+
+
+func test_flying_into_a_screen_wall_is_a_wall_fail() -> void:
+	# Level 1's start is near the left wall: a shallow shot to the left hits it.
+	await _settle()
+	_player.launch_now(_tuning.charge_time * 0.8, 165.0)
+	await _until(func() -> bool: return _count(&"failed") > 0 or _count(&"landed") > 0)
+	assert_that(_last(&"failed")).is_equal(&"wall")
 
 
 # --- Rules node (main.gd) --------------------------------------------------------

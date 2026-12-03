@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://dg1jemp8sch56"]
+
+[ext_resource type="Script" uid="uid://ca014tl1l3i1t" path="res://wall/wall.gd" id="1_sef87"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6wk7l"]
+resource_local_to_scene = true
+size = Vector2(16, 360)
+
+[node name="Wall" type="StaticBody2D" unique_id=1814156980]
+script = ExtResource("1_sef87")
+high_voltage_signs = PackedInt32Array()
+skull_signs = PackedInt32Array()
+size = Vector2(16, 360)
+deadly = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1618247430]
+shape = SubResource("RectangleShape2D_6wk7l")

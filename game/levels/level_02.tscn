@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b22bbu3gp511y"]
 
 [ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_8yqd8"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="2_platform"]
 
 [node name="Level02" type="Node2D" unique_id=1328185580]
@@ -10,14 +11,15 @@ thrust_multiplier = 2.0
 [node name="Start" type="Marker2D" parent="." unique_id=623362156]
 position = Vector2(544, 300)
 
-[node name="WallLeft" parent="." unique_id=103628782 instance=ExtResource("2_platform")]
-size = Vector2(16, 360)
-deadly = true
+[node name="WallLeft" parent="." unique_id=1814156980 instance=ExtResource("2_8yqd8")]
+high_voltage_signs = PackedInt32Array(292)
+skull_signs = PackedInt32Array(100)
 
-[node name="WallRight" parent="." unique_id=673319510 instance=ExtResource("2_platform")]
+[node name="WallRight" parent="." unique_id=1517429395 instance=ExtResource("2_8yqd8")]
 position = Vector2(624, 0)
-size = Vector2(16, 360)
-deadly = true
+side = 1
+high_voltage_signs = PackedInt32Array(36)
+skull_signs = PackedInt32Array(196)
 
 [node name="Step1" parent="." unique_id=1268217710 instance=ExtResource("2_platform")]
 position = Vector2(336, 252)

@@ -120,7 +120,7 @@ The plan for each animation; what is in the game so far is in the asset list (8)
 - **Start platform** (the first level's floor): concrete with a painted floor line.
 - **Exit platform:** a catwalk with a green `63c74d` lit hatch or a green arrow sign standing on it; it must read as "go here" from across the screen.
 
-**Electrified walls.** The left and right screen walls are 16 px wide and full height. Make a 16x32 strip that tiles vertically, plus a 4-frame animation (80 ms) of white-and-red arcs jumping between the posts, and 3-4 warning signs (16x16 or 32x32: lightning bolt, skull, "KEEP OFF") placed on top. They must look deadly instantly and look nothing like a platform.
+**Electrified walls.** The left and right screen walls are 16 px wide and full height. Make a 16x32 strip that tiles vertically, plus a 4-frame animation (80 ms) of white-and-red arcs jumping between the posts, and warning signs (12x12 plates: high voltage, skull; later "KEEP OFF") placed on top. They must look deadly instantly and look nothing like a platform.
 
 **Background (Reactor Core).** 640x360, 2 layers:
 
@@ -171,7 +171,7 @@ The plan for each animation; what is in the game so far is in the asset list (8)
 | ⬜ | Reactor Core background | 640x360 layers | parallax machinery, gets more damaged per level | | |
 | ⬜ | Coolant Pumps tileset | 48x48 9-slices, 16 px grid | pipes, tanks, flooded floor | | |
 | ⬜ | Coolant Pumps background | 640x360 layers | parallax pipes and pumps | | |
-| ⬜ | Electrified screen walls | 16 px wide, full screen height | The left and right screen edges kill (wall splat), platforms do not, so the walls must look deadly at a glance. One look per section in the hazard warning color: Reactor Core electric fence with arcing sparks, Coolant Pumps live cables spitting into puddles, Assembly Line sparking busbars, Smokestacks scorching hot chimney walls. Warning signs vary per level (high voltage, skull, "KEEP OFF") | | |
+| 🟡 | Electrified screen walls | 16 px wide, full screen height | The left and right screen edges kill (wall splat), platforms do not, so the walls must look deadly at a glance. One look per section in the hazard warning color: Reactor Core electric fence with arcing sparks, Coolant Pumps live cables spitting into puddles, Assembly Line sparking busbars, Smokestacks scorching hot chimney walls. Warning signs vary per level (high voltage, skull, "KEEP OFF"). Reactor Core fence in the game (`wall/wall.tscn`, a deadly Platform that draws it; signs placed per level in its inspector): the fence tile (16x32, left and right), the arcs (4 frames of 20x96, 80 ms loop, repeating every 96 px from tile row 26, sparks up to 4 px into the room) and two 12x12 signs | `game/wall/sprites/fence_reactor_*.png`, `game/wall/sprites/sign_*.png` | Drawn in code from a PixelLab concept, arcs from PixelLab VFX, signs redrawn from PixelLab: `art_source/wall/fence_reactor.md` |
 | ⬜ | Start and exit platform markers | 32x32 | exit must read as "go here" (e.g. hatch, arrow sign) | | |
 | ⬜ | Falling debris (background) | various | girders, panels, machine parts falling behind the level | | |
 | ⬜ | Warning lights | 16x16 | flashing, used in the collapse ambience | | |

@@ -213,6 +213,20 @@ func test_the_wall_zaps_as_soon_as_the_drawn_body_touches_it() -> void:
 	assert_float(body_edge).is_equal_approx(wall.global_position.x + wall.size.x, 0.5)
 
 
+func test_a_wall_fail_plays_the_jolt_and_the_voice_within_the_restart_delay() -> void:
+	var zap: AudioStreamPlayer = _player.get_node("Sfx/WallZap")
+	var voice: AudioStreamPlayer = _player.get_node("Sfx/WallVoice")
+	await _settle()
+	_player.launch_now(_tuning.charge_time * 0.8, 165.0)
+	await _until(func() -> bool: return _count(&"failed") > 0 or _count(&"landed") > 0)
+	assert_that(_last(&"failed")).is_equal(&"wall")
+	assert_bool(zap.playing).is_true()
+	assert_bool(voice.playing).is_true()
+	# Both are over before the worker comes back.
+	assert_float(zap.stream.get_length()).is_less_equal(_tuning.wall_restart_delay)
+	assert_float(voice.stream.get_length()).is_less_equal(_tuning.wall_restart_delay)
+
+
 # --- Rules node (main.gd) --------------------------------------------------------
 
 

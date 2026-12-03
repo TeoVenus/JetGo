@@ -22,8 +22,10 @@
 [ext_resource type="Script" uid="uid://b1xlkglkuhws3" path="res://player/charge_meter.gd" id="19_c35mf"]
 [ext_resource type="AudioStream" uid="uid://bdjg4mqvovic1" path="res://player/sounds/thrust.wav" id="19_x7c3f"]
 [ext_resource type="AudioStream" uid="uid://dmq6st5nc3qqb" path="res://player/sounds/explode.wav" id="20_s7qer"]
+[ext_resource type="AudioStream" uid="uid://bx34o60yih1s0" path="res://player/sounds/wall_zap.wav" id="21_7pqkx"]
 [ext_resource type="SpriteFrames" uid="uid://dph1t1mh76mha" path="res://player/sprites/worker_explode_frames.tres" id="22_bjvpn"]
-[ext_resource type="SpriteFrames" path="res://player/sprites/worker_zap_frames.tres" id="24_g4c7l"]
+[ext_resource type="AudioStream" uid="uid://ca3osdxwkm2i0" path="res://player/sounds/wall_voice.wav" id="22_uw77l"]
+[ext_resource type="SpriteFrames" uid="uid://xu5ko7h187xl" path="res://player/sprites/worker_zap_frames.tres" id="24_g4c7l"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tqiix"]
 size = Vector2(16, 40)
@@ -89,6 +91,16 @@ bus = &"SFX"
 
 [node name="Explode" type="AudioStreamPlayer" parent="Sfx" unique_id=1232545860]
 stream = ExtResource("20_s7qer")
+volume_db = -10.0
+bus = &"SFX"
+
+[node name="WallZap" type="AudioStreamPlayer" parent="Sfx" unique_id=413006418]
+stream = ExtResource("21_7pqkx")
+volume_db = -8.0
+bus = &"SFX"
+
+[node name="WallVoice" type="AudioStreamPlayer" parent="Sfx" unique_id=672203090]
+stream = ExtResource("22_uw77l")
 volume_db = -10.0
 bus = &"SFX"
 

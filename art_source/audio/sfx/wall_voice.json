@@ -1,0 +1,15 @@
+{
+  "brief": "The zapped worker's voice (wall fail, with wall_zap). A comic, strained 'nnnghhhh' through clenched teeth while the current shakes him, stuttering with the convulsions (16 Hz, in step with the buzz), rising in pitch as it goes on; then, as the current lets go, a pained, falling 'AHHh' that trails off into a breathy sigh as he catches fire. A middle-aged man, cartoon not grim. About 1.2 s, ends before the restart.",
+  "output": "player/sounds/wall_voice.wav",
+  "layers": [
+    { "voice": {
+      "pitch": [[0.04, 190], [0.3, 225], [0.6, 255], [0.66, 330], [0.76, 300], [1.15, 160]],
+      "vowels": [[0, "ng"], [0.62, "ng"], [0.68, "uh"], [0.74, "a"]],
+      "amp": [[0, 0], [0.04, 0], [0.12, 0.75], [0.56, 1], [0.63, 0.25], [0.66, 0.2], [0.71, 1], [0.95, 0.75], [1.2, 0]],
+      "breath": [[0, 0.12], [0.6, 0.15], [0.7, 0.05], [0.95, 0.25], [1.2, 0.7]],
+      "jitter": 0.012,
+      "shake": [[0, 1], [0.6, 1], [0.68, 0]],
+      "shake_hz": 16
+    } }
+  ]
+}

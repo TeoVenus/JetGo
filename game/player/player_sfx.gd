@@ -25,6 +25,10 @@ extends Node
 ## - Explode: a big cartoon boom, the tank ringing, scrap tinks and the hard
 ##   hat's tok as it lands on the boots, timed to the explosion animation, so
 ##   it plays at its own pitch (no random jitter).
+## - Wall: the electric jolt (a crack, a mains buzz surging with the
+##   convulsions, sparks, then the fire catching) and, over it, the worker's
+##   strained "nnnghhh... AHHh". Timed to the zap animation like the
+##   explosion, so no jitter either.
 
 ## Charge loop pitch at empty and at full power.
 const CHARGE_PITCH_EMPTY := 0.85
@@ -87,6 +91,8 @@ var _thrust_strength := 0.0
 @onready var _fail: AudioStreamPlayer = $Fail
 @onready var _thrust: AudioStreamPlayer = $Thrust
 @onready var _explode: AudioStreamPlayer = $Explode
+@onready var _wall_zap: AudioStreamPlayer = $WallZap
+@onready var _wall_voice: AudioStreamPlayer = $WallVoice
 @onready var _thrust_db := _thrust.volume_db
 @onready var _launch_db := _launch.volume_db
 @onready var _land_db := _land.volume_db
@@ -190,7 +196,11 @@ func _on_failed(kind: StringName) -> void:
 	if kind == &"explode":
 		_explode.play()
 		return
-	# Only the fall and the explosion have their sounds so far (see
+	if kind == &"wall":
+		_wall_zap.play()
+		_wall_voice.play()
+		return
+	# Only the fall, the explosion and the wall have their sounds so far (see
 	# docs/AUDIO.md).
 	if kind != &"fall" or fall_sounds.is_empty():
 		return

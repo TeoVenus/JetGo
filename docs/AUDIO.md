@@ -35,7 +35,7 @@ List every moment that needs a sound before making any. Mark the ones the player
 | ⬜ | Teeter | landing near an edge | wobbly, comic | |
 | ⬜ | Over-charge warning | held past full | rising whine with beeping | |
 | 🟡 | Explosion | jetpack explodes | a big round cartoon boom (crack, deep thump, rumbling roar and a rush of air), the burst tank ringing dully, two scrap tinks, then the hard hat's hollow tok as it lands on the boots (with its bounce), timed to the explosion animation. About 1 s | `player/sounds/explode.wav` |
-| ⬜ | Wall splat | hitting an electrified wall | a sharp electric buzz, the engine stalling with a backfire pop, a puff of soot | |
+| 🟡 | Wall zap | hitting an electrified wall | a comic electrocution timed to the zap animation: a crack, a harsh mains buzz surging with the convulsions, crackling sparks, then the fire catching (a soft "fwoomp", a low roar, a few crackles). Over it, the worker's voice: a strained, stuttering "nnnghhh" through clenched teeth, then a pained, falling "AHHh" trailing off into a sigh. About 1.4 s, ends before the restart | `player/sounds/wall_zap.wav`, `wall_voice.wav` |
 | ⬜ | Slam | a charged burst into the floor | a heavy steel thud, then the engine knocking "clunk... clunk" and dying | |
 | ⬜ | Restart | the worker reappears after a fail | a starter motor cranks and the diesel catches | |
 | 🟡 | Fall | falling off the bottom of the screen | a cartoon plunge, no jingle (the most common fail must never sound like a verdict): the engine's last putt, a soft slide-whistle drop fading as the worker falls away, then a faint distant clank in the scrap heap below. About 0.7 s, 3 variants | `player/sounds/fall_1..3.wav` |
@@ -56,7 +56,7 @@ List every moment that needs a sound before making any. Mark the ones the player
 
 ## Making and changing a sound
 
-Each sound is a small settings file in `art_source/audio/sfx/<name>.json`. It holds a `brief` (what the sound should be, in a sound designer's words), names the output file inside the Godot project and holds one or more layers, each with an optional delay and mix level: an sfxr sound, a short melody played on an sfxr instrument, or a "swoosh" (smooth filtered air). `loop_seconds` makes a seamless loop (set its import Loop Mode to Forward). The format is documented at the top of `render.mjs`.
+Each sound is a small settings file in `art_source/audio/sfx/<name>.json`. It holds a `brief` (what the sound should be, in a sound designer's words), names the output file inside the Godot project and holds one or more layers, each with an optional delay and mix level: an sfxr sound, a short melody played on an sfxr instrument, a "swoosh" (smooth filtered air), a "crackle" (random clicks: sparks or fire) or a "voice" (a formant-synthesized voice gliding between vowels, for the worker's grunts and yells). Any layer can pulse with a `tremolo`. `loop_seconds` makes a seamless loop (set its import Loop Mode to Forward). The format is documented at the top of `render.mjs`.
 
 1. Edit the JSON. Each `sfxr` or `instrument` block uses the same 0-1 slider values as [sfxr.me](https://sfxr.me), so it can be pasted there to audition and tweak by ear.
 2. Render from `art_source/audio/` (first time: `npm install`):

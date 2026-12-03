@@ -19,9 +19,16 @@
 //     { "instrument": { ...jsfxr params... },                  // a melody: one sfxr
 //       "notes": [["C5", 0.08], ["E5", 0.08], ["G5", 0.25]] }, // note per entry
 //     { "swoosh": { "seconds": 0.12, "swell": 0.4,              // smooth air: filtered
-//       "from_hz": 1900, "to_hz": 1200, "q": 0.9 } }           // white noise, see below
-//   ]
+//       "from_hz": 1900, "to_hz": 1200, "q": 0.9 } },          // white noise, see below
+//     { "crackle": { "seconds": 0.5, "rate": [[0, 200], [0.5, 20]], // random clicks of
+//       "click_ms": 2, "from_hz": 1500, "to_hz": 5000 } },     // noise, see below
+//     { "voice": { "pitch": [[0, 220], [0.5, 260]],             // a voice, see below
+//       "vowels": [[0, "ng"], [0.5, "a"]], "amp": [[0, 0], [0.05, 1], [0.5, 0]] } },
+//     { "tremolo": { "hz": 16, "depth": 0.6, "until": 0.8 }, "sfxr": { ... } } // any layer:
+//   ]                                  // pulses its level (a shaking, stuttering sound)
 // }
+// Time curves such as [[0, 200], [0.5, 20]] are [seconds, value] points with straight
+// lines between them, holding the end values outside them.
 // A note is [name, seconds until the next note starts, optional seconds it sounds,
 // optional param overrides]. Each note's sustain is set from how long it sounds (default:
 // until the next note). sfxr params are the same 0..1 slider values as on sfxr.me, so any
@@ -123,6 +130,137 @@ function renderSwoosh({ seconds, swell = 0.4, from_hz, to_hz, q = 0.9, lowpass_h
     out[i] = low2 * envelope;
   }
   return out;
+}
+
+// The value of a time curve ([[seconds, value], ...]) at `seconds`.
+function curveAt(points, seconds) {
+  if (seconds <= points[0][0]) return points[0][1];
+  for (let i = 1; i < points.length; i++) {
+    const [t1, v1] = points[i];
+    if (seconds <= t1) {
+      const [t0, v0] = points[i - 1];
+      return t1 === t0 ? v1 : v0 + ((v1 - v0) * (seconds - t0)) / (t1 - t0);
+    }
+  }
+  return points[points.length - 1][1];
+}
+
+function curveEnd(points) {
+  return points[points.length - 1][0];
+}
+
+// A band-pass biquad (constant 0 dB peak) whose center and width can change every
+// sample. process(x, hz, q) returns the filtered sample.
+function bandPass() {
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  return (x, hz, q) => {
+    const w0 = (2 * Math.PI * Math.min(hz, SAMPLE_RATE * 0.45)) / SAMPLE_RATE;
+    const alpha = Math.sin(w0) / (2 * q);
+    const y = (alpha * x - alpha * x2 + 2 * Math.cos(w0) * y1 - (1 - alpha) * y2) / (1 + alpha);
+    x2 = x1; x1 = x; y2 = y1; y1 = y;
+    return y;
+  };
+}
+
+// Crackle: sparks or a fire. Short clicks of noise at random times, `rate` (a time
+// curve) clicks a second, each decaying over click_ms, of random strength, band-passed
+// between from_hz and to_hz. Denser and shorter clicks sound electric, sparse and softer
+// ones like burning.
+function renderCrackle({ seconds, rate, click_ms = 2, from_hz = 600, to_hz = 4000 }) {
+  const n = Math.round(seconds * SAMPLE_RATE);
+  const out = new Float32Array(n);
+  const decay = Math.exp(-1 / ((click_ms / 1000) * SAMPLE_RATE));
+  const high = 1 - Math.exp((-2 * Math.PI * from_hz) / SAMPLE_RATE);
+  const low = 1 - Math.exp((-2 * Math.PI * to_hz) / SAMPLE_RATE);
+  let level = 0, strength = 0, hp = 0, lp1 = 0, lp2 = 0;
+  for (let i = 0; i < n; i++) {
+    if (Math.random() < curveAt(rate, i / SAMPLE_RATE) / SAMPLE_RATE) {
+      level = 1;
+      strength = 0.25 + 0.75 * Math.random() ** 2;
+    }
+    const x = (Math.random() * 2 - 1) * level * strength;
+    level *= decay;
+    hp += high * (x - hp);
+    lp1 += low * (x - hp - lp1);
+    lp2 += low * (lp1 - lp2);
+    out[i] = lp2;
+  }
+  return out;
+}
+
+// Formants (Hz), their widths (Hz) and levels (dB) for each vowel a voice can glide
+// between: an adult man's. "ng" is a strained hum through the nose, mouth shut.
+const VOWELS = {
+  ng: { hz: [260, 1000, 2400, 3300], width: [90, 160, 260, 320], db: [0, -24, -30, -38] },
+  uh: { hz: [600, 1170, 2390, 3300], width: [90, 120, 180, 260], db: [0, -7, -18, -28] },
+  a: { hz: [730, 1120, 2500, 3400], width: [100, 120, 180, 260], db: [0, -3, -15, -26] },
+};
+
+// A voice: a glottal pulse train at the `pitch` curve (Hz) through four parallel
+// formant filters gliding between the vowels at the `vowels` points ([seconds, name]),
+// its level following the `amp` curve (0-1, its last point ends the sound).
+// `breath` (0-1, or a curve) mixes in breathy air, `jitter` is a random pitch wobble
+// (ratio) and `shake` (0-1, or a curve) at shake_hz is a convulsing stutter of level
+// and pitch, as when shocked. Everything above 4 kHz is rolled off.
+function renderVoice({ pitch, vowels, amp, breath = 0.05, jitter = 0.01, shake = 0,
+  shake_hz = 16 }) {
+  const n = Math.round(curveEnd(amp) * SAMPLE_RATE);
+  const out = new Float32Array(n);
+  const asCurve = (value) => (Array.isArray(value) ? value : [[0, value]]);
+  const breathCurve = asCurve(breath), shakeCurve = asCurve(shake);
+  const filters = [0, 1, 2, 3].map(() => bandPass());
+  const smoothing = 1 - Math.exp((-2 * Math.PI * 4000) / SAMPLE_RATE);
+  let phase = 0, wobble = 0, previous = 0, low1 = 0, low2 = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE;
+    // Which two vowels the voice is between, and how far along.
+    let from = vowels[0], to = vowels[0];
+    for (const point of vowels) {
+      if (point[0] <= t) from = point;
+      if (point[0] >= t) { to = point; break; }
+      to = point;
+    }
+    const mixTo = to[0] === from[0] ? 0 : (t - from[0]) / (to[0] - from[0]);
+    const shock = curveAt(shakeCurve, t);
+    // A rounded pulse, so the shaking never clicks.
+    const pulse = 0.5 + 0.5 * Math.sin(2 * Math.PI * shake_hz * t);
+    wobble += 0.002 * ((Math.random() * 2 - 1) - wobble);
+    const hz = curveAt(pitch, t) * (1 + jitter * 40 * wobble) * (1 + 0.06 * shock * (pulse - 0.5));
+    phase += hz / SAMPLE_RATE;
+    if (phase >= 1) phase -= 1;
+    // Rosenberg glottal pulse: opens over 40 % of the period, closes over 16 %.
+    const glottis = phase < 0.4 ? 0.5 * (1 - Math.cos((Math.PI * phase) / 0.4))
+      : phase < 0.56 ? Math.cos((Math.PI / 2) * ((phase - 0.4) / 0.16)) : 0;
+    // The lips radiate the change in airflow.
+    const voiced = (glottis - previous) * 20;
+    previous = glottis;
+    const air = (Math.random() * 2 - 1) * 0.6 * glottis + (Math.random() * 2 - 1) * 0.15;
+    const breathy = curveAt(breathCurve, t);
+    const source = voiced * (1 - breathy) + air * breathy;
+    let y = 0;
+    for (let f = 0; f < 4; f++) {
+      const a = VOWELS[from[1]], b = VOWELS[to[1]];
+      const fhz = a.hz[f] + (b.hz[f] - a.hz[f]) * mixTo;
+      const width = a.width[f] + (b.width[f] - a.width[f]) * mixTo;
+      const db = a.db[f] + (b.db[f] - a.db[f]) * mixTo;
+      y += filters[f](source, fhz, fhz / width) * Math.pow(10, db / 20);
+    }
+    low1 += smoothing * (y - low1);
+    low2 += smoothing * (low1 - low2);
+    out[i] = low2 * curveAt(amp, t) * (1 - shock * 0.7 * (1 - pulse));
+  }
+  return out;
+}
+
+// Pulses a layer's level at hz, down by `depth` at the bottom of each pulse, until
+// `until` seconds (then steady), like a current surging.
+// The pulsing eases out over its last 0.1 s, so it never stops with a click.
+function applyTremolo(samples, { hz, depth = 0.5, until = Infinity }) {
+  return samples.map((value, i) => {
+    const t = i / SAMPLE_RATE;
+    const d = depth * Math.min(1, Math.max(0, (until - t) / 0.1));
+    return value * (1 - d * (0.5 - 0.5 * Math.sin(2 * Math.PI * hz * t)));
+  });
 }
 
 function renderNotes(instrument, notes) {
@@ -274,8 +412,11 @@ for (const file of files) {
   const definition = JSON.parse(readFileSync(join(SFX_DIR, file), "utf8"));
   Math.random = seededRandom(hashString(file));
   const parts = definition.layers.map((layer) => {
-    const samples = layer.notes ? renderNotes(layer.instrument, layer.notes)
-      : layer.swoosh ? renderSwoosh(layer.swoosh) : renderSfxr(layer.sfxr);
+    let samples = layer.notes ? renderNotes(layer.instrument, layer.notes)
+      : layer.swoosh ? renderSwoosh(layer.swoosh)
+      : layer.crackle ? renderCrackle(layer.crackle)
+      : layer.voice ? renderVoice(layer.voice) : renderSfxr(layer.sfxr);
+    if (layer.tremolo) samples = applyTremolo(samples, layer.tremolo);
     const gain = Math.pow(10, (layer.gain_db ?? 0) / 20);
     return { start: layer.delay ?? 0, samples: samples.map((value) => value * gain) };
   });

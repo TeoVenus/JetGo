@@ -1,0 +1,14 @@
+{
+  "brief": "Wall zap (the worker touches the electric fence; a fail). A comic electrocution, louder than the frequent sounds: a sharp, soft-edged crack on contact, then a harsh mains buzz (a low sawtooth hum with a biting overtone) that surges in pulses at 16 Hz with the convulsions, sparks crackling densely over it, for as long as he hangs on the fence and shakes (the zap animation, 0.86 s). As it cuts out the fire catches: a soft 'fwoomp' of flame rising, a low burning roar and a few sparse fire crackles that fade before the restart (1.4 s). The voice (wall_voice) plays over it. Rounded onset, energy 60 Hz - 5 kHz, nothing hissy.",
+  "output": "player/sounds/wall_zap.wav",
+  "layers": [
+    { "gain_db": -2, "sfxr": { "wave_type": 3, "p_base_freq": 0.5, "p_env_attack": 0.05, "p_env_sustain": 0.03, "p_env_decay": 0.16, "p_lpf_freq": 0.5, "sound_vol": 0.5 } },
+    { "tremolo": { "hz": 16, "depth": 0.7, "until": 0.8 }, "sfxr": { "wave_type": 1, "p_base_freq": 0.174, "p_env_attack": 0.07, "p_env_sustain": 0.59, "p_env_decay": 0.3, "p_vib_strength": 0.15, "p_vib_speed": 0.6, "p_lpf_freq": 0.75, "p_hpf_freq": 0.08, "sound_vol": 0.5 } },
+    { "gain_db": -4, "tremolo": { "hz": 16, "depth": 0.8, "until": 0.8 }, "sfxr": { "wave_type": 0, "p_base_freq": 0.304, "p_duty": 0.3, "p_env_attack": 0.07, "p_env_sustain": 0.57, "p_env_decay": 0.25, "p_vib_strength": 0.2, "p_vib_speed": 0.5, "p_lpf_freq": 0.65, "sound_vol": 0.5 } },
+    { "gain_db": 0, "crackle": { "seconds": 0.88, "rate": [[0, 400], [0.6, 260], [0.85, 0]], "click_ms": 1.5, "from_hz": 1500, "to_hz": 5000 } },
+
+    { "delay": 0.8, "gain_db": 4, "swoosh": { "seconds": 0.5, "swell": 0.35, "from_hz": 300, "to_hz": 750, "q": 0.7, "lowpass_hz": 2000 } },
+    { "delay": 0.85, "gain_db": -2, "swoosh": { "seconds": 0.55, "swell": 0.3, "from_hz": 260, "to_hz": 170, "q": 0.5, "lowpass_hz": 900 } },
+    { "delay": 0.82, "gain_db": 2, "crackle": { "seconds": 0.58, "rate": [[0, 10], [0.1, 45], [0.58, 12]], "click_ms": 4, "from_hz": 500, "to_hz": 3000 } }
+  ]
+}

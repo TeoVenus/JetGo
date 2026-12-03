@@ -1,6 +1,6 @@
 # JetJetGoGo - Audio
 
-Production tracker for every sound in the game. Audio direction lives in `docs/GDD.md` section 9; this file lists the individual sounds and their status.
+Everything about the game's sound: the principles, the palette of sounds, the list of sounds and music with their status, and how sounds are made.
 
 **Status:** ✅ Final · 🟡 Draft (in the game, not final yet) · ⬜ To do
 
@@ -10,6 +10,7 @@ Production tracker for every sound in the game. Audio direction lives in `docs/G
 - **Frequent sounds are quiet and soft.** A sound that plays hundreds of times per session needs variants that never repeat back to back and slight random pitch, or it becomes tiring.
 - **Consistent style.** Generated from settings files in `art_source/audio/`, so any sound can be regenerated and tweaked.
 - **One meaning per sound.** Different events never share a sound.
+- **Silent until the first input.** Browsers block audio until the player interacts, so nothing plays (music included) before the first click or key.
 
 ## Sound palette
 
@@ -50,7 +51,7 @@ List every moment that needs a sound before making any. Mark the ones the player
 
 | Status | Track | Plays when | Character | File |
 |:---:|---|---|---|---|
-| ⬜ | Main theme | title screen and MVP levels | looping 80s synth with an industrial beat, sits under the effects | |
+| ⬜ | Main theme | title screen and MVP levels | (**Proposed**) looping 80s synth with an industrial beat, sits under the effects, fades in after the first click | |
 | ⬜ | Section tracks | one per section (Milestone 5) | same style, more intense higher up | |
 
 ## Making and changing a sound

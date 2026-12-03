@@ -2,7 +2,7 @@
 
 Each playable step gets its own branch and PR. The PR that finishes an item ticks its box here.
 
-**What's next:** the current milestone is the first one with open boxes. Within it, the first open box in each track is the next task for that track. Tracks inside a milestone can move in parallel unless an item says it needs another. Asset details are in `docs/ART.md` and `docs/AUDIO.md`, design details in `docs/GDD.md`.
+**What's next:** the current milestone is the first one with open boxes. Within it, the first open box in each track is the next task for that track. Tracks inside a milestone can move in parallel unless an item says it needs another. Details: `docs/GDD.md` (the rundown), `docs/LEVELS.md`, `docs/ART.md`, `docs/AUDIO.md`.
 
 **Tracks:** Gameplay (code and mechanics) · Levels (level design) · Art · Audio · Writing (all player-facing text) · Release (export and itch.io).
 

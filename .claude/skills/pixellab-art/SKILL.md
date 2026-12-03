@@ -5,23 +5,23 @@ description: How this project makes art with the PixelLab MCP tools (mcp__pixell
 
 # Making JetJetGoGo art with PixelLab
 
-PixelLab generates and edits pixel art. It does not know this project: these are the project's rules for using it. The art rules themselves live in `docs/ART_BRIEF.md` (color roles, sizes, animation lists) and `docs/GDD.md` section 8; read the brief's section for the asset before generating it.
+PixelLab generates and edits pixel art. It does not know this project: these are the project's rules for using it. The art rules themselves live in `docs/ART.md` (hard rules, color roles, sizes, animation lists); read its section for the asset before generating it.
 
 ## Before a paid call
 
 - **Know the tool.** Tool options, sizes and prices change. Get the current reference with `search_help(tool="<name>")` (free), not from memory. For "which tool or workflow fits", ask `search_help(question=...)`, naming Godot 4 and a side-view platformer. Full docs: https://api.pixellab.ai/mcp/docs (large; read only the part you need).
 - **Check the balance** with `get_balance`. The account is on a trial with a small number of generations. Say what a call costs before making it, and ask the user first for anything over 5 generations or any batch of calls.
-- **One asset at a time, style test first.** Follow the order in `docs/ART_BRIEF.md` section 4 ("The first drawing") and section 8: one approved worker idle frame and one platform before anything else. Show the user each result before building on it.
+- **One asset at a time, style test first.** Follow `docs/ART.md` section 9: a style test (one approved character or object and one platform) before anything else in a new style. Show the user each result before building on it.
 - Never call delete tools without the user asking. They are immediate.
 
 ## What every request must carry
 
 - **Side view.** `view="side"` (or the tool's side-scroller option). The worker faces right; the game mirrors him.
-- **Exact size from the brief**, e.g. the worker on a 48x64 canvas, debris 16x16, 9-slice platforms 48x48. Pick the size at generation. Never scale pixel art afterwards; if a tool cannot produce the size, ask the user.
+- **Exact size from `docs/ART.md`**, e.g. the worker on a 48x64 canvas, debris 16x16, 9-slice platforms 48x48. Pick the size at generation. Never scale pixel art afterwards; if a tool cannot produce the size, ask the user.
 - **The Endesga 32 palette** as hex, on every tool that accepts a palette (some need `mode="pro"`; `search_help` says which):
   `181425 262b44 3a4466 5a6988 8b9bb4 c0cbdc ffffff 3e2731 733e39 be4a2f d77643 e4a672 ead4aa b86f50 a22633 e43b44 ff0044 f77622 feae34 fee761 63c74d 3e8948 265c42 193c3e 124e89 0099db 2ce8f5 68386c b55088 f6757a e8b796 c28569`.
-  Pass only the colors of the asset's role from the brief's color roles table when the tool allows it: no red outside hazards, no green outside the exit.
-- **Style words from the brief:** 1 px `181425` outline (worker, debris, foreground objects; none on platforms and backgrounds), light from the top left, flat shading with 2-3 tones, no dithering on sprites, transparent background. Add the tone words (chunky, grimy, warm, 80s industrial) and the character description from the brief.
+  Pass only the colors of the asset's role from the color roles table in `docs/ART.md` when the tool allows it: no red outside hazards, no green outside the exit.
+- **Style words from `docs/ART.md`:** 1 px `181425` outline (worker, debris, foreground objects; none on platforms and backgrounds), light from the top left, flat shading with 2-3 tones, no dithering on sprites, transparent background. Add the tone words (chunky, grimy, warm, 80s industrial) and the character description from `docs/ART.md`.
 - **Consistency:** once an asset is approved, use it as the style reference (style image or `style_character_id`) for later ones.
 
 ## Before anything goes into the game
@@ -31,8 +31,8 @@ Generated art is a draft until it passes every check, done with `pixelart_workbe
 1. **Palette:** `extract-palette <id>`; every color must be in the list above. Fix off-palette pixels with `edit ... map_colors` or `reduce_colors` with the palette, then check again.
 2. **Grid and cleanliness:** `lint <id>` and `score <id>`; fix strays with `repair` or exact `edit` changes. No soft edges, no mixed pixel sizes.
 3. **Alpha:** only fully transparent or fully opaque pixels.
-4. **Size and pivot:** the exact canvas from the brief; for the worker, feet on the bottom row at the horizontal center, the same pixel in every frame.
-5. **Look at it** with `inspect <id> --scale 8`, and judge it against the brief's questions (readable at 1x, pops on `181425`).
+4. **Size and pivot:** the exact canvas from `docs/ART.md`; for the worker, feet on the bottom row at the horizontal center, the same pixel in every frame.
+5. **Look at it** with `inspect <id> --scale 8`, and judge it against the questions in `docs/ART.md` section 9, step 2 (readable at 1x, pops on `181425`).
 
 ## Saving into the project
 

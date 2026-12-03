@@ -18,4 +18,4 @@ Any image format and size works (PNG, JPG, WEBP; concept art, sketches, screensh
 
 - **Concept art** (any size, a drawing or painting): PixelLab designs the character or object from it. It keeps the look, not the pose or size.
 - **Pixel-art style reference** (a small sprite, at most the asset's size, e.g. 48x64 for the worker): PixelLab copies its pixel style, outline and shading.
-- Every result still has to pass the art brief's checks (`docs/ART_BRIEF.md`: Endesga 32 palette, size, outline and light rules) before it goes into the game.
+- Every result still has to pass the art checks (`docs/ART.md`: Endesga 32 palette, size, outline and light rules) before it goes into the game.

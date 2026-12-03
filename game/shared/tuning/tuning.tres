@@ -19,5 +19,6 @@ ground_burst_safe_time = 0.15
 skid_friction = 1200.0
 bounce_keep = 0.3
 restart_delay = 0.4
+explode_restart_delay = 1.2
 level_clear_delay = 0.4
 level_pan_time = 0.9

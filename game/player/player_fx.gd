@@ -11,6 +11,9 @@ extends Node2D
 ##   big to small as the climb slows, and goes out just before the apex.
 ## - Flight: stretched by vertical speed, round at the top of the arc.
 ## - Landing: a squash and a dust puff, both sized by the landing speed.
+## - Explosion fail: the over-charged jetpack blows up (skeleton flash, blast,
+##   only the smouldering boots left standing, the hard hat dropping onto
+##   them), facing the way the worker faced. Hidden again on the restart.
 
 ## Crouch at full charge (0.1 = 10 % wider and 10 % shorter).
 const CHARGE_SQUASH := 0.1
@@ -77,16 +80,20 @@ var _dust_ramp := Gradient.new()
 @onready var _sprite: AnimatedSprite2D = $"../Sprite"
 ## A child of the worker's sprite, so it mirrors with it.
 @onready var _flame: AnimatedSprite2D = $"../Sprite/Flame"
+## The explosion fail, feet on the worker's feet like the sprite.
+@onready var _explosion: AnimatedSprite2D = $"../Explosion"
 
 
 func _ready() -> void:
 	# The dust puffs are drawn behind the body.
 	show_behind_parent = true
 	_flame.visible = false
+	_explosion.visible = false
 	_dust_ramp.set_color(0, COLOR_DUST)
 	_dust_ramp.set_color(1, COLOR_DUST_FADE)
 	_player.launched.connect(_on_launched)
 	_player.touched_down.connect(_on_touched_down)
+	_player.failed.connect(_on_failed)
 
 
 func _process(delta: float) -> void:
@@ -96,6 +103,10 @@ func _process(delta: float) -> void:
 		_squash = target
 	_player.visual_squash = _squash
 	_update_flame(delta)
+	if _explosion.visible and _player.state != Player.State.DEAD:
+		# Restarted: the worker is back in one piece.
+		_explosion.visible = false
+		_explosion.stop()
 
 
 ## The shape the body eases toward in the player's current state.
@@ -116,6 +127,18 @@ func _on_launched(speed: float) -> void:
 		_squash = -LAUNCH_STRETCH * strength
 	_burn_time = 0.0
 	_puff(LAUNCH_DUST + (1.0 - LAUNCH_DUST) * 0.5 * strength)
+
+
+func _on_failed(kind: StringName) -> void:
+	if kind != &"explode":
+		return
+	# Mirrored like the sprite (one pixel over, so the feet stay on the same
+	# column), without the warning's shake.
+	var faces_left := _sprite.scale.x < 0.0
+	_explosion.scale.x = -1.0 if faces_left else 1.0
+	_explosion.position.x = 1.0 if faces_left else 0.0
+	_explosion.visible = true
+	_explosion.play(&"explode")
 
 
 func _on_touched_down(speed: float) -> void:

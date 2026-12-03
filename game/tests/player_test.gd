@@ -134,7 +134,7 @@ func test_a_release_shorter_than_the_debounce_continues_the_charge() -> void:
 	_jet(true)
 	await _ticks(10)
 	_jet(false)
-	await _ticks(maxi(_frames(_tuning.debounce_time) / 2, 1))
+	await _ticks(maxi(floori(_frames(_tuning.debounce_time) / 2.0), 1))
 	_jet(true)
 	await _ticks(10)
 	assert_int(_count(&"launched")).is_equal(0)

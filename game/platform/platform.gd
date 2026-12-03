@@ -33,9 +33,6 @@ const COLOR_DEADLY := Color("e43b44")
 		deadly = value
 		queue_redraw()
 
-@onready var _collision: CollisionShape2D = $CollisionShape2D
-
-
 func _ready() -> void:
 	_update_shape()
 
@@ -43,11 +40,17 @@ func _ready() -> void:
 func _update_shape() -> void:
 	if not is_node_ready():
 		return
+	# Looked up each time, not @onready: in the editor this script can be
+	# attached to a node that was already ready (so @onready never ran), or
+	# the collision node can be missing while a scene is being built.
+	var collision := get_node_or_null(^"CollisionShape2D") as CollisionShape2D
+	if collision == null or collision.shape == null:
+		return
 	# The shape is local to each scene instance (resource_local_to_scene), so
 	# resizing one platform never changes another.
-	var shape := _collision.shape as RectangleShape2D
+	var shape := collision.shape as RectangleShape2D
 	shape.size = size
-	_collision.position = size / 2
+	collision.position = size / 2
 
 
 func _draw() -> void:

@@ -5,7 +5,9 @@ extends Node2D
 ## - Crouch: the body squashes as the charge builds, deepest in the wait
 ##   between release and launch (the debounce), so the jump gets a wind-up
 ##   without delaying the input.
-## - Launch: a stretch, a thrust flame and a small dust puff.
+## - Launch: a stretch and a small dust puff.
+## - Thrust flame: burns from the launch while the worker climbs fast, from
+##   big to small as the climb slows, and goes out just before the apex.
 ## - Flight: stretched by vertical speed, round at the top of the arc.
 ## - Landing: a squash and a dust puff, both sized by the landing speed.
 
@@ -25,12 +27,26 @@ const LANDING_SQUASH_SPEED := 600.0
 ## How fast the shape eases back toward its resting shape, per second.
 const RECOVER_RATE := 14.0
 
-## Seconds the thrust flame shows after a launch, shrinking away.
-const FLAME_TIME := 0.18
-## Flame length in pixels from the body's center at the moment of launch.
-const FLAME_LENGTH := 32.0
-const COLOR_FLAME_OUTER := Color("f77622")
-const COLOR_FLAME_INNER := Color("fee761")
+## The flame goes out once the worker climbs slower than this, in pixels a
+## second: a little above Player.APEX_SPEED, so it is out just before the
+## curled-up apex frame shows.
+const FLAME_OUT_SPEED := 260.0
+## Upward speeds at which the flame is drawn big and medium (smaller: small).
+## The big flame, with its white core, only burns in strong launches.
+const FLAME_BIG_SPEED := 600.0
+const FLAME_MEDIUM_SPEED := 400.0
+## Shortest burn, in seconds, so even a nudge shows a puff of fire.
+const FLAME_MIN_TIME := 0.1
+## Where the flame's top-left pixel goes in each frame of the worker's
+## animations, in the worker sprite's own pixels: its top row on the
+## nozzle's bottom outline, columns 7-8 under the nozzle's two pixels (see
+## art_source/player/thrust_flame.py). The flame is drawn over the sprite,
+## so the fire comes straight out of the nozzle's mouth. No flame in
+## animations not listed.
+const FLAME_SPOTS := {
+	&"launch": [Vector2(3, 49), Vector2(5, 43), Vector2(6, 39)],
+	&"fly": [Vector2(6, 37), Vector2(6, 37), Vector2(6, 37), Vector2(6, 39)],
+}
 
 ## Dust particles per side for the smallest and the hardest puff.
 const DUST_MIN := 3
@@ -46,17 +62,20 @@ const COLOR_DUST := Color("c0cbdc")
 const COLOR_DUST_FADE := Color("8b9bb4", 0.0)
 
 var _squash := 0.0
-var _flame_left := 0.0
-## Direction the flame points (opposite the launch).
-var _flame_dir := Vector2.DOWN
+## Seconds since the launch while the flame burns; below 0 it is out.
+var _burn_time := -1.0
 var _dust_ramp := Gradient.new()
 
 @onready var _player: Player = get_parent()
+@onready var _sprite: AnimatedSprite2D = $"../Sprite"
+## A child of the worker's sprite, so it mirrors with it.
+@onready var _flame: AnimatedSprite2D = $"../Sprite/Flame"
 
 
 func _ready() -> void:
-	# Drawn behind the body, so the flame comes out from behind the jetpack.
+	# The dust puffs are drawn behind the body.
 	show_behind_parent = true
+	_flame.visible = false
 	_dust_ramp.set_color(0, COLOR_DUST)
 	_dust_ramp.set_color(1, COLOR_DUST_FADE)
 	_player.launched.connect(_on_launched)
@@ -69,9 +88,7 @@ func _process(delta: float) -> void:
 	if absf(_squash - target) < 0.01:
 		_squash = target
 	_player.visual_squash = _squash
-	if _flame_left > 0.0:
-		_flame_left = maxf(_flame_left - delta, 0.0)
-		queue_redraw()
+	_update_flame(delta)
 
 
 ## The shape the body eases toward in the player's current state.
@@ -90,9 +107,7 @@ func _on_launched(speed: float) -> void:
 	# A burst into the ground skids instead of lifting off: no stretch.
 	if _player.state == Player.State.FLYING:
 		_squash = -LAUNCH_STRETCH * strength
-	_flame_dir = -_player.launch_direction()
-	_flame_left = FLAME_TIME
-	queue_redraw()
+	_burn_time = 0.0
 	_puff(LAUNCH_DUST + (1.0 - LAUNCH_DUST) * 0.5 * strength)
 
 
@@ -132,11 +147,33 @@ func _puff(strength: float) -> void:
 		dust.emitting = true
 
 
-func _draw() -> void:
-	if _flame_left <= 0.0:
+
+## Burns the thrust flame while the worker climbs fast: sized by the climbing
+## speed, placed under the nozzle of the current frame, out just before the
+## apex (or on any landing, bounce or fail).
+func _update_flame(delta: float) -> void:
+	if _burn_time < 0.0:
 		return
-	# Greybox thrust flame from the jetpack, shrinking as it dies out.
-	var length := FLAME_LENGTH * _flame_left / FLAME_TIME
-	var tip := (_flame_dir * length).round()
-	draw_line(Vector2.ZERO, tip, COLOR_FLAME_OUTER, 6.0)
-	draw_line(Vector2.ZERO, (tip * 0.6).round(), COLOR_FLAME_INNER, 2.0)
+	_burn_time += delta
+	var climb := -_player.velocity.y
+	if _player.state != Player.State.FLYING 			or (climb < FLAME_OUT_SPEED and _burn_time >= FLAME_MIN_TIME):
+		_burn_time = -1.0
+		_flame.visible = false
+		_flame.stop()
+		return
+	var spots: Array = FLAME_SPOTS.get(_sprite.animation, [])
+	_flame.visible = _sprite.frame < spots.size()
+	if not _flame.visible:
+		return
+	_flame.position = _sprite.offset + spots[_sprite.frame]
+	var size := &"small"
+	if climb >= FLAME_BIG_SPEED:
+		size = &"big"
+	elif climb >= FLAME_MEDIUM_SPEED:
+		size = &"medium"
+	if _flame.animation != size or not _flame.is_playing():
+		# Keep the flicker going across a size change.
+		var frame := _flame.frame
+		var progress := _flame.frame_progress
+		_flame.play(size)
+		_flame.set_frame_and_progress(frame, progress)

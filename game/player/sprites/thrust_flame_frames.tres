@@ -1,0 +1,63 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://codnudfx11mvq"]
+
+[ext_resource type="Texture2D" uid="uid://b4vhgvtw21yi0" path="res://player/sprites/thrust_flame.png" id="1_flame"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_big_0"]
+atlas = ExtResource("1_flame")
+region = Rect2(0, 0, 16, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_big_1"]
+atlas = ExtResource("1_flame")
+region = Rect2(16, 0, 16, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_medium_0"]
+atlas = ExtResource("1_flame")
+region = Rect2(32, 0, 16, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_medium_1"]
+atlas = ExtResource("1_flame")
+region = Rect2(48, 0, 16, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_small_0"]
+atlas = ExtResource("1_flame")
+region = Rect2(64, 0, 16, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_small_1"]
+atlas = ExtResource("1_flame")
+region = Rect2(80, 0, 16, 24)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_big_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_big_1")
+}],
+"loop": 1,
+"name": &"big",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_medium_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_medium_1")
+}],
+"loop": 1,
+"name": &"medium",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_small_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_small_1")
+}],
+"loop": 1,
+"name": &"small",
+"speed": 15.0
+}]

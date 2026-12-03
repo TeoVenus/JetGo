@@ -16,7 +16,7 @@ Production tracker for every visual asset in the game. Art direction (style, pal
 | Status | Asset | Size (px) | Animations (frames) | File | Source |
 |:---:|---|---|---|---|---|
 | 🟡 | Worker | 48x64 canvas (16x40 body) | White hazmat suit, from the outfit reference. Animations in `worker_frames.tres` (open it in the SpriteFrames panel for frames, speed and loop): idle (3, breathing loop), crouch (4, picked by charge power), launch (3), fly (4, loop), apex (1), fall (4, loop), land (3), skid (2, loop); mirrored to face left. To do: overcharge, bonk, teeter, restart. Replace the greybox squash and stretch in `player/player_fx.gd` with drawn frames (the sprite is never scaled, so it is off until then) | `game/player/sprites/worker_*.png`, `game/player/sprites/worker_frames.tres` | PixelLab, `art_source/player/worker_*.md` |
-| ⬜ | Jetpack thrust flame | about 16x24 | launch burst, short trail. Greybox: a shrinking line opposite the launch, in `player/player_fx.gd` | | |
+| 🟡 | Jetpack thrust flame | 16x24 | 3 sizes (big with a white core, medium, small) x 2 flicker frames in `thrust_flame_frames.tres`. Hangs from the nozzle; burns from the launch while the worker climbs fast, shrinking as the climb slows, out just before the apex (`player/player_fx.gd`). None in a skid | `game/player/sprites/thrust_flame.png`, `game/player/sprites/thrust_flame_frames.tres` | Drawn in code, `art_source/player/thrust_flame.py` |
 | ⬜ | Over-charge warning | on the worker | violent shake, flashing red light | | |
 | ⬜ | Fail: jetpack explosion | about 64x64 | blast, soot-blackened worker blinking, skeleton flash, boots left behind | | |
 | ⬜ | Fail: wall splat | about 48x64 | flattened against the wall, slides down | | |

@@ -1,0 +1,258 @@
+extends GdUnitTestSuite
+## The player's rules from CLAUDE.md ("Game rules that shape code"), run on the
+## real game: main.tscn with level 1, `jet` sent as input events the way a
+## player sends them. Time runs in physics frames (a fixed 1/60 s each), so
+## every result here is exact. Numbers come from the tuning, so retuning never
+## breaks a test, only a changed rule does.
+
+const MAIN_SCENE := preload("res://main.tscn")
+
+var _main: Node
+var _player: Player
+var _tuning := Tuning.current()
+## Everything the player reported, in order: [signal name, argument].
+var _events: Array[Array] = []
+
+
+func before_test() -> void:
+	_events.clear()
+	_main = auto_free(MAIN_SCENE.instantiate())
+	add_child(_main)
+	_player = _main.get_node("Player")
+	_player.charge_started.connect(func() -> void: _events.append([&"charge_started", null]))
+	_player.launched.connect(func(speed: float) -> void: _events.append([&"launched", speed]))
+	_player.landed.connect(func(ground: Node) -> void: _events.append([&"landed", ground]))
+	_player.failed.connect(func(kind: StringName) -> void: _events.append([&"failed", kind]))
+
+
+func after_test() -> void:
+	# Never leave `jet` held for the next test.
+	_jet(false)
+
+
+# --- Pure functions ----------------------------------------------------------
+
+
+func test_charge_curve_runs_from_empty_to_full_and_never_drops() -> void:
+	var start := _tuning.charge_start_rate
+	var top := _tuning.charge_top_rate
+	assert_float(Player.charge_power(0.0, start, top)).is_equal_approx(0.0, 1e-6)
+	assert_float(Player.charge_power(1.0, start, top)).is_equal_approx(1.0, 1e-6)
+	var previous := 0.0
+	for step in range(1, 101):
+		var power := Player.charge_power(step / 100.0, start, top)
+		assert_float(power).is_greater_equal(previous)
+		previous = power
+
+
+func test_charge_curve_is_slow_low_and_rushes_at_the_top() -> void:
+	var start := _tuning.charge_start_rate
+	var top := _tuning.charge_top_rate
+	var first_tenth := Player.charge_power(0.1, start, top)
+	var last_tenth := 1.0 - Player.charge_power(0.9, start, top)
+	assert_float(last_tenth).is_greater(first_tenth)
+
+
+func test_aim_points_at_the_cursor_in_whole_degrees() -> void:
+	assert_float(Player.aim_angle_toward(Vector2(10, 0), -90, 270)).is_equal(0.0)
+	assert_float(Player.aim_angle_toward(Vector2(0, -10), -90, 270)).is_equal(90.0)
+	assert_float(Player.aim_angle_toward(Vector2(-10, 0), -90, 270)).is_equal(180.0)
+	assert_float(Player.aim_angle_toward(Vector2(10, 10), -90, 270)).is_equal(-45.0)
+	assert_float(Player.aim_angle_toward(Vector2(-10, 10), -90, 270)).is_equal(225.0)
+	# 45.85 degrees rounds to a whole 46.
+	assert_float(Player.aim_angle_toward(Vector2(10, -10.3), -90, 270)).is_equal(46.0)
+
+
+func test_aim_clamps_to_the_nearer_end_of_the_range() -> void:
+	assert_float(Player.aim_angle_toward(Vector2(10, 10), 0, 180)).is_equal(0.0)
+	assert_float(Player.aim_angle_toward(Vector2(-10, 10), 0, 180)).is_equal(180.0)
+
+
+# --- Launch physics ----------------------------------------------------------
+
+
+func test_launch_speed_is_power_times_multiplier_times_base_thrust() -> void:
+	await _settle()
+	var hold := _tuning.charge_time * 0.6
+	var power := Player.charge_power(hold / _tuning.charge_time, _tuning.charge_start_rate, _tuning.charge_top_rate)
+	_player.configure(2.0, _level().bounds())
+	_player.launch_now(hold, 90.0)
+	assert_float(_last(&"launched")).is_equal_approx(power * 2.0 * _tuning.base_thrust, 1e-3)
+
+
+func test_the_same_shot_always_lands_on_the_same_spot() -> void:
+	var spots: Array[Vector2] = []
+	for i in 2:
+		_player.reset(_level().start.global_position)
+		await _settle()
+		_player.launch_now(38.0 / 60.0, 61.0)
+		await _until(func() -> bool: return _player.state == Player.State.IDLE)
+		spots.append(_player.global_position)
+	assert_that(spots[1]).is_equal(spots[0])
+	# Not a shot that went nowhere.
+	assert_that(spots[0]).is_not_equal(_feet_to_body(_level().start.global_position))
+
+
+func test_a_landing_stops_exactly_on_whole_pixels() -> void:
+	await _settle()
+	_player.launch_now(38.0 / 60.0, 61.0)
+	await _until(func() -> bool: return _player.state == Player.State.IDLE)
+	assert_that(_player.global_position).is_equal(_player.global_position.round())
+	await _ticks(10)
+	# No sliding after the touchdown.
+	assert_that(_player.global_position).is_equal(_player.global_position.round())
+	assert_that(_player.velocity).is_equal(Vector2.ZERO)
+
+
+# --- Input: charge, debounce, settle -------------------------------------------
+
+
+func test_hold_and_release_launches_once() -> void:
+	await _settle()
+	_jet(true)
+	await _ticks(10)
+	_jet(false)
+	await _ticks(_frames(_tuning.debounce_time) + 2)
+	assert_int(_count(&"charge_started")).is_equal(1)
+	assert_int(_count(&"launched")).is_equal(1)
+
+
+func test_press_before_the_settle_time_is_ignored_until_pressed_again() -> void:
+	# reset() just happened in main's _ready: still inside the settle time.
+	_jet(true)
+	await _ticks(_frames(_tuning.land_settle_time) + 5)
+	assert_int(_count(&"charge_started")).is_equal(0)
+	_jet(false)
+	await _ticks(1)
+	_jet(true)
+	await _ticks(2)
+	assert_int(_count(&"charge_started")).is_equal(1)
+
+
+func test_a_release_shorter_than_the_debounce_continues_the_charge() -> void:
+	await _settle()
+	_jet(true)
+	await _ticks(10)
+	_jet(false)
+	await _ticks(maxi(_frames(_tuning.debounce_time) / 2, 1))
+	_jet(true)
+	await _ticks(10)
+	assert_int(_count(&"launched")).is_equal(0)
+	assert_int(_count(&"charge_started")).is_equal(1)
+	_jet(false)
+	await _ticks(_frames(_tuning.debounce_time) + 2)
+	assert_int(_count(&"launched")).is_equal(1)
+
+
+func test_a_press_in_flight_is_ignored_even_when_held_through_the_landing() -> void:
+	await _settle()
+	_player.launch_now(38.0 / 60.0, 61.0)
+	await _ticks(5)
+	_jet(true)
+	await _until(func() -> bool: return _player.state == Player.State.IDLE)
+	await _ticks(_frames(_tuning.land_settle_time) + 10)
+	assert_int(_count(&"charge_started")).is_equal(0)
+
+
+func test_holding_past_full_and_the_grace_window_explodes() -> void:
+	await _settle()
+	_jet(true)
+	await _ticks(_frames(_tuning.charge_time + _tuning.explode_time) + 3)
+	assert_that(_last(&"failed")).is_equal(&"explode")
+	assert_int(_count(&"launched")).is_equal(0)
+
+
+func test_a_release_inside_the_grace_window_fires_at_full_power() -> void:
+	await _settle()
+	_jet(true)
+	await _ticks(_frames(_tuning.charge_time + _tuning.grace_time * 0.5))
+	_jet(false)
+	await _ticks(_frames(_tuning.debounce_time) + 2)
+	assert_float(_last(&"launched")).is_equal_approx(_level().thrust_multiplier * _tuning.base_thrust, 1e-3)
+	assert_int(_count(&"failed")).is_equal(0)
+
+
+# --- Ground bursts ---------------------------------------------------------------
+
+
+func test_a_short_level_burst_skids_and_stops_on_the_platform() -> void:
+	await _settle()
+	_player.launch_now(_tuning.ground_burst_safe_time * 0.5, 0.0)
+	assert_int(_count(&"failed")).is_equal(0)
+	await _until(func() -> bool: return _player.state != Player.State.SKIDDING)
+	assert_that(_player.state).is_equal(Player.State.IDLE)
+	assert_float(_player.velocity.y).is_equal(0.0)
+
+
+func test_a_long_downward_burst_is_a_slam_fail() -> void:
+	await _settle()
+	_player.launch_now(_tuning.ground_burst_safe_time * 2.0, -45.0)
+	assert_that(_last(&"failed")).is_equal(&"slam")
+
+
+# --- Rules node (main.gd) --------------------------------------------------------
+
+
+func test_a_fail_restarts_the_level_at_its_start_and_counts_the_attempt() -> void:
+	var status: Label = _main.get_node("HUD/Status")
+	assert_str(status.text).contains("TRY 1")
+	await _settle()
+	_player.launch_now(_tuning.ground_burst_safe_time * 2.0, -90.0)
+	await _ticks(_frames(_tuning.restart_delay) + 5)
+	assert_str(status.text).contains("TRY 2")
+	assert_that(_player.state).is_equal(Player.State.IDLE)
+	assert_that(_player.global_position).is_equal(_feet_to_body(_level().start.global_position))
+
+
+# --- Helpers -----------------------------------------------------------------------
+
+
+## Sends `jet` the way a player does (an input event, never the global state).
+func _jet(pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = &"jet"
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _ticks(count: int) -> void:
+	for i in count:
+		await get_tree().physics_frame
+
+
+## Waits out the tuning's settle time, so the next press starts a charge.
+func _settle() -> void:
+	await _ticks(_frames(_tuning.land_settle_time) + 2)
+
+
+## Runs physics frames until `done` returns true (fails the test after 10 s).
+func _until(done: Callable) -> void:
+	for i in 600:
+		if done.call():
+			return
+		await get_tree().physics_frame
+	fail("Still waiting after 600 physics frames")
+
+
+func _frames(seconds: float) -> int:
+	return ceili(seconds * Engine.physics_ticks_per_second)
+
+
+func _level() -> Level:
+	return get_tree().get_first_node_in_group(Level.GROUP)
+
+
+func _feet_to_body(feet: Vector2) -> Vector2:
+	return feet - Vector2(0, Player.SIZE.y / 2)
+
+
+func _count(signal_name: StringName) -> int:
+	return _events.filter(func(event: Array) -> bool: return event[0] == signal_name).size()
+
+
+## The argument of the last `signal_name` the player sent (null if none).
+func _last(signal_name: StringName) -> Variant:
+	for i in range(_events.size() - 1, -1, -1):
+		if _events[i][0] == signal_name:
+			return _events[i][1]
+	return null

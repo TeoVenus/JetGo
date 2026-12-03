@@ -19,3 +19,6 @@ node_modules/
 
 # Python caches (art_source scripts)
 __pycache__/
+
+# GdUnit4 test reports (regenerated on every run)
+/game/reports/

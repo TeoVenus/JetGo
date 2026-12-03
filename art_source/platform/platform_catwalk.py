@@ -1,43 +1,49 @@
-"""Draws the catwalk platform 9-slice (48x48, 16 px slices) pixel by pixel.
+"""Builds the catwalk platform 9-slice (48x48, 16 px slices) from the PixelLab drawing.
 
-Source of game/platform/platform_catwalk.png. Run with Pillow installed, then
-copy platform_catwalk.png into game/platform/ (the 8x copy is a preview).
+Source of game/platform/platform_catwalk.png. The PixelLab bridge segment
+(platform_catwalk_pixellab.png, 128x32 with the drawing at x 3-124, y 4-29,
+see platform_catwalk.md) is cut into a left end, a repeating middle with one
+bolted post, and a right end, and made 32 px tall by repeating its panel rows.
+Run from this folder with Pillow installed:
+
+    python platform_catwalk.py
 """
+from pathlib import Path
+
 from PIL import Image
-C = {k: tuple(int(v[i:i+2],16) for i in (0,2,4))+(255,) for k,v in dict(
-    lip="c0cbdc", steel="8b9bb4", mid="5a6988", dark="3a4466",
-    rust="b86f50", rust_d="733e39", paint="feae34", paint_d="f77622").items()}
-W = H = 48
-im = Image.new("RGBA", (W, H)); p = im.load()
-for y in range(H):
-    for x in range(W):
-        if y < 2: c = "lip"                      # bright top lip: "stand here"
-        elif y == 2: c = "steel"
-        elif y == 3: c = "dark"
-        elif y < 12: c = ["steel", "mid", "dark", "dark"][x % 4]  # grate band
-        elif y == 12: c = "dark"
-        elif y == 13: c = "steel"                 # beam highlight under the grate
-        elif y >= 44: c = "dark"                  # underside shadow
-        else: c = "mid"                           # riveted plate body
-        p[x, y] = C[c]
-# one rivet per 16 px tile on the plate rows, lit from the top left
-for ty in (16, 32):
-    for tx in range(0, W, 16):
-        rx, ry = tx + 7, ty + 4
-        p[rx, ry] = C["steel"]; p[rx+1, ry] = C["dark"]; p[rx, ry+1] = C["dark"]
-# dark plate seam every 16 px
-for x in range(15, W, 16):
-    for y in range(14, 44): p[x, y] = C["dark"]
-# rust streaks running down from a few rivets
-# only in the end tiles: the middle tiles repeat, so a streak there would stamp
-for (x, y0, n) in ((8, 21, 7), (8, 37, 5), (40, 22, 4), (40, 37, 3)):
-    for i in range(n): p[x, y0 + i] = C["rust"] if i < n - 2 else C["rust_d"]
-# end caps: plain yellow paint on the grate band; lit left edge, dark right edge
-for y in range(4, 12):
-    for x in (1, 2): p[x, y] = C["paint"]
-    p[3, y] = C["paint_d"]
-    p[45, y] = C["paint"]; p[46, y] = C["paint_d"]
-for y in range(2, 44):
-    p[0, y] = C["steel"]; p[47, y] = C["dark"]
-im.save("platform_catwalk.png")
-im.resize((W*8, H*8), Image.NEAREST).save("platform_catwalk_8x.png")
+
+HERE = Path(__file__).parent
+OUT = HERE.parent.parent / "game" / "platform" / "platform_catwalk.png"
+SLICE = 16
+RUST = {(0xB8, 0x6F, 0x50), (0x73, 0x3E, 0x39)}
+POST_PERIOD = 28  # posts in the source drawing stand 28 px apart
+
+src = Image.open(HERE / "platform_catwalk_pixellab.png").convert("RGBA")
+# Rows of the source, top to bottom: deck and top rail, the plain panel rows
+# twice (26 drawn rows become 32), bottom rail and shadow.
+ROWS = list(range(4, 16)) + list(range(16, 22)) * 2 + list(range(22, 30))
+
+
+def column(x0: int, clean_rust: bool = False) -> Image.Image:
+    """A 16 px wide, 32 px tall strip of the bridge starting at source x0."""
+    im = Image.new("RGBA", (SLICE, len(ROWS)))
+    for ny, sy in enumerate(ROWS):
+        for x in range(x0, x0 + SLICE):
+            c = src.getpixel((x, sy))
+            if clean_rust and c[:3] in RUST:
+                # A rust spot in the repeating piece would repeat every 16 px:
+                # take the same pixel of the post one period to the left.
+                c = src.getpixel((x - POST_PERIOD, sy))
+            im.putpixel((x - x0, ny), c)
+    return im
+
+
+left, middle, right = column(3), column(58, clean_rust=True), column(109)
+tex = Image.new("RGBA", (3 * SLICE, 3 * SLICE))
+for i, piece in enumerate((left, middle, right)):
+    tex.paste(piece.crop((0, 0, SLICE, 16)), (i * SLICE, 0))       # deck
+    tex.paste(piece.crop((0, 12, SLICE, 28)), (i * SLICE, 16))     # panel, for tall platforms
+    tex.paste(piece.crop((0, 16, SLICE, 32)), (i * SLICE, 32))     # bottom rail
+assert not any(px[:3] in RUST for px in tex.crop((16, 0, 32, 48)).getdata())
+tex.save(OUT)
+print("wrote", OUT)

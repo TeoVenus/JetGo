@@ -7,7 +7,8 @@ extends StaticBody2D
 ## is a fail. The node's position is the rectangle's top-left corner. Resize
 ## it with `size` in the inspector; the collision shape follows.
 
-## The catwalk style, a 48x48 9-slice (see docs/ART.md, Environment).
+## The catwalk style, a 9-slice: 16 px ends and a wider repeating middle
+## (see docs/ART.md, Environment).
 const CATWALK: Texture2D = preload("res://platform/platform_catwalk.png")
 ## Size of one 9-slice piece, in pixels.
 const SLICE := 16.0
@@ -68,10 +69,10 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 2)), COLOR_EXIT)
 
 
-## Draws `texture` (a 3x3 grid of SLICE px pieces) over the whole platform:
-## corners once, edges and center tiled. A platform under two slices tall or
-## wide shows half of each edge slice, cut from the outer edges inward, so
-## the lip and the ends always show.
+## Draws `texture` (a 3x3 grid: SLICE px ends, a repeating middle) over the
+## whole platform: corners once, edges and center tiled. A platform under two
+## slices tall or wide shows half of each edge slice, cut from the outer
+## edges inward, so the lip and the ends always show.
 func _draw_nine_slice(texture: Texture2D) -> void:
 	var tex_size := texture.get_size()
 	var cols := _slice_spans(size.x, tex_size.x)
@@ -84,14 +85,17 @@ func _draw_nine_slice(texture: Texture2D) -> void:
 
 
 ## Splits `length` into spans along one axis of a texture `tex_length` long,
-## as Vector3(destination start, length, source start).
+## as Vector3(destination start, length, source start). The middle of the
+## texture (everything between the two SLICE px ends) repeats, cut short at
+## the end, so a middle wider than SLICE keeps its details in place.
 func _slice_spans(length: float, tex_length: float) -> Array[Vector3]:
 	var start_len := minf(SLICE, floorf(length / 2.0))
 	var end_len := minf(SLICE, length - start_len)
+	var middle_len := tex_length - 2.0 * SLICE
 	var spans: Array[Vector3] = [Vector3(0, start_len, 0)]
 	var x := start_len
 	while x < length - end_len:
-		var piece := minf(SLICE, length - end_len - x)
+		var piece := minf(middle_len, length - end_len - x)
 		spans.append(Vector3(x, piece, SLICE))
 		x += piece
 	spans.append(Vector3(length - end_len, end_len, tex_length - end_len))

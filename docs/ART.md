@@ -117,7 +117,7 @@ The plan for each animation; what is in the game so far is in the asset list (8)
 
 Reactor Core uses two styles and an exit marker: the catwalk for every thin platform (24-32 px tall), the machine block for the tall pieces (the first level's floor, hanging blocks), and the exit is a catwalk with a marker on it, since every exit is also the next level's start.
 
-- **Catwalk (access bridge)** (24-32 px tall platforms): a steel access bridge seen from the side, like the bridges that reach the reactor: a bright `c0cbdc` deck edge, a side beam of two flat rails joined by a bolted post every 16 px, yellow paint only on the end plates. Nothing above the deck (no railing), so nothing looks solid that is not.
+- **Catwalk (access bridge)** (24-32 px tall platforms): a grimy steel access bridge seen from the side, like the bridges that reach the reactor, drawn in the background's style (generated with the background as the style image): a bright `c0cbdc` deck edge, rusty plates between heavy bolted posts about 32 px apart, a small worn stencil on the end plates, and a thin cyan line along the underside where the reactor glow catches it. Nothing above the deck (no railing), so nothing looks solid that is not. The 9-slice has 16 px ends and a 64 px repeating middle.
 - **Machine block** (tall platforms, e.g. 80x64): riveted steel housing, small dials or vents in the middle tile, rust streaks running down.
 - **Start platform** (the first level's floor): concrete with a painted floor line.
 - **Exit platform:** a catwalk with a green `63c74d` lit hatch or a green arrow sign standing on it; it must read as "go here" from across the screen.
@@ -169,7 +169,7 @@ Reactor Core uses two styles and an exit marker: the catwalk for every thin plat
 
 | Status | Asset | Size (px) | Notes | File | Source |
 |:---:|---|---|---|---|---|
-| 🟡 | Reactor Core tileset | 48x48 9-slices, 16 px grid | The catwalk (access bridge) 9-slice, used for every platform, not yet approved. To do: machine block for the tall pieces, the exit marker | `game/platform/platform_catwalk.png` | PixelLab bridge segment cut into a 9-slice by `art_source/platform/platform_catwalk.py`: `art_source/platform/platform_catwalk.md` |
+| 🟡 | Reactor Core tileset | 48x48 9-slices, 16 px grid | The catwalk (access bridge) 9-slice in the background's style, used for every platform, not yet approved. To do: machine block for the tall pieces, the exit marker | `game/platform/platform_catwalk.png` | PixelLab bridge segment cut into a 9-slice by `art_source/platform/platform_catwalk.py`: `art_source/platform/platform_catwalk.md` |
 | 🟡 | Reactor Core background | 640x360 layers | parallax machinery, gets more damaged per level. Level 1 key image in the game (one layer, not yet approved): the bottom of the reactor shaft, the glowing pool behind the first steps. To do: the shaft above it for levels 2-5, parallax layers, damage per level | `game/levels/backgrounds/reactor_core_01.png` | PixelLab from the user's reactor pool photo: `art_source/backgrounds/reactor_core.md` |
 | ⬜ | Coolant Pumps tileset | 48x48 9-slices, 16 px grid | pipes, tanks, flooded floor | | |
 | ⬜ | Coolant Pumps background | 640x360 layers | parallax pipes and pumps | | |

@@ -1,10 +1,16 @@
-"""Builds the catwalk platform 9-slice (48x48, 16 px slices) from the PixelLab drawing.
+"""Builds the catwalk platform 9-slice from the PixelLab drawing.
 
-Source of game/platform/platform_catwalk.png. The PixelLab bridge segment
-(platform_catwalk_pixellab.png, 128x32 with the drawing at x 3-124, y 4-29,
-see platform_catwalk.md) is cut into a left end, a repeating middle with one
-bolted post, and a right end, and made 32 px tall by repeating its panel rows.
-Run from this folder with Pillow installed:
+Source of game/platform/platform_catwalk.png: 96x43, a 16 px left end, a 64 px
+repeating middle (two bolted posts, so posts stand 32 px apart) and a 16 px
+right end; rows 16 (deck), 11 (repeating), 16 (bottom rail).
+game/platform/platform.gd draws it.
+
+The PixelLab bridge (platform_catwalk_pixellab.png, see platform_catwalk.md) is
+21 px tall (x 2-125, y 5-25). Platforms are 32 px tall, so one plain panel row
+(EXTEND_ROW) is repeated 11 times: posts and rust drips run vertically, so
+they just get longer, and nothing repeats as a pattern. The texture's middle
+row is only those repeated rows, so tall platforms stretch the same way.
+Run from this folder with Pillow:
 
     python platform_catwalk.py
 """
@@ -15,35 +21,41 @@ from PIL import Image
 HERE = Path(__file__).parent
 OUT = HERE.parent.parent / "game" / "platform" / "platform_catwalk.png"
 SLICE = 16
-RUST = {(0xB8, 0x6F, 0x50), (0x73, 0x3E, 0x39)}
-POST_PERIOD = 28  # posts in the source drawing stand 28 px apart
+X0, X1 = 2, 126          # the drawing's columns
+EXTEND_ROW = 19          # the panel row repeated to make the bridge 32 px tall
+EXTRA = 11
+# Source rows, top to bottom: deck, top rail and panel (5-19), the repeated
+# row, bottom rail and cyan underglow (20-25).
+ROWS = list(range(5, 20)) + [EXTEND_ROW] * EXTRA + list(range(20, 26))
+assert len(ROWS) == 32
+MIDDLE_X = 40            # repeating 64 px piece: posts at +16 and +48
+RIGHT_X = 110            # right end, 16 px
 
 src = Image.open(HERE / "platform_catwalk_pixellab.png").convert("RGBA")
-# Rows of the source, top to bottom: deck and top rail, the plain panel rows
-# twice (26 drawn rows become 32), bottom rail and shadow.
-ROWS = list(range(4, 16)) + list(range(16, 22)) * 2 + list(range(22, 30))
+deck = src.getpixel((3, 5))  # the pale deck edge color
+
+bridge = Image.new("RGBA", (X1 - X0, len(ROWS)))
+for ny, sy in enumerate(ROWS):
+    for x in range(X0, X1):
+        c = src.getpixel((x, sy))
+        if c[3] == 0:
+            c = deck  # chips in the deck edge would be holes in a solid platform
+        bridge.putpixel((x - X0, ny), c)
+assert bridge.getchannel("A").getextrema() == (255, 255)
 
 
-def column(x0: int, clean_rust: bool = False) -> Image.Image:
-    """A 16 px wide, 32 px tall strip of the bridge starting at source x0."""
-    im = Image.new("RGBA", (SLICE, len(ROWS)))
-    for ny, sy in enumerate(ROWS):
-        for x in range(x0, x0 + SLICE):
-            c = src.getpixel((x, sy))
-            if clean_rust and c[:3] in RUST:
-                # A rust spot in the repeating piece would repeat every 16 px:
-                # take the same pixel of the post one period to the left.
-                c = src.getpixel((x - POST_PERIOD, sy))
-            im.putpixel((x - x0, ny), c)
-    return im
+def strip(x: int, w: int) -> Image.Image:
+    return bridge.crop((x - X0, 0, x - X0 + w, len(ROWS)))
 
 
-left, middle, right = column(3), column(58, clean_rust=True), column(109)
-tex = Image.new("RGBA", (3 * SLICE, 3 * SLICE))
-for i, piece in enumerate((left, middle, right)):
-    tex.paste(piece.crop((0, 0, SLICE, 16)), (i * SLICE, 0))       # deck
-    tex.paste(piece.crop((0, 12, SLICE, 28)), (i * SLICE, 16))     # panel, for tall platforms
-    tex.paste(piece.crop((0, 16, SLICE, 32)), (i * SLICE, 32))     # bottom rail
-assert not any(px[:3] in RUST for px in tex.crop((16, 0, 32, 48)).getdata())
+pieces = [strip(X0, SLICE), strip(MIDDLE_X, 64), strip(RIGHT_X, SLICE)]
+tex = Image.new("RGBA", (SLICE + 64 + SLICE, SLICE + EXTRA + SLICE))
+x = 0
+for piece in pieces:
+    w = piece.width
+    tex.paste(piece.crop((0, 0, w, 16)), (x, 0))                  # deck and top rail
+    tex.paste(piece.crop((0, 15, w, 15 + EXTRA)), (x, 16))        # repeated row, for tall platforms
+    tex.paste(piece.crop((0, 16, w, 32)), (x, 16 + EXTRA))        # bottom rail and underglow
+    x += w
 tex.save(OUT)
 print("wrote", OUT)

@@ -2,9 +2,11 @@
 
 The wall fail (zapped by the electric fence): 67 frames of 64x112, left to right, facing right, the worker's feet (the pivot) at (32, 98). Built by `worker_zap.py` (run it after changing any source below); it also writes `game/player/sprites/worker_zap_frames.tres` and the 3x preview `worker_zap_3x.png`. Each clip has its own pose, so he never holds one pose from the zap to the fall:
 
-- `zap` (frames 0-14, 100 FPS with each frame's duration in 10 ms steps, about 1.1 s, no loop): convulsions with arcs running through the body, the skeleton flashing three times, then charred black with the eyes blinking.
-- `burn` (frames 15-42, 12 FPS, loop): charred, hunched over in flames, slapping at them. `player/player_fx.gd` plays it on the fence for `BURN_ON_FENCE_TIME`, and again if he comes to rest on a platform.
-- `fall` (frames 43-66, 12 FPS, loop): charred and on fire, flailing (his normal fall loop), while he drops off the fence with the game's gravity.
+- `zap` (frames 0-14, 100 FPS with each frame's duration in 10 ms steps, about 0.8 s, no loop): convulsions with arcs running through the body, the skeleton flashing three times, then charred black with the eyes blinking.
+- `burn` (frames 15-42, 12 FPS, loop): charred, hunched over in flames, slapping at them. `player/player_fx.gd` plays it for `BURN_POSE_TIME` as the fire catches, and again if he comes to rest on a platform.
+- `fall` (frames 43-66, 12 FPS, loop): charred and on fire, flailing (his normal fall loop), as he keeps falling.
+
+In the game the zap holds on the fence only for a short hit-stop (`ZAP_STICK_TIME`), then he hops off it (`ZAP_HOP_SPEED`) and falls with the game's gravity while the clips play on, like a cartoon platformer death.
 
 1. Convulsions: `animate_character` mode pixminimax on character `dd37b6de-3768-4d5e-84f8-584c547b1ff7`, from fly frame 1 as `custom_start_frame_url`. Group `43535e65-99c1-443f-a2c8-d42a57a7e87a`, job `c13ced7d-f101-4d6f-92d8-44cbf8a6908f`, saved as `worker_zap_pixellab.png` (8 frames of 68x96, the reference frame dropped).
    Prompt: "side view in profile facing right the whole time, never turning toward the viewer. Cartoon electrocution convulsions: the body jerks wildly between very different twisted poses every frame, elbows bent sharply with clawed hands jerking up near the shoulders, back arched, head thrown back, one knee yanked up then the other, legs kicking, the yellow hard hat bouncing up off the head. Never arms straight out to the sides, never a T pose. The jetpack stays on his back. Stays in place, does not fall."

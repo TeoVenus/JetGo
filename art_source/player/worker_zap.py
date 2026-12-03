@@ -60,9 +60,9 @@ ZAP = [
     (1, 1), (2, 3), (3, 5), "skeleton", (4, 6), (5, 8), (3, 10), "skeleton",
     (6, 4), (2, 7), (3, 1), "skeleton",
 ]
-ZAP_MS = [50, 50, 50, 70, 50, 50, 50, 70, 50, 50, 50, 90]
+ZAP_MS = [40, 40, 40, 60, 40, 40, 40, 60, 40, 40, 40, 70]
 # Then charred in the skeleton pose: eyes, a blink, eyes.
-CHARRED_MS = [200, 80, 150]
+CHARRED_MS = [150, 60, 100]
 BURN_FPS = 12.0
 FALL_FPS = 12.0
 # Cell size of each fire export (its spritesheet JSON).

@@ -227,6 +227,29 @@ func test_a_wall_fail_plays_the_jolt_and_the_voice_within_the_restart_delay() ->
 	assert_float(voice.stream.get_length()).is_less_equal(_tuning.wall_restart_delay)
 
 
+# --- Fall off the bottom -----------------------------------------------------------
+
+
+func test_a_fall_off_the_bottom_keeps_falling_out_of_the_screen() -> void:
+	# Level 1: a short hop to the right drops into the gap after the start
+	# floor and off the bottom of the screen.
+	var sprite: AnimatedSprite2D = _player.get_node("Sprite")
+	await _settle()
+	_player.launch_now(_tuning.charge_time * 0.55, 65.0)
+	await _until(func() -> bool: return _count(&"failed") > 0 or _count(&"landed") > 0)
+	assert_that(_last(&"failed")).is_equal(&"fall")
+	# The worker himself goes on falling, arms up, no stand-in shape.
+	assert_bool(sprite.visible).is_true()
+	assert_that(sprite.animation).is_equal(&"fall")
+	# The sprite's position is his feet; its canvas reaches up past the hat.
+	var height := sprite.sprite_frames.get_frame_texture(&"fall", 0).get_height()
+	var bottom := _player.get_viewport_rect().size.y
+	assert_float(sprite.global_position.y - height).is_less(bottom)
+	await _ticks(_frames(_tuning.restart_delay) - 2)
+	# All of him gone below the screen before the restart.
+	assert_float(sprite.global_position.y - height).is_greater(bottom)
+
+
 # --- Rules node (main.gd) --------------------------------------------------------
 
 

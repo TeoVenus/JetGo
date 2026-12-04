@@ -59,6 +59,16 @@ for ny, sy in enumerate(ROWS):
         bridge.putpixel((x - X0, ny), c)
 assert bridge.getchannel("A").getextrema() == (255, 255)
 
+# A bit of rust drawn by hand: short drips running down from the top rail's
+# bolts, (source column, length). Rust `733e39`, the tip `3e2731`. The middle
+# piece (x 20-74) repeats, so its drips repeat every 55 px.
+RUST, RUST_TIP = (0x73, 0x3E, 0x39, 255), (0x3E, 0x27, 0x31, 255)
+DRIP_TOP = 3             # first plate row under the top rail
+DRIPS = [(7, 3), (24, 4), (25, 2), (47, 3), (70, 5), (71, 2), (118, 4)]
+for sx, length in DRIPS:
+    for i in range(length):
+        bridge.putpixel((sx - X0, DRIP_TOP + i), RUST_TIP if i == length - 1 else RUST)
+
 
 def strip(x: int, w: int) -> Image.Image:
     return bridge.crop((x - X0, 0, x - X0 + w, len(ROWS)))

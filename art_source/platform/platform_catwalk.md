@@ -13,7 +13,7 @@ The first bridge below was drawn on the former reactor pool background: lit from
 
 > Redraw this side-view steel access bridge (catwalk) platform so it sits on a dark riveted steel wall lit from the top left. Keep its design: the pale steel deck edge along the very top as the brightest part, the heavy top and bottom rails, the thick bolted vertical posts at the same places, the plain end plates. Make the bridge fill the whole canvas height: deck edge on the top row, bottom rail on the bottom row, and the plates between the posts taller. Relight it from the top left: upper edges and left sides of rails, posts and plates lighter, bottom edges and right sides darker, the bottom rail the darkest part. Plates as flat riveted steel panels with a row of small rivets near their edges, not vertical stripes. Rust only as a few short streaks under some bolts. No glow, no colored light, no markings, flat 2-3 tone shading, no outline, solid with no holes, transparent around it.
 
-It kept the bridge 22 px tall, so the script still repeats a panel row.
+It kept the bridge 22 px tall, so the script still repeats a panel row. The edit lost nearly all rust, so `platform_catwalk.py` draws a few short drips by hand under the top rail (`DRIPS`).
 
 A fresh `create_image_pro` try (job `e71defae-3d48-42a7-9474-9c70ba5a639f`, 128x32, palette, the wall tile as style image, the old bridge as a structure reference, 10 generations) was dropped: no deck edge, see-through gaps between posts and plates, posts 36 px apart.
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hyv6pltlnvrc"
-path="res://.godot/imported/reactor_core_01.png-931ae6c5103c24fa79b235626ffd332e.ctex"
+uid="uid://cdfida8dlpbjp"
+path="res://.godot/imported/reactor_core_wall.png-4425427b010ee153db7412c330d642e7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://levels/backgrounds/reactor_core_01.png"
-dest_files=["res://.godot/imported/reactor_core_01.png-931ae6c5103c24fa79b235626ffd332e.ctex"]
+source_file="res://levels/backgrounds/reactor_core_wall.png"
+dest_files=["res://.godot/imported/reactor_core_wall.png-4425427b010ee153db7412c330d642e7.ctex"]
 
 [params]
 

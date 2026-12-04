@@ -2,16 +2,10 @@
 
 [ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_level"]
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_81a5f"]
-[ext_resource type="Texture2D" uid="uid://hyv6pltlnvrc" path="res://levels/backgrounds/reactor_core_01.png" id="2_gg43x"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="2_platform"]
 
 [node name="Level01" type="Node2D" unique_id=1328185580]
 script = ExtResource("1_level")
-
-[node name="Background" type="Sprite2D" parent="." unique_id=1076955934]
-z_index = -10
-texture = ExtResource("2_gg43x")
-centered = false
 
 [node name="Start" type="Marker2D" parent="." unique_id=623362156]
 position = Vector2(88, 300)
@@ -19,14 +13,12 @@ position = Vector2(88, 300)
 [node name="WallLeft" parent="." unique_id=1814156980 instance=ExtResource("2_81a5f")]
 high_voltage_signs = PackedInt32Array(132)
 skull_signs = PackedInt32Array(260)
-bracket = null
 
 [node name="WallRight" parent="." unique_id=2056609654 instance=ExtResource("2_81a5f")]
 position = Vector2(624, 0)
 side = 1
 high_voltage_signs = PackedInt32Array(228)
 skull_signs = PackedInt32Array(68)
-bracket = null
 
 [node name="StartPlatform" parent="." unique_id=997036993 instance=ExtResource("2_platform")]
 position = Vector2(32, 300)

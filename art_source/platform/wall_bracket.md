@@ -4,7 +4,7 @@ A dark steel truss beam that bolts a platform to a screen wall, drawn behind the
 
 - Tool: `create_image_pro`, 128x32, transparent, 10 generations, 4 candidates; candidate 0 kept as `wall_bracket_pixellab.png`.
 - Job / image id: `da1287c6-41fd-4fc1-8cf1-a7a76e757f30` (asset `8a67f864-bb24-51e5-80bc-6537420c4f86`).
-- Style image: the level 1 background, `game/levels/backgrounds/reactor_core_01.png`, `style_copy` outline, detail, shading.
+- Style image: the former level 1 background, `art_source/backgrounds/reactor_core_01.png`, `style_copy` outline, detail, shading.
 - Palette: `181425 262b44 3a4466 5a6988 3e2731 733e39 124e89` (background near machinery and rust roles).
 - Prompt:
 

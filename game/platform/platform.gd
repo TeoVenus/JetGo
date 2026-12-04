@@ -103,14 +103,37 @@ func _update_bracket() -> void:
 	_bracket_node.queue_redraw()
 
 
+## Everything the platform draws, its bracket included, in the level's frame.
+func drawn_rect() -> Rect2:
+	var rect := Rect2(position, size)
+	if bracket == Bracket.NONE:
+		return rect
+	var right := bracket == Bracket.RIGHT_WALL
+	var wall_x := _bracket_wall_x()
+	var tex_size := WALL_BRACKET.get_size()
+	# The wall plate is drawn whole even when the beam is shorter.
+	var reach := maxf(absf(wall_x - _bracket_far_x()), tex_size.x - BRACKET_TRUSS_LENGTH)
+	var beam_x := wall_x - reach if right else wall_x
+	return rect.merge(Rect2(beam_x, position.y + BRACKET_DROP, reach, tex_size.y))
+
+
+func _bracket_wall_x() -> float:
+	return Level.SIZE.x - Level.WALL_WIDTH if bracket == Bracket.RIGHT_WALL else Level.WALL_WIDTH
+
+
+## Where the beam ends, under the platform's far end.
+func _bracket_far_x() -> float:
+	return position.x + BRACKET_TUCK if bracket == Bracket.RIGHT_WALL \
+			else position.x + size.x - BRACKET_TUCK
+
+
 ## Draws the beam from the wall to under the platform's far end, the wall
 ## plate against the wall and truss pieces repeating out from it. Positions
 ## are in the level's frame, where the walls are.
 func _draw_bracket() -> void:
 	var right := bracket == Bracket.RIGHT_WALL
-	var wall_x := Level.SIZE.x - Level.WALL_WIDTH if right else Level.WALL_WIDTH
-	var far_x := position.x + BRACKET_TUCK if right else position.x + size.x - BRACKET_TUCK
-	var length := absf(wall_x - far_x)
+	var wall_x := _bracket_wall_x()
+	var length := absf(wall_x - _bracket_far_x())
 	var tex_size := WALL_BRACKET.get_size()
 	var plate := tex_size.x - BRACKET_TRUSS_LENGTH
 	# Local frame: the wall at x 0, the room toward -x (mirrored on the left).

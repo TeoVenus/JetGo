@@ -1,8 +1,8 @@
-"""Draws the warning signs bolted onto the electric fence, 12x12 each:
+"""Draws the warning signs bolted onto the coil column, 12x12 each:
 sign_high_voltage.png (white plate, red border, red lightning bolt) and
 sign_skull.png (red plate, white skull), into game/wall/sprites/.
 
-Redrawn by hand from the PixelLab candidates noted in fence_reactor.md
+Redrawn by hand from the PixelLab candidates noted in coil_column.md
 (warning_signs_pixellab.png): at 16 px PixelLab gave the right designs but
 muddy edges and stray pixels. Hazard colors only (docs/ART.md, color roles),
 1 px 181425 outline, light from the top left: lit top and left borders,

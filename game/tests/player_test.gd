@@ -270,6 +270,50 @@ func test_a_zapped_worker_who_comes_to_rest_on_a_platform_collapses_and_lies_the
 	assert_float(zap.global_position.x - PlayerFx.LIE_REACH).is_equal(wall.global_position.x + wall.size.x)
 
 
+# --- Teeter ------------------------------------------------------------------------
+
+
+func test_a_landing_close_to_an_edge_teeters_toward_the_drop_then_steadies() -> void:
+	var sprite: AnimatedSprite2D = _player.get_node("Sprite")
+	var ground := _start_floor()
+	# Level 1's start floor ends in open air on the right.
+	var edge := ground.global_position.x + ground.size.x
+	_player.reset(Vector2(edge - _tuning.teeter_edge_distance + 1.0, ground.global_position.y))
+	await _settle()
+	_player.launch_now(_tuning.charge_time * 0.2, 90.0)  # a hop straight up
+	await _until(func() -> bool: return _count(&"landed") > 0)
+	await _until(func() -> bool: return sprite.animation == &"teeter")
+	assert_float(sprite.scale.x).is_equal(1.0)  # facing the drop
+	await _ticks(_frames(_tuning.teeter_time))
+	assert_that(sprite.animation).is_equal(&"idle")
+
+
+func test_a_landing_away_from_the_edges_never_teeters() -> void:
+	var sprite: AnimatedSprite2D = _player.get_node("Sprite")
+	var ground := _start_floor()
+	var edge := ground.global_position.x + ground.size.x
+	_player.reset(Vector2(edge - _tuning.teeter_edge_distance - 1.0, ground.global_position.y))
+	await _settle()
+	_player.launch_now(_tuning.charge_time * 0.2, 90.0)
+	await _until(func() -> bool: return _count(&"landed") > 0)
+	for i in _frames(_tuning.teeter_time):
+		assert_that(sprite.animation).is_not_equal(&"teeter")
+		await get_tree().physics_frame
+
+
+func test_a_charge_cuts_the_teeter_short() -> void:
+	var sprite: AnimatedSprite2D = _player.get_node("Sprite")
+	var ground := _start_floor()
+	_player.reset(Vector2(ground.global_position.x + ground.size.x, ground.global_position.y))
+	await _settle()
+	_player.launch_now(_tuning.charge_time * 0.2, 90.0)
+	await _until(func() -> bool: return sprite.animation == &"teeter")
+	await _ticks(_frames(_tuning.land_settle_time) + 2)
+	_jet(true)
+	await _ticks(2)
+	assert_that(sprite.animation).is_equal(&"crouch")
+
+
 # --- Walls -------------------------------------------------------------------------
 
 
@@ -386,6 +430,16 @@ func _until(done: Callable) -> void:
 
 func _frames(seconds: float) -> int:
 	return ceili(seconds * Engine.physics_ticks_per_second)
+
+
+## The platform under level 1's Start marker.
+func _start_floor() -> Platform:
+	var start := (_level().get_node("Start") as Node2D).global_position
+	for child in _level().get_children():
+		var platform := child as Platform
+		if platform != null and is_equal_approx(platform.global_position.y, start.y) 				and platform.global_position.x <= start.x 				and start.x <= platform.global_position.x + platform.size.x:
+			return platform
+	return null
 
 
 func _level() -> Level:

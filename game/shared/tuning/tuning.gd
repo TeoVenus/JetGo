@@ -59,6 +59,15 @@ static var _current: Tuning
 ## back and they fall.
 @export_range(0.0, 1.0, 0.05) var bounce_keep: float
 
+@export_group("Landing")
+## How close to a drop a stop counts as a near miss, in pixels from the
+## worker's middle to the platform's edge (or past it): landing or skidding to
+## a stop there, he teeters, arms windmilling, before he steadies. Only for
+## show: it never changes a jump.
+@export_range(0.0, 8.0, 1.0, "suffix:px") var teeter_edge_distance: float
+## Seconds he teeters before he steadies into idle. A charge cuts it short.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var teeter_time: float
+
 @export_group("Rules")
 ## Seconds between a fail and the level restart (the fail animation slot).
 ## Short, so failing and trying again stays snappy.

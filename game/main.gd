@@ -95,6 +95,10 @@ func _on_player_failed(kind: StringName) -> void:
 			delay = _tuning.explode_restart_delay
 		&"wall":
 			delay = _tuning.wall_restart_delay
+		&"slam":
+			delay = _tuning.slam_restart_delay
+		&"slam_fence":
+			delay = _tuning.slam_fence_restart_delay
 	await get_tree().create_timer(delay).timeout
 	_start_level()
 

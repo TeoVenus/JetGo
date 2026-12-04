@@ -177,17 +177,75 @@ func test_a_release_inside_the_grace_window_fires_at_full_power() -> void:
 
 func test_a_short_level_burst_skids_and_stops_on_the_platform() -> void:
 	await _settle()
-	_player.launch_now(_tuning.ground_burst_safe_time * 0.5, 0.0)
+	_player.launch_now(_tuning.charge_time * 0.1, 0.0)
 	assert_int(_count(&"failed")).is_equal(0)
 	await _until(func() -> bool: return _player.state != Player.State.SKIDDING)
 	assert_that(_player.state).is_equal(Player.State.IDLE)
 	assert_float(_player.velocity.y).is_equal(0.0)
 
 
-func test_a_long_downward_burst_is_a_slam_fail() -> void:
+func test_a_burst_into_the_ground_short_of_full_skids_farther_with_more_power() -> void:
+	# Level 1's start floor: short bursts to the left stay on it.
 	await _settle()
-	_player.launch_now(_tuning.ground_burst_safe_time * 2.0, -45.0)
+	var start_x := _player.global_position.x
+	_player.launch_now(_tuning.charge_time * 0.1, 180.0)
+	await _until(func() -> bool: return _player.state != Player.State.SKIDDING)
+	var short_skid := start_x - _player.global_position.x
+	await _settle()
+	start_x = _player.global_position.x
+	_player.launch_now(_tuning.charge_time * 0.3, 180.0)
+	await _until(func() -> bool: return _player.state != Player.State.SKIDDING)
+	assert_int(_count(&"failed")).is_equal(0)
+	assert_that(_player.state).is_equal(Player.State.IDLE)
+	assert_float(start_x - _player.global_position.x).is_greater(short_skid)
+
+
+func test_a_burst_into_the_ground_just_short_of_full_is_no_slam() -> void:
+	await _settle()
+	_player.launch_now(_tuning.charge_time * 0.9, -45.0)
+	await _until(func() -> bool: return _player.state != Player.State.SKIDDING)
+	assert_bool(_events.has([&"failed", &"slam"])).is_false()
+
+
+func test_a_full_burst_into_the_ground_is_a_slam_fail() -> void:
+	await _settle()
+	_player.launch_now(_tuning.charge_time, -45.0)
 	assert_that(_last(&"failed")).is_equal(&"slam")
+
+
+func test_a_slam_shoots_the_worker_off_the_platform_and_out_of_the_screen() -> void:
+	var sprite: AnimatedSprite2D = _player.get_node("Sprite")
+	await _settle()
+	var start := sprite.global_position
+	# Down and to the right: level 1's start floor ends in open air there.
+	_player.launch_now(_tuning.charge_time, -60.0)
+	assert_that(_last(&"failed")).is_equal(&"slam")
+	# He stays on screen as himself, slammed down on the spot.
+	assert_bool(sprite.visible).is_true()
+	var facing := signf(sprite.scale.x)
+	await _ticks(_frames(_tuning.slam_restart_delay) - 2)
+	# Slid off the way he faced and blasted down: all of him below the screen
+	# before the restart.
+	var height := sprite.sprite_frames.get_frame_texture(&"fall", 0).get_height()
+	assert_float((sprite.global_position.x - start.x) * facing).is_greater(0.0)
+	assert_float(sprite.global_position.y - height).is_greater(_player.get_viewport_rect().size.y)
+
+
+func test_a_slam_toward_a_fence_too_close_to_drop_past_ends_in_it() -> void:
+	# Level 1's start floor ends 16 px from the left fence: too close.
+	var sprite: AnimatedSprite2D = _player.get_node("Sprite")
+	var zap: AnimatedSprite2D = _player.get_node("Zap")
+	await _settle()
+	_player.launch_now(_tuning.charge_time, -120.0)
+	assert_that(_last(&"failed")).is_equal(&"slam_fence")
+	await _until(func() -> bool: return zap.visible)
+	# He slid into the fence: the zap plays there, his front on its face.
+	assert_bool(sprite.visible).is_false()
+	var wall: Platform = _level().get_node("WallLeft")
+	var front := _player.global_position.x + zap.position.x - Player.HURT_FRONT
+	assert_float(front).is_equal_approx(wall.global_position.x + wall.size.x, 1.5)
+	await _ticks(_frames(_tuning.slam_fence_restart_delay) + 5)
+	assert_that(_player.state).is_equal(Player.State.IDLE)
 
 
 # --- Walls -------------------------------------------------------------------------
@@ -257,8 +315,8 @@ func test_a_fail_restarts_the_level_at_its_start_and_counts_the_attempt() -> voi
 	var status: Label = _main.get_node("HUD/Status")
 	assert_str(status.text).contains("TRY 1")
 	await _settle()
-	_player.launch_now(_tuning.ground_burst_safe_time * 2.0, -90.0)
-	await _ticks(_frames(_tuning.restart_delay) + 5)
+	_player.launch_now(_tuning.charge_time, -60.0)
+	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
 	assert_str(status.text).contains("TRY 2")
 	assert_that(_player.state).is_equal(Player.State.IDLE)
 	assert_that(_player.global_position).is_equal(_feet_to_body(_level().start.global_position))

@@ -8,18 +8,19 @@ extends Node2D
 ##
 ## The housing is a PixelLab drawing (art_source/ui/thrust_gauge.md); the
 ## digits and the needle are drawn here pixel by pixel. Every segment is its
-## own shape and the unlit ones stay visible as ghosts (docs/ART.md), so the
-## level-start glitch can flicker single segments.
+## own shape, so the level-start glitch can flicker single segments. Unlit
+## segments are not drawn: on the black glass any ghost made 1 read as 8.
 
 const HOUSING := preload("res://ui/thrust_gauge/sprites/thrust_gauge.png")
 
 ## The segments of a 7-segment digit, a to g (top, top right, bottom right,
-## bottom, bottom left, top left, middle), as rects on the big 10x18 digit.
+## bottom, bottom left, top left, middle), as rects on the big 12x21 digit:
+## bold 3 px strokes, the most readable thing on screen.
 const BIG_SEGMENTS: Array[Rect2i] = [
-	Rect2i(2, 0, 6, 2), Rect2i(8, 2, 2, 6), Rect2i(8, 10, 2, 6), Rect2i(2, 16, 6, 2),
-	Rect2i(0, 10, 2, 6), Rect2i(0, 2, 2, 6), Rect2i(2, 8, 6, 2),
+	Rect2i(3, 0, 6, 3), Rect2i(9, 3, 3, 6), Rect2i(9, 12, 3, 6), Rect2i(3, 18, 6, 3),
+	Rect2i(0, 12, 3, 6), Rect2i(0, 3, 3, 6), Rect2i(3, 9, 6, 3),
 ]
-const BIG_SIZE := Vector2i(10, 18)
+const BIG_SIZE := Vector2i(12, 21)
 ## The same on the small 6x11 digit of the angle.
 const SMALL_SEGMENTS: Array[Rect2i] = [
 	Rect2i(1, 0, 4, 1), Rect2i(5, 1, 1, 4), Rect2i(5, 6, 1, 4), Rect2i(1, 10, 4, 1),
@@ -35,11 +36,11 @@ const MINUS := 0b1000000
 
 ## The multiplier's readout, "x" then digit, point, digit, in housing pixels:
 ## where the x and the first digit's top-left corner go.
-const THRUST_X := Vector2i(12, 28)
-const THRUST_X_SIZE := 6
-const THRUST_DIGITS := Vector2i(21, 16)
-const THRUST_DIGIT_GAP := 6  # room for the point between the digits
-const THRUST_POINT := Vector2i(33, 32)
+const THRUST_X := Vector2i(10, 29)
+const THRUST_X_SIZE := 7
+const THRUST_DIGITS := Vector2i(19, 15)
+const THRUST_DIGIT_GAP := 7  # room for the point between the digits
+const THRUST_POINT := Rect2i(33, 33, 3, 3)
 ## The angle's three digits (or minus and two), top-left of the first.
 const ANGLE_DIGITS := Vector2i(88, 19)
 const ANGLE_DIGIT_GAP := 2
@@ -48,7 +49,6 @@ const DIAL_CENTER := Vector2i(73, 24)
 const NEEDLE_LENGTH := 8
 
 const COLOR_LIT := Color("fee761")
-const COLOR_GHOST := Color("3e2731")
 const COLOR_NEEDLE_HUB := Color("feae34")
 
 ## The level's thrust multiplier, shown with one decimal.
@@ -73,13 +73,14 @@ func _draw() -> void:
 
 
 func _draw_thrust() -> void:
-	# "x" as a lit cross, its bottom on the digits' baseline.
+	# "x" as a lit cross with 2 px strokes, its bottom on the digits' baseline.
 	for i in THRUST_X_SIZE:
-		_pixel(THRUST_X + Vector2i(i, i), COLOR_LIT)
-		_pixel(THRUST_X + Vector2i(THRUST_X_SIZE - 1 - i, i), COLOR_LIT)
+		for dx in 2:
+			_pixel(THRUST_X + Vector2i(mini(i + dx, THRUST_X_SIZE - 1), i), COLOR_LIT)
+			_pixel(THRUST_X + Vector2i(maxi(THRUST_X_SIZE - 1 - i - dx, 0), i), COLOR_LIT)
 	var tenths := clampi(roundi(multiplier * 10.0), 0, 99)
 	_draw_digit(THRUST_DIGITS, DIGIT_SEGMENTS[floori(tenths / 10.0)], BIG_SEGMENTS)
-	draw_rect(Rect2(THRUST_POINT, Vector2(2, 2)), COLOR_LIT)
+	draw_rect(Rect2(THRUST_POINT), COLOR_LIT)
 	var second := THRUST_DIGITS + Vector2i(BIG_SIZE.x + THRUST_DIGIT_GAP, 0)
 	_draw_digit(second, DIGIT_SEGMENTS[tenths % 10], BIG_SEGMENTS)
 
@@ -87,7 +88,7 @@ func _draw_thrust() -> void:
 func _draw_angle() -> void:
 	# Three places, right-aligned: "-45", " 90", "270".
 	var value := clampi(angle_deg, -99, 999)
-	var places: Array[int] = [-1, -1, -1]  # segment bits, -1 for blank (ghosts only)
+	var places: Array[int] = [0, 0, 0]  # segment bits, 0 for blank
 	var magnitude := absi(value)
 	var i := 2
 	while true:
@@ -100,7 +101,7 @@ func _draw_angle() -> void:
 		places[i] = MINUS
 	for place in 3:
 		var at := ANGLE_DIGITS + Vector2i(place * (SMALL_SIZE.x + ANGLE_DIGIT_GAP), 0)
-		_draw_digit(at, maxi(places[place], 0), SMALL_SEGMENTS)
+		_draw_digit(at, places[place], SMALL_SEGMENTS)
 	_draw_needle()
 
 
@@ -115,12 +116,12 @@ func _draw_needle() -> void:
 	_pixel(DIAL_CENTER, COLOR_NEEDLE_HUB)
 
 
-## Every segment of a digit at `at`: lit where `lit` has its bit, ghosted
-## elsewhere.
+## The lit segments of a digit at `at`: those whose bit `lit` has.
 func _draw_digit(at: Vector2i, lit: int, segments: Array[Rect2i]) -> void:
 	for s in segments.size():
-		var rect := segments[s]
-		draw_rect(Rect2(at + rect.position, rect.size), COLOR_LIT if lit & (1 << s) else COLOR_GHOST)
+		if lit & (1 << s):
+			var rect := segments[s]
+			draw_rect(Rect2(at + rect.position, rect.size), COLOR_LIT)
 
 
 func _pixel(at: Vector2i, color: Color) -> void:

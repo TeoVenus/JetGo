@@ -2,16 +2,17 @@
 (116x42), from the PixelLab drawing thrust_gauge_pixellab.png (see
 thrust_gauge.md).
 
-The drawing gives the battered, rust-spotted steel panel (114x40 at PANEL on
-its 128x48 canvas). The script then:
+The drawing gives the battered steel panel (114x40 at PANEL on its 128x48
+canvas). The script then:
+- paints its rust spots over with plain steel,
 - crops it and adds the 1 px `181425` outline the worker's gauges have, and
   the light from the top left (a pale top and left edge, a darker bottom and
   right edge),
 - clears the rust off the label plates, makes them two rows taller so the
   text has room, and writes "THRUST" and "ANGLE" on them in a 3x5 pixel font,
 - redraws the three display windows at exactly the spots the digits and the
-  needle are drawn on (game/ui/thrust_gauge/thrust_gauge.gd): navy glass with
-  a dark rim and an inset shadow on the top and left, the dial's four ticks.
+  needle are drawn on (game/ui/thrust_gauge/thrust_gauge.gd): flat black
+  glass, so the amber digits read best, and the dial's four ticks.
 
 All coordinates below are on the output image. Run:
     python art_source/ui/thrust_gauge.py
@@ -36,8 +37,10 @@ OUTLINE = "181425"
 STEEL = "8b9bb4"
 LIGHT = "c0cbdc"      # the steel's top and left edge
 SHADE = "5a6988"      # its bottom and right edge
-GLASS = "262b44"      # display windows
-INSET = "181425"      # their rim and the shadow along their top and left
+GLASS = "181425"      # display windows: the darkest color, so the amber reads best
+RIM = "181425"        # their rim
+# The drawing's rust spots, painted over with plain steel: the display stays clean.
+RUST = {"733e39", "3e2731", "c28569", "b86f50"}
 TICK = "5a6988"       # the dial's ticks
 PLATE = "ead4aa"      # label plates
 PLATE_RIM = "3a4466"
@@ -51,7 +54,7 @@ PLATES = [
 ]
 # Display windows (outer rect including the rim, inclusive corners) and the
 # dial (center, radius including the rim).
-THRUST_WINDOW = (6, 13, 52, 35)
+THRUST_WINDOW = (6, 13, 52, 37)
 ANGLE_WINDOW = (86, 17, 111, 31)
 DIAL_CENTER = (73, 24)
 DIAL_RADIUS = 11
@@ -119,8 +122,7 @@ def window(px, rect: tuple) -> None:
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
             rim = x in (x0, x1) or y in (y0, y1)
-            shadow = x == x0 + 1 or y == y0 + 1
-            px[x, y] = rgba(INSET if rim or shadow else GLASS)
+            px[x, y] = rgba(RIM if rim else GLASS)
 
 
 def dial(px) -> None:
@@ -130,10 +132,7 @@ def dial(px) -> None:
         for x in range(cx - r, cx + r + 1):
             d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
             if d <= r + 0.3:
-                rim = d > r - 0.7
-                # Inset shadow on the upper left inside of the rim.
-                shadow = d > r - 1.7 and (x - cx) + (y - cy) < 0
-                px[x, y] = rgba(INSET if rim or shadow else GLASS)
+                px[x, y] = rgba(RIM if d > r - 0.7 else GLASS)
     for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
         for k in (r - 3, r - 2):
             px[cx + dx * k, cy + dy * k] = rgba(TICK)
@@ -157,6 +156,11 @@ def plate(px, inside: tuple, rim: tuple, text: str, at: tuple) -> None:
 
 def main() -> None:
     drawing = snap(Image.open(HERE / "thrust_gauge_pixellab.png").convert("RGBA"))
+    dpx = drawing.load()
+    for y in range(drawing.height):
+        for x in range(drawing.width):
+            if dpx[x, y][3] and hexcolor(dpx[x, y]) in RUST:
+                dpx[x, y] = rgba(STEEL)
     img = outlined(drawing.crop(PANEL))
     px = img.load()
     for inside, rim, text, at in PLATES:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://oxvi8mutlidr"
-path="res://.godot/imported/fence_reactor_right.png-3a73898d8e5338deb9c807fb6d23a8e0.ctex"
+uid="uid://dq1l83tksxilm"
+path="res://.godot/imported/coil_column_arcs_left.png-037b2b13c11f9107c9f9e3371b4f0b93.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://wall/sprites/fence_reactor_right.png"
-dest_files=["res://.godot/imported/fence_reactor_right.png-3a73898d8e5338deb9c807fb6d23a8e0.ctex"]
+source_file="res://wall/sprites/coil_column_arcs_left.png"
+dest_files=["res://.godot/imported/coil_column_arcs_left.png-037b2b13c11f9107c9f9e3371b4f0b93.ctex"]
 
 [params]
 

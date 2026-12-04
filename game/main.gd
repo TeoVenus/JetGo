@@ -25,10 +25,12 @@ var _previous: Level
 @onready var _camera: Camera2D = $Camera
 @onready var _gauge: Label = $HUD/Gauge
 @onready var _status: Label = $HUD/Status
+@onready var _wall: SectionWall = $Background/Wall
 @onready var _tuning := Tuning.current()
 
 
 func _ready() -> void:
+	_wall.lay_out(levels)
 	_player.failed.connect(_on_player_failed)
 	_player.landed.connect(_on_player_landed)
 	_player.aim_changed.connect(_update_hud.unbind(1))

@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://b22bbu3gp511y" path="res://levels/level_02.tscn" id="5_lv02"]
 [ext_resource type="PackedScene" uid="uid://c58ew7rg36ekm" path="res://levels/level_05.tscn" id="6_5vw27"]
 [ext_resource type="PackedScene" uid="uid://bufq41o142nmu" path="res://levels/level_03.tscn" id="6_lv03"]
+[ext_resource type="TileSet" uid="uid://cnnnkinn8e0im" path="res://levels/backgrounds/reactor_core_wall_tiles.tres" id="8_5vw27"]
+[ext_resource type="Script" uid="uid://d0sma8r654gkd" path="res://levels/backgrounds/section_wall.gd" id="9_kek77"]
 
 [node name="Main" type="Node2D" unique_id=374799190]
 script = ExtResource("1_h2yge")
@@ -41,3 +43,11 @@ horizontal_alignment = 2
 
 [node name="Camera" type="Camera2D" parent="." unique_id=2083976190]
 anchor_mode = 0
+
+[node name="Background" type="Parallax2D" parent="." unique_id=1916044667]
+z_index = -10
+repeat_size = Vector2(0, 640)
+
+[node name="Wall" type="TileMapLayer" parent="Background" unique_id=1684990562]
+tile_set = ExtResource("8_5vw27")
+script = ExtResource("9_kek77")

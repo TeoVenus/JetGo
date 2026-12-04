@@ -2,7 +2,7 @@
 
 A grimy steel access bridge seen from the side, drawn in the background's style: a pale deck edge on top, a beam of rusty steel plates between heavy bolted posts (about 32 px apart), rust drips, a small worn stencil on each end plate, and a thin cyan line along the underside where the reactor glow below catches it. Built into the 9-slice `game/platform/platform_catwalk.png` by `platform_catwalk.py` (a 64 px repeating middle, one plain panel row repeated to make it 32 px tall).
 
-Reference: `art_source/reference/platforms/access_bridge_crop.png`, the stair bridge cut from the user's reactor pool photo. Style image: the level 1 background, `game/levels/backgrounds/reactor_core_01.png`.
+Reference: `art_source/reference/platforms/access_bridge_crop.png`, the stair bridge cut from the user's reactor pool photo. Style image: the former level 1 background, `art_source/backgrounds/reactor_core_01.png`.
 
 - Tool: `create_image_pro`, 128x32, transparent, 10 generations, 4 candidates; candidate 2 kept as `platform_catwalk_pixellab.png`.
 - Job / image id: `b3c3b85d-b1e0-408e-a17b-70b8254854c1` (asset `5e12f586-1447-5df1-ae64-26df77b6e63b`).

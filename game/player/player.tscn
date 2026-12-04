@@ -124,4 +124,4 @@ position = Vector2(0, 20)
 sprite_frames = ExtResource("24_g4c7l")
 animation = &"zap"
 centered = false
-offset = Vector2(-32, -98)
+offset = Vector2(-48, -98)

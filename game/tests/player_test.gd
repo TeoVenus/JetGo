@@ -248,6 +248,28 @@ func test_a_slam_toward_a_fence_too_close_to_drop_past_ends_in_it() -> void:
 	assert_that(_player.state).is_equal(Player.State.IDLE)
 
 
+func test_a_zapped_worker_who_comes_to_rest_on_a_platform_collapses_and_lies_there() -> void:
+	# A slam into level 1's left fence: he hops off it back onto the start floor.
+	var zap: AnimatedSprite2D = _player.get_node("Zap")
+	await _settle()
+	_player.launch_now(_tuning.charge_time, -120.0)
+	assert_that(_last(&"failed")).is_equal(&"slam_fence")
+	var floor_top := (_level().get_node("Start") as Node2D).global_position.y
+	var shown: Array[StringName] = []
+	for i in _frames(_tuning.slam_fence_restart_delay) - 1:
+		if zap.visible and (shown.is_empty() or shown.back() != zap.animation):
+			shown.append(zap.animation)
+		await get_tree().physics_frame
+	# Charred, he crumples onto the floor and stays down, burning, until the
+	# restart: never back up on his feet in the standing flames.
+	assert_array(shown.slice(shown.find(&"collapse"))).is_equal([&"collapse", &"lie"])
+	assert_float(zap.global_position.y).is_equal(floor_top)
+	# The fence was right in front of him: he staggered away from it as he
+	# went down, so all of him lies clear of it, not in the fence.
+	var wall: Platform = _level().get_node("WallLeft")
+	assert_float(zap.global_position.x - PlayerFx.LIE_REACH).is_equal(wall.global_position.x + wall.size.x)
+
+
 # --- Walls -------------------------------------------------------------------------
 
 

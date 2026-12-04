@@ -1,10 +1,10 @@
 """Builds the wall fail (zapped by the electric fence),
 game/player/sprites/worker_zap.png and worker_zap_frames.tres.
 
-A sheet of 64x112 frames, left to right, facing right. The worker's feet (the
-pivot) are at (32, 98), the same spot as in his 48x64 frames (feet at
-(24, 64)). Three clips, each a pose of its own (frame times in ZAP_MS,
-CHARRED_MS and the FPS constants, also in worker_zap_frames.tres):
+A sheet of 96x112 frames, left to right, facing right (wide enough for him
+lying flat). The worker's feet (the pivot) are at (48, 98). Five clips, each a
+pose of its own (frame times in ZAP_MS, CHARRED_MS and the FPS constants, also
+in worker_zap_frames.tres):
 
 - zap (one-shot, on the fence): he convulses, jerking between twisted poses
   with arcs running over him; the X-ray skeleton flashes on and off; he is
@@ -12,6 +12,9 @@ CHARRED_MS and the FPS constants, also in worker_zap_frames.tres):
 - burn (loop): charred and on fire, hunched over, slapping at the flames.
   Played on the fence before the drop, and where he comes to rest.
 - fall (loop): charred and on fire, flailing as he drops off the fence.
+- collapse (one-shot): where he comes to rest, still burning, his knees
+  buckle and he topples forward onto his belly.
+- lie (loop): lying face down in the flames.
 
 Sources (see worker_zap.md):
 - worker_zap_pixellab.png: PixelLab animate_character convulsions, 8 frames
@@ -23,10 +26,13 @@ Sources (see worker_zap.md):
   flames, 8 frames of 72x96 (at FLAMES_AT); the last 7 loop.
 - worker_fall.png (game sprites): his fall loop, 4 frames of 48x64 (at
   FALL_AT).
+- worker_zap_collapse_pixellab.png: PixelLab animate_character collapse from
+  the charred flames pose, 3x3 frames of 88x96 (at COLLAPSE_AT); the first is
+  that pose and is dropped.
 - worker_zap_arcs_pixellab.png: PixelLab VFX lightning_arcs, 4x3 frames of
   48x54 (at ARC_AT).
-- worker_zap_burn_pixellab.png / worker_zap_fall_pixellab.png: PixelLab VFX
-  on_fire rendered around the charred burn and fall poses (written by
+- worker_zap_{burn,fall,sink,drop1,drop2,lie}_pixellab.png: PixelLab VFX
+  on_fire rendered around the charred burn, fall and collapse poses (written by
   `python worker_zap.py --fire-sources <dir>`), the whole effect with the
   sprite in FIRE_CELLS cells; the script finds where the sprite sits in
   them and snaps their colors to FIRE_PALETTE.
@@ -42,14 +48,19 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 SPRITES = HERE.parents[1] / "game/player/sprites"
 
-W, H = 64, 112
-# Where a 64x96 pose frame goes on the 64x112 frame (room above for fire).
-SRC_AT = (0, 16)
+W, H = 96, 112
+# Where a 64x96 pose frame goes on the 96x112 frame (room above for fire,
+# and in front for him lying down).
+SRC_AT = (16, 16)
 # Where each source's frames sit on the 64x96 pose frame, so the feet line up.
 CONV_AT = (-2, 0)
 FLAMES_AT = (-4, 0)
 FALL_AT = (8, 18)
 ARC_AT = (6, 18)
+COLLAPSE_AT = (-12, 0)
+# The feet's row on the 64x96 pose frame: each collapse frame's lowest pixel
+# goes on it (PixelLab let him sink a pixel or two off it).
+FLOOR = 80
 
 DARK = (0x18, 0x14, 0x25, 255)
 WHITE = (0xFF, 0xFF, 0xFF, 255)
@@ -65,8 +76,18 @@ ZAP_MS = [40, 40, 40, 60, 40, 40, 40, 60, 40, 40, 40, 70]
 CHARRED_MS = [150, 60, 100]
 BURN_FPS = 12.0
 FALL_FPS = 12.0
+COLLAPSE_FPS = 12.0
+LIE_FPS = 12.0
 # Cell size of each fire export (its spritesheet JSON).
-FIRE_CELLS = {"burn": (64, 87), "fall": (52, 96)}
+FIRE_CELLS = {"burn": (64, 87), "fall": (52, 96), "sink": (51, 85),
+        "drop1": (73, 60), "drop2": (74, 54), "lie": (75, 52)}
+# The collapse's fire is rendered in pieces, as the VFX wraps its fire around
+# all of a strip's poses at once: the sinking frames (collapse 0-2) together,
+# each drop frame (3, 4) alone, the lying poses (5-7, looped 4 times).
+# (export, collapse frames it was rendered around, frames of it kept)
+COLLAPSE_FIRE = [("sink", [0, 1, 2], 3), ("drop1", [3], 1), ("drop2", [4], 1)]
+LIE_POSES = [5, 6, 7]
+LIE_LOOPS = 4
 
 # Soot: the suit, hat, gloves and boots burnt to near black, a few brown
 # highlights left where the light hits.
@@ -134,7 +155,7 @@ def snap(img: Image.Image, palette: list) -> Image.Image:
 def worker_colors() -> list:
     """The worker's own colors, from his fly sheet."""
     fly = Image.open(SPRITES / "worker_fly.png").convert("RGBA")
-    return sorted({hexcolor(p) for p in fly.getdata() if p[3]})
+    return sorted({hexcolor(p) for p in fly.get_flattened_data() if p[3]})
 
 
 def pose(img: Image.Image, at: tuple) -> Image.Image:
@@ -199,10 +220,13 @@ def find_sprite(effect: Image.Image, sprite: Image.Image) -> tuple:
     return best_at
 
 
-def burning(name: str, first_pose: Image.Image) -> list:
-    """A fire export's frames as 64x112 frames, the sprite on its pose spot."""
+def burning(name: str, first_pose: Image.Image, keep: int = 0) -> list:
+    """A fire export's frames (its first `keep`, or all) as 96x112 frames, the
+    sprite on its pose spot."""
     path = HERE / f"worker_zap_{name}_pixellab.png"
     raw = frames_of(path, FIRE_CELLS[name])
+    if keep:
+        raw = raw[:keep]
     at = find_sprite(snap(raw[0], FIRE_PALETTE), first_pose)
     return [placed((snap(f, FIRE_PALETTE), (-at[0], -at[1]))) for f in raw]
 
@@ -215,13 +239,21 @@ def poses() -> dict:
     flames = [charred(snap(pose(f, FLAMES_AT), colors))
             for f in frames_of(HERE / "worker_zap_flames_pixellab.png", (72, 96))[1:]]
     fall = [charred(pose(f, FALL_AT)) for f in frames_of(SPRITES / "worker_fall.png", (48, 64))]
-    return {"conv": conv, "flames": flames, "fall": fall}
+    # Made from a charred frame, so already charred: only snapped to soot.
+    collapse = []
+    for f in frames_of(HERE / "worker_zap_collapse_pixellab.png", (88, 96))[1:]:
+        f = snap(pose(f, COLLAPSE_AT), sorted(set(CHARRED.values())))
+        collapse.append(pose(f, (0, FLOOR - f.getbbox()[3])))
+    return {"conv": conv, "flames": flames, "fall": fall, "collapse": collapse}
 
 
 def write_fire_sources(out_dir: Path) -> None:
     """The charred burn and fall poses as strips, to render the fire around."""
     p = poses()
-    for name, frames in (("burn_sprite", p["flames"]), ("fall_sprite", p["fall"])):
+    c = p["collapse"]
+    for name, frames in (("burn_sprite", p["flames"]), ("fall_sprite", p["fall"]),
+            ("sink_sprite", c[:3]), ("drop1_sprite", c[3:4]), ("drop2_sprite", c[4:5]),
+            ("lie_sprite", [c[i] for i in LIE_POSES] * LIE_LOOPS)):
         strip = Image.new("RGBA", (64 * len(frames), 96))
         for i, f in enumerate(frames):
             strip.paste(f, (i * 64, 0))
@@ -232,8 +264,13 @@ def write_sprite_frames(clips: list) -> None:
     """worker_zap_frames.tres: each clip (name, first frame, durations, fps,
     loop) as AtlasTexture regions of worker_zap.png."""
     count = sum(len(c[2]) for c in clips)
-    lines = ['[gd_resource type="SpriteFrames" format=3]', "",
-            '[ext_resource type="Texture2D" path="res://player/sprites/worker_zap.png" id="1_zap"]', ""]
+    # Keep the UIDs Godot gave the resource and the sheet, so scenes keep
+    # linking them by UID.
+    own_uid = "uid://xu5ko7h187xl"
+    sheet_uid = next(line.split('"')[1] for line in
+            (SPRITES / "worker_zap.png.import").read_text().splitlines() if line.startswith("uid="))
+    lines = [f'[gd_resource type="SpriteFrames" format=3 uid="{own_uid}"]', "",
+            f'[ext_resource type="Texture2D" uid="{sheet_uid}" path="res://player/sprites/worker_zap.png" id="1_zap"]', ""]
     for i in range(count):
         lines += [f'[sub_resource type="AtlasTexture" id="AtlasTexture_zap_{i}"]',
                 'atlas = ExtResource("1_zap")', f"region = Rect2({i * W}, 0, {W}, {H})", ""]
@@ -267,8 +304,11 @@ def main() -> None:
     assert len(zap) == len(zap_ms)
     burn = burning("burn", p["flames"][0])
     fall = burning("fall", p["fall"][0])
+    collapse = [f for name, poses_at, keep in COLLAPSE_FIRE
+            for f in burning(name, p["collapse"][poses_at[0]], keep)]
+    lie = burning("lie", p["collapse"][LIE_POSES[0]])
 
-    frames = zap + burn + fall
+    frames = zap + burn + fall + collapse + lie
     sheet = Image.new("RGBA", (W * len(frames), H))
     for i, f in enumerate(frames):
         sheet.paste(f, (i * W, 0))
@@ -277,12 +317,15 @@ def main() -> None:
         ("zap", 0, [ms / 10 for ms in zap_ms], 100.0, False),
         ("burn", len(zap), [1.0] * len(burn), BURN_FPS, True),
         ("fall", len(zap) + len(burn), [1.0] * len(fall), FALL_FPS, True),
+        ("collapse", len(zap) + len(burn) + len(fall), [1.0] * len(collapse), COLLAPSE_FPS, False),
+        ("lie", len(frames) - len(lie), [1.0] * len(lie), LIE_FPS, True),
     ])
     # Preview at 3x on the far background color.
     pv = Image.new("RGBA", sheet.size, rgba("181425"))
     pv.alpha_composite(sheet)
     pv.resize((pv.width * 3, pv.height * 3), Image.NEAREST).save(HERE / "worker_zap_3x.png")
-    print(f"{len(zap)} zap + {len(burn)} burn + {len(fall)} fall frames")
+    print(f"{len(zap)} zap + {len(burn)} burn + {len(fall)} fall + {len(collapse)} collapse"
+            f" + {len(lie)} lie frames")
 
 
 if __name__ == "__main__":

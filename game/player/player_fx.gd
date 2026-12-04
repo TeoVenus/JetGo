@@ -117,6 +117,10 @@ const ZAP_HOP_SPEED := 240.0
 ## before the flailing fall loop.
 const BURN_POSE_TIME := 0.3
 
+## How far his lying body reaches out on each side of his feet, pixels (the
+## lie clip in worker_zap.png, flames aside).
+const LIE_REACH := 31.0
+
 var _squash := 0.0
 ## Seconds left stuck to the fence; below 0 not stuck.
 var _zap_stick := -1.0
@@ -129,6 +133,8 @@ var _zap_falling := false
 var _zap_fall_speed := 0.0
 ## The zapped worker came to rest on a platform top.
 var _zap_landed := false
+## His stagger clear of a wall as he collapses (see _collapse).
+var _lie_shift: Tween
 ## The slam fail's phase (see _update_slam).
 enum Slam { NONE, IMPACT, SLIDE, BLAST }
 var _slam := Slam.NONE
@@ -202,6 +208,8 @@ func _process(delta: float) -> void:
 		if _player.state != Player.State.DEAD:
 			_zap.visible = false
 			_zap.stop()
+			if _lie_shift != null:
+				_lie_shift.kill()
 		else:
 			_update_zapped(delta)
 
@@ -362,13 +370,19 @@ func _show_fail(fail: AnimatedSprite2D, animation: StringName) -> void:
 
 
 ## Zapped and charred: he catches fire (hunched over in flames, then flailing
-## once he is falling).
+## once he is falling). Down on a platform, burnt out, he collapses and lies
+## there in the flames.
 func _on_zap_finished() -> void:
-	if _zap.animation != &"zap" or _player.state != Player.State.DEAD:
+	if _player.state != Player.State.DEAD:
 		return
-	_zap.play(&"burn")
-	if not _zap_landed:
-		_burn_wait = BURN_POSE_TIME
+	if _zap.animation == &"collapse":
+		_zap.play(&"lie")
+	elif _zap.animation == &"zap":
+		if _zap_landed:
+			_collapse()
+		else:
+			_zap.play(&"burn")
+			_burn_wait = BURN_POSE_TIME
 
 
 ## The wall fail after the hit-stop: he hops off the fence and falls while the
@@ -381,15 +395,15 @@ func _update_zapped(delta: float) -> void:
 			_zap_fall_speed = -ZAP_HOP_SPEED
 	if _burn_wait >= 0.0:
 		_burn_wait -= delta
-		if _burn_wait < 0.0 and not _zap_landed:
+		if _burn_wait < 0.0:
 			_zap.play(&"fall")
 	if _zap_falling:
 		_fall_burning(delta)
 
 
 ## Moves him with the game's gravity until his feet come down on a platform
-## top (he stays there, the zap playing out into the in-flames pose) or
-## forever below the screen.
+## top (he stays there: the zap plays out, then he collapses) or forever below
+## the screen.
 func _fall_burning(delta: float) -> void:
 	_zap_fall_speed += _tuning.gravity * delta
 	var step := _zap_fall_speed * delta
@@ -406,10 +420,30 @@ func _fall_burning(delta: float) -> void:
 		_zap.global_position.y = roundf(hit["position"].y)
 		_zap_falling = false
 		_zap_landed = true
-		if _zap.animation == &"fall":
-			_zap.play(&"burn")
+		_burn_wait = -1.0
+		if _zap.animation != &"zap":
+			_collapse()
 	else:
 		_zap.position.y += step
+
+
+## Burnt out on a platform: he collapses face down. Where a wall (the fence
+## that zapped him) is too close to lie down, he staggers away from it as he
+## goes down, so he lies clear of it.
+func _collapse() -> void:
+	_zap.play(&"collapse")
+	var feet := _zap.global_position + Vector2(0, -4)
+	var shift := 0.0
+	for side: float in [-1.0, 1.0]:
+		var query := PhysicsRayQueryParameters2D.create(feet, feet + Vector2(side * LIE_REACH, 0))
+		query.exclude = [_player.get_rid()]
+		var hit := get_world_2d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty():
+			shift -= side * (LIE_REACH - absf(hit["position"].x - feet.x))
+	if shift != 0.0:
+		var duration := _zap.sprite_frames.get_frame_count(&"collapse") / _zap.sprite_frames.get_animation_speed(&"collapse")
+		_lie_shift = create_tween()
+		_lie_shift.tween_property(_zap, "position:x", _zap.position.x + roundf(shift), duration)
 
 
 func _on_touched_down(speed: float) -> void:

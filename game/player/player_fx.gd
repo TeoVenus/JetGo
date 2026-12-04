@@ -1,5 +1,10 @@
 class_name PlayerFx
 extends Node2D
+
+## A slammed worker went off the platform's edge, blasted down (for the sound).
+signal slam_dropped
+## A slammed worker slid into an electric fence and is zapped (for the sound).
+signal slam_zapped
 ## Greybox game feel for the worker. Presentation only (see CLAUDE.md,
 ## Architecture): it listens to the player's signals and reads its public
 ## state, and never changes gameplay.
@@ -22,6 +27,12 @@ extends Node2D
 ## - Fall fail: off the bottom of the screen, the worker keeps falling in his
 ##   falling pose with the speed he had and the game's gravity, out of view
 ##   before the restart.
+## - Slam fail: a full-power burst into the floor. He is slammed into a deep
+##   squat with a burst of dust, shoots off the platform the way he faces in
+##   a skid, then his own jetpack blasts him head first down out of the
+##   screen (the falling pose and the flame flipped upside down, pixel for
+##   pixel). Toward a fence too close to drop past, he slides into it and
+##   the wall fail plays from there.
 
 ## Crouch at full charge (0.1 = 10 % wider and 10 % shorter).
 const CHARGE_SQUASH := 0.1
@@ -66,6 +77,23 @@ const FLAME_SPOTS := {
 	&"fly": [Vector2(6, 37), Vector2(6, 37), Vector2(6, 37), Vector2(6, 39)],
 }
 
+## Where the flame's top-left pixel goes in each frame of the "fall"
+## animation, like FLAME_SPOTS. Only the slam burns it there, flipped.
+const FALL_FLAME_SPOTS: Array[Vector2] = [Vector2(6, 44), Vector2(6, 44), Vector2(6, 43), Vector2(6, 43)]
+## Height of the flame's frames, to place it flipped.
+const FLAME_HEIGHT := 24.0
+
+## Seconds the slammed worker stays squashed into the floor before he shoots
+## off.
+const SLAM_IMPACT_TIME := 0.15
+## Speed he shoots along the platform top, pixels a second.
+const SLAM_SLIDE_SPEED := 420.0
+## Off the edge: his sideways speed kept, and the jetpack's downward push
+## (pixels a second, and pixels a second squared, well above gravity).
+const SLAM_DROP_KEEP := 0.25
+const SLAM_BLAST_START_SPEED := 120.0
+const SLAM_BLAST_ACCEL := 3600.0
+
 ## Dust particles per side for the smallest and the hardest puff.
 const DUST_MIN := 3
 const DUST_MAX := 8
@@ -101,6 +129,17 @@ var _zap_falling := false
 var _zap_fall_speed := 0.0
 ## The zapped worker came to rest on a platform top.
 var _zap_landed := false
+## The slam fail's phase (see _update_slam).
+enum Slam { NONE, IMPACT, SLIDE, BLAST }
+var _slam := Slam.NONE
+var _slam_time := 0.0
+## 1 sliding right, -1 left.
+var _slam_direction := 1.0
+## The platform edge he slides off, global x.
+var _slam_edge_x := 0.0
+## Toward a fence: the fence's face, global x, where the slide ends (NAN
+## when he goes off the edge).
+var _slam_fence_x := NAN
 ## Fallen off the screen: the sprite carries on down until the restart.
 var _falling_off := false
 ## Speed of the falling sprite, pixels a second, down positive.
@@ -145,6 +184,11 @@ func _process(delta: float) -> void:
 		_squash = target
 	_player.visual_squash = _squash
 	_update_flame(delta)
+	if _slam != Slam.NONE:
+		if _player.state != Player.State.DEAD:
+			_end_slam()  # restarted: the player places the sprite again
+		else:
+			_update_slam(delta)
 	if _explosion.visible and _player.state != Player.State.DEAD:
 		# Restarted: the worker is back in one piece.
 		_explosion.visible = false
@@ -187,17 +231,103 @@ func _on_failed(kind: StringName) -> void:
 		&"explode":
 			_show_fail(_explosion, &"explode")
 		&"wall":
-			_zap.position = _zap_rest
-			_zap_stick = ZAP_STICK_TIME
-			_burn_wait = -1.0
-			_zap_falling = false
-			_zap_landed = false
-			_show_fail(_zap, &"zap")
+			_start_zap(0.0)
+		&"slam":
+			_start_slam(false)
+		&"slam_fence":
+			_start_slam(true)
 		&"fall":
 			_falling_off = true
 			_fall_velocity = _player.fail_velocity
 			_fall_start = _sprite.position
 			_fall_offset = Vector2.ZERO
+
+
+## The slam fail: squashed into the floor where he stands, facing the way he
+## faced. `to_fence`: the edge he shoots toward has a fence too close to drop
+## past, so he slides into it.
+func _start_slam(to_fence: bool) -> void:
+	_slam = Slam.IMPACT
+	_slam_time = 0.0
+	_slam_direction = -1.0 if _sprite.scale.x < 0.0 else 1.0
+	_fall_start = _sprite.position
+	_fall_offset = Vector2.ZERO
+	_sprite.animation = &"land"
+	_sprite.stop()  # the deepest squat, frame 0
+	_puff(1.0)
+	_slam_edge_x = _player.global_position.x
+	var feet := _sprite.global_position
+	var query := PhysicsRayQueryParameters2D.create(feet + Vector2(0, -1), feet + Vector2(0, 4))
+	query.exclude = [_player.get_rid()]
+	var ground := get_world_2d().direct_space_state.intersect_ray(query).get("collider") as Platform
+	if ground != null:
+		var left := ground.global_position.x
+		_slam_edge_x = left + ground.size.x if _slam_direction > 0.0 else left
+	_slam_fence_x = NAN
+	if to_fence:
+		var from := _player.global_position
+		var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(_slam_direction * 200.0, 0.0))
+		ray.exclude = [_player.get_rid()]
+		var hit := get_world_2d().direct_space_state.intersect_ray(ray)
+		var wall := hit.get("collider") as Platform
+		if wall != null and wall.deadly:
+			_slam_fence_x = hit["position"].x
+
+
+## Squash, then the skid along the platform top, then off the edge and
+## blasted down by the jetpack, out of the screen. All of it drawn on whole
+## pixels.
+func _update_slam(delta: float) -> void:
+	_slam_time += delta
+	match _slam:
+		Slam.IMPACT:
+			if _slam_time >= SLAM_IMPACT_TIME:
+				_slam = Slam.SLIDE
+				_sprite.play(&"skid")
+		Slam.SLIDE:
+			_fall_offset.x += _slam_direction * SLAM_SLIDE_SPEED * delta
+			if not is_nan(_slam_fence_x):
+				# Zapped as soon as his drawn front touches the fence, like
+				# flying into it.
+				var front := _player.global_position.x + _fall_offset.x + _slam_direction * Player.HURT_FRONT
+				if (front - _slam_fence_x) * _slam_direction >= 0.0:
+					_fall_offset.x -= (front - _slam_fence_x)
+					_slam = Slam.NONE
+					_sprite.visible = false
+					_sprite.position = _fall_start
+					_start_zap(roundf(_fall_offset.x))
+					slam_zapped.emit()
+					return
+				_sprite.position = _fall_start + _fall_offset.round()
+				return
+			# Off once all of his boots are past the edge.
+			var past := (_player.global_position.x + _fall_offset.x - _slam_edge_x) * _slam_direction
+			if past > Player.SIZE.x / 2.0:
+				_slam = Slam.BLAST
+				_fall_velocity = Vector2(_slam_direction * SLAM_SLIDE_SPEED * SLAM_DROP_KEEP, SLAM_BLAST_START_SPEED)
+				_sprite.flip_v = true
+				_sprite.play(&"fall")
+				_flame.flip_v = true
+				_flame.visible = true
+				_flame.play(&"big")
+				slam_dropped.emit()
+		Slam.BLAST:
+			_fall_velocity.y += SLAM_BLAST_ACCEL * delta
+			_fall_offset += _fall_velocity * delta
+			# Upside down the nozzle points up: the flame, flipped too, blasts
+			# up out of it.
+			var spot := FALL_FLAME_SPOTS[mini(_sprite.frame, FALL_FLAME_SPOTS.size() - 1)]
+			var canvas := _sprite.sprite_frames.get_frame_texture(&"fall", 0).get_height()
+			_flame.position = _sprite.offset + Vector2(spot.x, canvas - spot.y - FLAME_HEIGHT)
+	_sprite.position = _fall_start + _fall_offset.round()
+
+
+func _end_slam() -> void:
+	_slam = Slam.NONE
+	_sprite.flip_v = false
+	_flame.flip_v = false
+	_flame.visible = false
+	_flame.stop()
 
 
 ## The fall fail: the sprite goes on with the worker's speed and the game's
@@ -206,6 +336,18 @@ func _fall_off_screen(delta: float) -> void:
 	_fall_velocity.y += _tuning.gravity * delta
 	_fall_offset += _fall_velocity * delta
 	_sprite.position = _fall_start + _fall_offset.round()
+
+
+## The wall fail: zapped on the fence `shift_x` pixels from the worker's spot
+## (a slam slides him there), stuck for the hit-stop, then dropping off it.
+func _start_zap(shift_x: float) -> void:
+	_zap.position = _zap_rest
+	_zap_stick = ZAP_STICK_TIME
+	_burn_wait = -1.0
+	_zap_falling = false
+	_zap_landed = false
+	_show_fail(_zap, &"zap")
+	_zap.position.x += shift_x
 
 
 ## Plays a fail animation on the worker's spot, mirrored like the sprite (one
@@ -308,8 +450,11 @@ func _puff(strength: float) -> void:
 
 
 ## How strongly the thrust flame burns now: 0 when it is out, up to 1 in the
-## fastest climb. For the thrust sound, so it follows the flame.
+## fastest climb or the slam's blast down. For the thrust sound, so it
+## follows the flame.
 func thrust_strength() -> float:
+	if _slam == Slam.BLAST:
+		return 1.0
 	if _burn_time < 0.0:
 		return 0.0
 	return clampf(-_player.velocity.y / FLAME_FULL_SPEED, THRUST_MIN_STRENGTH, 1.0)

@@ -105,6 +105,8 @@ func _ready() -> void:
 	_player.touched_down.connect(_on_touched_down)
 	_player.bounced.connect(_on_bounced)
 	_player.failed.connect(_on_failed)
+	_fx.slam_dropped.connect(_play_fall)
+	_fx.slam_zapped.connect(_play_wall)
 
 
 func _process(delta: float) -> void:
@@ -197,12 +199,26 @@ func _on_failed(kind: StringName) -> void:
 		_explode.play()
 		return
 	if kind == &"wall":
-		_wall_zap.play()
-		_wall_voice.play()
+		_play_wall()
 		return
-	# Only the fall, the explosion and the wall have their sounds so far (see
-	# docs/AUDIO.md).
-	if kind != &"fall" or fall_sounds.is_empty():
+	if kind in [&"slam", &"slam_fence"]:
+		# Until it has its own sound (docs/AUDIO.md): the hardest landing
+		# thud, then the fall's plunge and the thrust roar (it follows the
+		# flame) as he is blasted off the edge, or the wall's zap as he slides
+		# into a fence.
+		_on_touched_down(LAND_FULL_SPEED)
+		return
+	if kind == &"fall":
+		_play_fall()
+
+
+func _play_wall() -> void:
+	_wall_zap.play()
+	_wall_voice.play()
+
+
+func _play_fall() -> void:
+	if fall_sounds.is_empty():
 		return
 	_last_fall = _next_variant(fall_sounds.size(), _last_fall)
 	_fail.stream = fall_sounds[_last_fall]

@@ -5,7 +5,9 @@ extends CharacterBody2D
 ## stops exactly where it lands. Hitting a platform's side or underside bounces
 ## it off and it falls; only deadly surfaces (the screen walls) kill. A burst
 ## aimed level or into the ground skids along the platform top (the ground
-## takes the downward push) until it runs off the edge and falls. Holding past full charge still fires at full power
+## takes the downward push, more power skids farther) until it stops or runs
+## off the edge and falls; at full power it slams the worker into the floor
+## (a fail). Holding past full charge still fires at full power
 ## within the grace window, then warns (shaking, flashing light) and finally
 ## explodes the jetpack.
 ## It only reports what happened through signals; it never restarts levels
@@ -61,7 +63,6 @@ const SPRITE_PIVOT := Vector2(24, 64)
 ## warning only comes at full power), lit in the warning.
 const SPRITE_LAMP := Rect2(13, 32, 2, 2)
 
-const COLOR_DEAD := Color("e43b44")
 const COLOR_LAMP_ON := Color("ff0044")
 ## Largest sideways shake of the greybox body, in pixels, just before it
 ## blows. Sideways only, so the feet stay on the platform top.
@@ -113,10 +114,6 @@ var _released_for := 0.0
 var _faces_left := false
 ## Sideways jitter of the sprite in the over-charge warning, in pixels.
 var _shake_x := 0.0
-## Kind of the last fail, for the drawing of the dead player (the explosion
-## and the wall splat have their own animations, played by PlayerFx; a fall
-## keeps the worker's own sprite, moved on by PlayerFx).
-var _fail_kind: StringName
 ## Seconds spent in the over-charge warning, drives the blinking light.
 var _warning_seconds := 0.0
 
@@ -314,8 +311,8 @@ func _update_aim() -> void:
 
 
 func _launch() -> void:
+	var full := power_ratio() >= 1.0
 	var speed := power_ratio() * _thrust_multiplier * _tuning.base_thrust
-	var held := charge_seconds
 	velocity = launch_direction() * speed
 	charge_seconds = 0.0
 	_released_for = 0.0
@@ -326,10 +323,13 @@ func _launch() -> void:
 		_sprite.play(&"launch")
 	queue_redraw()
 	launched.emit(speed)
-	# Only a tap into the ground is a nudge; a real charge slams the worker
-	# into the floor.
-	if into_ground and held > _tuning.ground_burst_safe_time:
-		_fail(&"slam")
+	# Short of full the ground takes the burst and the worker skids; full
+	# power slams him into the floor and shoots him off the platform the way
+	# the burst points (straight down: the way he faces). Toward a fence too
+	# close to drop past, he ends in it.
+	if into_ground and full:
+		_update_sprite()  # faces the burst's way
+		_fail(&"slam_fence" if _slam_meets_fence() else &"slam")
 
 
 ## Slides along the platform top with the burst's horizontal speed, slowed by
@@ -359,6 +359,24 @@ func _skid(delta: float) -> void:
 		return
 	if not test_move(global_transform, Vector2.DOWN):
 		state = State.FLYING
+
+
+## A slam shoots the worker off the platform's edge the way he faces. True
+## when a deadly wall stands past that edge closer than his drawn body
+## needs to drop past it.
+func _slam_meets_fence() -> bool:
+	var ground := move_and_collide(Vector2.DOWN, true)
+	var platform := ground.get_collider() as Platform if ground else null
+	if platform == null:
+		return false
+	var direction := -1.0 if _faces_left else 1.0
+	var edge := platform.global_position.x + (platform.size.x if direction > 0.0 else 0.0)
+	var from := Vector2(edge, global_position.y)
+	var reach := SIZE.x / 2.0 + HURT_FRONT + 1.0
+	var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(direction * reach, 0.0))
+	query.exclude = [get_rid()]
+	var wall := get_world_2d().direct_space_state.intersect_ray(query).get("collider") as Platform
+	return wall != null and wall.deadly
 
 
 ## Moves to whole pixels, so a resting spot reads cleanly and repeats exactly,
@@ -466,20 +484,18 @@ static func _is_deadly(collision: KinematicCollision2D) -> bool:
 
 
 func _fail(kind: StringName) -> void:
-	_fail_kind = kind
 	fail_velocity = velocity
 	velocity = Vector2.ZERO
 	state = State.DEAD
+	# The fall and the slams go on with the worker's own sprite (PlayerFx
+	# hides it when the slam ends in the fence); the others have their own.
+	_sprite.visible = kind in [&"fall", &"slam", &"slam_fence"]
 	queue_redraw()
 	failed.emit(kind)
 
 
 func _draw() -> void:
-	var body := Rect2(-SIZE / 2, SIZE)
 	if state == State.DEAD:
-		# Greybox red body for fails that have no animation yet.
-		if _fail_kind not in [&"explode", &"wall", &"fall"]:
-			draw_rect(body, COLOR_DEAD)
 		return
 	if warning_lamp_lit():
 		# Flashing red light on the jetpack. Drawn over the sprite (it shows
@@ -496,10 +512,9 @@ func _draw() -> void:
 ## squash and stretch come as drawn frames (docs/ART.md), so
 ## visual_squash is not applied.
 func _update_sprite() -> void:
-	# A fall keeps the worker in his falling pose, carried on by PlayerFx.
-	_sprite.visible = state != State.DEAD or _fail_kind == &"fall"
 	if state == State.DEAD:
-		return
+		return  # its visibility is set by the fail (see _fail)
+	_sprite.visible = true
 	var moving := state == State.FLYING or state == State.SKIDDING
 	var direction_x := velocity.x if moving else launch_direction().x
 	if absf(direction_x) > 0.01:

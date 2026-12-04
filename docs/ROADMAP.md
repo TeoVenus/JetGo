@@ -24,7 +24,7 @@ Plain colored shapes, no art. Goal: find out whether reading the gauge and plann
 - [x] Flight and landing: deterministic arc, land on platform tops and stay exactly there, fail when falling off the screen or hitting a wall
 - [x] Mouse aim: the nozzle points at the cursor in whole degrees within a tuned range (full circle), shown on the HUD; release debounce so a chattering mouse switch cannot cut a charge short; a press held through a landing or restart starts the charge
 - [x] Charge curve: power fills slowly through low and medium and rushes at the top, so a click nudges, mid jumps are easy to measure and a measured high burst is a skill shot; a full charge crosses the screen
-- [x] Aiming into the ground: a tap skids a few pixels (or off the edge), a charged burst slams the worker into the floor (a fail)
+- [x] Aiming into the ground: a burst short of full skids along the platform (farther with more power, or off the edge), a full-power burst slams the worker into the floor (a fail)
 - [x] Over-charge: full power within the grace window, explosion fail after explode time, with a shaking warning before it
 - [x] Bounce off platforms: hitting a platform's side or underside knocks the worker back and they fall (no fail); only the screen walls kill (wall splat)
 - [x] Game rules node: attempt counter, automatic restart after a fail, level complete on reaching the exit platform

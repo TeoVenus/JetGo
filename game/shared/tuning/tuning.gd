@@ -51,10 +51,8 @@ static var _current: Tuning
 @export_range(10.0, 2000.0, 5.0, "suffix:px/s") var base_thrust: float
 ## Downward acceleration during flight.
 @export_range(10.0, 3000.0, 10.0, "suffix:px/s²") var gravity: float
-## Longest hold that is safe to fire level or into the ground: it nudges the
-## worker into a short skid. Any longer hold slams them into the floor (a fail).
-@export_range(0.0, 1.0, 0.01, "suffix:s") var ground_burst_safe_time: float
-## Slowdown of a skid, the slide after a burst aimed level or into the ground.
+## Slowdown of a skid, the slide after a burst aimed level or into the ground
+## short of full power (more power skids farther; full power is a slam).
 @export_range(0.0, 5000.0, 10.0, "suffix:px/s²") var skid_friction: float
 ## Share of the speed the worker keeps when bouncing off a platform's side or
 ## underside (a skid bounces off a side too). Low, so a bounce knocks them
@@ -76,6 +74,15 @@ static var _current: Tuning
 ## the top of a level. Long enough to see him go, short enough that a fail
 ## never holds up play.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var wall_restart_delay: float
+## Seconds between a slam (a full-power burst into the floor) and the
+## restart: he is slammed down, shoots off the platform and is blasted down
+## out of the screen by his own jetpack (PlayerFx), out of view in about 1 s
+## from the widest platform at the top of a level.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var slam_restart_delay: float
+## Seconds between a slam toward an electric fence (too close to drop past)
+## and the restart: he slides into the fence and the wall splat plays out, so
+## about wall_restart_delay plus the slide.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var slam_fence_restart_delay: float
 ## Seconds the worker stands still on the exit platform before the level
 ## counts as cleared and the camera pans, so the landing reads clearly.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var level_clear_delay: float

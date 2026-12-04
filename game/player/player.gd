@@ -78,6 +78,10 @@ var charge_seconds := 0.0
 ## above 180 points into the ground. Whole degrees, so the angle the HUD shows
 ## always reproduces the same flight.
 var aim_angle_deg := 90.0
+## Velocity at the moment of the last fail, pixels a second, for the
+## presentation (a fall off the screen carries on with it). The body itself
+## stops dead.
+var fail_velocity := Vector2.ZERO
 ## Squash and stretch of the drawn body, set by the presentation (PlayerFx):
 ## positive is wider and shorter, negative taller and thinner. Drawing only:
 ## the collision box never changes. Not applied to the sprite (pixel art is
@@ -109,8 +113,9 @@ var _released_for := 0.0
 var _faces_left := false
 ## Sideways jitter of the sprite in the over-charge warning, in pixels.
 var _shake_x := 0.0
-## Kind of the last fail, for the greybox drawing of the dead player (the
-## explosion has its own animation, played by PlayerFx).
+## Kind of the last fail, for the drawing of the dead player (the explosion
+## and the wall splat have their own animations, played by PlayerFx; a fall
+## keeps the worker's own sprite, moved on by PlayerFx).
 var _fail_kind: StringName
 ## Seconds spent in the over-charge warning, drives the blinking light.
 var _warning_seconds := 0.0
@@ -462,6 +467,7 @@ static func _is_deadly(collision: KinematicCollision2D) -> bool:
 
 func _fail(kind: StringName) -> void:
 	_fail_kind = kind
+	fail_velocity = velocity
 	velocity = Vector2.ZERO
 	state = State.DEAD
 	queue_redraw()
@@ -472,7 +478,7 @@ func _draw() -> void:
 	var body := Rect2(-SIZE / 2, SIZE)
 	if state == State.DEAD:
 		# Greybox red body for fails that have no animation yet.
-		if _fail_kind not in [&"explode", &"wall"]:
+		if _fail_kind not in [&"explode", &"wall", &"fall"]:
 			draw_rect(body, COLOR_DEAD)
 		return
 	if warning_lamp_lit():
@@ -490,7 +496,8 @@ func _draw() -> void:
 ## squash and stretch come as drawn frames (docs/ART.md), so
 ## visual_squash is not applied.
 func _update_sprite() -> void:
-	_sprite.visible = state != State.DEAD
+	# A fall keeps the worker in his falling pose, carried on by PlayerFx.
+	_sprite.visible = state != State.DEAD or _fail_kind == &"fall"
 	if state == State.DEAD:
 		return
 	var moving := state == State.FLYING or state == State.SKIDDING

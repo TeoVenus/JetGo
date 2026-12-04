@@ -19,6 +19,9 @@ extends Node2D
 ##   playing on, catches fire (hunched over), then falls flailing on fire,
 ##   down to the first platform top below (in flames there) or off the
 ##   screen. Hidden again on the restart.
+## - Fall fail: off the bottom of the screen, the worker keeps falling in his
+##   falling pose with the speed he had and the game's gravity, out of view
+##   before the restart.
 
 ## Crouch at full charge (0.1 = 10 % wider and 10 % shorter).
 const CHARGE_SQUASH := 0.1
@@ -98,6 +101,13 @@ var _zap_falling := false
 var _zap_fall_speed := 0.0
 ## The zapped worker came to rest on a platform top.
 var _zap_landed := false
+## Fallen off the screen: the sprite carries on down until the restart.
+var _falling_off := false
+## Speed of the falling sprite, pixels a second, down positive.
+var _fall_velocity := Vector2.ZERO
+## Where the sprite was at the fall, and how far it has fallen since.
+var _fall_start := Vector2.ZERO
+var _fall_offset := Vector2.ZERO
 var _tuning := Tuning.current()
 ## Seconds since the launch while the flame burns; below 0 it is out.
 var _burn_time := -1.0
@@ -139,6 +149,11 @@ func _process(delta: float) -> void:
 		# Restarted: the worker is back in one piece.
 		_explosion.visible = false
 		_explosion.stop()
+	if _falling_off:
+		if _player.state != Player.State.DEAD:
+			_falling_off = false  # restarted: the player places the sprite again
+		else:
+			_fall_off_screen(delta)
 	if _zap.visible:
 		if _player.state != Player.State.DEAD:
 			_zap.visible = false
@@ -178,6 +193,19 @@ func _on_failed(kind: StringName) -> void:
 			_zap_falling = false
 			_zap_landed = false
 			_show_fail(_zap, &"zap")
+		&"fall":
+			_falling_off = true
+			_fall_velocity = _player.fail_velocity
+			_fall_start = _sprite.position
+			_fall_offset = Vector2.ZERO
+
+
+## The fall fail: the sprite goes on with the worker's speed and the game's
+## gravity, drawn on whole pixels.
+func _fall_off_screen(delta: float) -> void:
+	_fall_velocity.y += _tuning.gravity * delta
+	_fall_offset += _fall_velocity * delta
+	_sprite.position = _fall_start + _fall_offset.round()
 
 
 ## Plays a fail animation on the worker's spot, mirrored like the sprite (one

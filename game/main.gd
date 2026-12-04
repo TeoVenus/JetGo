@@ -23,7 +23,7 @@ var _previous: Level
 
 @onready var _player: Player = $Player
 @onready var _camera: Camera2D = $Camera
-@onready var _gauge: Label = $HUD/Gauge
+@onready var _gauge: ThrustGauge = $HUD/Gauge
 @onready var _status: Label = $HUD/Status
 @onready var _wall: SectionWall = $Background/Wall
 @onready var _tuning := Tuning.current()
@@ -83,7 +83,8 @@ func _apply_gauge() -> void:
 
 
 func _update_hud() -> void:
-	_gauge.text = "THRUST x%.1f   ANGLE %d" % [_level.thrust_multiplier, roundi(_player.aim_angle_deg)]
+	_gauge.multiplier = _level.thrust_multiplier
+	_gauge.angle_deg = roundi(_player.aim_angle_deg)
 	_status.text = "LEVEL %d   TRY %d" % [_index + 1, _attempt]
 
 

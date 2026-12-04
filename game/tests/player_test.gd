@@ -270,6 +270,16 @@ func test_a_zapped_worker_who_comes_to_rest_on_a_platform_collapses_and_lies_the
 	assert_float(zap.global_position.x - PlayerFx.LIE_REACH).is_equal(wall.global_position.x + wall.size.x)
 
 
+# --- HUD ---------------------------------------------------------------------------
+
+
+func test_the_gauge_shows_the_true_multiplier_and_the_aimed_angle() -> void:
+	var gauge: ThrustGauge = _main.get_node("HUD/Gauge")
+	await _settle()
+	assert_float(gauge.multiplier).is_equal(_level().thrust_multiplier)
+	assert_int(gauge.angle_deg).is_equal(roundi(_player.aim_angle_deg))
+
+
 # --- Teeter ------------------------------------------------------------------------
 
 

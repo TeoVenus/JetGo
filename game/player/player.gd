@@ -116,6 +116,11 @@ var _faces_left := false
 var _shake_x := 0.0
 ## Seconds spent in the over-charge warning, drives the blinking light.
 var _warning_seconds := 0.0
+## Seconds left teetering on the edge he stopped at (a near miss, only for
+## show); 0 when not teetering.
+var _teeter_left := 0.0
+## The drop he teeters over is on his left.
+var _teeter_drop_left := false
 
 var _thrust_multiplier := 1.0
 var _bounds := Rect2(Vector2.ZERO, Level.SIZE)
@@ -139,6 +144,7 @@ func reset(feet_position: Vector2) -> void:
 	_released_for = 0.0
 	_standing_for = 0.0
 	_jet_press_pending = false
+	_teeter_left = 0.0
 	state = State.IDLE
 	if is_node_ready():
 		_sprite.play(&"idle")
@@ -267,8 +273,10 @@ func _simulate(delta: float) -> void:
 		State.IDLE:
 			_update_aim()
 			_standing_for += delta
+			_teeter_left = maxf(_teeter_left - delta, 0.0)
 			if _jet_press_pending:
 				_jet_press_pending = false
+				_teeter_left = 0.0
 				charge_seconds = 0.0
 				_released_for = 0.0
 				_warning_seconds = 0.0
@@ -405,8 +413,24 @@ func _stand() -> void:
 	_jet_press_pending = false
 	state = State.IDLE
 	queue_redraw()
+	_start_teeter()
 	var ground := move_and_collide(Vector2.DOWN, true)
 	landed.emit(ground.get_collider() if ground else null)
+
+
+## A near miss: stopped with a drop within the tuning's teeter_edge_distance
+## of his middle, he teeters over it for a moment (only for show). A platform
+## that carries on past the edge is no drop.
+func _start_teeter() -> void:
+	var feet := global_position + Vector2(0, SIZE.y / 2)
+	for side: float in [-1.0, 1.0]:
+		var probe := feet + Vector2(side * _tuning.teeter_edge_distance, 0)
+		var query := PhysicsRayQueryParameters2D.create(probe + Vector2(0, -1), probe + Vector2(0, 2))
+		query.exclude = [get_rid()]
+		if get_world_2d().direct_space_state.intersect_ray(query).is_empty():
+			_teeter_left = _tuning.teeter_time
+			_teeter_drop_left = side < 0.0
+			return
 
 
 func _fly(delta: float) -> void:
@@ -519,6 +543,8 @@ func _update_sprite() -> void:
 	var direction_x := velocity.x if moving else launch_direction().x
 	if absf(direction_x) > 0.01:
 		_faces_left = direction_x < 0.0
+	if _teeter_left > 0.0 and state == State.IDLE:
+		_faces_left = _teeter_drop_left  # leaning out over the drop
 	_shake_x = 0.0
 	var warning := overcharge_warning_ratio() if state == State.CHARGING else 0.0
 	if warning > 0.0:
@@ -555,9 +581,11 @@ func _update_sprite() -> void:
 			# Leans back with the boots dragging, facing the way he slides.
 			_play(&"skid")
 		_:
-			# Standing; a touchdown plays land (started by _fly) first.
-			if not (_sprite.animation == &"land" and _sprite.is_playing()):
-				_play(&"idle")
+			# Standing; a touchdown plays land (started by _fly) first, then a
+			# near miss teeters before he steadies.
+			if _sprite.animation == &"land" and _sprite.is_playing():
+				return
+			_play(&"teeter" if _teeter_left > 0.0 else &"idle")
 
 
 ## Plays `animation` unless it is already playing, so loops are not restarted.

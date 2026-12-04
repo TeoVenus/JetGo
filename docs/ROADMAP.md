@@ -81,7 +81,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 
 ### Art
 - [x] Style test: worker sprite and one Reactor Core tile together in the game, palette and proportions approved
-- [ ] Worker animations: idle, charging, flying, landing, teeter
+- [x] Worker animations: idle, charging, flying, landing, teeter
 - [ ] Jetpack thrust flame and over-charge warning (shake, red light)
 - [ ] Thrust gauge with 7-segment digits and nozzle angle, charge meter
 - [ ] Reactor Core tileset and background layers
@@ -95,7 +95,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 ### Gameplay
 - [x] Launch and landing feel (greybox): crouch while charging and before launch, stretch on launch and in fast flight, landing squash, thrust flame, dust puffs on the platform top at launch and landing (sized by landing speed)
 - [ ] Game feel: screen shake on hard fails, hit pause before fail animations, spark and steam particles
-- [ ] Near-miss teeter when landing close to an edge
+- [x] Near-miss teeter when landing close to an edge
 - [ ] Background collapse events: periodic rumble with light shake
 
 ### Audio

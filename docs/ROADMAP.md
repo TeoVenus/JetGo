@@ -83,7 +83,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [x] Style test: worker sprite and one Reactor Core tile together in the game, palette and proportions approved
 - [x] Worker animations: idle, charging, flying, landing, teeter
 - [ ] Jetpack thrust flame and over-charge warning (shake, red light)
-- [ ] Thrust gauge with 7-segment digits and nozzle angle, charge meter
+- [x] Thrust gauge with 7-segment digits and nozzle angle, charge meter
 - [ ] Reactor Core tileset and background layers
 - [ ] Coolant Pumps tileset and background layers
 - [ ] Electrified screen walls for Reactor Core and Coolant Pumps: each section's own danger look (fence, live cables), with warning signs that vary per level

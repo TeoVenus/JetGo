@@ -85,7 +85,7 @@ func test_the_same_shot_always_lands_on_the_same_spot() -> void:
 	for i in 2:
 		_player.reset(_level().start.global_position)
 		await _settle()
-		_player.launch_now(38.0 / 60.0, 61.0)
+		_player.launch_now(34.0 / 60.0, 61.0)
 		await _until(func() -> bool: return _player.state == Player.State.IDLE)
 		spots.append(_player.global_position)
 	assert_that(spots[1]).is_equal(spots[0])
@@ -95,7 +95,7 @@ func test_the_same_shot_always_lands_on_the_same_spot() -> void:
 
 func test_a_landing_stops_exactly_on_whole_pixels() -> void:
 	await _settle()
-	_player.launch_now(38.0 / 60.0, 61.0)
+	_player.launch_now(34.0 / 60.0, 61.0)
 	await _until(func() -> bool: return _player.state == Player.State.IDLE)
 	assert_that(_player.global_position).is_equal(_player.global_position.round())
 	await _ticks(10)
@@ -146,7 +146,7 @@ func test_a_release_shorter_than_the_debounce_continues_the_charge() -> void:
 
 func test_a_press_in_flight_is_ignored_even_when_held_through_the_landing() -> void:
 	await _settle()
-	_player.launch_now(38.0 / 60.0, 61.0)
+	_player.launch_now(34.0 / 60.0, 61.0)
 	await _ticks(5)
 	_jet(true)
 	await _until(func() -> bool: return _player.state == Player.State.IDLE)
@@ -398,6 +398,49 @@ func test_a_fail_restarts_the_level_at_its_start_and_counts_the_attempt() -> voi
 	assert_that(_player.global_position).is_equal(_feet_to_body(_level().start.global_position))
 
 
+func test_every_screen_of_the_climb_is_in_place_from_the_start() -> void:
+	var screens := _levels_in_play()
+	assert_int(screens.size()).is_equal(_main.levels.size())
+	assert_that(screens[0]).is_same(_level())
+	# Each screen's Start sits on the checkpoint below it, so the climb is
+	# one piece and nothing pops in.
+	for i in range(1, screens.size()):
+		assert_that(screens[i].start.global_position.y) 				.is_equal(screens[i - 1].exit_platform().global_position.y)
+
+
+func test_landing_on_a_checkpoint_moves_up_to_the_screen_above() -> void:
+	var screens := _levels_in_play()
+	await _drop_onto(screens[0].exit_platform())
+	await _until_screen_shown()
+	assert_str(_status().text).contains("SCREEN 2/").contains("TRY 1")
+	assert_that(_level()).is_same(screens[1])
+	assert_that(_camera().position).is_equal(screens[1].position)
+	# He goes on from where he stands.
+	assert_that(_player.state).is_equal(Player.State.IDLE)
+
+
+func test_landing_on_a_platform_of_a_higher_screen_moves_up_to_it() -> void:
+	var screens := _levels_in_play()
+	await _drop_onto(_route_platform(screens[2]))
+	await _until_screen_shown()
+	assert_str(_status().text).contains("SCREEN 3/")
+	assert_that(_level()).is_same(screens[2])
+
+
+func test_a_fail_on_a_higher_screen_restarts_at_the_bottom_of_the_climb() -> void:
+	var screens := _levels_in_play()
+	await _drop_onto(screens[0].exit_platform())
+	await _until_screen_shown()
+	await _settle()
+	# A full-power burst straight down: a slam.
+	_player.launch_now(_tuning.charge_time, -90.0)
+	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
+	assert_str(_status().text).contains("SCREEN 1/").contains("TRY 2")
+	assert_that(_level()).is_same(screens[0])
+	assert_that(_camera().position).is_equal(screens[0].position)
+	assert_that(_player.global_position).is_equal(_feet_to_body(screens[0].start.global_position))
+
+
 func test_a_wall_fail_waits_the_wall_restart_delay_for_its_animation() -> void:
 	await _settle()
 	_player.launch_now(_tuning.charge_time * 0.8, 165.0)
@@ -454,6 +497,47 @@ func _start_floor() -> Platform:
 
 func _level() -> Level:
 	return get_tree().get_first_node_in_group(Level.GROUP)
+
+
+func _status() -> Label:
+	return _main.get_node("HUD/Status")
+
+
+func _camera() -> Camera2D:
+	return _main.get_node("Camera")
+
+
+## A platform of `level` to stand on that is not its checkpoint.
+func _route_platform(level: Level) -> Platform:
+	for child in level.get_children():
+		if child is Platform and not child.exit and not child.deadly:
+			return child
+	return null
+
+
+## The levels in the tree, bottom to top.
+func _levels_in_play() -> Array[Level]:
+	var levels: Array[Level] = []
+	for child in _main.get_children():
+		if child is Level and not child.is_queued_for_deletion():
+			levels.append(child)
+	levels.sort_custom(func(a: Level, b: Level) -> bool: return a.position.y > b.position.y)
+	return levels
+
+
+## Drops the worker from just above the middle of `platform` onto it.
+func _drop_onto(platform: Platform) -> void:
+	await _settle()
+	var top := platform.global_position + Vector2(platform.size.x / 2, 0)
+	_player.reset(top - Vector2(0, 8))
+	_player.state = Player.State.FLYING
+	await _until(func() -> bool: return _player.state != Player.State.FLYING)
+
+
+## Waits until the worker stands again after moving to another screen.
+func _until_screen_shown() -> void:
+	await _until(func() -> bool: return _player.state == Player.State.WAITING)
+	await _until(func() -> bool: return _player.state != Player.State.WAITING)
 
 
 func _feet_to_body(feet: Vector2) -> Vector2:

@@ -16,6 +16,11 @@ extends SceneTree
 ## of that platform. It then launches again from every platform of the level a
 ## shot landed on (from its leftmost, middle and rightmost landing spot), until
 ## no new platform is reached.
+##
+## The next screen of the climb is in place above, as in the game: a landing
+## on one of its platforms skips this screen's checkpoint, and one on its exit
+## skips that whole screen (both marked in the routes). A layout should keep
+## those rare.
 
 ## Shots simulated at once (each one its own worker; workers never collide).
 const BATCH := 6000
@@ -62,6 +67,11 @@ func _solve_level(levels: Array[PackedScene], index: int) -> void:
 		var exit := previous.exit_platform()
 		level.position.y = exit.global_position.y - (level.get_node("Start") as Node2D).position.y
 	world.add_child(level)
+	var next: Level
+	if index + 1 < levels.size():
+		next = levels[index + 1].instantiate() as Level
+		next.position.y = level.exit_platform().global_position.y 				- (next.get_node("Start") as Node2D).position.y
+		world.add_child(next)
 	await physics_frame
 	print("\n=== Level %d: %s, thrust x%.1f ===" % [index + 1, level.name, level.thrust_multiplier])
 	var exit_name := _platform_name(level.exit_platform())
@@ -104,6 +114,10 @@ func _solve_level(levels: Array[PackedScene], index: int) -> void:
 		var mark := ""
 		if edge.begins_with("Start") and edge.ends_with(exit_name) and _platform_count(level) > 1:
 			mark = "   <- skips every platform between"
+		elif next and edge.ends_with(_platform_name(next.exit_platform())):
+			mark = "   <- skips the whole next screen"
+		elif next and edge.get_slice(" -> ", 1).begins_with(String(next.name) + "/"):
+			mark = "   <- skips this screen's checkpoint"
 		print("  %s%s" % [edge, mark])
 	world.queue_free()
 	await physics_frame

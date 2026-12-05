@@ -1,25 +1,26 @@
 extends Node2D
-## The game rules node (see CLAUDE.md, Architecture): owns the current level,
-## the attempt counter, fail and restart, level complete and the camera scroll
-## up to the next level.
+## The game rules node (see CLAUDE.md, Architecture): owns the climb, the
+## screen the camera shows, the attempt counter, fail and restart, and the
+## end of the climb.
 ##
-## Levels form one continuous climb. The first level brings its own start
-## platform; every later level starts on the previous level's exit: it is
-## placed so its Start marker sits on that exit's top. On a clear the camera
-## scrolls up to the next level while the worker keeps standing. The next level
-## is only added on the clear, so the player can never reach it early. The
-## cleared level stays (solid, on screen) until the one after it is cleared.
+## The levels in `levels` are the screens of one climb, all in place from the
+## start (each screen overlaps the next, so nothing ever pops in). The first
+## brings its own start platform; every later screen is placed so its Start
+## marker sits on the previous screen's exit, its checkpoint. The camera shows
+## the screen the worker stands in: landing on any platform of a higher
+## screen, or on a checkpoint (which belongs to the screen above it), pans the
+## camera there. A fail anywhere sends the worker back to the bottom of the
+## climb. Landing on the last screen's exit completes the climb.
 
-## The levels in play order, bottom to top.
+## The screens in climb order, bottom to top.
 @export var levels: Array[PackedScene] = []
 
-var _index := 0
-## Attempt at the current level, starting at 1, one more after every fail.
+## The screen the camera shows and the rules act on.
+var _screen := 0
+## Attempt at the climb, starting at 1, one more after every fail.
 var _attempt := 1
-var _level: Level
-## The cleared level below the current one, still on screen. Its exit is the
-## current level's start platform.
-var _previous: Level
+## Every screen, in climb order.
+var _screens: Array[Level] = []
 
 @onready var _player: Player = $Player
 @onready var _camera: Camera2D = $Camera
@@ -34,58 +35,54 @@ func _ready() -> void:
 	_player.failed.connect(_on_player_failed)
 	_player.landed.connect(_on_player_landed)
 	_player.aim_changed.connect(_update_hud.unbind(1))
+	_spawn_screens()
 	_restart_climb()
 
 
-## Starts the climb over from the first level, removing every level in play.
+## Adds every screen, each on top of the one below it.
+func _spawn_screens() -> void:
+	for index in levels.size():
+		var level := levels[index].instantiate() as Level
+		if index > 0:
+			var exit := _screens[index - 1].exit_platform()
+			var start_y := (level.get_node("Start") as Node2D).position.y
+			# The screen sits so its Start marker lands on the exit's top.
+			level.position = Vector2(0, exit.global_position.y - start_y)
+			_warn_if_start_off_exit(level, exit)
+		level.gauge_changed.connect(_apply_gauge)
+		add_child(level)
+		# Below the player in draw order.
+		move_child(level, index)
+		_screens.append(level)
+
+
+## Puts the worker back on the bottom of the climb, on the first screen.
 func _restart_climb() -> void:
-	for level: Level in [_previous, _level]:
-		if level:
-			level.queue_free()
-	_previous = null
-	_index = 0
-	_attempt = 1
-	_set_current(_spawn_level(0, 0.0))
-	_camera.position = _level.position
-	_start_level()
-
-
-## Adds level `index` with its screen's top at `top`.
-func _spawn_level(index: int, top: float) -> Level:
-	var level := levels[index].instantiate() as Level
-	level.position = Vector2(0, top)
-	level.gauge_changed.connect(_apply_gauge)
-	add_child(level)
-	# Below the player in draw order.
-	move_child(level, 0)
-	return level
-
-
-## Makes `level` the one the rules and debug tools act on.
-func _set_current(level: Level) -> void:
-	if _level:
-		_level.remove_from_group(Level.GROUP)
-	_level = level
-	_level.add_to_group(Level.GROUP)
-
-
-## Places the worker on the current level's start, after a fail or at the
-## beginning of the climb.
-func _start_level() -> void:
+	_show_screen(0)
+	_camera.position = _screens[0].position
 	_apply_gauge()
-	_player.reset(_level.start.global_position)
+	_player.reset(_screens[0].start.global_position)
 
 
-## Passes the level's gauge values to the player and the HUD.
+## Makes screen `index` the one the rules and debug tools act on.
+func _show_screen(index: int) -> void:
+	if _screens[_screen].is_in_group(Level.GROUP):
+		_screens[_screen].remove_from_group(Level.GROUP)
+	_screen = index
+	_screens[_screen].add_to_group(Level.GROUP)
+
+
+## Passes the screen's gauge values to the player and the HUD.
 func _apply_gauge() -> void:
-	_player.configure(_level.thrust_multiplier, _level.bounds())
+	_player.configure(_screens[_screen].thrust_multiplier, _screens[_screen].bounds())
 	_update_hud()
 
 
 func _update_hud() -> void:
-	_gauge.multiplier = _level.thrust_multiplier
+	var level := _screens[_screen]
+	_gauge.multiplier = level.thrust_multiplier
 	_gauge.angle_deg = roundi(_player.aim_angle_deg)
-	_status.text = "LEVEL %d   TRY %d" % [_index + 1, _attempt]
+	_status.text = "SCREEN %d/%d   TRY %d" % [_screen + 1, _screens.size(), _attempt]
 
 
 func _on_player_failed(kind: StringName) -> void:
@@ -101,53 +98,47 @@ func _on_player_failed(kind: StringName) -> void:
 		&"slam_fence":
 			delay = _tuning.slam_fence_restart_delay
 	await get_tree().create_timer(delay).timeout
-	_start_level()
+	_restart_climb()
 
 
+## The camera follows the worker to the screen he now stands in: the screen
+## of the platform, or the one above it for a checkpoint.
 func _on_player_landed(ground: Node) -> void:
-	if ground != null and ground == _level.exit_platform():
-		_complete_level()
+	var level := ground.get_parent() as Level if ground != null else null
+	var index := _screens.find(level)
+	if index < 0:
+		return
+	if ground == level.exit_platform():
+		index += 1
+	if index != _screen:
+		_move_to_screen(index)
 
 
-func _complete_level() -> void:
-	# Held still on the exit for a moment, so the player sees the landing
-	# before the camera moves on.
+## Holds the worker still a moment so the landing reads, then pans to screen
+## `index`, or past the last screen completes the climb.
+func _move_to_screen(index: int) -> void:
 	_player.wait()
 	await get_tree().create_timer(_tuning.level_clear_delay, false, true).timeout
-	if _index + 1 >= levels.size():
-		# Past the last level: back to the first (greybox loop until there
+	if index >= _screens.size():
+		# The top of the climb: back to the bottom (greybox loop until there
 		# is an end screen).
+		_attempt = 1
 		_restart_climb()
 		return
-	var exit := _level.exit_platform()
-	var next := levels[_index + 1].instantiate() as Level
-	var start_y := (next.get_node("Start") as Node2D).position.y
-	next.free()
-	# The cleared exit is now just the next level's start platform.
-	exit.exit = false
-	# The next screen sits so its Start marker lands on this exit's top.
-	var gone := _previous
-	_previous = _level
-	_index += 1
-	_attempt = 1
-	_set_current(_spawn_level(_index, exit.global_position.y - start_y))
-	_warn_if_start_off_exit(exit)
-	# The gauge shows the new level's number as its screen scrolls in.
+	_show_screen(index)
+	# The gauge shows the new screen's number as it scrolls in.
 	_apply_gauge()
 	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(_camera, "position", _level.position, _tuning.level_pan_time)
+	tween.tween_property(_camera, "position", _screens[index].position, _tuning.level_pan_time)
 	await tween.finished
-	# Two levels down has scrolled out of view by now.
-	if gone:
-		gone.queue_free()
-	# The worker never moved: they start the new level where they stand.
+	# The worker never moved: he goes on from where he stands.
 	_player.reset(_player.global_position + Vector2(0, Player.SIZE.y / 2))
 
 
-## A level's Start marker must sit on the previous exit, or restarts would
-## drop the worker into the air.
-func _warn_if_start_off_exit(exit: Platform) -> void:
-	var start := _level.start.global_position
+## A screen's Start marker must sit on the previous exit, or the climb would
+## have a gap.
+func _warn_if_start_off_exit(level: Level, exit: Platform) -> void:
+	var start := (level.get_node("Start") as Node2D).position + level.position
 	if start.x < exit.global_position.x or start.x > exit.global_position.x + exit.size.x \
 			or not is_equal_approx(start.y, exit.global_position.y):
-		push_warning("%s: Start %s is not on the previous exit %s" % [_level.name, start, exit.name])
+		push_warning("%s: Start %s is not on the previous exit %s" % [level.name, start, exit.name])

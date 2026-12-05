@@ -9,7 +9,7 @@ script = ExtResource("1_level")
 thrust_multiplier = 2.0
 
 [node name="Start" type="Marker2D" parent="." unique_id=623362156]
-position = Vector2(544, 300)
+position = Vector2(552, 300)
 
 [node name="WallLeft" parent="." unique_id=1814156980 instance=ExtResource("2_8yqd8")]
 high_voltage_signs = PackedInt32Array(292)
@@ -22,11 +22,11 @@ high_voltage_signs = PackedInt32Array(36)
 skull_signs = PackedInt32Array(196)
 
 [node name="Step1" parent="." unique_id=1268217710 instance=ExtResource("2_platform")]
-position = Vector2(336, 252)
+position = Vector2(320, 240)
 bracket = 2
 
 [node name="ExitPlatform" parent="." unique_id=569575308 instance=ExtResource("2_platform")]
-position = Vector2(464, 80)
-size = Vector2(160, 32)
+position = Vector2(16, 80)
+size = Vector2(128, 32)
 exit = true
-bracket = 2
+bracket = 1

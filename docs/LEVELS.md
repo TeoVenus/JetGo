@@ -9,7 +9,7 @@ Check every layout with the level solver (`game/tools/level_solver/level_solver.
 - One level is one 640x360 screen, `game/levels/level_NN.tscn`. The play order is the `levels` list in `main.tscn`.
 - Platforms are multiples of 16 px. The left and right screen walls (16 px each) are electrified and kill; platforms never do (they bounce).
 - Levels form one continuous climb. Only the first level has its own start platform; every later level starts on the previous level's exit: its `Start` marker sits at y 300 and the exit's top at y 80, so each clear scrolls the camera up 220 px while the worker keeps standing.
-- The next level appears only on the clear, so it cannot be reached early. The screen's bottom edge is the fall line: a fall never drops into an earlier level.
+- **Proposed, in playtest:** the levels of a section are the screens of one climb, all in place from the start; each screen's exit is a checkpoint and the last one is the section's goal (see `docs/GDD.md` section 6). The top 140 px of each screen is the bottom of the next one, so a screen's platforms can block the jumps of the screen below: lay out the whole climb as one piece. Landing on a higher screen early skips its checkpoint; the level solver marks it (keep it rare and hard, never easier than the intended route). The screen's bottom edge is the fall line: a fall never drops into an earlier screen.
 - Each level sets one thrust multiplier, shown on the gauge.
 - Levels have no background of their own: one wall of tiles is drawn behind the whole climb (`Background` in `main.tscn`, see `docs/ART.md`). It lays itself out from the levels, keeping plain wall behind every platform, so a layout change needs nothing else. Each catwalk platform is bolted to the nearer screen wall with its `bracket` setting (decoration only), unless it is meant to look free-standing.
 
@@ -24,13 +24,13 @@ Check every layout with the level solver (`game/tools/level_solver/level_solver.
 
 ## 3. Reactor Core (5 levels, the tutorial)
 
-One climb up the shaft. No hazards: charge, launch, landing spot, the gauge changing, bouncing off platforms, and over-charging.
+One climb up the shaft, laid out as one piece (**Proposed**, in playtest): the route zigzags so no screen's platforms sit in another screen's jumps. Each screen's checkpoint is its highest platform. No hazards: charge, launch, landing spot, the gauge changing, bouncing off platforms, and over-charging.
 
-1. **Lift-off** (x1.0): get used to the jetpack. Three wide steps up and to the right, each a different size, walls far away. Hard to fail; the player learns that a longer hold means a longer jump and that the cursor aims. A pillar hangs from the top of the screen, so a full-charge lob from the start cannot drop onto the exit.
-2. **Read the gauge** (x2.0): the first jump is level 1's middle jump mirrored, but the gauge says x2.0, so the hold that just worked overshoots. The lesson: read the number every level. A high hop back to the right, onto the exit right above the start, confirms the new scale.
-3. **Live walls** (x1.3): the start and the exit are pressed against the electrified right wall, the exit right above the start. Out to a ledge in the middle and back: overshooting the exit means a wall splat, and where you land on the ledge sets up the jump back. The lesson: walls kill, platforms don't, and the landing spot matters.
-4. **Low ceiling** (x0.9): a slab over the way to the left ledge. A flat arc slips under it; a high lob bonks it and the worker drops onto a floor below and carries on. The lesson: the angle is a choice, and bouncing off a platform is safe. A roof over the start, right of the exit, stops a lob from the start reaching the exit (a redesign that requires the bonk is next).
-5. **Full power** (x0.6): every jump needs a near-full charge, so the player meets the over-charge warning naturally and learns to let go in time. It also combines everything before it as the section's final exam. No new mechanic. Level 4's slab still shows at the bottom and catches short jumps (kept for now, under playtest).
+1. **Lift-off** (x1.0): get used to the jetpack. Three steps up and to the right, each a different size, walls far away, onto the checkpoint at the right. Hard to fail; the player learns that a longer hold means a longer jump and that the cursor aims.
+2. **Read the gauge** (x2.0): the first jump, out left to a ledge, is screen 1's middle jump mirrored, but the gauge says x2.0, so the hold that just worked overshoots. The lesson: read the number every screen. A long hop up to the checkpoint against the left wall confirms the new scale.
+3. **Live walls** (x1.3): the start and the checkpoint are pressed against the electrified left wall, the checkpoint right above the start. Out to a ledge in the middle and back: overshooting the checkpoint means a wall splat, and where you land on the ledge sets up the jump back. The lesson: walls kill, platforms don't, and the landing spot matters.
+4. **Low ceiling** (x0.9): the start is a long catwalk with a slab over its far end, on the way to the ledge at the right. A flat arc slips under the slab; a high lob bonks it and the worker drops back onto the catwalk and tries again. The lesson: the angle is a choice, and bouncing off a platform is safe. Then up around the checkpoint's left end.
+5. **Full power** (x0.6): every jump needs a near-full charge, so the player meets the over-charge warning naturally and learns to let go in time. Left, left again and up, zigzagging to the section's exit at the top. It also combines everything before it as the section's final exam. No new mechanic.
 
 ## 4. Coolant Pumps (7 levels)
 

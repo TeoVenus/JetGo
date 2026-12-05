@@ -61,6 +61,7 @@ Still mostly greybox. Goal: a complete short game from title screen to the end o
 - [x] Level solver: a debug tool that simulates the real flight for every whole-degree angle and hold time, and lists per level which shots reach which platform (the winning angle and hold windows), so layouts can be tuned by the numbers and unintended routes (skipping a platform, reaching the next level early) are caught. First use: recheck the rebuilt Reactor Core (level 3's start-to-exit shortcut, level 5's safety-net slab)
 - [x] Reactor Core layout sketch: the 5 levels drawn as one continuous climb with each level's goal, approved before building
 - [x] Connected levels: each level starts on the previous level's exit platform. On a clear the camera scrolls up to the next level's frame while the worker stays standing, instead of riding up to a separate start. Reactor Core rebuilt from the approved sketch
+- [ ] Reactor Core as one climb (in playtest): all 5 screens in place from the start so nothing pops in, each screen's top a checkpoint, the camera following the worker from screen to screen, a fail back to the bottom of the climb. Layout redrawn as one piece so no screen blocks another's jumps. The level solver includes the screen above and marks landings that skip ahead
 - [ ] Coolant Pumps: first 5 levels with static platforms only, combining the basics
 - [ ] Playtest checkpoint: someone new plays the MVP without help; fix where they get stuck
 

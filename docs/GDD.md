@@ -72,7 +72,7 @@ Balance numbers live in the tuning data file, not here.
 - **Near-miss teeter:** Landing (or skidding to a stop) within a few pixels of a drop plays a short teeter animation (facing the drop, arms windmilling) before the character steadies. A charge cuts it short. It is only for show and does not affect the jump.
 - **Bouncing off platforms:** Hitting a platform's side or underside is not a fail. The worker bonks off it, loses most of his sideways speed and falls. He may land on a lower platform of the same level and carry on from there, or fall to the bottom of the screen. Like every flight, the bounce is deterministic.
 - **Electrified screen walls:** The left and right screen edges kill (a wall splat). They must look deadly at a glance (electric fence, live cables, warning signs), and platforms must never look like them. They kill the moment the worker's body (jetpack, mask, hands) touches them, so what you see is what kills.
-- Falling off the bottom of the screen, hitting the screen walls or a hazard, and slamming or over-charging the jetpack are fails. A comic fail animation plays, then the level restarts instantly at its start platform.
+- Falling off the bottom of the screen, hitting the screen walls or a hazard, and slamming or over-charging the jetpack are fails. A comic fail animation plays, then the worker restarts instantly at the bottom of the climb (**Proposed**, in playtest: see Fail in section 6).
 - **Every level has a bottom:** The screen's bottom edge is the fall line. A fall never drops the player into an earlier level, even though the level below is still there. Losing whole screens of progress clashes with pillar 3, and the fall would replace the fail animation. A fall fail can still show the plunge (e.g. the camera briefly follows the worker down) before the restart.
 - **Fail variety:** Each kind of fail has its own animation, e.g. splatting against a wall, falling into a vat, getting carried away on a conveyor, the jetpack exploding. More variants are added over time, chosen at random per fail type.
 - **Gore is cartoon, never realistic:** soot-blackened worker blinking in a smoke cloud, boots and helmet left behind, a skeleton flash, bouncy limbs. Slapstick, not grim.
@@ -96,8 +96,8 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 
 ## 6. Progression and goals
 
-- **Win:** Land on the exit platform to finish the level. The worker holds still there for a moment (about 0.4 s, tunable) so the landing reads clearly, then the camera pans up.
-- **Fail:** Any fail restarts the current level, never an earlier one. There are no lives and no game over.
+- **Win (Proposed, in playtest):** A section is one climb of five screens, all in place from the start. Land on the exit platform at the top of the last screen to finish it. Each screen's highest platform is a checkpoint, the start of the screen above. The camera shows the screen the worker stands in: landing on a checkpoint or on any platform of a higher screen holds him still a moment (about 0.4 s, tunable) so the landing reads, then pans there. No platform has to be reached to pass; only the top counts.
+- **Fail (Proposed, in playtest):** Any fail sends the worker back to the bottom of the climb, so a section is cleared in one go and the jumps are remembered. Restarting at the last checkpoint reached is the alternative to try next. There are no lives and no game over.
 - **Carry-over:** Unlocked levels persist between sessions (saved locally in the browser).
 - **Score:** An attempt counter for the current level, shown in the HUD. It starts at 1 and goes up with every fail.
 

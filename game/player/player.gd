@@ -6,10 +6,11 @@ extends CharacterBody2D
 ## it off and it falls; only deadly surfaces (the screen walls) kill. A burst
 ## aimed level or into the ground skids along the platform top (the ground
 ## takes the downward push, more power skids farther) until it stops or runs
-## off the edge and falls; at full power it slams the worker into the floor
-## (a fail). Holding past full charge still fires at full power
-## within the grace window, then warns (shaking, flashing light) and finally
-## explodes the jetpack.
+## off the edge and falls; once the charge has reached full it slams the
+## worker into the floor (a fail). Holding past full, the faulty jetpack
+## sputters: the power falls back the way it rose, so full power is a peak to
+## time, never a free shot. After the grace window it warns (shaking,
+## flashing light) and finally explodes.
 ## It only reports what happened through signals; it never restarts levels
 ## or counts attempts (see CLAUDE.md, Architecture).
 
@@ -156,7 +157,8 @@ func reset(feet_position: Vector2) -> void:
 
 ## Launches at once, as if `jet` had been held for `hold_seconds` and released
 ## with the nozzle at `angle_deg`. For tools (the level solver): play always
-## goes through input. Holds past the full charge fire at full power.
+## goes through input. Holds past full fire the sputtered power (see
+## charge_ratio).
 func launch_now(hold_seconds: float, angle_deg: float) -> void:
 	aim_angle_deg = angle_deg
 	charge_seconds = hold_seconds
@@ -205,9 +207,25 @@ func warning_lamp_lit() -> bool:
 	return fmod(_warning_seconds * blink, 1.0) < 0.5
 
 
-## Charge from 0 (empty) to 1 (full), linear in hold time.
+## Charge from 0 (empty) to 1 (full), linear in hold time: it rises to full
+## over the tuning's charge_time, then the jetpack sputters and it falls back
+## at the same speed, so a hold past full fires like one the same time short
+## of full.
 func charge_ratio() -> float:
-	return clampf(charge_seconds / _tuning.charge_time, 0.0, 1.0)
+	return charge_at(charge_seconds, _tuning.charge_time)
+
+
+## The charge after holding `hold` seconds (see charge_ratio).
+static func charge_at(hold: float, charge_time: float) -> float:
+	var charge := hold / charge_time
+	if charge > 1.0:
+		charge = 2.0 - charge
+	return clampf(charge, 0.0, 1.0)
+
+
+## Whether the charge has reached full (and is now sputtering, if past it).
+func charge_reached_full() -> bool:
+	return charge_seconds >= _tuning.charge_time
 
 
 ## Launch power from 0 to 1 for the current charge (what the meter shows).
@@ -329,7 +347,7 @@ func _update_aim() -> void:
 
 
 func _launch() -> void:
-	var full := power_ratio() >= 1.0
+	var full := charge_reached_full()
 	var speed := launch_speed(power_ratio(), _thrust_multiplier, _tuning.base_thrust)
 	velocity = launch_direction() * speed
 	charge_seconds = 0.0
@@ -341,8 +359,8 @@ func _launch() -> void:
 		_sprite.play(&"launch")
 	queue_redraw()
 	launched.emit(speed)
-	# Short of full the ground takes the burst and the worker skids; full
-	# power slams him into the floor and shoots him off the platform the way
+	# Short of full the ground takes the burst and the worker skids; once the
+	# charge has reached full it slams him into the floor and shoots him off the platform the way
 	# the burst points (straight down: the way he faces). Toward a fence too
 	# close to drop past, he ends in it.
 	if into_ground and full:

@@ -45,12 +45,18 @@ func test_charge_curve_runs_from_empty_to_full_and_never_drops() -> void:
 		previous = power
 
 
-func test_charge_curve_is_slow_low_and_rushes_at_the_top() -> void:
+func test_every_tenth_of_the_hold_adds_a_similar_reach() -> void:
+	# Reach grows with the square of the power. From a fifth of the hold on,
+	# each tenth adds between half and twice an even share, so the meter reads
+	# like a ruler and long jumps are no harder to time than short ones.
 	var start := _tuning.charge_start_rate
 	var top := _tuning.charge_top_rate
-	var first_tenth := Player.charge_power(0.1, start, top)
-	var last_tenth := 1.0 - Player.charge_power(0.9, start, top)
-	assert_float(last_tenth).is_greater(first_tenth)
+	for step in range(2, 10):
+		var before := pow(Player.charge_power(step / 10.0, start, top), 2.0)
+		var after := pow(Player.charge_power((step + 1) / 10.0, start, top), 2.0)
+		assert_float(after - before).is_between(0.05, 0.2)
+	# A click still barely nudges the worker.
+	assert_float(pow(Player.charge_power(1.0 / 45.0, start, top), 2.0)).is_less(0.01)
 
 
 func test_aim_points_at_the_cursor_in_whole_degrees() -> void:
@@ -172,13 +178,28 @@ func test_holding_past_full_and_the_grace_window_explodes() -> void:
 	assert_int(_count(&"launched")).is_equal(0)
 
 
-func test_a_release_inside_the_grace_window_fires_at_full_power() -> void:
+func test_holding_past_full_sputters_the_power_back_down() -> void:
+	# Past full the faulty jetpack loses power the way it built it up, so a
+	# hold past full fires like one the same time short of full: there is no
+	# free full-power shot.
+	var past := _tuning.grace_time * 0.5
+	var speeds: Array[float] = []
+	for hold: float in [_tuning.charge_time + past, _tuning.charge_time - past, _tuning.charge_time]:
+		_player.reset(_level().start.global_position)
+		await _settle()
+		_player.launch_now(hold, 90.0)
+		speeds.append(_last(&"launched"))
+	assert_float(speeds[0]).is_equal_approx(speeds[1], 1e-3)
+	assert_float(speeds[0]).is_less(speeds[2])
+
+
+func test_a_release_past_full_by_input_fires_less_than_full_power() -> void:
 	await _settle()
 	_jet(true)
 	await _ticks(_frames(_tuning.charge_time + _tuning.grace_time * 0.5))
 	_jet(false)
 	await _ticks(_frames(_tuning.debounce_time) + 2)
-	assert_float(_last(&"launched")).is_equal_approx(sqrt(_level().thrust_multiplier) * _tuning.base_thrust, 1e-3)
+	assert_float(_last(&"launched")).is_less(sqrt(_level().thrust_multiplier) * _tuning.base_thrust * 0.95)
 	assert_int(_count(&"failed")).is_equal(0)
 
 
@@ -220,6 +241,14 @@ func test_a_burst_into_the_ground_just_short_of_full_is_no_slam() -> void:
 func test_a_full_burst_into_the_ground_is_a_slam_fail() -> void:
 	await _settle()
 	_player.launch_now(_tuning.charge_time, -45.0)
+	assert_that(_last(&"failed")).is_equal(&"slam")
+
+
+func test_a_burst_into_the_ground_after_reaching_full_is_a_slam_fail() -> void:
+	# Over-charged: the power has sputtered back down, but the jetpack still
+	# slams him into the floor.
+	await _settle()
+	_player.launch_now(_tuning.charge_time + _tuning.grace_time * 0.5, -60.0)
 	assert_that(_last(&"failed")).is_equal(&"slam")
 
 
@@ -379,7 +408,7 @@ func test_a_fall_off_the_bottom_keeps_falling_out_of_the_screen() -> void:
 	# floor and off the bottom of the screen.
 	var sprite: AnimatedSprite2D = _player.get_node("Sprite")
 	await _settle()
-	_player.launch_now(34.0 / 60.0, 61.0)
+	_player.launch_now(19.0 / 60.0, 61.0)
 	await _until(func() -> bool: return _count(&"failed") > 0 or _count(&"landed") > 0)
 	assert_that(_last(&"failed")).is_equal(&"fall")
 	# The worker himself goes on falling, arms up, no stand-in shape.
@@ -436,7 +465,7 @@ func test_landing_on_a_platform_of_a_higher_screen_moves_up_to_it() -> void:
 	assert_that(_level()).is_same(screens[2])
 
 
-func test_a_fail_on_a_higher_screen_restarts_at_the_bottom_of_the_climb() -> void:
+func test_a_fail_restarts_at_the_last_checkpoint_reached() -> void:
 	var screens := _levels_in_play()
 	await _drop_onto(screens[0].exit_platform())
 	await _until_screen_shown()
@@ -444,10 +473,25 @@ func test_a_fail_on_a_higher_screen_restarts_at_the_bottom_of_the_climb() -> voi
 	# A full-power burst straight down: a slam.
 	_player.launch_now(_tuning.charge_time, -90.0)
 	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
+	assert_str(_status().text).contains("SCREEN 2/").contains("TRY 2")
+	assert_that(_level()).is_same(screens[1])
+	assert_that(_player.global_position).is_equal(_feet_to_body(screens[1].start.global_position))
+	var view := ClimbCamera.view_for(screens[1].start.global_position.y, screens[0].position.y,
+			screens[-1].position.y)
+	assert_that(_camera().position).is_equal(view.position)
+
+
+func test_a_checkpoint_skipped_past_is_not_reached() -> void:
+	var screens := _levels_in_play()
+	# Onto screen 3 without landing on screen 1's or screen 2's checkpoint.
+	await _drop_onto(_route_platform(screens[2]))
+	await _until_screen_shown()
+	await _settle()
+	_player.launch_now(_tuning.charge_time, -90.0)
+	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
 	assert_str(_status().text).contains("SCREEN 1/").contains("TRY 2")
-	assert_that(_level()).is_same(screens[0])
-	assert_that(_camera().position).is_equal(screens[0].position)
 	assert_that(_player.global_position).is_equal(_feet_to_body(screens[0].start.global_position))
+	assert_that(_camera().position).is_equal(screens[0].position)
 
 
 func test_a_wall_fail_waits_the_wall_restart_delay_for_its_animation() -> void:

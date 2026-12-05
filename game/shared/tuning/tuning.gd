@@ -17,11 +17,12 @@ static var _current: Tuning
 ## Seconds of holding `jet` to go from empty to full charge.
 @export_range(0.2, 5.0, 0.05, "suffix:s") var charge_time: float
 ## How fast launch power (the meter) fills at the start of a charge, relative
-## to an even fill (1). Low keeps a click a tiny nudge.
+## to an even fill (1). Reach grows with the square of the power, so above 1
+## the reach spreads evenly over the hold; a click stays a tiny nudge.
 @export_range(0.0, 3.0, 0.05, "suffix:x") var charge_start_rate: float
 ## How fast launch power fills at the top of a charge, relative to an even
-## fill. Above 1, low and medium power fill slower and the top rushes past,
-## so a measured high burst takes timing.
+## fill. Above 1 the top rushes past and long jumps get much harder to time
+## than short ones.
 @export_range(0.0, 3.0, 0.05, "suffix:x") var charge_top_rate: float
 ## Seconds a release must last before the jetpack launches. A re-press within
 ## it continues the charge, so a chattering mouse switch cannot cut a hold
@@ -32,8 +33,9 @@ static var _current: Tuning
 ## until released and pressed again, so a click aimed at the landing moment
 ## never fires a stray tiny jump.
 @export_range(0.0, 0.5, 0.01, "suffix:s") var land_settle_time: float
-## Seconds past full during which the jetpack shows no warning yet.
-## A release anywhere before explode_time still fires at full power.
+## Seconds past full during which the jetpack shows no warning yet. Past full
+## the power already falls back (the jetpack sputters, see
+## Player.charge_ratio), so full power is a peak to time.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var grace_time: float
 ## Seconds past full after which the jetpack explodes (a fail).
 @export_range(0.1, 5.0, 0.05, "suffix:s") var explode_time: float
@@ -55,7 +57,8 @@ static var _current: Tuning
 ## Downward acceleration during flight.
 @export_range(10.0, 3000.0, 10.0, "suffix:px/s²") var gravity: float
 ## Slowdown of a skid, the slide after a burst aimed level or into the ground
-## short of full power (more power skids farther; full power is a slam).
+## short of full (more power skids farther; once the charge has reached full
+## it is a slam).
 @export_range(0.0, 5000.0, 10.0, "suffix:px/s²") var skid_friction: float
 ## Share of the speed the worker keeps when bouncing off a platform's side or
 ## underside (a skid bounces off a side too). Low, so a bounce knocks them

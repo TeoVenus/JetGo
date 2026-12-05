@@ -1,8 +1,8 @@
 extends SceneTree
 ## Level solver: a debug tool, never part of the game. For each level, fires
 ## every shot a player can make (every whole-degree angle in the tuning's aim
-## range times every hold, frame by frame, up to a full charge; any longer hold
-## that does not explode fires the same full-power shot) with the real
+## range times every hold, frame by frame, up to a full charge; a longer hold
+## sputters back down through the same powers, see Player.charge_ratio) with the real
 ## Player flight code, and reports which platforms each standing spot reaches,
 ## with the angle and hold windows. Use it to tune layouts by the numbers and
 ## to catch unintended routes, like skipping a platform.
@@ -193,16 +193,10 @@ func _fire_batch(world: Node2D, level: Level, feet: Vector2, shots: Array[Vector
 	return results
 
 
-## Hold frames that reach a full charge. Any longer hold that does not
-## explode fires the same full-power shot.
+## Hold frames that reach a full charge. A longer hold sputters back down
+## through the same powers.
 func _full_frames() -> int:
 	return ceili(_tuning.charge_time * FPS)
-
-
-## How long, in ms, a full-power release stays possible: from full charge
-## until the jetpack explodes.
-func _full_window_ms() -> int:
-	return roundi(_tuning.explode_time * 1000.0)
 
 
 ## Results grouped by destination: {dest: Array of results}.
@@ -233,7 +227,7 @@ func _print_destinations(by_dest: Dictionary) -> void:
 					"", window.size, roundi(window.size / FPS * 1000.0), window.angle, window.from, window.to])
 		var full := hits.filter(func(hit: Dictionary) -> bool: return hit.frames == _full_frames())
 		if not full.is_empty():
-			print("  %-26s full charge (any release in %d ms): angles %s" % ["", _full_window_ms(), _angle_ranges(full)])
+			print("  %-26s full charge (one frame at the peak): angles %s" % ["", _angle_ranges(full)])
 	print("  fails and other: %s" % ", ".join(fails))
 
 

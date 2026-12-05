@@ -66,7 +66,7 @@ func full_frames() -> int:
 func fly(feet: Vector2, angle_deg: float, frames: int, multiplier: float, bounds: Rect2,
 		record := false) -> Dictionary:
 	var result := {"kind": "stuck", "box": -1, "x": 0.0, "bounced": false, "path": PackedVector2Array()}
-	var charge := minf(frames / FPS / charge_time, 1.0)
+	var charge := Player.charge_at(frames / FPS, charge_time)
 	var speed := Player.launch_speed(Player.charge_power(charge, charge_start_rate, charge_top_rate),
 			multiplier, base_thrust)
 	var velocity := Vector2.from_angle(-deg_to_rad(angle_deg)) * speed

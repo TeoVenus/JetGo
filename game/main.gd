@@ -10,9 +10,10 @@ extends Node2D
 ## (ClimbCamera), and the bottom of that view is the fall line of his next
 ## jump. The gauge is the screen's he stands in: landing on any platform of
 ## another screen, or on a checkpoint (which belongs to the screen above it),
-## switches to that screen's gauge. A fail anywhere sends the worker back to
-## the bottom of the climb. Landing on the last screen's exit completes the
-## climb.
+## switches to that screen's gauge. A fail sends the worker back to the last
+## checkpoint he landed on (one he skipped past does not count), or to the
+## bottom of the climb before the first. Landing on the last screen's exit
+## completes the climb.
 
 ## The screens in climb order, bottom to top.
 @export var levels: Array[PackedScene] = []
@@ -22,6 +23,9 @@ var _screen := 0
 ## The view the worker stands in: its bottom edge is the fall line of his
 ## next jump.
 var _view := Rect2(Vector2.ZERO, Level.SIZE)
+## The screen whose Start a fail restarts on: the one above the last
+## checkpoint landed on, 0 before the first.
+var _checkpoint := 0
 ## Attempt at the climb, starting at 1, one more after every fail.
 var _attempt := 1
 ## Every screen, in climb order.
@@ -44,7 +48,7 @@ func _ready() -> void:
 	_camera.target = _player
 	_camera.lowest_top = _screens[0].position.y
 	_camera.highest_top = _screens[-1].position.y
-	_restart_climb()
+	_restart()
 
 
 ## Adds every screen, each on top of the one below it.
@@ -64,12 +68,14 @@ func _spawn_screens() -> void:
 		_screens.append(level)
 
 
-## Puts the worker back on the bottom of the climb, on the first screen.
-func _restart_climb() -> void:
-	_show_screen(0)
-	_frame_standing(_screens[0].start.global_position.y, true)
+## Puts the worker back on the last checkpoint reached (the Start of the
+## screen above it), or on the bottom of the climb before the first.
+func _restart() -> void:
+	var start := _screens[_checkpoint].start.global_position
+	_show_screen(_checkpoint)
+	_frame_standing(start.y, true)
 	_apply_gauge()
-	_player.reset(_screens[0].start.global_position)
+	_player.reset(start)
 
 
 ## The worker stands with his feet at `feet_y`: frames him there, which also
@@ -113,7 +119,7 @@ func _on_player_failed(kind: StringName) -> void:
 		&"slam_fence":
 			delay = _tuning.slam_fence_restart_delay
 	await get_tree().create_timer(delay).timeout
-	_restart_climb()
+	_restart()
 
 
 ## Frames the worker where he landed, and moves the rules to the screen he
@@ -128,6 +134,7 @@ func _on_player_landed(ground: Node) -> void:
 		return
 	if ground == level.exit_platform():
 		index += 1
+		_checkpoint = maxi(_checkpoint, mini(index, _screens.size() - 1))
 	if index != _screen:
 		_move_to_screen(index)
 
@@ -141,7 +148,8 @@ func _move_to_screen(index: int) -> void:
 		# The top of the climb: back to the bottom (greybox loop until there
 		# is an end screen).
 		_attempt = 1
-		_restart_climb()
+		_checkpoint = 0
+		_restart()
 		return
 	_show_screen(index)
 	_apply_gauge()

@@ -129,7 +129,9 @@ var _tuning := Tuning.current()
 @onready var _sprite: AnimatedSprite2D = $Sprite
 
 
-## Applies the level's gauge values. Called by the rules node, never computed here.
+## Applies the gauge's multiplier and the view the next jump leaves from
+## (`bounds`: its bottom edge is the fall line, its sides the screen walls).
+## Called by the rules node, never computed here.
 func configure(thrust_multiplier: float, bounds: Rect2) -> void:
 	_thrust_multiplier = thrust_multiplier
 	_bounds = bounds
@@ -226,6 +228,14 @@ static func charge_power(charge: float, start_rate: float, top_rate: float) -> f
 	return ((a * x + b) * x + start_rate) * x
 
 
+## Launch speed for a burst of `power` (0 to 1, what the meter shows) with the
+## gauge at `multiplier`. The multiplier scales how far and how high the jump
+## goes, the way the gauge reads (x2.0 flies twice as far): distance grows
+## with the square of the speed, so the speed grows with its square root.
+static func launch_speed(power: float, multiplier: float, base_thrust: float) -> float:
+	return power * sqrt(multiplier) * base_thrust
+
+
 ## Unit vector of the launch direction (see aim_angle_deg).
 func launch_direction() -> Vector2:
 	return Vector2.from_angle(-deg_to_rad(aim_angle_deg))
@@ -320,7 +330,7 @@ func _update_aim() -> void:
 
 func _launch() -> void:
 	var full := power_ratio() >= 1.0
-	var speed := power_ratio() * _thrust_multiplier * _tuning.base_thrust
+	var speed := launch_speed(power_ratio(), _thrust_multiplier, _tuning.base_thrust)
 	velocity = launch_direction() * speed
 	charge_seconds = 0.0
 	_released_for = 0.0

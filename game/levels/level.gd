@@ -33,8 +33,3 @@ func exit_platform() -> Platform:
 			return child
 	push_error("Level %s has no exit platform" % name)
 	return null
-
-
-## The level's screen area in global coordinates.
-func bounds() -> Rect2:
-	return Rect2(global_position, SIZE)

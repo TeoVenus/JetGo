@@ -1,0 +1,61 @@
+class_name ClimbCamera
+extends Camera2D
+## The camera on the climb. It frames the worker where he stands: after every
+## landing it pans so his feet sit the tuning's view_below_feet above the
+## bottom of the view, never past the bottom or the top of the climb. In
+## flight it rises with him when his head nears the top of the view, so
+## whatever he hits is on screen, and comes back down with him, never below
+## the view he took off from. After a fail it holds still until the restart.
+##
+## The standing view is also a rule: its bottom edge is the fall line of the
+## next jump. main.gd reads it from view_for(), the same function the camera
+## frames with, and so do the level tools, so they always agree.
+
+## The worker followed in flight.
+var target: Player
+## Top of the view at the bottom of the climb and at its top: the camera
+## never goes past either. INF and -INF for no limit.
+var lowest_top := INF
+var highest_top := -INF
+
+## Top of the standing view, eased from one landing to the next.
+var _rest_top := 0.0
+var _pan: Tween
+var _tuning := Tuning.current()
+
+
+## The view that frames a worker standing with his feet at `feet_y`, between
+## the climb's `lowest_top` and `highest_top` (view tops), on whole pixels.
+static func view_for(feet_y: float, lowest: float, highest: float) -> Rect2:
+	var top := roundf(feet_y + Tuning.current().view_below_feet - Level.SIZE.y)
+	return Rect2(Vector2(0.0, clampf(top, highest, lowest)), Level.SIZE)
+
+
+func _ready() -> void:
+	# After the worker has moved, so the view never lags his flight a frame.
+	process_physics_priority = 10
+
+
+## Pans to the view whose top edge is at `top`, or jumps there `at_once`.
+func frame(top: float, at_once := false) -> void:
+	if _pan != null:
+		_pan.kill()
+	if at_once:
+		_rest_top = top
+		position = Vector2(0.0, top)
+		return
+	# From what is on screen now: a flight may have lifted the view.
+	_rest_top = position.y
+	_pan = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_pan.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_pan.tween_property(self, ^"_rest_top", top, _tuning.camera_pan_time)
+
+
+func _physics_process(_delta: float) -> void:
+	if target != null and target.state == Player.State.DEAD:
+		return
+	var top := _rest_top
+	if target != null and target.state == Player.State.FLYING:
+		var head := target.global_position.y - Player.SIZE.y / 2.0
+		top = minf(top, head - _tuning.camera_top_margin)
+	position = Vector2(0.0, roundf(maxf(top, highest_top)))

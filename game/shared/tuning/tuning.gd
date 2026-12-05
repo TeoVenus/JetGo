@@ -47,7 +47,10 @@ static var _current: Tuning
 @export_range(90.0, 270.0, 1.0, "suffix:°") var max_aim_angle_deg: float
 
 @export_group("Flight")
-## Launch speed at full charge with a x1.0 level multiplier.
+## Launch speed at full charge with a x1.0 level multiplier. Sets the reach
+## of a full jump: straight up it rises base_thrust² / (2 x gravity), and it
+## must stay inside the view above the feet (see view_below_feet), so a jump
+## at x1.0 never hits anything the player could not see.
 @export_range(10.0, 2000.0, 5.0, "suffix:px/s") var base_thrust: float
 ## Downward acceleration during flight.
 @export_range(10.0, 3000.0, 10.0, "suffix:px/s²") var gravity: float
@@ -92,11 +95,23 @@ static var _current: Tuning
 ## and the restart: he slides into the fence and the wall splat plays out, so
 ## about wall_restart_delay plus the slide.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var slam_fence_restart_delay: float
-## Seconds the worker stands still on the exit platform before the level
-## counts as cleared and the camera pans, so the landing reads clearly.
+## Seconds the worker stands still on a checkpoint (or on a platform of
+## another screen) before that screen's gauge takes over, so the landing reads
+## clearly.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var level_clear_delay: float
-## Seconds the camera takes to pan up to the next level after a clear.
-@export_range(0.1, 3.0, 0.05, "suffix:s") var level_pan_time: float
+
+@export_group("Camera")
+## Pixels of the view below a standing worker's feet: after every landing the
+## camera pans so his feet sit this high above the bottom of the view. The
+## rest of the view, above him, is where his jumps go. The bottom edge is the
+## fall line of his next jump.
+@export_range(16.0, 200.0, 4.0, "suffix:px") var view_below_feet: float
+## Seconds the camera takes to frame the worker after a landing.
+@export_range(0.05, 2.0, 0.05, "suffix:s") var camera_pan_time: float
+## Pixels kept between the worker's head and the top of the view while a
+## flight rises past it: the camera rises with him, so whatever he hits is on
+## screen.
+@export_range(0.0, 120.0, 4.0, "suffix:px") var camera_top_margin: float
 
 
 ## The shared tuning instance every gameplay script reads.

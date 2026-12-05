@@ -71,13 +71,22 @@ func test_aim_clamps_to_the_nearer_end_of_the_range() -> void:
 # --- Launch physics ----------------------------------------------------------
 
 
-func test_launch_speed_is_power_times_multiplier_times_base_thrust() -> void:
+func test_the_multiplier_scales_how_far_a_jump_goes() -> void:
+	# Distance and height grow with the square of the launch speed, so a x2.0
+	# gauge launches sqrt(2) times faster: it flies twice as far and as high.
 	await _settle()
 	var hold := _tuning.charge_time * 0.6
 	var power := Player.charge_power(hold / _tuning.charge_time, _tuning.charge_start_rate, _tuning.charge_top_rate)
-	_player.configure(2.0, _level().bounds())
+	_player.configure(2.0, Rect2(Vector2.ZERO, Level.SIZE))
 	_player.launch_now(hold, 90.0)
-	assert_float(_last(&"launched")).is_equal_approx(power * 2.0 * _tuning.base_thrust, 1e-3)
+	assert_float(_last(&"launched")).is_equal_approx(power * sqrt(2.0) * _tuning.base_thrust, 1e-3)
+
+
+func test_a_full_jump_at_x1_stays_inside_the_view_it_leaves_from() -> void:
+	# Straight up, the highest a jump goes: the worker's head stays on screen,
+	# so a jump can never hit something the player could not see.
+	var apex := pow(_tuning.base_thrust, 2.0) / (2.0 * _tuning.gravity)
+	assert_float(apex + Player.SIZE.y).is_less_equal(Level.SIZE.y - _tuning.view_below_feet)
 
 
 func test_the_same_shot_always_lands_on_the_same_spot() -> void:
@@ -85,7 +94,8 @@ func test_the_same_shot_always_lands_on_the_same_spot() -> void:
 	for i in 2:
 		_player.reset(_level().start.global_position)
 		await _settle()
-		_player.launch_now(34.0 / 60.0, 61.0)
+		# Level 1: up onto the first step.
+		_player.launch_now(40.0 / 60.0, 61.0)
 		await _until(func() -> bool: return _player.state == Player.State.IDLE)
 		spots.append(_player.global_position)
 	assert_that(spots[1]).is_equal(spots[0])
@@ -95,7 +105,7 @@ func test_the_same_shot_always_lands_on_the_same_spot() -> void:
 
 func test_a_landing_stops_exactly_on_whole_pixels() -> void:
 	await _settle()
-	_player.launch_now(34.0 / 60.0, 61.0)
+	_player.launch_now(40.0 / 60.0, 61.0)
 	await _until(func() -> bool: return _player.state == Player.State.IDLE)
 	assert_that(_player.global_position).is_equal(_player.global_position.round())
 	await _ticks(10)
@@ -168,7 +178,7 @@ func test_a_release_inside_the_grace_window_fires_at_full_power() -> void:
 	await _ticks(_frames(_tuning.charge_time + _tuning.grace_time * 0.5))
 	_jet(false)
 	await _ticks(_frames(_tuning.debounce_time) + 2)
-	assert_float(_last(&"launched")).is_equal_approx(_level().thrust_multiplier * _tuning.base_thrust, 1e-3)
+	assert_float(_last(&"launched")).is_equal_approx(sqrt(_level().thrust_multiplier) * _tuning.base_thrust, 1e-3)
 	assert_int(_count(&"failed")).is_equal(0)
 
 
@@ -369,7 +379,7 @@ func test_a_fall_off_the_bottom_keeps_falling_out_of_the_screen() -> void:
 	# floor and off the bottom of the screen.
 	var sprite: AnimatedSprite2D = _player.get_node("Sprite")
 	await _settle()
-	_player.launch_now(_tuning.charge_time * 0.55, 65.0)
+	_player.launch_now(34.0 / 60.0, 61.0)
 	await _until(func() -> bool: return _count(&"failed") > 0 or _count(&"landed") > 0)
 	assert_that(_last(&"failed")).is_equal(&"fall")
 	# The worker himself goes on falling, arms up, no stand-in shape.
@@ -414,7 +424,6 @@ func test_landing_on_a_checkpoint_moves_up_to_the_screen_above() -> void:
 	await _until_screen_shown()
 	assert_str(_status().text).contains("SCREEN 2/").contains("TRY 1")
 	assert_that(_level()).is_same(screens[1])
-	assert_that(_camera().position).is_equal(screens[1].position)
 	# He goes on from where he stands.
 	assert_that(_player.state).is_equal(Player.State.IDLE)
 
@@ -449,6 +458,49 @@ func test_a_wall_fail_waits_the_wall_restart_delay_for_its_animation() -> void:
 	assert_that(_player.state).is_equal(Player.State.DEAD)
 	await _ticks(10)
 	assert_that(_player.state).is_equal(Player.State.IDLE)
+
+
+# --- Camera ------------------------------------------------------------------------
+
+
+func test_the_camera_frames_the_worker_after_every_landing() -> void:
+	var platform := _route_platform(_levels_in_play()[1])
+	await _drop_onto(platform)
+	await _ticks(_frames(_tuning.camera_pan_time) + 2)
+	var feet_y := platform.global_position.y
+	assert_float(_camera().position.y).is_equal(roundf(feet_y + _tuning.view_below_feet - Level.SIZE.y))
+
+
+func test_the_camera_rises_with_a_flight_so_the_worker_stays_in_view() -> void:
+	await _settle()
+	# x4.0: a full charge straight up flies far above the view it left.
+	_player.configure(4.0, Rect2(Vector2.ZERO, Level.SIZE))
+	_player.launch_now(_tuning.charge_time, 90.0)
+	var highest_view := INF
+	for i in 600:
+		if _player.state != Player.State.FLYING:
+			break
+		await get_tree().physics_frame
+		var head := _player.global_position.y - Player.SIZE.y / 2.0
+		assert_float(head).is_greater_equal(_camera().position.y)
+		highest_view = minf(highest_view, _camera().position.y)
+	assert_float(highest_view).is_less(_levels_in_play()[0].position.y)
+
+
+func test_a_jump_falls_out_at_the_bottom_of_the_view_it_left_from() -> void:
+	var platform := _route_platform(_levels_in_play()[1])
+	await _drop_onto(platform)
+	await _until_screen_shown()
+	# Nothing left to land on: he drops straight past every platform.
+	for level in _levels_in_play():
+		for child in level.get_children():
+			if child is Platform:
+				child.collision_layer = 0
+	_player.state = Player.State.FLYING
+	await _until(func() -> bool: return _count(&"failed") > 0)
+	assert_that(_last(&"failed")).is_equal(&"fall")
+	var fall_line := platform.global_position.y + _tuning.view_below_feet
+	assert_float(_player.global_position.y).is_between(fall_line, fall_line + 20.0)
 
 
 # --- Helpers -----------------------------------------------------------------------

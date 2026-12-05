@@ -1,29 +1,34 @@
 extends Node2D
 ## The game rules node (see CLAUDE.md, Architecture): owns the climb, the
-## screen the camera shows, the attempt counter, fail and restart, and the
-## end of the climb.
+## screen whose gauge is in play, the view the worker stands in (the fall
+## line), the attempt counter, fail and restart, and the end of the climb.
 ##
 ## The levels in `levels` are the screens of one climb, all in place from the
-## start (each screen overlaps the next, so nothing ever pops in). The first
-## brings its own start platform; every later screen is placed so its Start
-## marker sits on the previous screen's exit, its checkpoint. The camera shows
-## the screen the worker stands in: landing on any platform of a higher
-## screen, or on a checkpoint (which belongs to the screen above it), pans the
-## camera there. A fail anywhere sends the worker back to the bottom of the
-## climb. Landing on the last screen's exit completes the climb.
+## start. The first brings its own start platform; every later screen is
+## placed so its Start marker sits on the previous screen's exit, its
+## checkpoint. The camera frames the worker after every landing
+## (ClimbCamera), and the bottom of that view is the fall line of his next
+## jump. The gauge is the screen's he stands in: landing on any platform of
+## another screen, or on a checkpoint (which belongs to the screen above it),
+## switches to that screen's gauge. A fail anywhere sends the worker back to
+## the bottom of the climb. Landing on the last screen's exit completes the
+## climb.
 
 ## The screens in climb order, bottom to top.
 @export var levels: Array[PackedScene] = []
 
-## The screen the camera shows and the rules act on.
+## The screen whose gauge is in play and the rules act on.
 var _screen := 0
+## The view the worker stands in: its bottom edge is the fall line of his
+## next jump.
+var _view := Rect2(Vector2.ZERO, Level.SIZE)
 ## Attempt at the climb, starting at 1, one more after every fail.
 var _attempt := 1
 ## Every screen, in climb order.
 var _screens: Array[Level] = []
 
 @onready var _player: Player = $Player
-@onready var _camera: Camera2D = $Camera
+@onready var _camera: ClimbCamera = $Camera
 @onready var _gauge: ThrustGauge = $HUD/Gauge
 @onready var _status: Label = $HUD/Status
 @onready var _wall: SectionWall = $Background/Wall
@@ -36,6 +41,9 @@ func _ready() -> void:
 	_player.landed.connect(_on_player_landed)
 	_player.aim_changed.connect(_update_hud.unbind(1))
 	_spawn_screens()
+	_camera.target = _player
+	_camera.lowest_top = _screens[0].position.y
+	_camera.highest_top = _screens[-1].position.y
 	_restart_climb()
 
 
@@ -59,9 +67,16 @@ func _spawn_screens() -> void:
 ## Puts the worker back on the bottom of the climb, on the first screen.
 func _restart_climb() -> void:
 	_show_screen(0)
-	_camera.position = _screens[0].position
+	_frame_standing(_screens[0].start.global_position.y, true)
 	_apply_gauge()
 	_player.reset(_screens[0].start.global_position)
+
+
+## The worker stands with his feet at `feet_y`: frames him there, which also
+## sets the fall line of his next jump.
+func _frame_standing(feet_y: float, at_once := false) -> void:
+	_view = ClimbCamera.view_for(feet_y, _camera.lowest_top, _camera.highest_top)
+	_camera.frame(_view.position.y, at_once)
 
 
 ## Makes screen `index` the one the rules and debug tools act on.
@@ -74,7 +89,7 @@ func _show_screen(index: int) -> void:
 
 ## Passes the screen's gauge values to the player and the HUD.
 func _apply_gauge() -> void:
-	_player.configure(_screens[_screen].thrust_multiplier, _screens[_screen].bounds())
+	_player.configure(_screens[_screen].thrust_multiplier, _view)
 	_update_hud()
 
 
@@ -101,9 +116,12 @@ func _on_player_failed(kind: StringName) -> void:
 	_restart_climb()
 
 
-## The camera follows the worker to the screen he now stands in: the screen
-## of the platform, or the one above it for a checkpoint.
+## Frames the worker where he landed, and moves the rules to the screen he
+## now stands in: the screen of the platform, or the one above it for a
+## checkpoint.
 func _on_player_landed(ground: Node) -> void:
+	_frame_standing(_player.global_position.y + Player.SIZE.y / 2.0)
+	_apply_gauge()
 	var level := ground.get_parent() as Level if ground != null else null
 	var index := _screens.find(level)
 	if index < 0:
@@ -114,8 +132,8 @@ func _on_player_landed(ground: Node) -> void:
 		_move_to_screen(index)
 
 
-## Holds the worker still a moment so the landing reads, then pans to screen
-## `index`, or past the last screen completes the climb.
+## Holds the worker still a moment so the landing reads, then switches to
+## screen `index`'s gauge, or past the last screen completes the climb.
 func _move_to_screen(index: int) -> void:
 	_player.wait()
 	await get_tree().create_timer(_tuning.level_clear_delay, false, true).timeout
@@ -126,11 +144,7 @@ func _move_to_screen(index: int) -> void:
 		_restart_climb()
 		return
 	_show_screen(index)
-	# The gauge shows the new screen's number as it scrolls in.
 	_apply_gauge()
-	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(_camera, "position", _screens[index].position, _tuning.level_pan_time)
-	await tween.finished
 	# The worker never moved: he goes on from where he stands.
 	_player.reset(_player.global_position + Vector2(0, Player.SIZE.y / 2))
 

@@ -52,9 +52,9 @@ func test_every_tenth_of_the_hold_adds_a_similar_reach() -> void:
 	var start := _tuning.charge_start_rate
 	var top := _tuning.charge_top_rate
 	for step in range(2, 10):
-		var before := pow(Player.charge_power(step / 10.0, start, top), 2.0)
-		var after := pow(Player.charge_power((step + 1) / 10.0, start, top), 2.0)
-		assert_float(after - before).is_between(0.05, 0.2)
+		var reach_before := pow(Player.charge_power(step / 10.0, start, top), 2.0)
+		var reach_after := pow(Player.charge_power((step + 1) / 10.0, start, top), 2.0)
+		assert_float(reach_after - reach_before).is_between(0.05, 0.2)
 	# A click still barely nudges the worker.
 	assert_float(pow(Player.charge_power(1.0 / 45.0, start, top), 2.0)).is_less(0.01)
 
@@ -271,9 +271,10 @@ func test_a_slam_shoots_the_worker_off_the_platform_and_out_of_the_screen() -> v
 
 
 func test_a_slam_toward_a_fence_too_close_to_drop_past_ends_in_it() -> void:
-	# Level 1's start floor ends 16 px from the left fence: too close.
+	# The ledge ends 16 px from the left fence: too close.
 	var sprite: AnimatedSprite2D = _player.get_node("Sprite")
 	var zap: AnimatedSprite2D = _player.get_node("Zap")
+	_stand_by_the_left_fence()
 	await _settle()
 	_player.launch_now(_tuning.charge_time, -120.0)
 	assert_that(_last(&"failed")).is_equal(&"slam_fence")
@@ -288,12 +289,13 @@ func test_a_slam_toward_a_fence_too_close_to_drop_past_ends_in_it() -> void:
 
 
 func test_a_zapped_worker_who_comes_to_rest_on_a_platform_collapses_and_lies_there() -> void:
-	# A slam into level 1's left fence: he hops off it back onto the start floor.
+	# A slam into the left fence: he hops off it back onto the ledge.
 	var zap: AnimatedSprite2D = _player.get_node("Zap")
+	var ledge := _stand_by_the_left_fence()
 	await _settle()
 	_player.launch_now(_tuning.charge_time, -120.0)
 	assert_that(_last(&"failed")).is_equal(&"slam_fence")
-	var floor_top := (_level().get_node("Start") as Node2D).global_position.y
+	var floor_top := ledge.global_position.y
 	var shown: Array[StringName] = []
 	for i in _frames(_tuning.slam_fence_restart_delay) - 1:
 		if zap.visible and (shown.is_empty() or shown.back() != zap.animation):
@@ -367,7 +369,8 @@ func test_a_charge_cuts_the_teeter_short() -> void:
 
 
 func test_flying_into_a_screen_wall_is_a_wall_fail() -> void:
-	# Level 1's start is near the left wall: a shallow shot to the left hits it.
+	# By the left wall: a shallow shot to the left hits it.
+	_stand_by_the_left_fence()
 	await _settle()
 	_player.launch_now(_tuning.charge_time * 0.8, 165.0)
 	await _until(func() -> bool: return _count(&"failed") > 0 or _count(&"landed") > 0)
@@ -375,11 +378,12 @@ func test_flying_into_a_screen_wall_is_a_wall_fail() -> void:
 
 
 func test_the_wall_zaps_as_soon_as_the_drawn_body_touches_it() -> void:
+	_stand_by_the_left_fence()
 	await _settle()
 	_player.launch_now(_tuning.charge_time * 0.8, 165.0)
 	await _until(func() -> bool: return _count(&"failed") > 0 or _count(&"landed") > 0)
 	assert_that(_last(&"failed")).is_equal(&"wall")
-	# Facing left into level 1's left wall, his mask's edge (mirrored, a pixel
+	# Facing left into the left wall, his mask's edge (mirrored, a pixel
 	# over) is on the wall's face, not inside the fence or short of it.
 	var wall: Platform = _level().get_node("WallLeft")
 	var body_edge := _player.global_position.x - (Player.HURT_FRONT - 1.0)
@@ -389,6 +393,7 @@ func test_the_wall_zaps_as_soon_as_the_drawn_body_touches_it() -> void:
 func test_a_wall_fail_plays_the_jolt_and_the_voice_within_the_restart_delay() -> void:
 	var zap: AudioStreamPlayer = _player.get_node("Sfx/WallZap")
 	var voice: AudioStreamPlayer = _player.get_node("Sfx/WallVoice")
+	_stand_by_the_left_fence()
 	await _settle()
 	_player.launch_now(_tuning.charge_time * 0.8, 165.0)
 	await _until(func() -> bool: return _count(&"failed") > 0 or _count(&"landed") > 0)
@@ -404,9 +409,10 @@ func test_a_wall_fail_plays_the_jolt_and_the_voice_within_the_restart_delay() ->
 
 
 func test_a_fall_off_the_bottom_keeps_falling_out_of_the_screen() -> void:
-	# Level 1: a short hop to the right drops into the gap after the start
-	# floor and off the bottom of the screen.
+	# A short hop to the right drops off the ledge's end and out of the
+	# bottom of the screen.
 	var sprite: AnimatedSprite2D = _player.get_node("Sprite")
+	_stand_by_the_left_fence()
 	await _settle()
 	_player.launch_now(19.0 / 60.0, 61.0)
 	await _until(func() -> bool: return _count(&"failed") > 0 or _count(&"landed") > 0)
@@ -495,6 +501,7 @@ func test_a_checkpoint_skipped_past_is_not_reached() -> void:
 
 
 func test_a_wall_fail_waits_the_wall_restart_delay_for_its_animation() -> void:
+	_stand_by_the_left_fence()
 	await _settle()
 	_player.launch_now(_tuning.charge_time * 0.8, 165.0)
 	await _until(func() -> bool: return _count(&"failed") > 0)
@@ -516,6 +523,12 @@ func test_the_camera_frames_the_worker_after_every_landing() -> void:
 
 
 func test_the_camera_rises_with_a_flight_so_the_worker_stays_in_view() -> void:
+	# Nothing overhead to bonk on.
+	var start_floor := _start_floor()
+	for level in _levels_in_play():
+		for child in level.get_children():
+			if child is Platform and child != start_floor:
+				child.collision_layer = 0
 	await _settle()
 	# x4.0: a full charge straight up flies far above the view it left.
 	_player.configure(4.0, Rect2(Vector2.ZERO, Level.SIZE))
@@ -579,6 +592,18 @@ func _until(done: Callable) -> void:
 
 func _frames(seconds: float) -> int:
 	return ceili(seconds * Engine.physics_ticks_per_second)
+
+
+## Stands the worker on a ledge added to level 1 by its left fence: the
+## ledge runs from 16 px off the fence's face to 144 px from the screen's
+## left, with open air past its right end. The worker stands 56 px out.
+func _stand_by_the_left_fence() -> Platform:
+	var ledge := preload("res://platform/platform.tscn").instantiate() as Platform
+	ledge.position = Vector2(32, 300)
+	ledge.size = Vector2(112, 60)
+	_level().add_child(ledge)
+	_player.reset(_level().global_position + Vector2(88, 300))
+	return ledge
 
 
 ## The platform under level 1's Start marker.

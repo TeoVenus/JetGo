@@ -12,7 +12,6 @@ extends StaticBody2D
 const CATWALK: Texture2D = preload("res://platform/platform_catwalk.png")
 ## Size of one 9-slice piece, in pixels.
 const SLICE := 16.0
-const COLOR_EXIT := Color("63c74d")
 ## Hazard warning color, so deadly surfaces never look like safe platforms.
 const COLOR_DEADLY := Color("e43b44")
 ## A dark truss beam that bolts a platform to a screen wall, drawn behind it
@@ -25,6 +24,9 @@ const BRACKET_TRUSS_LENGTH := 33.0
 const BRACKET_DROP := 12.0
 ## How far the beam reaches under the platform from its far end.
 const BRACKET_TUCK := 8.0
+
+## How far the checkpoint post's center stands from the platform's left end.
+const POST_X := 24.0
 
 ## Which screen wall a bracket bolts the platform to, if any.
 enum Bracket { NONE, LEFT_WALL, RIGHT_WALL }
@@ -40,11 +42,12 @@ const HAZARD_LAYER := 2
 		_update_shape()
 		queue_redraw()
 
-## The level's exit: landing here clears the level. One per level.
+## The level's exit, its checkpoint: landing here moves up to the screen
+## above. One per level. It carries a checkpoint post.
 @export var exit := false:
 	set(value):
 		exit = value
-		queue_redraw()
+		_update_post()
 
 ## Kills on any touch (a wall splat) instead of bouncing the player off.
 @export var deadly := false:
@@ -63,11 +66,14 @@ const HAZARD_LAYER := 2
 ## Draws the bracket behind every platform and the player. Made in code and
 ## never saved with the scene.
 var _bracket_node: Node2D
+## The exit's checkpoint post, made in code like the bracket.
+var _post: CheckpointPost
 
 
 func _ready() -> void:
 	_update_shape()
 	_update_bracket()
+	_update_post()
 	if Engine.is_editor_hint():
 		# Moving a platform in the editor changes how far its wall is.
 		set_notify_transform(true)
@@ -76,6 +82,30 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSFORM_CHANGED and is_instance_valid(_bracket_node):
 		_bracket_node.queue_redraw()
+
+
+## The checkpoint post standing on the exit, null on any other platform.
+func checkpoint_post() -> CheckpointPost:
+	return _post if is_instance_valid(_post) else null
+
+
+func _update_post() -> void:
+	if not is_node_ready():
+		return
+	if not exit:
+		if is_instance_valid(_post):
+			_post.queue_free()
+		_post = null
+		return
+	if not is_instance_valid(_post):
+		var stale := get_node_or_null(^"Post")
+		if stale != null:
+			remove_child(stale)
+			stale.queue_free()
+		_post = CheckpointPost.new()
+		_post.name = "Post"
+		add_child(_post)
+	_post.position = Vector2(POST_X, 0)
 
 
 func _update_bracket() -> void:
@@ -173,9 +203,6 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), COLOR_DEADLY)
 		return
 	_draw_nine_slice(CATWALK)
-	if exit:
-		# Greybox exit marker until the exit platform art exists.
-		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 2)), COLOR_EXIT)
 
 
 ## Draws `texture` (a 3x3 grid: SLICE px ends, a repeating middle) over the

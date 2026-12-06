@@ -86,6 +86,8 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [ ] Jetpack thrust flame and over-charge warning (shake, red light)
 - [x] Thrust gauge with 7-segment digits and nozzle angle, charge meter
 - [ ] Reactor Core tileset and background layers
+- [x] Checkpoint post on every checkpoint, replacing the green line: lamp dark until reached, then green; its display scrambled until reached, then settling on the screen's multiplier as the HUD gauge changes to it (the HUD's own glitch is the Gameplay item "Gauge glitch-in")
+- [ ] Section exit elevator: the last platform of a section is an elevator the worker rides up, a seamless move to the next section
 - [ ] Coolant Pumps tileset and background layers
 - [ ] Electrified screen walls for Reactor Core and Coolant Pumps: each section's own danger look (fence, live cables), with warning signs that vary per level
 - [ ] Fail animations: jetpack explosion, wall splat, fall into the reactor

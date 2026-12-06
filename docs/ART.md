@@ -131,7 +131,7 @@ Reactor Core uses two styles and an exit marker: the catwalk for every thin plat
 
 **Background (Reactor Core).**
 
-- **Wall tiles:** 128x128, the shaft's back wall: a grid of riveted 64x64 steel plates with seams on the tile edges and short rust streaks. A plain tile plus three features on the middle plate: a round hatch, a vent grille, a junction box with a cable. No pipes: they read as climbable poles and did not fit. Background colors only (`181425` `262b44` `3a4466` `3e2731`), so platforms, brackets and the worker always stand out. A quarter of the tiles get a feature where the platforms leave room (`feature_share` on `Background/Wall` in `main.tscn`).
+- **Wall tiles:** 128x128, the shaft's back wall: a grid of riveted 64x64 steel plates with seams on the tile edges and short rust streaks. A plain tile plus three features on the middle plate: a round hatch, a vent grille, a junction box with a cable. No pipes: they read as climbable poles and did not fit. Background colors only (`181425` `262b44` `3a4466` `3e2731`), so platforms, brackets and the worker always stand out. A quarter of the tiles get a feature where the platforms leave room (`feature_share` on `Background/Wall` in `main.tscn`). Rust thinned by a third (`art_source/backgrounds/reactor_core_rust.py`) so the wall is grimy, not rotten. The wall scrolls at half the camera's speed (`scroll_scale` on `Background`), so it sits behind the catwalks while the camera climbs.
 - **Later:** set pieces on top (above), a far parallax layer for depth, the reactor's glow rising from below, more damage higher up.
 
 ## 6. Effects

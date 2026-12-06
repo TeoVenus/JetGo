@@ -1,39 +1,40 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c5nis6rfahu2s"]
 
-[ext_resource type="Script" path="res://levels/level.gd" id="1_level"]
-[ext_resource type="PackedScene" path="res://wall/wall.tscn" id="2_wall"]
-[ext_resource type="PackedScene" path="res://platform/platform.tscn" id="3_platform"]
-[ext_resource type="Script" path="res://fan/fan.gd" id="4_fan"]
+[ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
+[ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
+[ext_resource type="Script" uid="uid://c2nq8yxu06kra" path="res://fan/fan.gd" id="4_fan"]
 
-[node name="Level08" type="Node2D"]
+[node name="Level08" type="Node2D" unique_id=1372204009]
 script = ExtResource("1_level")
 thrust_multiplier = 1.5
 
-[node name="Start" type="Marker2D" parent="."]
+[node name="Start" type="Marker2D" parent="." unique_id=1467950817]
 position = Vector2(320, 300)
 
-[node name="WallLeft" parent="." instance=ExtResource("2_wall")]
+[node name="WallLeft" parent="." unique_id=120363741 instance=ExtResource("2_wall")]
 high_voltage_signs = PackedInt32Array(100)
 skull_signs = PackedInt32Array(228)
 
-[node name="WallRight" parent="." instance=ExtResource("2_wall")]
+[node name="WallRight" parent="." unique_id=2131813247 instance=ExtResource("2_wall")]
 position = Vector2(624, 0)
 side = 1
 high_voltage_signs = PackedInt32Array(164)
 skull_signs = PackedInt32Array(164)
 
-[node name="Ledge" parent="." instance=ExtResource("3_platform")]
+[node name="Ledge" parent="." unique_id=1738957306 instance=ExtResource("3_platform")]
 position = Vector2(512, 192)
 size = Vector2(96, 68)
-bracket = 2
+style = 1
 
-[node name="ExitPlatform" parent="." instance=ExtResource("3_platform")]
+[node name="ExitPlatform" parent="." unique_id=907588413 instance=ExtResource("3_platform")]
 position = Vector2(256, 80)
 size = Vector2(128, 48)
 exit = true
+style = 1
 
-[node name="Headwind" type="Node2D" parent="."]
-script = ExtResource("4_fan")
+[node name="Headwind" type="Node2D" parent="." unique_id=790694045]
 position = Vector2(400, 192)
+script = ExtResource("4_fan")
 size = Vector2(112, 56)
 blow = 1

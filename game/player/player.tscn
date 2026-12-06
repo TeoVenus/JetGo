@@ -27,18 +27,18 @@
 [ext_resource type="AudioStream" uid="uid://ca3osdxwkm2i0" path="res://player/sounds/wall_voice.wav" id="22_uw77l"]
 [ext_resource type="SpriteFrames" uid="uid://xu5ko7h187xl" path="res://player/sprites/worker_zap_frames.tres" id="24_g4c7l"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_tqiix"]
-size = Vector2(16, 40)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7pqkx"]
+size = Vector2(16, 48)
 
 [node name="Player" type="CharacterBody2D" unique_id=721488730]
 script = ExtResource("1_oul6g")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=717315011]
-shape = SubResource("RectangleShape2D_tqiix")
+shape = SubResource("RectangleShape2D_7pqkx")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1864968641]
 show_behind_parent = true
-position = Vector2(0, 20)
+position = Vector2(0, 24)
 sprite_frames = ExtResource("2_tqiix")
 animation = &"idle"
 centered = false
@@ -112,7 +112,7 @@ script = ExtResource("19_c35mf")
 
 [node name="Explosion" type="AnimatedSprite2D" parent="." unique_id=923892496]
 visible = false
-position = Vector2(0, 20)
+position = Vector2(0, 24)
 sprite_frames = ExtResource("22_bjvpn")
 animation = &"explode"
 centered = false
@@ -120,7 +120,7 @@ offset = Vector2(-48, -112)
 
 [node name="Zap" type="AnimatedSprite2D" parent="." unique_id=696935865]
 visible = false
-position = Vector2(0, 20)
+position = Vector2(0, 24)
 sprite_frames = ExtResource("24_g4c7l")
 animation = &"zap"
 centered = false

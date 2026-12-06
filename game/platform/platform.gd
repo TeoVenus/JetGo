@@ -2,9 +2,9 @@
 class_name Platform
 extends StaticBody2D
 ## Platform: a solid rectangle whose top edge the player lands on, drawn as a
-## catwalk 9-slice. Its sides and underside bounce the player off, unless it
-## is deadly (the screen walls, later electrified platforms): then any touch
-## is a fail. The node's position is the rectangle's top-left corner. Resize
+## catwalk 9-slice or a coolant pipe (`style`). Its sides and underside bounce
+## the player off, unless it is deadly (the screen walls, later electrified
+## platforms): then any touch is a fail. The node's position is the rectangle's top-left corner. Resize
 ## it with `size` in the inspector; the collision shape follows.
 
 ## The catwalk style, a 9-slice: 16 px ends and a wider repeating middle
@@ -31,6 +31,18 @@ const POST_X := 24.0
 ## Which screen wall a bracket bolts the platform to, if any.
 enum Bracket { NONE, LEFT_WALL, RIGHT_WALL }
 
+## How the platform is drawn: a Reactor Core catwalk or a Cooling and
+## Ventilation coolant pipe (see docs/ART.md, Environment).
+enum Style { CATWALK, PIPE }
+
+## Where a pipe's wall plates draw: flat on the wall, behind everything in
+## front of it (the elevator's cabin and cable included), only the wall
+## itself further back.
+const PLATES_Z := -5
+
+## How often the bubbles in a pipe's sight window move up a pixel.
+const BUBBLE_FPS := 10.0
+
 ## The physics layer deadly platforms are on as well as the platform layer
 ## (1): the player checks his whole drawn body against it, so touching one
 ## always kills, while standing and bouncing use his narrower collision box.
@@ -40,6 +52,7 @@ const HAZARD_LAYER := 2
 	set(value):
 		size = value.round()
 		_update_shape()
+		_update_pipe()
 		queue_redraw()
 
 ## The level's exit, its checkpoint: landing here moves up to the screen
@@ -63,24 +76,43 @@ const HAZARD_LAYER := 2
 		bracket = value
 		_update_bracket()
 
+## The look. A pipe fills the platform exactly and turns into the wall
+## behind it at both ends, so it needs no bracket.
+@export var style := Style.CATWALK:
+	set(value):
+		style = value
+		_update_pipe()
+
 ## Draws the bracket behind every platform and the player. Made in code and
 ## never saved with the scene.
 var _bracket_node: Node2D
 ## The exit's checkpoint post, made in code like the bracket.
 var _post: CheckpointPost
+## A pipe's picture, built from its size.
+var _pipe_texture: ImageTexture
+## Draws the wall plates a pipe's ends go into, from their picture.
+var _plates: Node2D
+var _plates_texture: ImageTexture
+## The glass of a pipe's sight window (empty without one), and which step
+## of the bubbles' rise it shows.
+var _window := Rect2()
+var _bubble_step := -1
 
 
 func _ready() -> void:
 	_update_shape()
 	_update_bracket()
 	_update_post()
+	_update_pipe()
 	if Engine.is_editor_hint():
 		# Moving a platform in the editor changes how far its wall is.
 		set_notify_transform(true)
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSFORM_CHANGED and is_instance_valid(_bracket_node):
+	if what != NOTIFICATION_TRANSFORM_CHANGED:
+		return
+	if is_instance_valid(_bracket_node):
 		_bracket_node.queue_redraw()
 
 
@@ -136,6 +168,9 @@ func _update_bracket() -> void:
 ## Everything the platform draws, its bracket included, in the level's frame.
 func drawn_rect() -> Rect2:
 	var rect := Rect2(position, size)
+	if style == Style.PIPE:
+		var plates := PipeArt.plates_rect(Vector2i(size))
+		rect = rect.merge(Rect2(position + Vector2(plates.position), Vector2(plates.size)))
 	if bracket == Bracket.NONE:
 		return rect
 	var right := bracket == Bracket.RIGHT_WALL
@@ -202,7 +237,82 @@ func _draw() -> void:
 	if deadly:
 		draw_rect(Rect2(Vector2.ZERO, size), COLOR_DEADLY)
 		return
+	if style == Style.PIPE and _pipe_texture != null:
+		draw_texture(_pipe_texture, Vector2.ZERO)
+		_draw_bubbles()
+		return
 	_draw_nine_slice(CATWALK)
+
+
+func _process(_delta: float) -> void:
+	if not _window.has_area():
+		return
+	var step := floori(Time.get_ticks_msec() / 1000.0 * BUBBLE_FPS)
+	if step != _bubble_step:
+		_bubble_step = step
+		queue_redraw()
+
+
+## Rebuilds the pipe's picture after a change, or drops it when the platform
+## is not a pipe.
+func _update_pipe() -> void:
+	if not is_node_ready():
+		return
+	var pipe := style == Style.PIPE
+	_pipe_texture = null
+	_plates_texture = null
+	_window = Rect2()
+	if pipe:
+		_pipe_texture = ImageTexture.create_from_image(PipeArt.render(Vector2i(size)))
+		_plates_texture = ImageTexture.create_from_image(PipeArt.plates(Vector2i(size)))
+		_window = Rect2(PipeArt.window_rect(Vector2i(size)))
+	set_process(_window.has_area())
+	if not pipe:
+		if is_instance_valid(_plates):
+			_plates.queue_free()
+		_plates = null
+	else:
+		if not is_instance_valid(_plates):
+			# One left over from before a script reload in the editor is
+			# connected to the old script: replace it.
+			var stale := get_node_or_null(^"Plates")
+			if stale != null:
+				remove_child(stale)
+				stale.queue_free()
+			_plates = Node2D.new()
+			_plates.name = "Plates"
+			_plates.z_index = PLATES_Z
+			_plates.draw.connect(_draw_plates)
+			add_child(_plates)
+		_plates.queue_redraw()
+	queue_redraw()
+
+
+func _draw_plates() -> void:
+	if _plates_texture != null:
+		_plates.draw_texture(_plates_texture, Vector2(PipeArt.plates_rect(Vector2i(size)).position))
+
+
+## Coolant bubbles rising behind the sight window's glass, each at its own
+## place and speed, the same on every run (presentation only).
+func _draw_bubbles() -> void:
+	if not _window.has_area():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(position)
+	var height := int(_window.size.y) - 1
+	var count := maxi(3, int(_window.get_area() / 70.0))
+	for i in count:
+		var x := _window.position.x + rng.randi_range(1, int(_window.size.x) - 3)
+		var speed := rng.randi_range(1, 3)
+		var rise := posmod(_bubble_step * speed + rng.randi_range(0, height), height)
+		var big := rng.randf() < 0.3
+		var y := _window.end.y - 1 - rise
+		var bubble := Rect2(x, y, 2 if big else 1, 2 if big else 1)
+		bubble = bubble.intersection(Rect2(_window.position + Vector2(0, 1),
+				_window.size - Vector2(0, 1)))
+		if bubble.has_area():
+			draw_rect(bubble, PipeArt.COOLANT_LIGHT)
 
 
 ## Draws `texture` (a 3x3 grid: SLICE px ends, a repeating middle) over the

@@ -34,8 +34,10 @@ signal walked
 
 enum State { IDLE, CHARGING, SKIDDING, FLYING, DEAD, WAITING, WALKING }
 
-## The collision box, for standing on, landing on and bouncing off platforms.
-const SIZE := Vector2(16, 40)
+## The collision box, for standing on, landing on and bouncing off platforms:
+## from his feet to the top of his hard hat as he stands, so a bump under a
+## platform comes where his head is drawn. The body's position is its center.
+const SIZE := Vector2(16, 48)
 ## How far the worker's drawn body reaches behind (the jetpack) and in front
 ## of (mask and hands) the feet column, in pixels, facing right, measured on
 ## his flight frames. Deadly surfaces (the electric walls) kill on contact

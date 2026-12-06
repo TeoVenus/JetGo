@@ -16,6 +16,10 @@ The shaft's back wall as a set of 128x128 tiles with identical edges: `game/leve
 
 > 16-bit pixel art seamless repeating wall texture for a side-view game background, a square tile that repeats in every direction: the dark steel back wall of a vertical nuclear reactor shaft inside a 1980s factory, seen straight on. A regular grid of large riveted steel plates with rows of round rivets along the plate seams, one thin vertical conduit pipe and a few short rust streaks running down from the rivets. Everything evenly spread across the whole tile, nothing centered, no single focal object, so it tiles without a visible pattern. Dark and calm, low contrast, background values only, flat shading with 2-3 tones, faint light from the top left, no outlines, no text, no characters, no platforms, no floor.
 
+## Less rust
+
+The sheet's rust was thinned by about a third after generation: `python art_source/backgrounds/reactor_core_rust.py game/levels/backgrounds/reactor_core_wall.png` removes whole drips spread evenly over the tile and paints the wall back under them (seams kept, edges unchanged). The `reactor_core_wall_*.png` files here are the tiles before it.
+
 ## Variants
 
 Each redraws only the middle plate's inside (mask x 38-89, y 38-89, inside its rivet ring) of the plain tile, so its edges stay identical. Tool: `inpaint_image_pro_flash`, 6 generations each, source the plain tile, `context_image` the plain tile tiled 3x3 (bounding box at 128,128) with usage "the riveted steel wall around the tile: match its colors, darkness and pixel style". All came back in the wall's own four colors. Prompts, each ending "Background wall detail only: dark, calm, low contrast, no outlines, no text":

@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="Section" format=3]
+[gd_resource type="Resource" script_class="Section" format=3 uid="uid://b7whr7vsemos3"]
 
-[ext_resource type="Script" path="res://levels/section.gd" id="1_section"]
+[ext_resource type="Script" uid="uid://dexnbuki3c8rb" path="res://levels/section.gd" id="1_section"]
 [ext_resource type="PackedScene" path="res://levels/level_06.tscn" id="2_l06"]
 [ext_resource type="PackedScene" path="res://levels/level_07.tscn" id="3_l07"]
 [ext_resource type="PackedScene" path="res://levels/level_08.tscn" id="4_l08"]
@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://levels/level_10.tscn" id="6_l10"]
 [ext_resource type="PackedScene" path="res://levels/level_11.tscn" id="7_l11"]
 [ext_resource type="PackedScene" path="res://levels/level_12.tscn" id="8_l12"]
-[ext_resource type="TileSet" path="res://levels/backgrounds/reactor_core_wall_tiles.tres" id="9_wall"]
+[ext_resource type="TileSet" uid="uid://cnnnkinn8e0im" path="res://levels/backgrounds/reactor_core_wall_tiles.tres" id="9_wall"]
 
 [resource]
 script = ExtResource("1_section")

@@ -1,10 +1,11 @@
 @tool
 class_name Elevator
 extends Node2D
-## The section exit elevator (see docs/GDD.md, Between sections): a cabin on
-## the top platform of a section. When the worker lands there, the rules node
+## The section elevator (see docs/GDD.md, Between sections): a cabin on the
+## top platform of a section. When the worker lands there, the rules node
 ## (main.gd) walks him in, closes the doors and sends the cabin up, then moves
-## on to the next section. Presentation only: it never collides and decides
+## on to the next section, where another cabin comes down onto the start
+## platform and he walks out. Presentation only: it never collides and decides
 ## nothing.
 ##
 ## The node's position is the middle of the cabin's floor, on the platform's
@@ -24,6 +25,9 @@ const COLOR_DOOR_LINE := Color("262b44")
 const COLOR_CABLE := Color("3a4466")
 ## How far the cable reaches up from the roof: past the top of any view.
 const CABLE_LENGTH := 800.0
+## While it travels, the cabin draws behind the platforms it passes, as if its
+## shaft ran behind them.
+const TRAVEL_Z := -2
 
 ## How far the doors are open: 1 open, 0 shut.
 @export_range(0.0, 1.0, 0.01) var doors_open := 1.0:
@@ -52,8 +56,31 @@ func close_doors(seconds: float) -> void:
 	await tween.finished
 
 
+## Slides the doors open over `seconds`.
+func open_doors(seconds: float) -> void:
+	var tween := create_tween()
+	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.tween_property(self, ^"doors_open", 1.0, seconds)
+	await tween.finished
+
+
+## Lowers the cabin onto where it stands from `distance` pixels above, over
+## `seconds`, slowing to a stop.
+func arrive(distance: float, seconds: float) -> void:
+	var floor_y := position.y
+	position.y -= distance
+	z_index = TRAVEL_Z
+	var tween := create_tween()
+	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.tween_property(self, ^"position:y", floor_y, seconds) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await tween.finished
+	z_index = 0
+
+
 ## Pulls the cabin up `distance` pixels over `seconds`, slow at first.
 func rise(distance: float, seconds: float) -> void:
+	z_index = TRAVEL_Z
 	var tween := create_tween()
 	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(self, ^"position:y", position.y - distance, seconds) \

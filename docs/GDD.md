@@ -85,19 +85,29 @@ Introduced one at a time, each with a few levels that teach it:
 
 - Moving platforms (the timing of the release matters).
 - Conveyor belts on landing surfaces.
-- Fans and steam vents that push the player mid-flight.
+- Steam vents that push the player mid-flight in bursts (constant fans come first, see 5.5).
 - Crushers and sparking machinery as hazards.
 - Deadly platforms (e.g. electrified or red-hot) that kill on any touch instead of bouncing the worker off. They use the hazard warning color, like the screen walls.
 - Crumbling platforms that fall a few seconds after you land, a gameplay form of the collapsing factory (see 7). This is a timer per platform, not per level, so the rest of the level can still be planned calmly.
 - Rare "escape" levels with a hazard rising from below. A level-wide timer stays out, since it clashes with pillar 2.
 
-### 5.5 Chained jumps (TBD)
+### 5.5 Fans (Cooling and Ventilation)
+
+The first force the player does not control. A fan blows a visible stream of air in one direction (up, left or right), and any flight through the stream is pushed that way for as long as the worker's body is in it.
+
+- **Constant and visible:** a fan is always on at the same strength, and its stream is a bounded band of moving air streaks. The same shot always flies the same way (pillar 4), so the level solver and the reach overlay simulate it like the rest of the flight. Two strengths at most, weak and strong, told apart by the streaks' speed.
+- **Not scaled by the gauge:** the fan's push is the same at every multiplier, so at x0.6 the air matters far more than at x1.8. Reading the gauge stays the core skill, now with the air in the sum.
+- **Flights only:** standing (and skidding) in a stream does nothing, so the worker never drifts while he charges.
+- **Never on the electric walls:** fans are built into platforms, so the walls still mean only "this kills".
+- Fans can help (an updraft carries the worker higher than any jump), hinder (a headwind) or set up a fail (a crosswind toward a wall).
+
+### 5.6 Chained jumps (TBD)
 
 Later levels may need several jumps in a row with one plan. Whether the player queues all charges before going or charges again mid-flight is undecided until the single-jump core is proven fun.
 
 ## 6. Progression and goals
 
-- **Win (Proposed, in playtest):** A section is one climb of five screens, all in place from the start. Land on the exit platform at the top of the last screen to finish it. Each screen's highest platform is a checkpoint, the start of the screen above. The gauge is the screen's the worker stands in: landing on a checkpoint or on any platform of another screen holds him still a moment (about 0.4 s, tunable) so the landing reads, then the gauge changes to that screen's number. The camera frames him after every landing (see 4). No platform has to be reached to pass; only the top counts.
+- **Win (Proposed, in playtest):** A section is one climb of its screens (five in Reactor Core, seven in Cooling and Ventilation), all in place from the start. Land on the exit platform at the top of the last screen to finish it. Each screen's highest platform is a checkpoint, the start of the screen above. The gauge is the screen's the worker stands in: landing on a checkpoint or on any platform of another screen holds him still a moment (about 0.4 s, tunable) so the landing reads, then the gauge changes to that screen's number. The camera frames him after every landing (see 4). No platform has to be reached to pass; only the top counts.
 - **Fail (Proposed, in playtest):** Any fail sends the worker back to the last checkpoint he landed on (the bottom of the climb before the first); a checkpoint skipped past does not count. Every checkpoint carries a signal post with a small copy of the gauge (see `docs/ART.md`): its display shows the number of the screen it starts and its lamp lights green once reached, so a fail never costs more than one stretch of the climb. There are no lives and no game over.
 - **Carry-over:** Unlocked levels persist between sessions (saved locally in the browser).
 - **Score:** An attempt counter for the current level, shown in the HUD. It starts at 1 and goes up with every fail.
@@ -110,12 +120,13 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 - **Levels:** Single-screen levels, 30-60 s each when played well. Levels are connected into one continuous climb, all in place from the start: each level starts on the platform where the previous one ended (see 6). The camera follows the worker up the climb, landing by landing (see 4).
 - **Sections:** Four sections, bottom to top, 32 levels in all. Each section is longer than the one before it. The first teaches the basics, and each of the others adds new hazards. Section names are **Proposed**:
   1. **Reactor Core** (5 levels): the tutorial. No hazards: charge, launch, landing spot, the gauge changing, bouncing off platforms, and over-charging.
-  2. **Coolant Pumps** (7 levels): pipes, steam vents, flooded floors.
+  2. **Cooling and Ventilation** (7 levels): the reactor's cooling plant. Fans that push the worker mid-flight (see 5.5); the platforms are big water cooling pipes.
   3. **Assembly Line** (9 levels): conveyors, robot arms, crushers.
   4. **Smokestacks** (11 levels): the final climb up the chimneys into open sky, the escape.
 - **Level design:** each level teaches one idea, no exit is reachable in one jump from the start, and the jump length sets the difficulty. The rules and every level's plan are in `docs/LEVELS.md`.
 - **The collapsing factory:** Background and atmosphere first, with no effect on gameplay in the MVP. Periodic rumbles with light screen shake, dust falling from above, flickering lights, debris and machinery falling in a parallax background layer, sirens and warning lights. Damage gets worse section by section, and the reactor glow below brightens as you climb. Gameplay forms come later (see 5.4).
-- **MVP content:** The Reactor Core tutorial plus the first Coolant Pumps levels, about 10 levels with static platforms only (see section 11).
+- **Between sections:** each section is its own climb, loaded on its own. Landing on a section's top platform moves the worker to the bottom of the next section; a fail never sends him back into the previous one. **Proposed:** the top platform is an elevator he rides up, and the next section loads behind its closed doors, so the move feels seamless (greybox: a quick fade).
+- **MVP content:** The Reactor Core tutorial plus Cooling and Ventilation, 12 levels: static platforms and fans (see section 11).
 
 ## 8. Art style
 
@@ -134,7 +145,7 @@ Retro synthesized effects, all from one worn diesel jetpack, so they read as one
 
 ## 11. Scope and platforms
 
-- **MVP:** About 10 levels (the Reactor Core tutorial plus the first Coolant Pumps levels) using only charge, launch, the glitched gauge and static platforms. Includes instant retry, at least three fail animations, and a level-complete flow. This proves whether reading the gauge and planning the jump is fun.
+- **MVP:** 12 levels (the Reactor Core tutorial plus Cooling and Ventilation) using charge, launch, the glitched gauge, static platforms and fans. Includes instant retry, at least three fail animations, and a level-complete flow. This proves whether reading the gauge and planning the jump is fun.
 - **Prototype approach:** Greybox first (plain shapes), real art only once the core feels good.
 - **Platforms:** Web first (HTML5 export, Compatibility renderer, desktop browsers with a mouse or keyboard). Windows download and mobile touch later.
 - **Out of scope for now:** Walking or mid-air steering, chained jumps, level editor, multiplayer, story cutscenes.

@@ -36,9 +36,19 @@ One climb up the shaft, laid out as one piece (**Proposed**, in playtest): a cen
 
 Two skips are accepted, both onto level 3's first ledge, skipping checkpoint 2 (so a fail there costs more), and both no easier than the route: from level 2's start, a near-full jump at the right angle (a hold window of about 4 frames), and from level 2's ledge, a full jump (a hold window of 1-2 frames).
 
-## 4. Coolant Pumps (7 levels)
+## 4. Cooling and Ventilation (7 levels, `level_06` to `level_12`)
 
-Pipes, steam vents, flooded floors. Not planned yet; the MVP needs its first levels (see `docs/ROADMAP.md`).
+The reactor's cooling plant, its own climb after Reactor Core. The new idea is air: fans whose streams push a flight (see `docs/GDD.md` 5.5). The platforms are big water cooling pipes (see `docs/ART.md`). Each screen teaches one thing about the wind, and the gauge keeps changing under it: the fans do not scale with the multiplier, so the same fan matters more at low thrust. Greybox first, numbers tuned with the solver.
+
+| # | Name | Thrust | Lesson | Layout |
+|---|---|---|---|---|
+| 1 | **Updraft** | x1.0 | Wind exists and helps | A floor fan blows straight up between the start and a ledge higher than any plain jump reaches. Flying through the column carries the worker up; a miss drops back onto the start, so it is safe. |
+| 2 | **Crosswind** | x1.2 | Wind pushes sideways | A fan blows across a gap toward the next platform, so a jump that would fall short is carried onto it. It blows away from the electric wall: the first meeting is safe. |
+| 3 | **Headwind** | x1.5 | Wind can work against you | The route goes back through a stream blowing against the jump: more hold, or aim over or under the band. The higher gauge helps, if read. |
+| 4 | **Strong fan** | x0.7 | Low thrust makes wind matter more | A weak jetpack and one strong updraft: the climb is only possible on the air, and the trick is where to enter the column. |
+| 5 | **Chimney** | x0.5 | Chaining updrafts | Short updraft columns stacked up the screen like stepping stones: jump into one, land on its ledge, jump into the next. |
+| 6 | **Wall wind** | x1.8 | Wind plus overshoot | High thrust and a crosswind blowing toward the electric wall: a careless full jump is blown into it. Short, precise holds. |
+| 7 | **Exhaust shaft** | x1.0 | The exam | Updraft and crosswind on one route, back at x1.0 to test the player's feel for the gauge again. The top platform is where the section's exit elevator goes. |
 
 ## 5. Assembly Line (9 levels) and Smokestacks (11 levels)
 

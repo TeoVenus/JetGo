@@ -45,9 +45,9 @@ Plain colored shapes, no art. Goal: find out whether reading the gauge and plann
 ### Release
 - [ ] First web export as a private itch.io draft: Godot export templates installed, Web export preset, zip uploaded as an HTML game, plays in the browser
 
-## Milestone 2 - MVP (Reactor Core tutorial + first Coolant Pumps levels)
+## Milestone 2 - MVP (Reactor Core tutorial + Cooling and Ventilation)
 
-Still mostly greybox. Goal: a complete short game from title screen to the end of about 10 levels.
+Still mostly greybox. Goal: a complete short game from title screen to the end of 12 levels.
 
 ### Gameplay
 - [ ] Gauge glitch-in at level start (flicker, then settle on the number)
@@ -62,7 +62,9 @@ Still mostly greybox. Goal: a complete short game from title screen to the end o
 - [x] Reactor Core layout sketch: the 5 levels drawn as one continuous climb with each level's goal, approved before building
 - [x] Connected levels: each level starts on the previous level's exit platform. On a clear the camera scrolls up to the next level's frame while the worker stays standing, instead of riding up to a separate start. Reactor Core rebuilt from the approved sketch
 - [x] Reactor Core as one climb: all 5 screens in place from the start so nothing pops in, each screen's top a checkpoint, the camera following the worker from screen to screen, a fail back to the last checkpoint. Layout redrawn as one piece so no screen blocks another's jumps. The level solver includes the screen above and marks landings that skip ahead. The camera frames the worker after every landing and rises with his flights, the bottom of that view is the fall line, and the jump's reach is tuned to the view (a full x1.0 jump stays on screen; the multiplier scales distance, so x2.0 flies twice as far)
-- [ ] Coolant Pumps: first 5 levels with static platforms only, combining the basics
+- [ ] Sections: each section its own climb, loaded on its own; landing on a section's top moves to the bottom of the next (greybox: a fade). The level solver and the reach overlay work per section
+- [ ] Fans: a stream that pushes flights through it (up, left or right, weak or strong), constant and visible, simulated by the solver and the reach overlay
+- [ ] Cooling and Ventilation: 7 greybox levels teaching the fans (plan in `docs/LEVELS.md`)
 - [ ] Playtest checkpoint: someone new plays the MVP without help; fix where they get stuck
 
 ### Writing
@@ -88,8 +90,8 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [ ] Reactor Core tileset and background layers
 - [x] Checkpoint post on every checkpoint, replacing the green line: its display always shows the multiplier of the screen it starts; its lamp is dark until reached, then green
 - [ ] Section exit elevator: the last platform of a section is an elevator the worker rides up, a seamless move to the next section
-- [ ] Coolant Pumps tileset and background layers
-- [ ] Electrified screen walls for Reactor Core and Coolant Pumps: each section's own danger look (fence, live cables), with warning signs that vary per level
+- [ ] Cooling and Ventilation: big water cooling pipes as platforms, running into the background so they need no supports; fans; background tiles
+- [ ] Electrified screen walls for Reactor Core and Cooling and Ventilation: each section's own danger look (fence, live cables), with warning signs that vary per level
 - [ ] Fail animations: jetpack explosion, wall splat, fall into the reactor
 - [ ] Factory collapse in the background: falling debris, dust, flickering lights
 - [ ] HUD, title screen and menus with m5x7 / m6x11 fonts
@@ -133,11 +135,10 @@ Order inside this milestone is decided after the public MVP feedback.
 ### Gameplay
 - [ ] Decide chained jumps (queue-then-go or charge mid-flight) and build it if kept
 - [ ] Collapse as gameplay: crumbling platforms, then rare rising-hazard levels
-- [ ] Hazards: steam vents and fans, moving platforms, conveyors, crushers, mid-level multiplier changes
+- [ ] Hazards: steam vents, moving platforms, conveyors, crushers, mid-level multiplier changes
 - [ ] Ending sequence: reaching the surface
 
 ### Levels
-- [ ] Rest of Coolant Pumps (2 more levels, 7 in total)
 - [ ] Assembly Line (9 levels)
 - [ ] Smokestacks (11 levels)
 

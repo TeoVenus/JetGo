@@ -35,6 +35,11 @@ enum Bracket { NONE, LEFT_WALL, RIGHT_WALL }
 ## Ventilation coolant pipe (see docs/ART.md, Environment).
 enum Style { CATWALK, PIPE }
 
+## Where a pipe's wall plates draw: flat on the wall, behind everything in
+## front of it (the elevator's cabin and cable included), only the wall
+## itself further back.
+const PLATES_Z := -5
+
 ## How often the bubbles in a pipe's sight window move up a pixel.
 const BUBBLE_FPS := 10.0
 
@@ -85,6 +90,9 @@ var _bracket_node: Node2D
 var _post: CheckpointPost
 ## A pipe's picture, built from its size.
 var _pipe_texture: ImageTexture
+## Draws the wall plates a pipe's ends go into, from their picture.
+var _plates: Node2D
+var _plates_texture: ImageTexture
 ## The glass of a pipe's sight window (empty without one), and which step
 ## of the bubbles' rise it shows.
 var _window := Rect2()
@@ -160,6 +168,9 @@ func _update_bracket() -> void:
 ## Everything the platform draws, its bracket included, in the level's frame.
 func drawn_rect() -> Rect2:
 	var rect := Rect2(position, size)
+	if style == Style.PIPE:
+		var plates := PipeArt.plates_rect(Vector2i(size))
+		rect = rect.merge(Rect2(position + Vector2(plates.position), Vector2(plates.size)))
 	if bracket == Bracket.NONE:
 		return rect
 	var right := bracket == Bracket.RIGHT_WALL
@@ -247,13 +258,39 @@ func _process(_delta: float) -> void:
 func _update_pipe() -> void:
 	if not is_node_ready():
 		return
+	var pipe := style == Style.PIPE
 	_pipe_texture = null
+	_plates_texture = null
 	_window = Rect2()
-	if style == Style.PIPE:
+	if pipe:
 		_pipe_texture = ImageTexture.create_from_image(PipeArt.render(Vector2i(size)))
+		_plates_texture = ImageTexture.create_from_image(PipeArt.plates(Vector2i(size)))
 		_window = Rect2(PipeArt.window_rect(Vector2i(size)))
 	set_process(_window.has_area())
+	if not pipe:
+		if is_instance_valid(_plates):
+			_plates.queue_free()
+		_plates = null
+	else:
+		if not is_instance_valid(_plates):
+			# One left over from before a script reload in the editor is
+			# connected to the old script: replace it.
+			var stale := get_node_or_null(^"Plates")
+			if stale != null:
+				remove_child(stale)
+				stale.queue_free()
+			_plates = Node2D.new()
+			_plates.name = "Plates"
+			_plates.z_index = PLATES_Z
+			_plates.draw.connect(_draw_plates)
+			add_child(_plates)
+		_plates.queue_redraw()
 	queue_redraw()
+
+
+func _draw_plates() -> void:
+	if _plates_texture != null:
+		_plates.draw_texture(_plates_texture, Vector2(PipeArt.plates_rect(Vector2i(size)).position))
 
 
 ## Coolant bubbles rising behind the sight window's glass, each at its own

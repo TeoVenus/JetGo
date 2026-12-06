@@ -694,6 +694,16 @@ func test_the_next_section_starts_with_the_worker_stepping_out_of_an_elevator() 
 	assert_that(_player.global_position).is_equal(_feet_to_body(start))
 
 
+func test_the_worker_bumps_his_head_where_his_hard_hat_is_drawn() -> void:
+	# His collision box runs from his feet to the top of his hard hat as he
+	# stands, so a bump under a platform comes where his head is drawn.
+	var sprite := _player.get_node("Sprite") as AnimatedSprite2D
+	var idle := sprite.sprite_frames.get_frame_texture(&"idle", 0).get_image()
+	var hat_top := idle.get_used_rect().position.y
+	assert_float(Player.SIZE.y).is_equal(Player.SPRITE_PIVOT.y - hat_top)
+	assert_that(sprite.position.y).is_equal(Player.SIZE.y / 2.0)
+
+
 func test_every_pipe_draws_exactly_its_hitbox() -> void:
 	for section: Section in _main.sections:
 		for scene in section.levels:
@@ -703,9 +713,10 @@ func test_every_pipe_draws_exactly_its_hitbox() -> void:
 				if platform == null or platform.style != Platform.Style.PIPE:
 					continue
 				var label := "%s/%s" % [level.name, platform.name]
+				# Only the flat wall plates show around it.
 				assert_that(platform.drawn_rect()).override_failure_message(
-						"%s draws outside its hitbox" % label).is_equal(
-						Rect2(platform.position, platform.size))
+						"%s draws outside its hitbox and wall plates" % label).is_equal(
+						Rect2(platform.position, platform.size).grow(PipeArt.PLATE_RIM))
 				var size := Vector2i(platform.size)
 				var image := PipeArt.render(size)
 				assert_that(image.get_size()).is_equal(size)
@@ -742,7 +753,10 @@ func test_every_section_keeps_the_shaft_beside_its_start_platform_clear() -> voi
 		for child in level.get_children():
 			var platform := child as Platform
 			if platform != null:
+				# A pipe's wall plates are on the wall, behind the cabin.
 				var body := platform.drawn_rect()
+				if platform.style == Platform.Style.PIPE:
+					body = Rect2(platform.position, platform.size)
 				assert_bool(body.intersects(shaft)).override_failure_message(
 						"%s: %s stands in the arrival elevator's shaft" % [section.title, platform.name]) \
 						.is_false()

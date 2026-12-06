@@ -11,7 +11,7 @@ extends Node2D
 const HOUSING := preload("res://player/sprites/charge_meter.png")
 ## Top-left of the housing from the body's center: centered, its bottom clear
 ## of the hard hat.
-const HOUSING_POSITION := Vector2(-20, -44)
+const HOUSING_POSITION := Vector2(-20, -40)
 ## The dark window the fill runs in, in housing pixels. Its bottom row is the
 ## fill's shade.
 const WINDOW := Rect2i(4, 4, 32, 4)

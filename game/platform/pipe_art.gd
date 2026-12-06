@@ -3,10 +3,12 @@ extends RefCounted
 ## Draws a Cooling and Ventilation pipe platform pixel by pixel (see
 ## docs/ART.md, Environment): a horizontal steel pipe exactly the size of the
 ## platform, lit from the top left, that at both ends turns away from the
-## viewer in a rounded elbow into the wall behind it, so it is held up by the
-## wall and draws nothing outside its hitbox. The shading comes from the
-## pipe's round surface, so every length, thickness and elbow is lit the same
-## way. Coordinates are local to the platform: its top-left corner is (0, 0).
+## viewer in a rounded elbow into a bolted plate on the wall behind it, so
+## it is held up by the wall. The pipe itself is exactly the platform's
+## hitbox; only the flat wall plates, drawn apart (plates()), show a few
+## pixels around its ends. The shading comes from the pipe's round surface, so
+## every length, thickness and elbow is lit the same way. Coordinates are
+## local to the platform: its top-left corner is (0, 0).
 
 ## Width of a flange ring along the pipe.
 const FLANGE := 6
@@ -24,6 +26,10 @@ const BEND_MAX := 14
 const BEND_ROUNDING := 0.5
 ## The turn of each welded segment of an elbow, in radians.
 const BEND_SEGMENT := PI / 6.0
+## How far each wall plate's rim shows past the pipe, in px.
+const PLATE_RIM := 4
+## The bolts around a wall plate's rim: one every this many radians.
+const PLATE_BOLT_STEP := PI / 4.0
 
 ## The steel ramp, dark to light (platform colors in docs/ART.md: body,
 ## shadow, top edge).
@@ -71,6 +77,43 @@ static func render(size: Vector2i) -> Image:
 	return image
 
 
+## The two wall plates the pipe's ends go into, as an image covering
+## plates_rect(size): round bolted steel plates on the wall, centered on where
+## each elbow goes in, their rim showing PLATE_RIM px around the pipe. Flat on
+## the wall: drawn behind the pipe and the worker, they never collide.
+static func plates(size: Vector2i) -> Image:
+	var area := plates_rect(size)
+	var image := Image.create_empty(area.size.x, area.size.y, false, Image.FORMAT_RGBA8)
+	var r := size.y / 2.0
+	var outer := r + PLATE_RIM
+	var light := Vector2(LIGHT.x, LIGHT.y).normalized()
+	for center_x: float in [r, size.x - r]:
+		for y in area.size.y:
+			for x in area.size.x:
+				var offset := Vector2(x + area.position.x + 0.5 - center_x,
+						y + area.position.y + 0.5 - r)
+				var dist := offset.length()
+				if dist > outer:
+					continue
+				var color := STEEL[2]
+				if dist > outer - 1.0:
+					color = SEAM
+				elif dist > outer - 2.5:
+					# The rim's bevel, lit at the top left.
+					var facing := (offset / dist).dot(light)
+					color = STEEL[3] if facing > 0.3 else (STEEL[1] if facing < -0.3 else STEEL[2])
+				var angle := fposmod(atan2(offset.y, offset.x), PLATE_BOLT_STEP)
+				if absf(dist - (outer - 1.5)) < 0.8 and absf(angle - PLATE_BOLT_STEP / 2.0) < 0.12:
+					color = STEEL[0]
+				image.set_pixel(x, y, color)
+	return image
+
+
+## Where plates() draws, relative to the platform's top-left corner.
+static func plates_rect(size: Vector2i) -> Rect2i:
+	return Rect2i(Vector2i.ZERO, size).grow(PLATE_RIM)
+
+
 static func _pixel(p: Vector2i, size: Vector2i, window: Rect2i) -> Color:
 	var d := size.y
 	var t := _across(p.y, 0, d)
@@ -99,9 +142,9 @@ static func _bend_pixel(x: int, length: int, t: float, at_left: bool) -> Color:
 	var along := (x + 0.5) / reach
 	if along > 1.0:
 		return Color.TRANSPARENT
-	# Where the steel meets the wall, in the shadow it casts there.
-	if along + 1.0 / reach > 1.0:
-		return STEEL[0]
+	# Where the steel goes into the wall plate: the dark gap around it.
+	if reach - (x + 0.5) < 1.0:
+		return SEAM
 	# How far round the bend this point is, from 0 (still facing the viewer)
 	# to a quarter turn (facing along the pipe, into the wall's side). The
 	# elbow is welded from straight segments, each lit as one piece, so the
@@ -112,9 +155,13 @@ static func _bend_pixel(x: int, length: int, t: float, at_left: bool) -> Color:
 	if at_left:
 		normal.x = -normal.x
 	var color := _shade(normal, -1, t)
+	var level := STEEL.find(color)
 	# A dark weld seam where this pixel starts a new segment.
 	if x > 0 and segment > floori(asin(minf((x - 0.5) / reach, 1.0)) / BEND_SEGMENT):
-		return STEEL[maxi(STEEL.find(color) - 2, 0)]
+		return STEEL[maxi(level - 2, 0)]
+	# The last segment, going into the wall, is in the wall's shade.
+	if turn > PI / 2.0 - BEND_SEGMENT:
+		return STEEL[maxi(level - 1, 0)]
 	return color
 
 

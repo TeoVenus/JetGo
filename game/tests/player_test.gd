@@ -444,8 +444,10 @@ func test_a_fail_restarts_the_level_at_its_start_and_counts_the_attempt() -> voi
 
 
 func test_the_game_starts_at_the_bottom_of_the_first_section() -> void:
-	# The debug start section is for testing only: never left set in main.tscn.
+	# The debug start section and screen are for testing only: never left set
+	# in main.tscn.
 	assert_int(_main.start_section).is_equal(1)
+	assert_int(_main.start_screen).is_equal(1)
 	var sections: Array[Section] = _main.sections
 	assert_that(_main.current_section()).is_same(sections[0])
 	assert_str(_status().text).contains(sections[0].title.to_upper()).contains("SCREEN 1/")
@@ -518,7 +520,8 @@ func test_each_checkpoint_post_stands_for_the_screen_above_and_starts_dark() -> 
 		if i + 1 < screens.size():
 			assert_float(post.multiplier).is_equal(screens[i + 1].thrust_multiplier)
 		else:
-			assert_bool(is_nan(post.multiplier)).is_true()
+			# The top of the section has the exit elevator instead.
+			assert_bool(post.visible).is_false()
 	assert_object(_route_platform(screens[0]).checkpoint_post()).is_null()
 
 
@@ -613,6 +616,31 @@ func test_standing_in_a_stream_is_not_pushed() -> void:
 	assert_that(_player.global_position).is_equal(_feet_to_body(start))
 
 
+func test_landing_on_the_top_of_a_section_walks_into_the_elevator_and_rides_up() -> void:
+	var top := _levels_in_play()[-1].exit_platform()
+	var elevators := top.find_children("*", "Elevator", false, false)
+	assert_int(elevators.size()).is_equal(1)
+	var elevator := elevators[0] as Elevator
+	var floor_y := elevator.global_position.y
+	# He lands right of the door, so he walks left to it.
+	await _settle()
+	_player.reset(top.global_position + Vector2(top.size.x - 16.0, -8.0))
+	_player.state = Player.State.FLYING
+	# He walks in in front of the cabin; inside, the doors shut in front of him.
+	await _until(func() -> bool: return _player.state == Player.State.WALKING)
+	assert_bool(elevator.holds_worker()).is_false()
+	_jet(true)
+	await _until(func() -> bool: return _player.state == Player.State.WAITING)
+	assert_float(_player.global_position.x).is_equal(elevator.door_x())
+	assert_bool(elevator.holds_worker()).is_true()
+	await _until(func() -> bool: return elevator.doors_open == 0.0)
+	await _until(func() -> bool: return not _player.visible)
+	await _until(func() -> bool: return elevator.global_position.y < floor_y - Elevator.SIZE.y)
+	_jet(false)
+	# A press during the ride never charges the jetpack.
+	assert_int(_count(&"charge_started")).is_equal(0)
+
+
 func test_landing_on_the_top_of_a_section_moves_on_to_the_bottom_of_the_next() -> void:
 	var sections: Array[Section] = _main.sections
 	assert_int(sections.size()).is_greater(1)
@@ -630,6 +658,64 @@ func test_landing_on_the_top_of_a_section_moves_on_to_the_bottom_of_the_next() -
 	# The screen fades back in.
 	var fade: ColorRect = _main.get_node("HUD/Fade")
 	await _until(func() -> bool: return is_zero_approx(fade.color.a))
+
+
+func test_the_next_section_starts_with_the_worker_stepping_out_of_an_elevator() -> void:
+	var sections: Array[Section] = _main.sections
+	await _drop_onto(_levels_in_play()[-1].exit_platform())
+	await _until(func() -> bool: return _main.current_section() == sections[1])
+	var first := _levels_in_play()[0]
+	var start := first.start.global_position
+	var elevators := first.find_children("*", "Elevator", true, false)
+	assert_int(elevators.size()).is_equal(1)
+	var elevator := elevators[0] as Elevator
+	# He is in the shut cabin while it comes up from below, beside the start
+	# platform's left end, so the climb only ever goes up.
+	var ground := elevator.get_parent() as Platform
+	assert_bool(_player.visible).is_false()
+	assert_float(elevator.doors_open).is_equal(0.0)
+	assert_float(elevator.global_position.y).is_greater(start.y)
+	assert_float(elevator.global_position.x + Elevator.SIZE.x / 2.0) \
+			.is_less_equal(ground.global_position.x)
+	# The doors open in front of him, then he walks out in front of the cabin.
+	await _until(func() -> bool: return _player.visible)
+	assert_bool(elevator.holds_worker()).is_true()
+	await _until(func() -> bool: return _player.state == Player.State.WALKING)
+	assert_bool(elevator.holds_worker()).is_false()
+	assert_float(elevator.global_position.y).is_equal(start.y)
+	assert_float(elevator.doors_open).is_equal(1.0)
+	_jet(true)
+	await _until(func() -> bool: return _player.state == Player.State.IDLE)
+	_jet(false)
+	# A press while he walks out never charges the jetpack.
+	assert_int(_count(&"charge_started")).is_equal(0)
+	assert_that(_player.global_position).is_equal(_feet_to_body(start))
+
+
+func test_every_section_keeps_the_shaft_beside_its_start_platform_clear() -> void:
+	var sections: Array[Section] = _main.sections
+	for section in sections:
+		var level := auto_free(section.levels[0].instantiate()) as Level
+		var start := (level.get_node("Start") as Node2D).position
+		var ground: Platform = null
+		for child in level.get_children():
+			var platform := child as Platform
+			if platform != null and platform.position.y == start.y \
+					and platform.position.x <= start.x \
+					and start.x <= platform.position.x + platform.size.x:
+				ground = platform
+		assert_object(ground).is_not_null()
+		# The arrival cabin rides up from the bottom of the screen to stand
+		# beside the start platform's left end.
+		var shaft := Rect2(ground.position.x - Elevator.SIZE.x, start.y - Elevator.SIZE.y,
+				Elevator.SIZE.x, Level.SIZE.y - start.y + Elevator.SIZE.y)
+		for child in level.get_children():
+			var platform := child as Platform
+			if platform != null:
+				var body := platform.drawn_rect()
+				assert_bool(body.intersects(shaft)).override_failure_message(
+						"%s: %s stands in the arrival elevator's shaft" % [section.title, platform.name]) \
+						.is_false()
 
 
 func test_a_wall_fail_waits_the_wall_restart_delay_for_its_animation() -> void:

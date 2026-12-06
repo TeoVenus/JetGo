@@ -29,8 +29,10 @@ signal failed(kind: StringName)
 signal overcharge_warned
 ## The launch angle changed, in whole degrees (see aim_angle_deg).
 signal aim_changed(angle_deg: float)
+## He reached the spot walk_to sent him to.
+signal walked
 
-enum State { IDLE, CHARGING, SKIDDING, FLYING, DEAD, WAITING }
+enum State { IDLE, CHARGING, SKIDDING, FLYING, DEAD, WAITING, WALKING }
 
 ## The collision box, for standing on, landing on and bouncing off platforms.
 const SIZE := Vector2(16, 40)
@@ -120,6 +122,9 @@ var _warning_seconds := 0.0
 ## Seconds left teetering on the edge he stopped at (a near miss, only for
 ## show); 0 when not teetering.
 var _teeter_left := 0.0
+## Where walk_to is taking him (global x) and how fast, px/s.
+var _walk_target_x := 0.0
+var _walk_speed := 0.0
 ## The drop he teeters over is on his left.
 var _teeter_drop_left := false
 
@@ -149,6 +154,7 @@ func reset(feet_position: Vector2) -> void:
 	_jet_press_pending = false
 	_teeter_left = 0.0
 	state = State.IDLE
+	visible = true
 	if is_node_ready():
 		_sprite.play(&"idle")
 	_update_aim()
@@ -174,6 +180,19 @@ func wait() -> void:
 	_released_for = 0.0
 	state = State.WAITING
 	queue_redraw()
+
+
+## Walks him along the ground to global x `x` at `speed` px/s, then holds
+## him still again, as wait(). Only for the rules node's scripted moments
+## (walking into the section exit elevator): play never walks him. Returns
+## when he is there.
+func walk_to(x: float, speed: float) -> void:
+	if is_equal_approx(global_position.x, x):
+		return
+	_walk_target_x = x
+	_walk_speed = speed
+	state = State.WALKING
+	await walked
 
 
 ## How far into the over-charge warning the hold is: 0 until the grace window
@@ -333,8 +352,24 @@ func _simulate(delta: float) -> void:
 			queue_redraw()
 		State.SKIDDING:
 			_skid(delta)
+		State.WALKING:
+			_walk(delta)
 		State.FLYING:
 			_fly(delta)
+
+
+func _walk(delta: float) -> void:
+	var step := _walk_speed * delta
+	var left := _walk_target_x - global_position.x
+	if absf(left) <= step:
+		global_position.x = _walk_target_x
+		velocity = Vector2.ZERO
+		state = State.WAITING
+		walked.emit()
+		return
+	# Velocity only faces the sprite; the walk moves him directly.
+	velocity = Vector2(signf(left) * _walk_speed, 0.0)
+	global_position.x += signf(left) * step
 
 
 func _update_aim() -> void:
@@ -569,7 +604,7 @@ func _update_sprite() -> void:
 	if state == State.DEAD:
 		return  # its visibility is set by the fail (see _fail)
 	_sprite.visible = true
-	var moving := state == State.FLYING or state == State.SKIDDING
+	var moving := state in [State.FLYING, State.SKIDDING, State.WALKING]
 	var direction_x := velocity.x if moving else launch_direction().x
 	if absf(direction_x) > 0.01:
 		_faces_left = direction_x < 0.0
@@ -610,6 +645,9 @@ func _update_sprite() -> void:
 		State.SKIDDING:
 			# Leans back with the boots dragging, facing the way he slides.
 			_play(&"skid")
+		State.WALKING:
+			# Greybox: slides along standing until the walk frames exist.
+			_play(&"walk" if _sprite.sprite_frames.has_animation(&"walk") else &"idle")
 		_:
 			# Standing; a touchdown plays land (started by _fly) first, then a
 			# near miss teeters before he steadies.

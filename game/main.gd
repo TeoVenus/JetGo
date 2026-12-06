@@ -15,8 +15,12 @@ extends Node2D
 ## switches to that screen's gauge. A fail sends the worker back to the last
 ## checkpoint he landed on (one he skipped past does not count), or to the
 ## bottom of the section before the first. Landing on the last screen's exit
-## fades out and starts the next section at its bottom (after the last
-## section, the first again, until there is an end screen).
+## walks him into the section's exit elevator, which rises out of view, then
+## fades out and starts the next section at its bottom, where another cabin
+## comes up and he walks out onto the start (after the last section, the
+## first again, until there is an end screen).
+
+const ELEVATOR_SCENE := preload("res://elevator/elevator.tscn")
 
 ## The sections in climb order, bottom of the factory first.
 @export var sections: Array[Section] = []
@@ -24,6 +28,10 @@ extends Node2D
 ## in the inspector to test a later section without climbing the ones below;
 ## an exported game always starts at the first. Keep it at 1 in commits.
 @export_range(1, 10) var start_section := 1
+## Debug builds only: the screen of the start section the game starts on, 1
+## for its bottom (later screens start on the checkpoint below them). Keep it
+## at 1 in commits.
+@export_range(1, 20) var start_screen := 1
 
 ## The section being climbed.
 var _section := 0
@@ -39,6 +47,8 @@ var _checkpoint := 0
 var _attempt := 1
 ## Every screen of the section, in climb order.
 var _screens: Array[Level] = []
+## The exit elevator on the section's top platform.
+var _elevator: Elevator = null
 
 @onready var _player: Player = $Player
 @onready var _camera: ClimbCamera = $Camera
@@ -54,8 +64,18 @@ func _ready() -> void:
 	_player.landed.connect(_on_player_landed)
 	_player.aim_changed.connect(_update_hud.unbind(1))
 	_camera.target = _player
-	enter_section(clampi(start_section - 1, 0, sections.size() - 1) \
-			if OS.is_debug_build() else 0)
+	if not OS.is_debug_build():
+		enter_section(0)
+		return
+	enter_section(clampi(start_section - 1, 0, sections.size() - 1))
+	var screen := clampi(start_screen - 1, 0, _screens.size() - 1)
+	if screen > 0:
+		_checkpoint = screen
+		_update_posts()
+		_restart()
+	elif _section > 0:
+		# As if he had just come up from the section below.
+		_arrive_by_elevator()
 
 
 ## The section being climbed.
@@ -78,9 +98,20 @@ func enter_section(index: int) -> void:
 	_wall.tile_set = section.wall_tiles
 	_wall.lay_out(section.levels)
 	_spawn_screens(section.levels)
+	_place_elevator()
 	_camera.lowest_top = _screens[0].position.y
 	_camera.highest_top = _screens[-1].position.y
 	_restart()
+
+
+## Stands the exit elevator in the middle of the top platform, in place of
+## its checkpoint post.
+func _place_elevator() -> void:
+	var top := _screens[-1].exit_platform()
+	_elevator = ELEVATOR_SCENE.instantiate() as Elevator
+	_elevator.position = Vector2(top.size.x / 2.0, 0.0)
+	top.add_child(_elevator)
+	top.checkpoint_post().visible = false
 
 
 ## Adds every screen, each on top of the one below it.
@@ -196,14 +227,65 @@ func _move_to_screen(index: int) -> void:
 	_player.wait()
 	await get_tree().create_timer(_tuning.level_clear_delay, false, true).timeout
 	if index >= _screens.size():
+		await _ride_elevator()
 		await _fade_to(1.0)
 		enter_section((_section + 1) % sections.size())
-		await _fade_to(0.0)
+		await _arrive_by_elevator()
 		return
 	_show_screen(index)
 	_apply_gauge()
 	# The worker never moved: he goes on from where he stands.
 	_player.reset(_player.global_position + Vector2(0, Player.SIZE.y / 2))
+
+
+## Walks the worker into the exit elevator, shuts its doors and sends it up
+## out of the view.
+func _ride_elevator() -> void:
+	await _player.walk_to(_elevator.door_x(), _tuning.elevator_walk_speed)
+	_elevator.hold_worker(true)
+	await _elevator.close_doors(_tuning.elevator_door_time)
+	_player.visible = false
+	var floor_y := _elevator.global_position.y
+	# Until its floor slab is out of the top of the view.
+	await _elevator.rise(floor_y - _view.position.y + Elevator.SIZE.y + Elevator.FLOOR_DEPTH,
+			_tuning.elevator_rise_time)
+
+
+## Brings the worker into the section just built: a cabin comes up from below
+## the view beside the start platform's left end, its floor level with the
+## platform's top, the doors open and he walks out onto the Start. The screen
+## fades in (if dark) as the cabin comes up.
+func _arrive_by_elevator() -> void:
+	var start := _screens[0].start.global_position
+	var ground := _platform_under(_screens[0], start)
+	var arrival := ELEVATOR_SCENE.instantiate() as Elevator
+	arrival.doors_open = 0.0
+	arrival.cable_below = true
+	# Beside the platform's left end, in the gap the cabin rides up through.
+	arrival.position = Vector2(-Elevator.SIZE.x / 2.0, 0.0)
+	ground.add_child(arrival)
+	_player.wait()
+	_player.visible = false
+	_player.global_position = Vector2(arrival.door_x(), start.y - Player.SIZE.y / 2.0)
+	_fade_to(0.0)
+	await arrival.arrive(_view.end.y - start.y + Elevator.SIZE.y, _tuning.elevator_rise_time)
+	arrival.hold_worker(true)
+	_player.visible = true
+	await arrival.open_doors(_tuning.elevator_door_time)
+	arrival.hold_worker(false)
+	await _player.walk_to(start.x, _tuning.elevator_walk_speed)
+	_player.reset(start)
+
+
+## The platform of `level` whose top `point` (global) stands on.
+func _platform_under(level: Level, point: Vector2) -> Platform:
+	for child in level.get_children():
+		var platform := child as Platform
+		if platform != null and is_equal_approx(platform.global_position.y, point.y) \
+				and platform.global_position.x <= point.x \
+				and point.x <= platform.global_position.x + platform.size.x:
+			return platform
+	return null
 
 
 ## Fades the screen to black (`alpha` 1) or back (0). Greybox stand-in for

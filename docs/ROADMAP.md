@@ -89,7 +89,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [x] Thrust gauge with 7-segment digits and nozzle angle, charge meter
 - [ ] Reactor Core tileset and background layers
 - [x] Checkpoint post on every checkpoint, replacing the green line: its display always shows the multiplier of the screen it starts; its lamp is dark until reached, then green
-- [ ] Section exit elevator: the last platform of a section is an elevator the worker rides up, a seamless move to the next section
+- [x] Section exit elevator: the last platform of a section is an elevator the worker rides up, a seamless move to the next section
 - [ ] Cooling and Ventilation: big water cooling pipes as platforms, running into the background so they need no supports; fans; background tiles
 - [ ] Electrified screen walls for Reactor Core and Cooling and Ventilation: each section's own danger look (fence, live cables), with warning signs that vary per level
 - [ ] Fail animations: jetpack explosion, wall splat, fall into the reactor

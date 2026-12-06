@@ -62,9 +62,9 @@ Still mostly greybox. Goal: a complete short game from title screen to the end o
 - [x] Reactor Core layout sketch: the 5 levels drawn as one continuous climb with each level's goal, approved before building
 - [x] Connected levels: each level starts on the previous level's exit platform. On a clear the camera scrolls up to the next level's frame while the worker stays standing, instead of riding up to a separate start. Reactor Core rebuilt from the approved sketch
 - [x] Reactor Core as one climb: all 5 screens in place from the start so nothing pops in, each screen's top a checkpoint, the camera following the worker from screen to screen, a fail back to the last checkpoint. Layout redrawn as one piece so no screen blocks another's jumps. The level solver includes the screen above and marks landings that skip ahead. The camera frames the worker after every landing and rises with his flights, the bottom of that view is the fall line, and the jump's reach is tuned to the view (a full x1.0 jump stays on screen; the multiplier scales distance, so x2.0 flies twice as far)
-- [ ] Sections: each section its own climb, loaded on its own; landing on a section's top moves to the bottom of the next (greybox: a fade). The level solver and the reach overlay work per section
-- [ ] Fans: a stream that pushes flights through it (up, left or right, weak or strong), constant and visible, simulated by the solver and the reach overlay
-- [ ] Cooling and Ventilation: 7 greybox levels teaching the fans (plan in `docs/LEVELS.md`)
+- [x] Sections: each section its own climb, loaded on its own; landing on a section's top moves to the bottom of the next (greybox: a fade). The level solver and the reach overlay work per section
+- [x] Fans: a stream that pushes flights through it (up, left or right, weak or strong), constant and visible, simulated by the solver and the reach overlay
+- [x] Cooling and Ventilation: 7 greybox levels teaching the fans (plan in `docs/LEVELS.md`)
 - [ ] Playtest checkpoint: someone new plays the MVP without help; fix where they get stuck
 
 ### Writing

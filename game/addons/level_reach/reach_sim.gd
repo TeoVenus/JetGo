@@ -1,7 +1,7 @@
 extends RefCounted
 ## A fast copy of the worker's flight for the level reach overlay (plugin.gd):
-## the same launch, gravity, collision box, bounce, electric-wall body and fall
-## line as player.gd, stepped one physics frame at a time, but against plain
+## the same launch, gravity, fans, collision box, bounce, electric-wall body
+## and fall line as player.gd, stepped one physics frame at a time, but against plain
 ## rectangles instead of the physics engine, so it runs in the editor and on
 ## worker threads. The physics engine's contact margins are not copied, so a
 ## shot that grazes a platform's edge can end differently (about 1 shot in
@@ -19,6 +19,17 @@ class Box:
 		deadly = deadly_
 
 
+## A fan's stream to the sim: its rectangle in the climb's frame and its push
+## (px/s², see Fan.push).
+class Wind:
+	var rect: Rect2
+	var push: Vector2
+
+	func _init(rect_: Rect2, push_: Vector2) -> void:
+		rect = rect_
+		push = push_
+
+
 const FPS := 60.0
 const MAX_FRAMES := 900
 
@@ -32,12 +43,14 @@ var charge_start_rate: float
 var charge_top_rate: float
 var bounce_keep: float
 var boxes: Array[Box] = []
+var winds: Array[Wind] = []
 ## The boxes' rectangles, and the deadly ones' indices, read in the hot loop.
 var _rects: Array[Rect2] = []
 var _deadly: Array[int] = []
 
 
-func _init(tuning: Tuning, boxes_: Array[Box]) -> void:
+func _init(tuning: Tuning, boxes_: Array[Box], winds_: Array[Wind] = []) -> void:
+	winds = winds_
 	gravity = tuning.gravity
 	base_thrust = tuning.base_thrust
 	charge_time = tuning.charge_time
@@ -86,19 +99,27 @@ func fly(feet: Vector2, angle_deg: float, frames: int, multiplier: float, bounds
 	for frame in MAX_FRAMES:
 		if record:
 			result.path.append(position)
+		# Summed first, as Fan.wind_at, so the float sums match the game.
+		var push := Vector2.ZERO
+		for wind in winds:
+			if wind.rect.has_point(position):
+				push += wind.push
+		velocity += push * dt
 		velocity.y += gravity_step
 		var motion := velocity * dt
 		if absf(motion.x) > 0.001:
 			faces_left = motion.x < 0.0
 		var hurt_center := position + (hurt_offset_left if faces_left else hurt_offset_right)
-		var hurt_reach := Rect2(hurt_center - hurt_half, hurt_half * 2.0).expand(hurt_center + motion - hurt_half) 				.expand(hurt_center + motion + hurt_half)
+		var hurt_reach := Rect2(hurt_center - hurt_half, hurt_half * 2.0).expand(hurt_center + motion - hurt_half) \
+				.expand(hurt_center + motion + hurt_half)
 		var safe := 1.0
 		for i in _deadly:
 			if _rects[i].intersects(hurt_reach):
 				safe = minf(safe, _sweep(hurt_center, hurt_half, motion, _rects[i]).x)
 		# The collision box against every box, over the safe part of the move.
 		var move := motion * safe
-		var reach := Rect2(position - half, Player.SIZE).expand(position + move - half) 				.expand(position + move + half)
+		var reach := Rect2(position - half, Player.SIZE).expand(position + move - half) \
+				.expand(position + move + half)
 		var first := MISS
 		var first_box := -1
 		for i in _rects.size():

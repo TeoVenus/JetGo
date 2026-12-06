@@ -133,7 +133,8 @@ func _update_thrust(delta: float) -> void:
 	else:
 		return
 	_thrust.pitch_scale = lerpf(THRUST_PITCH_LOW, THRUST_PITCH_HIGH, _thrust_strength)
-	_thrust.volume_db = _thrust_db - THRUST_SOFT_DB * (1.0 - _thrust_strength) 			+ linear_to_db(_thrust_fade)
+	_thrust.volume_db = _thrust_db - THRUST_SOFT_DB * (1.0 - _thrust_strength) \
+			+ linear_to_db(_thrust_fade)
 
 
 func _update_charge() -> void:

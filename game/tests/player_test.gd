@@ -445,12 +445,13 @@ func test_a_fail_restarts_the_level_at_its_start_and_counts_the_attempt() -> voi
 
 func test_every_screen_of_the_climb_is_in_place_from_the_start() -> void:
 	var screens := _levels_in_play()
-	assert_int(screens.size()).is_equal(_main.levels.size())
+	assert_int(screens.size()).is_equal(_main.current_section().levels.size())
 	assert_that(screens[0]).is_same(_level())
 	# Each screen's Start sits on the checkpoint below it, so the climb is
 	# one piece and nothing pops in.
 	for i in range(1, screens.size()):
-		assert_that(screens[i].start.global_position.y) 				.is_equal(screens[i - 1].exit_platform().global_position.y)
+		assert_that(screens[i].start.global_position.y) \
+				.is_equal(screens[i - 1].exit_platform().global_position.y)
 
 
 func test_landing_on_a_checkpoint_moves_up_to_the_screen_above() -> void:
@@ -535,6 +536,66 @@ func test_a_checkpoint_post_skipped_past_stays_dark() -> void:
 		assert_bool(screens[i].exit_platform().checkpoint_post().reached).is_false()
 
 
+func test_a_fan_pushes_a_flight_while_its_body_is_in_the_stream() -> void:
+	var fan := _add_fan(Fan.Blow.RIGHT, false)
+	_start_flight_at(fan.stream_rect().get_center())
+	await _ticks(3)
+	# The push adds up alongside gravity, frame by frame.
+	assert_float(_player.velocity.x / _player.velocity.y) \
+			.is_equal_approx(_tuning.fan_weak_accel / _tuning.gravity, 0.0001)
+
+
+func test_a_strong_fan_pushes_harder_and_its_direction_holds() -> void:
+	var fan := _add_fan(Fan.Blow.UP, true)
+	_start_flight_at(fan.stream_rect().get_center())
+	await _ticks(2)
+	var earlier := _player.velocity
+	await _ticks(1)
+	assert_float(_player.velocity.x).is_equal(0.0)
+	# Strong enough to lift: the push beats gravity, frame by frame.
+	assert_float((earlier.y - _player.velocity.y) * Engine.physics_ticks_per_second) \
+			.is_equal_approx(_tuning.fan_strong_accel - _tuning.gravity, 0.01)
+
+
+func test_a_flight_outside_the_stream_is_not_pushed() -> void:
+	var fan := _add_fan(Fan.Blow.RIGHT, true)
+	_start_flight_at(fan.stream_rect().get_center() + Vector2(0, fan.size.y))
+	await _ticks(3)
+	assert_float(_player.velocity.x).is_equal(0.0)
+
+
+func test_standing_in_a_stream_is_not_pushed() -> void:
+	var start := _level().start.global_position
+	var fan := Fan.new()
+	fan.blow = Fan.Blow.UP
+	fan.strong = true
+	fan.size = Vector2(64, 120)
+	fan.global_position = start - Vector2(32, 100)
+	_level().add_child(fan)
+	await _ticks(30)
+	assert_that(_player.state).is_equal(Player.State.IDLE)
+	assert_that(_player.global_position).is_equal(_feet_to_body(start))
+
+
+func test_landing_on_the_top_of_a_section_moves_on_to_the_bottom_of_the_next() -> void:
+	var sections: Array[Section] = _main.sections
+	assert_int(sections.size()).is_greater(1)
+	var screens := _levels_in_play()
+	await _drop_onto(screens[-1].exit_platform())
+	await _until(func() -> bool: return _main.current_section() == sections[1] \
+			and _player.state == Player.State.IDLE)
+	var next := _levels_in_play()
+	assert_int(next.size()).is_equal(sections[1].levels.size())
+	assert_that(next[0].scene_file_path).is_equal(sections[1].levels[0].resource_path)
+	assert_that(_level()).is_same(next[0])
+	assert_that(_player.global_position).is_equal(_feet_to_body(next[0].start.global_position))
+	assert_str(_status().text).contains(sections[1].title.to_upper()).contains("SCREEN 1/") \
+			.contains("TRY 1")
+	# The screen fades back in.
+	var fade: ColorRect = _main.get_node("HUD/Fade")
+	await _until(func() -> bool: return is_zero_approx(fade.color.a))
+
+
 func test_a_wall_fail_waits_the_wall_restart_delay_for_its_animation() -> void:
 	_stand_by_the_left_fence()
 	await _settle()
@@ -598,6 +659,24 @@ func test_a_jump_falls_out_at_the_bottom_of_the_view_it_left_from() -> void:
 # --- Helpers -----------------------------------------------------------------------
 
 
+## Adds a fan blowing `blow` to level 1, its stream in open air left of the
+## start.
+func _add_fan(blow: Fan.Blow, strong: bool) -> Fan:
+	var fan := Fan.new()
+	fan.blow = blow
+	fan.strong = strong
+	fan.size = Vector2(96, 64)
+	fan.position = Vector2(64, 64)
+	_level().add_child(fan)
+	return fan
+
+
+## Puts the worker in flight, at rest, with the middle of his body at `center`.
+func _start_flight_at(center: Vector2) -> void:
+	_player.reset(center + Vector2(0, Player.SIZE.y / 2))
+	_player.state = Player.State.FLYING
+
+
 ## Sends `jet` the way a player does (an input event, never the global state).
 func _jet(pressed: bool) -> void:
 	var event := InputEventAction.new()
@@ -646,7 +725,9 @@ func _start_floor() -> Platform:
 	var start := (_level().get_node("Start") as Node2D).global_position
 	for child in _level().get_children():
 		var platform := child as Platform
-		if platform != null and is_equal_approx(platform.global_position.y, start.y) 				and platform.global_position.x <= start.x 				and start.x <= platform.global_position.x + platform.size.x:
+		if platform != null and is_equal_approx(platform.global_position.y, start.y) \
+				and platform.global_position.x <= start.x \
+				and start.x <= platform.global_position.x + platform.size.x:
 			return platform
 	return null
 

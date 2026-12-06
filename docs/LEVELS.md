@@ -6,7 +6,8 @@ Check every layout with the level solver (`game/tools/level_solver/level_solver.
 
 ## 1. How a level is built
 
-- One level is one 640x360 screen, `game/levels/level_NN.tscn`. The play order is the `levels` list in `main.tscn`.
+- One level is one 640x360 screen, `game/levels/level_NN.tscn`. Levels are grouped in sections (`game/levels/<section>.tres`, a `Section` resource: title, levels in climb order, wall tiles); the play order is the `sections` list in `main.tscn`. Each section is built and climbed on its own.
+- A fan is a `Fan` node in the level (`game/fan/fan.gd`): its position is the stream's top-left corner, `size` the stream, `blow` up, left or right, `strong` for the strong push. Place its housing (drawn just outside the stream, on the side the air comes from) in a pipe face or in open background, never where it would read as a ledge.
 - Platforms are multiples of 16 px. The left and right screen walls (16 px each) are electrified and kill; platforms never do (they bounce).
 - Levels form one continuous climb. Only the first level has its own start platform; every later level starts on the previous level's exit: its `Start` marker sits at y 300 on the exit's top. A level's exit top is usually at y 80 (a 220 px rise); it may sit lower when the level needs less climb, and the level above starts that much lower.
 - **Proposed, in playtest:** the levels of a section are the screens of one climb, all in place from the start; each screen's exit is a checkpoint and the last one is the section's goal (see `docs/GDD.md` section 6). The top 140 px of each screen is the bottom of the next one, so a screen's platforms can block the jumps of the screen below: lay out the whole climb as one piece. Landing on a higher screen early skips its checkpoint; the level solver marks it (keep it rare and hard, never easier than the intended route).

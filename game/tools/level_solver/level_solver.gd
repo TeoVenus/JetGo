@@ -7,13 +7,17 @@ extends SceneTree
 ## with the angle and hold windows. Use it to tune layouts by the numbers and
 ## to catch unintended routes, like skipping a platform.
 ##
-## Usage, from the repository root (level numbers optional, default all):
-##   godot --headless --path game --fixed-fps 60 -s res://tools/level_solver/level_solver.gd -- 3 4
+## Usage, from the repository root. Arguments optional, default every level
+## of every section: a section number for all its levels, section.level for
+## one (2.3: the third level of the second section).
+##   godot --headless --path game --fixed-fps 60 -s res://tools/level_solver/level_solver.gd -- 1 2.3
 ##
-## Each level is built like main.gd builds it: on top of the previous level,
-## its Start on that level's exit. The search starts at Start and, as the first
-## attempt starts wherever the worker landed on the previous exit, at both ends
-## of that platform. It then launches again from every platform of the level a
+## Fans push the flights as in the game (they are part of the levels).
+##
+## Each level is built like main.gd builds it: on top of the previous level
+## of its section, its Start on that level's exit. The search starts at Start
+## and, as the first attempt starts wherever the worker landed on the previous
+## exit, at both ends of that platform. It then launches again from every platform of the level a
 ## shot landed on (from its leftmost, middle and rightmost landing spot), until
 ## no new platform is reached.
 ##
@@ -47,18 +51,33 @@ func _initialize() -> void:
 func _run() -> void:
 	var main_scene := load("res://main.tscn") as PackedScene
 	var main := main_scene.instantiate()
-	var levels: Array[PackedScene] = main.levels
+	var sections: Array[Section] = main.sections
 	main.free()
-	var chosen: Array[int] = []
+	# [section index, level index] pairs, in order.
+	var chosen: Array[Vector2i] = []
 	for arg in OS.get_cmdline_user_args():
-		chosen.append(int(arg) - 1)
-	if chosen.is_empty():
-		chosen.assign(range(levels.size()))
-	for index in chosen:
-		if index < 0 or index >= levels.size():
-			printerr("No level %d (there are %d)" % [index + 1, levels.size()])
+		var section := int(arg.get_slice(".", 0)) - 1
+		if section < 0 or section >= sections.size():
+			printerr("No section %s (there are %d)" % [arg, sections.size()])
 			continue
-		await _solve_level(levels, index)
+		var count := sections[section].levels.size()
+		if arg.contains("."):
+			chosen.append(Vector2i(section, int(arg.get_slice(".", 1)) - 1))
+		else:
+			for level in count:
+				chosen.append(Vector2i(section, level))
+	if OS.get_cmdline_user_args().is_empty():
+		for section in sections.size():
+			for level in sections[section].levels.size():
+				chosen.append(Vector2i(section, level))
+	for pick in chosen:
+		var levels := sections[pick.x].levels
+		if pick.y < 0 or pick.y >= levels.size():
+			printerr("No level %d in section %d (it has %d)" % [pick.y + 1, pick.x + 1, levels.size()])
+			continue
+		print("
+##### Section %d: %s" % [pick.x + 1, sections[pick.x].title])
+		await _solve_level(levels, pick.y)
 	quit()
 
 
@@ -77,7 +96,8 @@ func _solve_level(levels: Array[PackedScene], index: int) -> void:
 	var next: Level
 	if index + 1 < levels.size():
 		next = levels[index + 1].instantiate() as Level
-		next.position.y = level.exit_platform().global_position.y 				- (next.get_node("Start") as Node2D).position.y
+		next.position.y = level.exit_platform().global_position.y \
+				- (next.get_node("Start") as Node2D).position.y
 		world.add_child(next)
 	# The previous level is built at the origin: the climb's bottom only when
 	# it is the first level.

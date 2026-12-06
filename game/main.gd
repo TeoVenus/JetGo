@@ -1,23 +1,28 @@
 extends Node2D
-## The game rules node (see CLAUDE.md, Architecture): owns the climb, the
-## screen whose gauge is in play, the view the worker stands in (the fall
-## line), the attempt counter, fail and restart, and the end of the climb.
+## The game rules node (see CLAUDE.md, Architecture): owns the section being
+## climbed, the screen whose gauge is in play, the view the worker stands in
+## (the fall line), the attempt counter, fail and restart, and the move from
+## one section to the next.
 ##
-## The levels in `levels` are the screens of one climb, all in place from the
-## start. The first brings its own start platform; every later screen is
-## placed so its Start marker sits on the previous screen's exit, its
-## checkpoint. The camera frames the worker after every landing
+## Each section (`sections`, bottom of the factory first) is its own climb,
+## built on its own: its levels are the screens of the climb, all in place
+## from the start. The first brings its own start platform; every later
+## screen is placed so its Start marker sits on the previous screen's exit,
+## its checkpoint. The camera frames the worker after every landing
 ## (ClimbCamera), and the bottom of that view is the fall line of his next
 ## jump. The gauge is the screen's he stands in: landing on any platform of
 ## another screen, or on a checkpoint (which belongs to the screen above it),
 ## switches to that screen's gauge. A fail sends the worker back to the last
 ## checkpoint he landed on (one he skipped past does not count), or to the
-## bottom of the climb before the first. Landing on the last screen's exit
-## completes the climb.
+## bottom of the section before the first. Landing on the last screen's exit
+## fades out and starts the next section at its bottom (after the last
+## section, the first again, until there is an end screen).
 
-## The screens in climb order, bottom to top.
-@export var levels: Array[PackedScene] = []
+## The sections in climb order, bottom of the factory first.
+@export var sections: Array[Section] = []
 
+## The section being climbed.
+var _section := 0
 ## The screen whose gauge is in play and the rules act on.
 var _screen := 0
 ## The view the worker stands in: its bottom edge is the fall line of his
@@ -26,33 +31,55 @@ var _view := Rect2(Vector2.ZERO, Level.SIZE)
 ## The screen whose Start a fail restarts on: the one above the last
 ## checkpoint landed on, 0 before the first.
 var _checkpoint := 0
-## Attempt at the climb, starting at 1, one more after every fail.
+## Attempt at the section, starting at 1, one more after every fail.
 var _attempt := 1
-## Every screen, in climb order.
+## Every screen of the section, in climb order.
 var _screens: Array[Level] = []
 
 @onready var _player: Player = $Player
 @onready var _camera: ClimbCamera = $Camera
 @onready var _gauge: ThrustGauge = $HUD/Gauge
 @onready var _status: Label = $HUD/Status
+@onready var _fade: ColorRect = $HUD/Fade
 @onready var _wall: SectionWall = $Background/Wall
 @onready var _tuning := Tuning.current()
 
 
 func _ready() -> void:
-	_wall.lay_out(levels)
 	_player.failed.connect(_on_player_failed)
 	_player.landed.connect(_on_player_landed)
 	_player.aim_changed.connect(_update_hud.unbind(1))
-	_spawn_screens()
 	_camera.target = _player
+	enter_section(0)
+
+
+## The section being climbed.
+func current_section() -> Section:
+	return sections[_section]
+
+
+## Builds section `index` in place of the one before and puts the worker on
+## its bottom (also for tests and debug tools).
+func enter_section(index: int) -> void:
+	for level in _screens:
+		remove_child(level)
+		level.queue_free()
+	_screens.clear()
+	_section = index
+	_screen = 0
+	_checkpoint = 0
+	_attempt = 1
+	var section := current_section()
+	_wall.tile_set = section.wall_tiles
+	_wall.lay_out(section.levels)
+	_spawn_screens(section.levels)
 	_camera.lowest_top = _screens[0].position.y
 	_camera.highest_top = _screens[-1].position.y
 	_restart()
 
 
 ## Adds every screen, each on top of the one below it.
-func _spawn_screens() -> void:
+func _spawn_screens(levels: Array[PackedScene]) -> void:
 	for index in levels.size():
 		var level := levels[index].instantiate() as Level
 		if index > 0:
@@ -69,7 +96,7 @@ func _spawn_screens() -> void:
 
 
 ## Puts the worker back on the last checkpoint reached (the Start of the
-## screen above it), or on the bottom of the climb before the first.
+## screen above it), or on the bottom of the section before the first.
 func _restart() -> void:
 	var start := _screens[_checkpoint].start.global_position
 	_show_screen(_checkpoint)
@@ -87,7 +114,7 @@ func _frame_standing(feet_y: float, at_once := false) -> void:
 
 ## Makes screen `index` the one the rules and debug tools act on.
 func _show_screen(index: int) -> void:
-	if _screens[_screen].is_in_group(Level.GROUP):
+	if _screen < _screens.size() and _screens[_screen].is_in_group(Level.GROUP):
 		_screens[_screen].remove_from_group(Level.GROUP)
 	_screen = index
 	_screens[_screen].add_to_group(Level.GROUP)
@@ -102,11 +129,13 @@ func _apply_gauge() -> void:
 
 
 ## Each checkpoint's post shows the number of the screen it starts (none on
-## the top of the climb) and is lit once it is the restart point or below it.
+## the top of the section) and is lit once it is the restart point or below
+## it.
 func _update_posts() -> void:
 	for index in _screens.size():
-		var post := _screens[index].exit_platform().checkpoint_post()
-		post.multiplier = _screens[index + 1].thrust_multiplier 				if index + 1 < _screens.size() else NAN
+		var post: CheckpointPost = _screens[index].exit_platform().checkpoint_post()
+		post.multiplier = _screens[index + 1].thrust_multiplier \
+				if index + 1 < _screens.size() else NAN
 		post.reached = index < _checkpoint
 
 
@@ -114,7 +143,8 @@ func _update_hud() -> void:
 	var level := _screens[_screen]
 	_gauge.multiplier = level.thrust_multiplier
 	_gauge.angle_deg = roundi(_player.aim_angle_deg)
-	_status.text = "SCREEN %d/%d   TRY %d" % [_screen + 1, _screens.size(), _attempt]
+	_status.text = "%s   SCREEN %d/%d   TRY %d" % [current_section().title.to_upper(), _screen + 1,
+			_screens.size(), _attempt]
 
 
 func _on_player_failed(kind: StringName) -> void:
@@ -148,28 +178,36 @@ func _on_player_landed(ground: Node) -> void:
 		_checkpoint = maxi(_checkpoint, mini(index, _screens.size() - 1))
 		_update_posts()
 		if index >= _screens.size():
-			# The top of the climb is no restart point, but its post lights.
+			# The top of the section is no restart point, but its post lights.
 			(ground as Platform).checkpoint_post().reached = true
 	if index != _screen:
 		_move_to_screen(index)
 
 
 ## Holds the worker still a moment so the landing reads, then switches to
-## screen `index`'s gauge, or past the last screen completes the climb.
+## screen `index`'s gauge, or past the last screen moves on to the next
+## section.
 func _move_to_screen(index: int) -> void:
 	_player.wait()
 	await get_tree().create_timer(_tuning.level_clear_delay, false, true).timeout
 	if index >= _screens.size():
-		# The top of the climb: back to the bottom (greybox loop until there
-		# is an end screen).
-		_attempt = 1
-		_checkpoint = 0
-		_restart()
+		await _fade_to(1.0)
+		enter_section((_section + 1) % sections.size())
+		await _fade_to(0.0)
 		return
 	_show_screen(index)
 	_apply_gauge()
 	# The worker never moved: he goes on from where he stands.
 	_player.reset(_player.global_position + Vector2(0, Player.SIZE.y / 2))
+
+
+## Fades the screen to black (`alpha` 1) or back (0). Greybox stand-in for
+## the section exit elevator (docs/ART.md).
+func _fade_to(alpha: float) -> void:
+	var tween := create_tween()
+	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.tween_property(_fade, ^"color:a", alpha, _tuning.section_fade_time)
+	await tween.finished
 
 
 ## A screen's Start marker must sit on the previous exit, or the climb would

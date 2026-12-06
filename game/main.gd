@@ -39,8 +39,6 @@ var _checkpoint := 0
 var _attempt := 1
 ## Every screen of the section, in climb order.
 var _screens: Array[Level] = []
-## The section's mid layer (Section.mid_layer), if it has one.
-var _mid_layer: Node = null
 
 @onready var _player: Player = $Player
 @onready var _camera: ClimbCamera = $Camera
@@ -79,24 +77,10 @@ func enter_section(index: int) -> void:
 	var section := current_section()
 	_wall.tile_set = section.wall_tiles
 	_wall.lay_out(section.levels)
-	_set_mid_layer(section.mid_layer)
 	_spawn_screens(section.levels)
 	_camera.lowest_top = _screens[0].position.y
 	_camera.highest_top = _screens[-1].position.y
 	_restart()
-
-
-## Puts `scene` (a section's mid layer, or null for none) between the back
-## wall and the platforms.
-func _set_mid_layer(scene: PackedScene) -> void:
-	if _mid_layer != null:
-		remove_child(_mid_layer)
-		_mid_layer.queue_free()
-		_mid_layer = null
-	if scene != null:
-		_mid_layer = scene.instantiate()
-		add_child(_mid_layer)
-		move_child(_mid_layer, $Background.get_index() + 1)
 
 
 ## Adds every screen, each on top of the one below it.

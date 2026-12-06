@@ -7,11 +7,9 @@
 [ext_resource type="PackedScene" uid="uid://bxo3pyrar808j" path="res://levels/level_04.tscn" id="5_l04"]
 [ext_resource type="PackedScene" uid="uid://c58ew7rg36ekm" path="res://levels/level_05.tscn" id="6_l05"]
 [ext_resource type="TileSet" uid="uid://cnnnkinn8e0im" path="res://levels/backgrounds/reactor_core_wall_tiles.tres" id="7_wall"]
-[ext_resource type="PackedScene" uid="uid://b8mmer2y2wn6d" path="res://levels/backgrounds/reactor_core_frame.tscn" id="8_frame"]
 
 [resource]
 script = ExtResource("1_section")
 title = "Reactor Core"
 levels = Array[PackedScene]([ExtResource("2_l01"), ExtResource("3_l02"), ExtResource("4_l03"), ExtResource("5_l04"), ExtResource("6_l05")])
 wall_tiles = ExtResource("7_wall")
-mid_layer = ExtResource("8_frame")

@@ -15,10 +15,11 @@ const HOUSING := preload("res://ui/thrust_gauge/sprites/thrust_gauge.png")
 
 ## The segments of a 7-segment digit, a to g (top, top right, bottom right,
 ## bottom, bottom left, top left, middle), as rects on the big 12x21 digit:
-## bold 3 px strokes, the most readable thing on screen.
+## bold 3 px strokes whose ends overlap, so the corners are filled (open
+## corners read as broken dashes), the most readable thing on screen.
 const BIG_SEGMENTS: Array[Rect2i] = [
-	Rect2i(3, 0, 6, 3), Rect2i(9, 3, 3, 6), Rect2i(9, 12, 3, 6), Rect2i(3, 18, 6, 3),
-	Rect2i(0, 12, 3, 6), Rect2i(0, 3, 3, 6), Rect2i(3, 9, 6, 3),
+	Rect2i(0, 0, 12, 3), Rect2i(9, 0, 3, 12), Rect2i(9, 9, 3, 12), Rect2i(0, 18, 12, 3),
+	Rect2i(0, 9, 3, 12), Rect2i(0, 0, 3, 12), Rect2i(0, 9, 12, 3),
 ]
 const BIG_SIZE := Vector2i(12, 21)
 ## The same on the small 6x11 digit of the angle (and the checkpoint posts):

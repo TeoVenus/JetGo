@@ -241,8 +241,8 @@ func _move_to_screen(index: int) -> void:
 ## Walks the worker into the exit elevator, shuts its doors and sends it up
 ## out of the view.
 func _ride_elevator() -> void:
-	_elevator.hold_worker(true)
 	await _player.walk_to(_elevator.door_x(), _tuning.elevator_walk_speed)
+	_elevator.hold_worker(true)
 	await _elevator.close_doors(_tuning.elevator_door_time)
 	_player.visible = false
 	var floor_y := _elevator.global_position.y
@@ -272,8 +272,8 @@ func _arrive_by_elevator() -> void:
 	arrival.hold_worker(true)
 	_player.visible = true
 	await arrival.open_doors(_tuning.elevator_door_time)
-	await _player.walk_to(start.x, _tuning.elevator_walk_speed)
 	arrival.hold_worker(false)
+	await _player.walk_to(start.x, _tuning.elevator_walk_speed)
 	_player.reset(start)
 
 

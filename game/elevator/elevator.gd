@@ -11,9 +11,9 @@ extends Node2D
 ## The node's position is the middle of the cabin's floor, level with the
 ## platform's top. The elevator sits a layer back, in front of the background
 ## and behind the platforms and the worker, its cable behind the cabin. Only
-## while it holds the worker (he walks in or out, the doors move) does the
+## while it holds the worker (he stands inside as the doors move) does the
 ## cabin come forward, its frame and doors (the Front child, one z step up)
-## in front of him, so he passes through the doorway.
+## in front of him, so the doors shut and open on him.
 ## Greybox look: plain steel in background and platform values.
 
 ## The cabin, outside, and the door opening in its front.
@@ -73,8 +73,8 @@ func _ready() -> void:
 	add_child(_floor)
 
 
-## Brings the cabin forward so the worker passes through its doorway (true),
-## or sends it back behind him (false).
+## Brings the cabin forward so its doors move in front of the worker inside
+## (true), or sends it back behind him (false).
 func hold_worker(holding: bool) -> void:
 	z_index = HOLD_Z if holding else BACK_Z
 

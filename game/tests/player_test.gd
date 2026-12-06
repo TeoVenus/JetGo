@@ -626,12 +626,13 @@ func test_landing_on_the_top_of_a_section_walks_into_the_elevator_and_rides_up()
 	await _settle()
 	_player.reset(top.global_position + Vector2(top.size.x - 16.0, -8.0))
 	_player.state = Player.State.FLYING
-	assert_bool(elevator.holds_worker()).is_false()
+	# He walks in in front of the cabin; inside, the doors shut in front of him.
 	await _until(func() -> bool: return _player.state == Player.State.WALKING)
-	assert_bool(elevator.holds_worker()).is_true()
+	assert_bool(elevator.holds_worker()).is_false()
 	_jet(true)
 	await _until(func() -> bool: return _player.state == Player.State.WAITING)
 	assert_float(_player.global_position.x).is_equal(elevator.door_x())
+	assert_bool(elevator.holds_worker()).is_true()
 	await _until(func() -> bool: return elevator.doors_open == 0.0)
 	await _until(func() -> bool: return not _player.visible)
 	await _until(func() -> bool: return elevator.global_position.y < floor_y - Elevator.SIZE.y)
@@ -676,8 +677,11 @@ func test_the_next_section_starts_with_the_worker_stepping_out_of_an_elevator() 
 	assert_float(elevator.global_position.y).is_greater(start.y)
 	assert_float(elevator.global_position.x + Elevator.SIZE.x / 2.0) \
 			.is_less_equal(ground.global_position.x)
+	# The doors open in front of him, then he walks out in front of the cabin.
+	await _until(func() -> bool: return _player.visible)
+	assert_bool(elevator.holds_worker()).is_true()
 	await _until(func() -> bool: return _player.state == Player.State.WALKING)
-	assert_bool(_player.visible).is_true()
+	assert_bool(elevator.holds_worker()).is_false()
 	assert_float(elevator.global_position.y).is_equal(start.y)
 	assert_float(elevator.doors_open).is_equal(1.0)
 	_jet(true)
@@ -686,8 +690,6 @@ func test_the_next_section_starts_with_the_worker_stepping_out_of_an_elevator() 
 	# A press while he walks out never charges the jetpack.
 	assert_int(_count(&"charge_started")).is_equal(0)
 	assert_that(_player.global_position).is_equal(_feet_to_body(start))
-	# Out of the cabin, he stands in front of it.
-	assert_bool(elevator.holds_worker()).is_false()
 
 
 func test_every_section_keeps_the_shaft_beside_its_start_platform_clear() -> void:

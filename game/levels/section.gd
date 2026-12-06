@@ -11,3 +11,6 @@ extends Resource
 @export var levels: Array[PackedScene] = []
 ## The back wall's tiles (see levels/backgrounds/section_wall.gd).
 @export var wall_tiles: TileSet
+## Optional layer between the back wall and the platforms, for depth: a
+## scene whose root is a Parallax2D (e.g. levels/backgrounds/reactor_core_frame.tscn).
+@export var mid_layer: PackedScene

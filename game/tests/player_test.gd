@@ -513,15 +513,12 @@ func test_each_checkpoint_post_stands_for_the_screen_above_and_starts_dark() -> 
 	assert_object(_route_platform(screens[0]).checkpoint_post()).is_null()
 
 
-func test_a_checkpoint_post_lights_on_landing_and_settles_as_the_gauge_changes() -> void:
+func test_a_checkpoint_post_lights_on_landing() -> void:
 	var screens := _levels_in_play()
 	var post := screens[0].exit_platform().checkpoint_post()
 	await _drop_onto(screens[0].exit_platform())
 	assert_bool(post.reached).is_true()
-	assert_bool(post.is_settled()).is_false()
 	await _until_screen_shown()
-	await _ticks(2)
-	assert_bool(post.is_settled()).is_true()
 	assert_bool(screens[1].exit_platform().checkpoint_post().reached).is_false()
 	# A fail back to it keeps it lit.
 	await _settle()

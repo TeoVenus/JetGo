@@ -21,10 +21,12 @@ const BIG_SEGMENTS: Array[Rect2i] = [
 	Rect2i(0, 12, 3, 6), Rect2i(0, 3, 3, 6), Rect2i(3, 9, 6, 3),
 ]
 const BIG_SIZE := Vector2i(12, 21)
-## The same on the small 6x11 digit of the angle.
+## The same on the small 6x11 digit of the angle (and the checkpoint posts):
+## 2 px strokes whose ends overlap, so the corners are filled. With 1 px
+## strokes and open corners the small digits read as broken dashes.
 const SMALL_SEGMENTS: Array[Rect2i] = [
-	Rect2i(1, 0, 4, 1), Rect2i(5, 1, 1, 4), Rect2i(5, 6, 1, 4), Rect2i(1, 10, 4, 1),
-	Rect2i(0, 6, 1, 4), Rect2i(0, 1, 1, 4), Rect2i(1, 5, 4, 1),
+	Rect2i(0, 0, 6, 2), Rect2i(4, 0, 2, 6), Rect2i(4, 4, 2, 7), Rect2i(0, 9, 6, 2),
+	Rect2i(0, 4, 2, 7), Rect2i(0, 0, 2, 6), Rect2i(0, 4, 6, 2),
 ]
 const SMALL_SIZE := Vector2i(6, 11)
 ## Lit segments of 0-9 (bits a to g, a lowest) and the minus sign.

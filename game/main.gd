@@ -15,8 +15,11 @@ extends Node2D
 ## switches to that screen's gauge. A fail sends the worker back to the last
 ## checkpoint he landed on (one he skipped past does not count), or to the
 ## bottom of the section before the first. Landing on the last screen's exit
+## walks him into the section's exit elevator, which rises out of view, then
 ## fades out and starts the next section at its bottom (after the last
 ## section, the first again, until there is an end screen).
+
+const ELEVATOR_SCENE := preload("res://elevator/elevator.tscn")
 
 ## The sections in climb order, bottom of the factory first.
 @export var sections: Array[Section] = []
@@ -39,6 +42,8 @@ var _checkpoint := 0
 var _attempt := 1
 ## Every screen of the section, in climb order.
 var _screens: Array[Level] = []
+## The exit elevator on the section's top platform.
+var _elevator: Elevator = null
 
 @onready var _player: Player = $Player
 @onready var _camera: ClimbCamera = $Camera
@@ -78,9 +83,20 @@ func enter_section(index: int) -> void:
 	_wall.tile_set = section.wall_tiles
 	_wall.lay_out(section.levels)
 	_spawn_screens(section.levels)
+	_place_elevator()
 	_camera.lowest_top = _screens[0].position.y
 	_camera.highest_top = _screens[-1].position.y
 	_restart()
+
+
+## Stands the exit elevator in the middle of the top platform, in place of
+## its checkpoint post.
+func _place_elevator() -> void:
+	var top := _screens[-1].exit_platform()
+	_elevator = ELEVATOR_SCENE.instantiate() as Elevator
+	_elevator.position = Vector2(top.size.x / 2.0, 0.0)
+	top.add_child(_elevator)
+	top.checkpoint_post().visible = false
 
 
 ## Adds every screen, each on top of the one below it.
@@ -196,6 +212,7 @@ func _move_to_screen(index: int) -> void:
 	_player.wait()
 	await get_tree().create_timer(_tuning.level_clear_delay, false, true).timeout
 	if index >= _screens.size():
+		await _ride_elevator()
 		await _fade_to(1.0)
 		enter_section((_section + 1) % sections.size())
 		await _fade_to(0.0)
@@ -204,6 +221,16 @@ func _move_to_screen(index: int) -> void:
 	_apply_gauge()
 	# The worker never moved: he goes on from where he stands.
 	_player.reset(_player.global_position + Vector2(0, Player.SIZE.y / 2))
+
+
+## Walks the worker into the exit elevator, shuts its doors and sends it up
+## out of the view.
+func _ride_elevator() -> void:
+	await _player.walk_to(_elevator.door_x(), _tuning.elevator_walk_speed)
+	await _elevator.close_doors(_tuning.elevator_door_time)
+	_player.visible = false
+	var floor_y := _elevator.global_position.y
+	await _elevator.rise(floor_y - _view.position.y + Elevator.SIZE.y, _tuning.elevator_rise_time)
 
 
 ## Fades the screen to black (`alpha` 1) or back (0). Greybox stand-in for

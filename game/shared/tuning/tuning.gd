@@ -113,9 +113,15 @@ static var _current: Tuning
 ## another screen) before that screen's gauge takes over, so the landing reads
 ## clearly.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var level_clear_delay: float
-## Seconds of the fade out and of the fade in between two sections (the
-## greybox stand-in for the elevator ride).
+## Seconds of the fade out and of the fade in between two sections, after
+## the elevator has left.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var section_fade_time: float
+## How fast the worker walks into the section exit elevator.
+@export_range(10.0, 200.0, 5.0, "suffix:px/s") var elevator_walk_speed: float
+## Seconds the elevator doors take to shut behind him.
+@export_range(0.0, 2.0, 0.05, "suffix:s") var elevator_door_time: float
+## Seconds the elevator takes to rise out of view.
+@export_range(0.1, 4.0, 0.05, "suffix:s") var elevator_rise_time: float
 
 @export_group("Camera")
 ## Pixels of the view below a standing worker's feet: after every landing the

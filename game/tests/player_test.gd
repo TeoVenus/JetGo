@@ -518,7 +518,8 @@ func test_each_checkpoint_post_stands_for_the_screen_above_and_starts_dark() -> 
 		if i + 1 < screens.size():
 			assert_float(post.multiplier).is_equal(screens[i + 1].thrust_multiplier)
 		else:
-			assert_bool(is_nan(post.multiplier)).is_true()
+			# The top of the section has the exit elevator instead.
+			assert_bool(post.visible).is_false()
 	assert_object(_route_platform(screens[0]).checkpoint_post()).is_null()
 
 
@@ -611,6 +612,28 @@ func test_standing_in_a_stream_is_not_pushed() -> void:
 	await _ticks(30)
 	assert_that(_player.state).is_equal(Player.State.IDLE)
 	assert_that(_player.global_position).is_equal(_feet_to_body(start))
+
+
+func test_landing_on_the_top_of_a_section_walks_into_the_elevator_and_rides_up() -> void:
+	var top := _levels_in_play()[-1].exit_platform()
+	var elevators := top.find_children("*", "Elevator", false, false)
+	assert_int(elevators.size()).is_equal(1)
+	var elevator := elevators[0] as Elevator
+	var floor_y := elevator.global_position.y
+	# He lands right of the door, so he walks left to it.
+	await _settle()
+	_player.reset(top.global_position + Vector2(top.size.x - 16.0, -8.0))
+	_player.state = Player.State.FLYING
+	await _until(func() -> bool: return _player.state == Player.State.WALKING)
+	_jet(true)
+	await _until(func() -> bool: return _player.state == Player.State.WAITING)
+	assert_float(_player.global_position.x).is_equal(elevator.door_x())
+	await _until(func() -> bool: return elevator.doors_open == 0.0)
+	await _until(func() -> bool: return not _player.visible)
+	await _until(func() -> bool: return elevator.global_position.y < floor_y - Elevator.SIZE.y)
+	_jet(false)
+	# A press during the ride never charges the jetpack.
+	assert_int(_count(&"charge_started")).is_equal(0)
 
 
 func test_landing_on_the_top_of_a_section_moves_on_to_the_bottom_of_the_next() -> void:

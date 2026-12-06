@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://glk4rwui5rx2"]
+
+[ext_resource type="Script" uid="uid://x5ybfxigev6k" path="res://elevator/elevator.gd" id="1_wytmq"]
+
+[node name="Elevator" type="Node2D" unique_id=1277179174]
+script = ExtResource("1_wytmq")
+
+[node name="Front" type="Node2D" parent="." unique_id=1240629480]
+z_index = 1

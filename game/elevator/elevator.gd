@@ -14,20 +14,25 @@ extends Node2D
 ## while it holds the worker (he stands inside as the doors move) does the
 ## cabin come forward, its frame and doors (the Front child, one z step up)
 ## in front of him, so the doors shut and open on him.
-## Greybox look: plain steel in background and platform values.
+## The look is a PixelLab drawing (art_source/elevator/elevator.md): frame,
+## doors and floor slab are regions of one sheet, built by
+## art_source/elevator/elevator.py.
 
-## The cabin, outside, and the door opening in its front.
-const SIZE := Vector2(56, 64)
-const OPENING := Vector2(40, 52)
+const SHEET := preload("res://elevator/sprites/elevator.png")
+## The cabin, its hoist bracket included, from its floor line up.
+const SIZE := Vector2(48, 62)
+## The shut doors, in the cabin's frame (the node at the floor's middle):
+## 16 px each, sliding out behind the frame's posts.
+const DOORS := Rect2(-16, -44, 32, 43)
 ## The floor slab under the cabin, below its floor line.
 const FLOOR_DEPTH := 4.0
+## Where each part is on the sheet.
+const SHEET_FRAME := Rect2(0, 0, 48, 62)
+const SHEET_DOORS := Rect2(48, 0, 32, 43)
+const SHEET_FLOOR := Rect2(0, 62, 48, 4)
 
 const COLOR_INSIDE := Color("181425")
-const COLOR_FRAME := Color("5a6988")
-const COLOR_FRAME_LIGHT := Color("8b9bb4")
-const COLOR_DOOR := Color("3a4466")
-const COLOR_DOOR_LINE := Color("262b44")
-const COLOR_CABLE := Color("3a4466")
+const COLOR_CABLE := Color("181425")
 ## How far the cable reaches from where the cabin stops: past any view.
 const CABLE_LENGTH := 800.0
 ## The cabin's layer, behind the platforms and the worker, and its layer
@@ -129,46 +134,33 @@ func rise(distance: float, seconds: float) -> void:
 
 
 func _draw() -> void:
-	# The inside, seen through the door, behind the worker.
-	draw_rect(_opening(), COLOR_INSIDE)
+	# The inside, seen through the open doors, behind the worker.
+	draw_rect(DOORS, COLOR_INSIDE)
 
 
+## A 2 px line through the middle of the hoist bracket on the roof.
 func _draw_cable() -> void:
 	var bottom := CABLE_LENGTH if cable_below else 0.0
 	_cable.draw_rect(Rect2(-1, -CABLE_LENGTH, 2, CABLE_LENGTH + bottom), COLOR_CABLE)
 
 
-## The slab the worker stands on inside, lit on top.
+## The slab the worker stands on inside, level with the platform's top.
 func _draw_floor() -> void:
-	_floor.draw_rect(Rect2(-SIZE.x / 2.0, 0, SIZE.x, FLOOR_DEPTH), COLOR_FRAME)
-	_floor.draw_rect(Rect2(-SIZE.x / 2.0, 0, SIZE.x, 1), COLOR_FRAME_LIGHT)
+	_floor.draw_texture_rect_region(SHEET, Rect2(-SIZE.x / 2.0, 0, SHEET_FLOOR.size.x,
+			SHEET_FLOOR.size.y), SHEET_FLOOR)
 
 
 func _draw_front() -> void:
-	var cabin := Rect2(-SIZE.x / 2.0, -SIZE.y, SIZE.x, SIZE.y)
-	var opening := _opening()
-	# The frame around the opening, lit from the top left.
-	for part: Rect2 in [
-			Rect2(cabin.position, Vector2(cabin.size.x, opening.position.y - cabin.position.y)),
-			Rect2(cabin.position.x, opening.position.y, opening.position.x - cabin.position.x, opening.size.y),
-			Rect2(opening.end.x, opening.position.y, cabin.end.x - opening.end.x, opening.size.y)]:
-		_front.draw_rect(part, COLOR_FRAME)
-	_front.draw_rect(Rect2(cabin.position, Vector2(cabin.size.x, 1)), COLOR_FRAME_LIGHT)
-	_front.draw_rect(Rect2(cabin.position, Vector2(1, cabin.size.y)), COLOR_FRAME_LIGHT)
-	# Two doors sliding in from the sides of the opening.
-	var half := floorf(opening.size.x / 2.0 * (1.0 - doors_open))
-	if half >= 1.0:
-		for door: Rect2 in [
-				Rect2(opening.position, Vector2(half, opening.size.y)),
-				Rect2(opening.end.x - half, opening.position.y, half, opening.size.y)]:
-			_front.draw_rect(door, COLOR_DOOR)
-			_front.draw_rect(Rect2(door.position.x, door.position.y + 8, door.size.x, 1), COLOR_DOOR_LINE)
-	if doors_open <= 0.0:
-		# The seam where the shut doors meet.
-		_front.draw_rect(Rect2(opening.get_center().x - 1, opening.position.y, 2, opening.size.y),
-				COLOR_DOOR_LINE)
-
-
-## The door opening, from the floor up, centered.
-func _opening() -> Rect2:
-	return Rect2(-OPENING.x / 2.0, -OPENING.y, OPENING.x, OPENING.y)
+	# The doors first, so they slide out behind the frame's posts.
+	var half := DOORS.size.x / 2.0
+	var tucked := floorf(half * doors_open)
+	if tucked < half:
+		var shown := half - tucked
+		# The left door's inner part, from the left edge of the opening.
+		_front.draw_texture_rect_region(SHEET, Rect2(DOORS.position, Vector2(shown, DOORS.size.y)),
+				Rect2(SHEET_DOORS.position + Vector2(tucked, 0), Vector2(shown, DOORS.size.y)))
+		# The right door's inner part, up to the right edge of the opening.
+		_front.draw_texture_rect_region(SHEET,
+				Rect2(DOORS.position + Vector2(half + tucked, 0), Vector2(shown, DOORS.size.y)),
+				Rect2(SHEET_DOORS.position + Vector2(half, 0), Vector2(shown, DOORS.size.y)))
+	_front.draw_texture_rect_region(SHEET, Rect2(Vector2(-SIZE.x / 2.0, -SIZE.y), SIZE), SHEET_FRAME)

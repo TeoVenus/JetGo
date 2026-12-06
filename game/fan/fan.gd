@@ -16,6 +16,10 @@ extends Node2D
 
 enum Blow { UP, LEFT, RIGHT }
 
+## The most a stream may push, as a share of gravity: below 1, or an updraft
+## could hold a flight in the air forever (the game has no mid-air control).
+const MAX_LIFT := 0.95
+
 ## Thickness of the drawn housing, outside the stream.
 const HOUSING := 12.0
 ## Streak lanes across the stream, and the streaks along each lane.
@@ -46,7 +50,7 @@ static var _active: Array[Fan] = []
 	set(value):
 		blow = value
 		queue_redraw()
-## A strong fan pushes harder (tuning: fan_strong_accel, else fan_weak_accel).
+## A strong fan pushes harder (tuning: fan_strong_lift, else fan_weak_lift).
 @export var strong := false:
 	set(value):
 		strong = value
@@ -70,10 +74,11 @@ func stream_rect() -> Rect2:
 	return Rect2(global_position, size)
 
 
-## The acceleration the stream gives a flight in it, px/s².
+## The acceleration the stream gives a flight in it, px/s²: a share of
+## gravity, always less than gravity, so every flight comes back down.
 func push() -> Vector2:
-	var accel: float = _tuning.fan_strong_accel if strong else _tuning.fan_weak_accel
-	return direction() * accel
+	var lift: float = _tuning.fan_strong_lift if strong else _tuning.fan_weak_lift
+	return direction() * minf(lift, MAX_LIFT) * _tuning.gravity
 
 
 ## Unit vector of the air's direction.

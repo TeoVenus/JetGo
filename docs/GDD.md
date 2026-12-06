@@ -97,6 +97,7 @@ The first force the player does not control. A fan blows a visible stream of air
 
 - **Constant and visible:** a fan is always on at the same strength, and its stream is a bounded band of moving air streaks. The same shot always flies the same way (pillar 4), so the level solver and the reach overlay simulate it like the rest of the flight. Two strengths at most, weak and strong, told apart by the streaks' speed.
 - **Not scaled by the gauge:** the fan's push is the same at every multiplier, so at x0.6 the air matters far more than at x1.8. Reading the gauge stays the core skill, now with the air in the sum.
+- **Never stronger than gravity:** a stream pushes with at most 0.95 of gravity (weak half, strong 0.9; `fan_weak_lift` and `fan_strong_lift` in the tuning). An updraft only slows the fall, so it carries the worker far higher but every flight still comes back down: with no mid-air control, air that could hold him up would trap him (bobbing at the top of a column, or pinned under a platform).
 - **Flights only:** standing (and skidding) in a stream does nothing, so the worker never drifts while he charges.
 - **Never on the electric walls:** fans are built into platforms, so the walls still mean only "this kills".
 - Fans can help (an updraft carries the worker higher than any jump), hinder (a headwind) or set up a fail (a crosswind toward a wall).

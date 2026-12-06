@@ -66,13 +66,15 @@ static var _current: Tuning
 @export_range(0.0, 1.0, 0.05) var bounce_keep: float
 
 @export_group("Wind")
-## Push of a weak fan's stream on a flight through it, the same at every
-## thrust multiplier (see docs/GDD.md, Fans). Below gravity, an updraft only
-## slows the fall and stretches the jump.
-@export_range(0.0, 5000.0, 10.0, "suffix:px/s²") var fan_weak_accel: float
-## Push of a strong fan's stream. Above gravity, an updraft lifts the worker
-## for as long as he is in it.
-@export_range(0.0, 5000.0, 10.0, "suffix:px/s²") var fan_strong_accel: float
+## Push of a weak fan's stream on a flight through it, as a share of
+## gravity, the same at every thrust multiplier (see docs/GDD.md, Fans): it
+## nudges a jump. Always below 1, so an updraft only slows the fall and every
+## flight comes back down (a stream stronger than gravity would hold the
+## worker in the air for good).
+@export_range(0.0, 0.95, 0.01) var fan_weak_lift: float
+## Push of a strong fan's stream, as a share of gravity: it makes or breaks a
+## jump. Below 1 for the same reason.
+@export_range(0.0, 0.95, 0.01) var fan_strong_lift: float
 
 @export_group("Landing")
 ## How close to a drop a stop counts as a near miss, in pixels from the

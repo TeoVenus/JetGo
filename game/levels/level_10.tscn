@@ -23,11 +23,11 @@ high_voltage_signs = PackedInt32Array(164)
 skull_signs = PackedInt32Array(164)
 
 [node name="LedgeA" parent="." instance=ExtResource("3_platform")]
-position = Vector2(176, 268)
+position = Vector2(392, 268)
 size = Vector2(72, 32)
 
 [node name="LedgeB" parent="." instance=ExtResource("3_platform")]
-position = Vector2(96, 176)
+position = Vector2(456, 176)
 size = Vector2(72, 32)
 
 [node name="ExitPlatform" parent="." instance=ExtResource("3_platform")]
@@ -37,12 +37,12 @@ exit = true
 
 [node name="UpdraftA" type="Node2D" parent="."]
 script = ExtResource("4_fan")
-position = Vector2(192, 176)
+position = Vector2(392, 176)
 size = Vector2(56, 92)
 strong = true
 
 [node name="UpdraftB" type="Node2D" parent="."]
 script = ExtResource("4_fan")
-position = Vector2(112, 70)
-size = Vector2(64, 106)
+position = Vector2(424, 70)
+size = Vector2(96, 106)
 strong = true

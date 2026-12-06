@@ -542,19 +542,47 @@ func test_a_fan_pushes_a_flight_while_its_body_is_in_the_stream() -> void:
 	await _ticks(3)
 	# The push adds up alongside gravity, frame by frame.
 	assert_float(_player.velocity.x / _player.velocity.y) \
-			.is_equal_approx(_tuning.fan_weak_accel / _tuning.gravity, 0.0001)
+			.is_equal_approx(_tuning.fan_weak_lift, 0.0001)
 
 
-func test_a_strong_fan_pushes_harder_and_its_direction_holds() -> void:
+func test_a_strong_updraft_slows_the_fall_but_never_beats_gravity() -> void:
 	var fan := _add_fan(Fan.Blow.UP, true)
 	_start_flight_at(fan.stream_rect().get_center())
 	await _ticks(2)
 	var earlier := _player.velocity
 	await _ticks(1)
 	assert_float(_player.velocity.x).is_equal(0.0)
-	# Strong enough to lift: the push beats gravity, frame by frame.
-	assert_float((earlier.y - _player.velocity.y) * Engine.physics_ticks_per_second) \
-			.is_equal_approx(_tuning.fan_strong_accel - _tuning.gravity, 0.01)
+	# Still falling, only slower: gravity less the push, frame by frame.
+	assert_float((_player.velocity.y - earlier.y) * Engine.physics_ticks_per_second) \
+			.is_equal_approx(_tuning.gravity * (1.0 - _tuning.fan_strong_lift), 0.01)
+	assert_float(fan.push().length()).is_less(_tuning.gravity)
+
+
+func test_no_fan_pushes_as_hard_as_gravity_whatever_the_tuning_says() -> void:
+	var fan := _add_fan(Fan.Blow.UP, true)
+	var tuned := _tuning.fan_strong_lift
+	_tuning.fan_strong_lift = 2.0
+	var push := fan.push()
+	_tuning.fan_strong_lift = tuned
+	assert_float(push.length()).is_less(_tuning.gravity)
+
+
+func test_a_full_jump_up_a_strong_updraft_under_a_ceiling_comes_back_down() -> void:
+	var ledge := _stand_by_the_left_fence()
+	var ceiling := preload("res://platform/platform.tscn").instantiate() as Platform
+	ceiling.position = Vector2(32, 64)
+	ceiling.size = Vector2(112, 16)
+	_level().add_child(ceiling)
+	var fan := Fan.new()
+	fan.blow = Fan.Blow.UP
+	fan.strong = true
+	fan.position = Vector2(40, 96)
+	fan.size = Vector2(96, 204)
+	_level().add_child(fan)
+	await _settle()
+	_player.launch_now(_tuning.charge_time, 90.0)
+	await _until(func() -> bool: return _player.state != Player.State.FLYING)
+	assert_that(_last(&"landed")).is_same(ledge)
 
 
 func test_a_flight_outside_the_stream_is_not_pushed() -> void:

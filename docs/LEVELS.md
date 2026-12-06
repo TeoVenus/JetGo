@@ -44,12 +44,19 @@ The reactor's cooling plant, its own climb after Reactor Core. The new idea is a
 | # | Name | Thrust | Lesson | Layout |
 |---|---|---|---|---|
 | 1 | **Updraft** | x1.0 | Wind exists and helps | A floor fan blows straight up between the start and a ledge higher than any plain jump reaches. Flying through the column carries the worker up; a miss drops back onto the start, so it is safe. |
-| 2 | **Crosswind** | x1.2 | Wind pushes sideways | A fan blows across a gap toward the next platform, so a jump that would fall short is carried onto it. It blows away from the electric wall: the first meeting is safe. |
+| 2 | **Crosswind** | x1.2 | Wind pushes sideways | A fan blows across the route from a low left ledge to the checkpoint, away from the electric wall: the first meeting is safe. The wind shifts where a jump lands; it is not needed to make it (with the checkpoint at a fixed height, a jump that only reaches with the wind's help needs a full charge). |
 | 3 | **Headwind** | x1.5 | Wind can work against you | The route goes back through a stream blowing against the jump: more hold, or aim over or under the band. The higher gauge helps, if read. |
 | 4 | **Strong fan** | x0.7 | Low thrust makes wind matter more | A weak jetpack and one strong updraft: the climb is only possible on the air, and the trick is where to enter the column. |
-| 5 | **Chimney** | x0.5 | Chaining updrafts | Short updraft columns stacked up the screen like stepping stones: jump into one, land on its ledge, jump into the next. |
+| 5 | **Chimney** | x0.5 | Chaining updrafts | Two short updraft columns stacked up the right side like stepping stones: jump into one, land on its ledge, jump into the next. On the right so nothing hangs over screen 4's column. |
 | 6 | **Wall wind** | x1.8 | Wind plus overshoot | High thrust and a crosswind blowing toward the electric wall: a careless full jump is blown into it. Short, precise holds. |
 | 7 | **Exhaust shaft** | x1.0 | The exam | Updraft and crosswind on one route, back at x1.0 to test the player's feel for the gauge again. The top platform is where the section's exit elevator goes. |
+
+Greybox numbers (quick check with the flight copy; the level solver confirms the routes): every hold window on the route is 6 frames or more, most 8-30. Screens 1, 4 and 5 cannot be cleared without their fans. Fan layout rules learned here:
+
+- **Wide columns:** a jump leaning toward its target drifts out of a narrow updraft before the air has lifted it. Make a column wide enough to carry a leaning jump (screen 4's is 112 px), and put its top near the target.
+- **Nothing over a strong updraft:** a column carries a jump far higher than the gauge suggests, so keep platforms (including the next screen's) out of the air above it.
+
+Accepted skips, all no easier than the route: from screen 3's start (left end) and ledge onto screen 4's ledge (hold windows of 4 and 3 frames), from screen 6's start onto screen 7's ledge (3 frames), and a few one-frame shots.
 
 ## 5. Assembly Line (9 levels) and Smokestacks (11 levels)
 

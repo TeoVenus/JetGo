@@ -1,10 +1,10 @@
 # Coolant pipe platform (Cooling and Ventilation)
 
-Every Cooling and Ventilation platform is a big steel coolant pipe, drawn in code by `game/platform/pipe_art.gd` (a platform with `style` Pipe). The look comes from a PixelLab concept; the code rebuilds it so any length, thickness and elbow is lit the same way.
+Every Cooling and Ventilation platform is a big steel coolant pipe, drawn in code by `game/platform/pipe_art.gd` (a platform with `style` Pipe). The look comes from a PixelLab concept; the code rebuilds it so any length and thickness is lit the same way.
 
 ## Reference
 
-`art_source/reference/platforms/cooling_pipes_photo.png`: the user's water-cooled PC (thick tubes with smooth 90 degree bends, chrome fittings, glowing coolant). The user chose an opaque steel pipe with the coolant seen through glass windows, and elbows bending into dimmer pipes that run into the wall.
+`art_source/reference/platforms/cooling_pipes_photo.png`: the user's water-cooled PC (thick tubes with smooth 90 degree bends, chrome fittings, glowing coolant). The user chose an opaque steel pipe with the coolant seen through glass windows, and, after a first try with elbows running up or down into the wall read as solid pipe, every pipe drawn exactly the size of its hitbox, its ends turning into the wall behind.
 
 ## Concept (PixelLab)
 
@@ -21,6 +21,7 @@ Every Cooling and Ventilation platform is a big steel coolant pipe, drawn in cod
 
 The concept's verticals came back lit from the right, it has a dark outline (platforms have none) and its pipe is a fixed 26 px, so it is not cut up. `pipe_art.gd` takes from it the steel ramp, the flanges and the window, and shades each pixel from the round surface's direction under a light from the top left:
 
-- Steel `262b44 3a4466 5a6988 8b9bb4 c0cbdc` on the platform pipe and its elbows; the runs past the elbows use `262b44 3a4466 5a6988` only, so they stay background.
-- Flanges: a ring one step brighter with dark seams and a bolt on each side, at both ends of the platform, around the window and at both ends of each run.
+- Steel `262b44 3a4466 5a6988 8b9bb4 c0cbdc`, the whole pipe inside the platform's rectangle.
+- Elbows: at both ends the pipe turns away from the viewer into the wall in about a third of its thickness (6 to 14 px), welded from 30 degree segments each lit as one piece, with a seam two steps darker between them; the outer side rounds off by half the elbow's length at the top and bottom edge.
+- Flanges: a ring one step brighter with dark seams and a bolt on each side, where each elbow joins the straight pipe and around the window.
 - Window: `2ce8f5` surface line, `0099db` coolant, `124e89` at the bottom, `181425` frame lines; bubbles drawn by `platform.gd` rise at 10 FPS.

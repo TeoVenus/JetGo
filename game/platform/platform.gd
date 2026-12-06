@@ -71,48 +71,20 @@ const HAZARD_LAYER := 2
 		bracket = value
 		_update_bracket()
 
-## The look. A pipe is as thick as the platform and needs no bracket.
+## The look. A pipe fills the platform exactly and turns into the wall
+## behind it at both ends, so it needs no bracket.
 @export var style := Style.CATWALK:
 	set(value):
 		style = value
 		_update_pipe()
-
-@export_group("Pipe")
-## What the pipe does past each end: stops at a blind flange, bends up or
-## down into a dimmer run that goes into the wall, or runs on dimmer to the
-## screen wall behind the fence. Decoration only: the elbows and runs never
-## collide.
-@export var pipe_left := PipeArt.End.CAP:
-	set(value):
-		pipe_left = value
-		_update_pipe()
-@export var pipe_right := PipeArt.End.CAP:
-	set(value):
-		pipe_right = value
-		_update_pipe()
-## How far each run goes past its elbow before it enters the wall, in px
-## (a run to the screen wall reaches it whatever this says).
-@export_range(8, 720, 1, "suffix:px") var pipe_left_run := 48:
-	set(value):
-		pipe_left_run = value
-		_update_pipe()
-@export_range(8, 720, 1, "suffix:px") var pipe_right_run := 48:
-	set(value):
-		pipe_right_run = value
-		_update_pipe()
-@export_group("")
 
 ## Draws the bracket behind every platform and the player. Made in code and
 ## never saved with the scene.
 var _bracket_node: Node2D
 ## The exit's checkpoint post, made in code like the bracket.
 var _post: CheckpointPost
-## A pipe's picture, built from its size and ends, and where its top-left
-## corner is relative to the platform's.
+## A pipe's picture, built from its size.
 var _pipe_texture: ImageTexture
-var _pipe_origin := Vector2.ZERO
-## Draws the pipe's elbows and runs behind every platform and the player.
-var _pipe_back: Node2D
 ## The glass of a pipe's sight window (empty without one), and which step
 ## of the bubbles' rise it shows.
 var _window := Rect2()
@@ -134,8 +106,6 @@ func _notification(what: int) -> void:
 		return
 	if is_instance_valid(_bracket_node):
 		_bracket_node.queue_redraw()
-	if style == Style.PIPE and PipeArt.End.WALL in [pipe_left, pipe_right]:
-		_update_pipe()
 
 
 ## The checkpoint post standing on the exit, null on any other platform.
@@ -187,13 +157,9 @@ func _update_bracket() -> void:
 	_bracket_node.queue_redraw()
 
 
-## Everything the platform draws, its bracket and pipe elbows included, in the
-## level's frame.
+## Everything the platform draws, its bracket included, in the level's frame.
 func drawn_rect() -> Rect2:
 	var rect := Rect2(position, size)
-	if style == Style.PIPE:
-		var pipe := _pipe_bounds()
-		rect = rect.merge(Rect2(position + Vector2(pipe.position), Vector2(pipe.size)))
 	if bracket == Bracket.NONE:
 		return rect
 	var right := bracket == Bracket.RIGHT_WALL
@@ -261,9 +227,7 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), COLOR_DEADLY)
 		return
 	if style == Style.PIPE and _pipe_texture != null:
-		# The straight pipe in front; its elbows are drawn behind (_pipe_back).
-		draw_texture_rect_region(_pipe_texture, Rect2(Vector2.ZERO, size),
-				Rect2(-_pipe_origin, size))
+		draw_texture(_pipe_texture, Vector2.ZERO)
 		_draw_bubbles()
 		return
 	_draw_nine_slice(CATWALK)
@@ -278,70 +242,18 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
-## Rebuilds the pipe's picture and its elbows' node after a change, or
-## removes them when the platform is not a pipe.
+## Rebuilds the pipe's picture after a change, or drops it when the platform
+## is not a pipe.
 func _update_pipe() -> void:
 	if not is_node_ready():
 		return
-	var pipe := style == Style.PIPE
 	_pipe_texture = null
 	_window = Rect2()
-	if pipe:
-		var area := _pipe_bounds()
-		_pipe_origin = Vector2(area.position)
-		_pipe_texture = ImageTexture.create_from_image(PipeArt.render(Vector2i(size),
-				pipe_left, pipe_right, _run(true), _run(false)))
+	if style == Style.PIPE:
+		_pipe_texture = ImageTexture.create_from_image(PipeArt.render(Vector2i(size)))
 		_window = Rect2(PipeArt.window_rect(Vector2i(size)))
 	set_process(_window.has_area())
-	if not pipe:
-		if is_instance_valid(_pipe_back):
-			_pipe_back.queue_free()
-		_pipe_back = null
-	else:
-		if not is_instance_valid(_pipe_back):
-			# One left over from before a script reload in the editor is
-			# connected to the old script: replace it.
-			var stale := get_node_or_null(^"PipeBack")
-			if stale != null:
-				remove_child(stale)
-				stale.queue_free()
-			_pipe_back = Node2D.new()
-			_pipe_back.name = "PipeBack"
-			_pipe_back.z_index = -1
-			_pipe_back.draw.connect(_draw_pipe_back)
-			add_child(_pipe_back)
-		_pipe_back.queue_redraw()
 	queue_redraw()
-
-
-## The boxes a pipe platform draws in, in the level's frame: the platform
-## itself, then its elbows and runs (see PipeArt.pieces). Just the platform's
-## rectangle for a catwalk.
-func pipe_pieces() -> Array[Rect2]:
-	var boxes: Array[Rect2] = []
-	if style != Style.PIPE:
-		boxes.append(Rect2(position, size))
-		return boxes
-	for piece in PipeArt.pieces(Vector2i(size), pipe_left, pipe_right, _run(true), _run(false)):
-		boxes.append(Rect2(position + Vector2(piece.position), Vector2(piece.size)))
-	return boxes
-
-
-func _pipe_bounds() -> Rect2i:
-	return PipeArt.bounds(Vector2i(size), pipe_left, pipe_right, _run(true), _run(false))
-
-
-## How far the run past one end goes: to the screen's edge, behind the fence,
-## for a run to the wall.
-func _run(at_left: bool) -> int:
-	if (pipe_left if at_left else pipe_right) == PipeArt.End.WALL:
-		return roundi(position.x if at_left else Level.SIZE.x - position.x - size.x)
-	return pipe_left_run if at_left else pipe_right_run
-
-
-func _draw_pipe_back() -> void:
-	if _pipe_texture != null:
-		_pipe_back.draw_texture(_pipe_texture, _pipe_origin)
 
 
 ## Coolant bubbles rising behind the sight window's glass, each at its own

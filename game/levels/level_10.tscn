@@ -26,21 +26,17 @@ skull_signs = PackedInt32Array(164)
 position = Vector2(392, 268)
 size = Vector2(72, 32)
 style = 1
-pipe_left = 1
-pipe_right = 2
 
 [node name="LedgeB" parent="." unique_id=659619624 instance=ExtResource("3_platform")]
 position = Vector2(456, 176)
 size = Vector2(72, 32)
 style = 1
-pipe_right = 2
 
 [node name="ExitPlatform" parent="." unique_id=1897908908 instance=ExtResource("3_platform")]
 position = Vector2(256, 80)
 size = Vector2(128, 48)
 exit = true
 style = 1
-pipe_left = 2
 
 [node name="UpdraftA" type="Node2D" parent="." unique_id=660830193]
 position = Vector2(392, 176)

@@ -34,7 +34,7 @@ One climb up the shaft, laid out as one piece (**Proposed**, in playtest): a cen
 4. **Short thrust** (x0.8): a low ledge by the left wall, a step above it, then a short rise to the checkpoint (its top at y 116). Every jump needs more hold than it looks like.
 5. **Full power** (x0.6): three steps up the right side and back onto the section's exit (its top at y 96). The jumps need near-full charges, so the player meets the sputter past full naturally and learns to let go in time. It combines everything before it as the section's final exam.
 
-One skip is accepted: from level 2's start, a near-full jump at the right angle (a window of about 9 frames) reaches level 3's first ledge. It skips checkpoint 2, so a fail there costs more, and it is no easier than the route.
+Two skips are accepted, both onto level 3's first ledge, skipping checkpoint 2 (so a fail there costs more), and both no easier than the route: from level 2's start, a near-full jump at the right angle (a hold window of about 4 frames), and from level 2's ledge, a full jump (a hold window of 1-2 frames).
 
 ## 4. Coolant Pumps (7 levels)
 

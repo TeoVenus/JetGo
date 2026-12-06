@@ -47,7 +47,7 @@ func _draw() -> void:
 	if width > 0:
 		var color := COLOR_CHARGING
 		var shade := COLOR_CHARGING_SHADE
-		if _player.charge_ratio() >= 1.0:
+		if _player.charge_reached_full():
 			color = COLOR_WARNING if _player.warning_lamp_lit() else COLOR_FULL
 			shade = COLOR_FULL_SHADE
 		var fill := Rect2(WINDOW.position, Vector2(width, WINDOW.size.y - 1))

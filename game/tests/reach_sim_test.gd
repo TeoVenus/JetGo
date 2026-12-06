@@ -1,0 +1,95 @@
+extends GdUnitTestSuite
+## The reach overlay's flight preview (addons/level_reach/reach_sim.gd) must
+## land where the real worker lands: the same spread of shots is flown by real
+## workers in main.tscn and by the preview, from the first two screens' starts.
+## The preview skips the physics engine's contact margins, so a shot grazing a
+## platform's edge may end differently: at most 1 in 100 may.
+
+const MAIN_SCENE := preload("res://main.tscn")
+const PLAYER_SCENE := preload("res://player/player.tscn")
+const ReachSim := preload("res://addons/level_reach/reach_sim.gd")
+
+var _main: Node
+
+
+func before_test() -> void:
+	_main = auto_free(MAIN_SCENE.instantiate())
+	add_child(_main)
+	# The game's own worker stands on the start: out of the test workers' way.
+	(_main.get_node("Player") as Player).collision_layer = 0
+
+
+func test_the_preview_lands_where_the_real_worker_lands() -> void:
+	var screens: Array[Level] = []
+	for child in _main.get_children():
+		if child is Level:
+			screens.append(child)
+	var platforms: Array[Platform] = []
+	var boxes: Array[ReachSim.Box] = []
+	for level in screens:
+		for child in level.get_children():
+			if child is Platform:
+				platforms.append(child)
+				boxes.append(ReachSim.Box.new(Rect2(child.global_position, child.size), child.deadly))
+	var sim := ReachSim.new(Tuning.current(), boxes)
+	var shots: Array[Vector3] = []
+	for screen in 2:
+		for angle in range(20, 161, 6):
+			for frames in range(8, sim.full_frames() + 1, 4):
+				shots.append(Vector3(screen, angle, frames))
+	await get_tree().physics_frame
+	var real := await _fly_real(screens, shots)
+	var mismatches: Array[String] = []
+	for i in shots.size():
+		var shot := shots[i]
+		var level := screens[int(shot.x)]
+		var preview := sim.fly(level.start.global_position, shot.y, int(shot.z),
+				level.thrust_multiplier, _view(screens, level))
+		var landed_on := "nothing"
+		if preview.kind == "land":
+			landed_on = "%s/%s" % [platforms[preview.box].get_parent().name, platforms[preview.box].name]
+		elif preview.kind in ["fall", "wall"]:
+			landed_on = preview.kind
+		if landed_on != real[i]:
+			mismatches.append("screen %d, %d deg, %d frames: preview %s, game %s" % [
+					shot.x + 1, shot.y, shot.z, landed_on, real[i]])
+	assert_int(mismatches.size()).override_failure_message(
+			"%d of %d shots differ:\n%s" % [mismatches.size(), shots.size(), "\n".join(mismatches)]) \
+			.is_less_equal(floori(shots.size() / 100.0))
+
+
+## Flies every shot with a real worker at once (they never collide with each
+## other) and returns where each ended: "Level/Platform", "fall" or "wall".
+func _fly_real(screens: Array[Level], shots: Array[Vector3]) -> Array[String]:
+	var results: Array[String] = []
+	var workers: Array[Player] = []
+	for i in shots.size():
+		results.append("stuck")
+		var shot := shots[i]
+		var level := screens[int(shot.x)]
+		var worker := PLAYER_SCENE.instantiate() as Player
+		for presentation: String in ["Fx", "Sfx", "AimArrow", "ChargeMeter"]:
+			worker.get_node(presentation).free()
+		worker.collision_layer = 0
+		_main.add_child(worker)
+		worker.configure(level.thrust_multiplier, _view(screens, level))
+		worker.reset(level.start.global_position)
+		var index := i
+		worker.landed.connect(func(ground: Node) -> void:
+			results[index] = "%s/%s" % [ground.get_parent().name, ground.name])
+		worker.failed.connect(func(kind: StringName) -> void:
+			results[index] = "fall" if kind == &"fall" else "wall")
+		worker.launch_now(shot.z / 60.0, shot.y)
+		workers.append(worker)
+	for frame in 900:
+		await get_tree().physics_frame
+		if workers.all(func(w: Player) -> bool: return w.state != Player.State.FLYING):
+			break
+	for worker in workers:
+		worker.queue_free()
+	return results
+
+
+## The view a jump from `level`'s Start leaves from, as in the game.
+func _view(screens: Array[Level], level: Level) -> Rect2:
+	return ClimbCamera.view_for(level.start.global_position.y, screens[0].position.y, screens[-1].position.y)

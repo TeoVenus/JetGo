@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://bufq41o142nmu" path="res://levels/level_03.tscn" id="6_lv03"]
 [ext_resource type="Script" uid="uid://5cysbgxdpfki" path="res://ui/thrust_gauge/thrust_gauge.gd" id="8_4c57u"]
 [ext_resource type="TileSet" uid="uid://cnnnkinn8e0im" path="res://levels/backgrounds/reactor_core_wall_tiles.tres" id="8_5vw27"]
+[ext_resource type="Script" uid="uid://jyxxdmkbwmxh" path="res://camera/climb_camera.gd" id="9_efxa6"]
 [ext_resource type="Script" uid="uid://d0sma8r654gkd" path="res://levels/backgrounds/section_wall.gd" id="9_kek77"]
 
 [node name="Main" type="Node2D" unique_id=374799190]
@@ -39,6 +40,7 @@ horizontal_alignment = 2
 
 [node name="Camera" type="Camera2D" parent="." unique_id=2083976190]
 anchor_mode = 0
+script = ExtResource("9_efxa6")
 
 [node name="Background" type="Parallax2D" parent="." unique_id=1916044667]
 z_index = -10

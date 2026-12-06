@@ -25,7 +25,7 @@ The mechanics are in the GDD and pinned by the tests in `game/tests/`. These sha
 
 ## Architecture
 
-- One node owns the game rules: current level, attempt counter, fail and restart, level complete, camera pan to the next level. It is `main.gd`; the play order is its `levels` list in `main.tscn`.
+- One node owns the game rules: current level, attempt counter, fail and restart, level complete, and the view the worker stands in, whose bottom is the fall line. It is `main.gd`; the play order is its `levels` list in `main.tscn`. The camera (`camera/climb_camera.gd`) frames that view and follows flights; its `view_for` is the one place the view is computed, so the game and the level tools agree.
 - A level is `levels/level_NN.tscn`: a `Level` root (thrust multiplier), a `Start` marker on the start platform top, and `Platform` children, exactly one with `exit` set. Geometry and design rules: `docs/LEVELS.md`.
 - The player only charges, flies and lands, and reports through signals (launched, landed, failed with a fail kind...). It never restarts levels or counts attempts.
 - Presentation (sounds, effects, fail animations, background collapse) listens to those signals and never decides rules.

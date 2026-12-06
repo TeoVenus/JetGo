@@ -17,11 +17,12 @@ static var _current: Tuning
 ## Seconds of holding `jet` to go from empty to full charge.
 @export_range(0.2, 5.0, 0.05, "suffix:s") var charge_time: float
 ## How fast launch power (the meter) fills at the start of a charge, relative
-## to an even fill (1). Low keeps a click a tiny nudge.
+## to an even fill (1). Reach grows with the square of the power, so above 1
+## the reach spreads evenly over the hold; a click stays a tiny nudge.
 @export_range(0.0, 3.0, 0.05, "suffix:x") var charge_start_rate: float
 ## How fast launch power fills at the top of a charge, relative to an even
-## fill. Above 1, low and medium power fill slower and the top rushes past,
-## so a measured high burst takes timing.
+## fill. Above 1 the top rushes past and long jumps get much harder to time
+## than short ones.
 @export_range(0.0, 3.0, 0.05, "suffix:x") var charge_top_rate: float
 ## Seconds a release must last before the jetpack launches. A re-press within
 ## it continues the charge, so a chattering mouse switch cannot cut a hold
@@ -32,8 +33,9 @@ static var _current: Tuning
 ## until released and pressed again, so a click aimed at the landing moment
 ## never fires a stray tiny jump.
 @export_range(0.0, 0.5, 0.01, "suffix:s") var land_settle_time: float
-## Seconds past full during which the jetpack shows no warning yet.
-## A release anywhere before explode_time still fires at full power.
+## Seconds past full during which the jetpack shows no warning yet. Past full
+## the power already falls back (the jetpack sputters, see
+## Player.charge_ratio), so full power is a peak to time.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var grace_time: float
 ## Seconds past full after which the jetpack explodes (a fail).
 @export_range(0.1, 5.0, 0.05, "suffix:s") var explode_time: float
@@ -47,12 +49,16 @@ static var _current: Tuning
 @export_range(90.0, 270.0, 1.0, "suffix:°") var max_aim_angle_deg: float
 
 @export_group("Flight")
-## Launch speed at full charge with a x1.0 level multiplier.
+## Launch speed at full charge with a x1.0 level multiplier. Sets the reach
+## of a full jump: straight up it rises base_thrust² / (2 x gravity), and it
+## must stay inside the view above the feet (see view_below_feet), so a jump
+## at x1.0 never hits anything the player could not see.
 @export_range(10.0, 2000.0, 5.0, "suffix:px/s") var base_thrust: float
 ## Downward acceleration during flight.
 @export_range(10.0, 3000.0, 10.0, "suffix:px/s²") var gravity: float
 ## Slowdown of a skid, the slide after a burst aimed level or into the ground
-## short of full power (more power skids farther; full power is a slam).
+## short of full (more power skids farther; once the charge has reached full
+## it is a slam).
 @export_range(0.0, 5000.0, 10.0, "suffix:px/s²") var skid_friction: float
 ## Share of the speed the worker keeps when bouncing off a platform's side or
 ## underside (a skid bounces off a side too). Low, so a bounce knocks them
@@ -92,11 +98,23 @@ static var _current: Tuning
 ## and the restart: he slides into the fence and the wall splat plays out, so
 ## about wall_restart_delay plus the slide.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var slam_fence_restart_delay: float
-## Seconds the worker stands still on the exit platform before the level
-## counts as cleared and the camera pans, so the landing reads clearly.
+## Seconds the worker stands still on a checkpoint (or on a platform of
+## another screen) before that screen's gauge takes over, so the landing reads
+## clearly.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var level_clear_delay: float
-## Seconds the camera takes to pan up to the next level after a clear.
-@export_range(0.1, 3.0, 0.05, "suffix:s") var level_pan_time: float
+
+@export_group("Camera")
+## Pixels of the view below a standing worker's feet: after every landing the
+## camera pans so his feet sit this high above the bottom of the view. The
+## rest of the view, above him, is where his jumps go. The bottom edge is the
+## fall line of his next jump.
+@export_range(16.0, 200.0, 4.0, "suffix:px") var view_below_feet: float
+## Seconds the camera takes to frame the worker after a landing.
+@export_range(0.05, 2.0, 0.05, "suffix:s") var camera_pan_time: float
+## Pixels kept between the worker's head and the top of the view while a
+## flight rises past it: the camera rises with him, so whatever he hits is on
+## screen.
+@export_range(0.0, 120.0, 4.0, "suffix:px") var camera_top_margin: float
 
 
 ## The shared tuning instance every gameplay script reads.

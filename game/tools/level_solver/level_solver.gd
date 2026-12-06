@@ -1,8 +1,8 @@
 extends SceneTree
 ## Level solver: a debug tool, never part of the game. For each level, fires
 ## every shot a player can make (every whole-degree angle in the tuning's aim
-## range times every hold, frame by frame, up to a full charge; any longer hold
-## that does not explode fires the same full-power shot) with the real
+## range times every hold, frame by frame, up to a full charge; a longer hold
+## sputters back down through the same powers, see Player.charge_ratio) with the real
 ## Player flight code, and reports which platforms each standing spot reaches,
 ## with the angle and hold windows. Use it to tune layouts by the numbers and
 ## to catch unintended routes, like skipping a platform.
@@ -16,6 +16,14 @@ extends SceneTree
 ## of that platform. It then launches again from every platform of the level a
 ## shot landed on (from its leftmost, middle and rightmost landing spot), until
 ## no new platform is reached.
+##
+## Each shot falls out at the bottom of the view the camera shows from its
+## standing spot (ClimbCamera.view_for), as in the game.
+##
+## The next screen of the climb is in place above, as in the game: a landing
+## on one of its platforms skips this screen's checkpoint, and one on its exit
+## skips that whole screen (both marked in the routes). A layout should keep
+## those rare.
 
 ## Shots simulated at once (each one its own worker; workers never collide).
 const BATCH := 6000
@@ -26,6 +34,10 @@ const MAX_FLIGHT_FRAMES := 900
 const FPS := 60.0
 
 var _tuning := Tuning.current()
+## Top of the view at the bottom and at the top of the climb, in the solver's
+## frame (INF and -INF where that end of the climb is not built here).
+var _lowest_top := INF
+var _highest_top := -INF
 
 
 func _initialize() -> void:
@@ -62,6 +74,19 @@ func _solve_level(levels: Array[PackedScene], index: int) -> void:
 		var exit := previous.exit_platform()
 		level.position.y = exit.global_position.y - (level.get_node("Start") as Node2D).position.y
 	world.add_child(level)
+	var next: Level
+	if index + 1 < levels.size():
+		next = levels[index + 1].instantiate() as Level
+		next.position.y = level.exit_platform().global_position.y 				- (next.get_node("Start") as Node2D).position.y
+		world.add_child(next)
+	# The previous level is built at the origin: the climb's bottom only when
+	# it is the first level.
+	_lowest_top = 0.0 if index <= 1 else INF
+	_highest_top = -INF
+	if index == levels.size() - 1:
+		_highest_top = level.position.y
+	elif index + 1 == levels.size() - 1:
+		_highest_top = next.position.y
 	await physics_frame
 	print("\n=== Level %d: %s, thrust x%.1f ===" % [index + 1, level.name, level.thrust_multiplier])
 	var exit_name := _platform_name(level.exit_platform())
@@ -104,6 +129,10 @@ func _solve_level(levels: Array[PackedScene], index: int) -> void:
 		var mark := ""
 		if edge.begins_with("Start") and edge.ends_with(exit_name) and _platform_count(level) > 1:
 			mark = "   <- skips every platform between"
+		elif next and edge.ends_with(_platform_name(next.exit_platform())):
+			mark = "   <- skips the whole next screen"
+		elif next and edge.get_slice(" -> ", 1).begins_with(String(next.name) + "/"):
+			mark = "   <- skips this screen's checkpoint"
 		print("  %s%s" % [edge, mark])
 	world.queue_free()
 	await physics_frame
@@ -138,7 +167,7 @@ func _fire_batch(world: Node2D, level: Level, feet: Vector2, shots: Array[Vector
 		# Workers fly through each other; they only meet the platforms.
 		worker.collision_layer = 0
 		world.add_child(worker)
-		worker.configure(level.thrust_multiplier, level.bounds())
+		worker.configure(level.thrust_multiplier, ClimbCamera.view_for(feet.y, _lowest_top, _highest_top))
 		worker.reset(feet)
 		worker.bounced.connect(func(_platform: Node, _speed: float) -> void: result.bounced = true)
 		worker.landed.connect(func(ground: Node) -> void:
@@ -164,16 +193,10 @@ func _fire_batch(world: Node2D, level: Level, feet: Vector2, shots: Array[Vector
 	return results
 
 
-## Hold frames that reach a full charge. Any longer hold that does not
-## explode fires the same full-power shot.
+## Hold frames that reach a full charge. A longer hold sputters back down
+## through the same powers.
 func _full_frames() -> int:
 	return ceili(_tuning.charge_time * FPS)
-
-
-## How long, in ms, a full-power release stays possible: from full charge
-## until the jetpack explodes.
-func _full_window_ms() -> int:
-	return roundi(_tuning.explode_time * 1000.0)
 
 
 ## Results grouped by destination: {dest: Array of results}.
@@ -204,7 +227,7 @@ func _print_destinations(by_dest: Dictionary) -> void:
 					"", window.size, roundi(window.size / FPS * 1000.0), window.angle, window.from, window.to])
 		var full := hits.filter(func(hit: Dictionary) -> bool: return hit.frames == _full_frames())
 		if not full.is_empty():
-			print("  %-26s full charge (any release in %d ms): angles %s" % ["", _full_window_ms(), _angle_ranges(full)])
+			print("  %-26s full charge (one frame at the peak): angles %s" % ["", _angle_ranges(full)])
 	print("  fails and other: %s" % ", ".join(fails))
 
 

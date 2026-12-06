@@ -3,14 +3,17 @@ extends SceneTree
 ## of the project fresh from disk and lists each error and warning, the
 ## problems the Godot editor shows, and VS Code shows through Godot's language
 ## server. A stale result in the editor cannot hide or invent one here.
-## Third-party addons are not ours to fix and are skipped. Exits 1 if any
+## Third-party addons are not ours to fix and are skipped (our own, like
+## addons/level_reach, are checked). Exits 1 if any
 ## problem is found. tests/project_scripts_test.gd runs it.
 ##
 ## Usage, from the repository root (-d is needed: Godot only reports
 ## warnings while its debugger is active):
 ##   godot --headless --path game -d -s res://tools/script_check/script_check.gd
 
-const SKIPPED_FOLDERS: Array[String] = ["res://addons", "res://reports", "res://.godot"]
+const SKIPPED_FOLDERS: Array[String] = [
+		"res://addons/gdUnit4", "res://addons/godot_ai", "res://addons/.godot_ai_update",
+		"res://reports", "res://.godot"]
 
 
 ## Catches what compiling reports: errors and warnings alike.

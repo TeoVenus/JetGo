@@ -20,6 +20,10 @@ extends Node2D
 
 ## The sections in climb order, bottom of the factory first.
 @export var sections: Array[Section] = []
+## Debug builds only: the section the game starts in, 1 for the first. Set it
+## in the inspector to test a later section without climbing the ones below;
+## an exported game always starts at the first. Keep it at 1 in commits.
+@export_range(1, 10) var start_section := 1
 
 ## The section being climbed.
 var _section := 0
@@ -50,7 +54,8 @@ func _ready() -> void:
 	_player.landed.connect(_on_player_landed)
 	_player.aim_changed.connect(_update_hud.unbind(1))
 	_camera.target = _player
-	enter_section(0)
+	enter_section(clampi(start_section - 1, 0, sections.size() - 1) \
+			if OS.is_debug_build() else 0)
 
 
 ## The section being climbed.

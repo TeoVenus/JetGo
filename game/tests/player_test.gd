@@ -443,6 +443,14 @@ func test_a_fail_restarts_the_level_at_its_start_and_counts_the_attempt() -> voi
 	assert_that(_player.global_position).is_equal(_feet_to_body(_level().start.global_position))
 
 
+func test_the_game_starts_at_the_bottom_of_the_first_section() -> void:
+	# The debug start section is for testing only: never left set in main.tscn.
+	assert_int(_main.start_section).is_equal(1)
+	var sections: Array[Section] = _main.sections
+	assert_that(_main.current_section()).is_same(sections[0])
+	assert_str(_status().text).contains(sections[0].title.to_upper()).contains("SCREEN 1/")
+
+
 func test_every_screen_of_the_climb_is_in_place_from_the_start() -> void:
 	var screens := _levels_in_play()
 	assert_int(screens.size()).is_equal(_main.current_section().levels.size())

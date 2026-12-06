@@ -10,9 +10,10 @@ extends Node2D
 ##
 ## The node's position is the middle of the cabin's floor, level with the
 ## platform's top. The elevator sits a layer back, in front of the background
-## and behind the platforms: its cable and floor always, the moving cabin
-## while it travels. Only a stopped cabin's frame and doors draw in front of
-## the worker (the Front child, one z step up), so he stands in the doorway.
+## and behind the platforms and the worker, its cable behind the cabin. Only
+## while it holds the worker (he walks in or out, the doors move) does the
+## cabin come forward, its frame and doors (the Front child, one z step up)
+## in front of him, so he passes through the doorway.
 ## Greybox look: plain steel in background and platform values.
 
 ## The cabin, outside, and the door opening in its front.
@@ -29,8 +30,12 @@ const COLOR_DOOR_LINE := Color("262b44")
 const COLOR_CABLE := Color("3a4466")
 ## How far the cable reaches from where the cabin stops: past any view.
 const CABLE_LENGTH := 800.0
-## The cabin's layer while it travels, behind the platforms it passes.
-const TRAVEL_Z := -2
+## The cabin's layer, behind the platforms and the worker, and its layer
+## while it holds him.
+const BACK_Z := -2
+const HOLD_Z := 0
+## The cable's layer, fixed (it does not follow the cabin): behind the cabin.
+const CABLE_Z := -4
 
 ## How far the doors are open: 1 open, 0 shut.
 @export_range(0.0, 1.0, 0.01) var doors_open := 1.0:
@@ -53,10 +58,12 @@ var _floor := Node2D.new()
 
 
 func _ready() -> void:
+	z_index = BACK_Z
 	_front.draw.connect(_draw_front)
 	_cable.name = "Cable"
 	_cable.top_level = true
-	_cable.z_index = -1
+	_cable.z_as_relative = false
+	_cable.z_index = CABLE_Z
 	_cable.draw.connect(_draw_cable)
 	add_child(_cable)
 	_cable.global_position = global_position
@@ -64,6 +71,17 @@ func _ready() -> void:
 	_floor.z_index = -1
 	_floor.draw.connect(_draw_floor)
 	add_child(_floor)
+
+
+## Brings the cabin forward so the worker passes through its doorway (true),
+## or sends it back behind him (false).
+func hold_worker(holding: bool) -> void:
+	z_index = HOLD_Z if holding else BACK_Z
+
+
+## Whether the cabin is forward, holding the worker.
+func holds_worker() -> bool:
+	return z_index == HOLD_Z
 
 
 ## Where the worker stands inside, global x: the middle of the door.
@@ -92,18 +110,17 @@ func open_doors(seconds: float) -> void:
 func arrive(distance: float, seconds: float) -> void:
 	var floor_y := position.y
 	position.y += distance
-	z_index = TRAVEL_Z
+	hold_worker(false)
 	var tween := create_tween()
 	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(self, ^"position:y", floor_y, seconds) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await tween.finished
-	z_index = 0
 
 
 ## Pulls the cabin up `distance` pixels over `seconds`, slow at first.
 func rise(distance: float, seconds: float) -> void:
-	z_index = TRAVEL_Z
+	hold_worker(false)
 	var tween := create_tween()
 	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(self, ^"position:y", position.y - distance, seconds) \

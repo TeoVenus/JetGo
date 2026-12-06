@@ -5,17 +5,21 @@ extends Node2D
 ## top platform of a section. When the worker lands there, the rules node
 ## (main.gd) walks him in, closes the doors and sends the cabin up, then moves
 ## on to the next section, where another cabin comes up beside the start
-## platform and he walks out onto it, so the ride is one climb. Presentation only: it never collides and decides
-## nothing.
+## platform and he walks out onto it, so the ride is one climb. Presentation
+## only: it never collides and decides nothing.
 ##
-## The node's position is the middle of the cabin's floor, on the platform's
-## top. The cabin's inside is drawn behind the worker and its frame and doors
-## in front of him (the Front child, one z step up), so he stands in it.
+## The node's position is the middle of the cabin's floor, level with the
+## platform's top. The elevator sits a layer back, in front of the background
+## and behind the platforms: its cable and floor always, the moving cabin
+## while it travels. Only a stopped cabin's frame and doors draw in front of
+## the worker (the Front child, one z step up), so he stands in the doorway.
 ## Greybox look: plain steel in background and platform values.
 
 ## The cabin, outside, and the door opening in its front.
 const SIZE := Vector2(56, 64)
 const OPENING := Vector2(40, 52)
+## The floor slab under the cabin, below its floor line.
+const FLOOR_DEPTH := 4.0
 
 const COLOR_INSIDE := Color("181425")
 const COLOR_FRAME := Color("5a6988")
@@ -23,10 +27,9 @@ const COLOR_FRAME_LIGHT := Color("8b9bb4")
 const COLOR_DOOR := Color("3a4466")
 const COLOR_DOOR_LINE := Color("262b44")
 const COLOR_CABLE := Color("3a4466")
-## How far the cable reaches up from the roof: past the top of any view.
+## How far the cable reaches from where the cabin stops: past any view.
 const CABLE_LENGTH := 800.0
-## While it travels, the cabin draws behind the platforms it passes, as if its
-## shaft ran behind them.
+## The cabin's layer while it travels, behind the platforms it passes.
 const TRAVEL_Z := -2
 
 ## How far the doors are open: 1 open, 0 shut.
@@ -35,12 +38,32 @@ const TRAVEL_Z := -2
 		doors_open = value
 		if is_node_ready():
 			_front.queue_redraw()
+## Whether the cable also runs down from where the cabin stops, out of the
+## bottom of the view: for a cabin that comes up from below.
+@export var cable_below := false:
+	set(value):
+		cable_below = value
+		if is_node_ready():
+			_cable.queue_redraw()
 
 @onready var _front: Node2D = $Front
+## The cable stays where it hangs while the cabin moves along it.
+var _cable := Node2D.new()
+var _floor := Node2D.new()
 
 
 func _ready() -> void:
 	_front.draw.connect(_draw_front)
+	_cable.name = "Cable"
+	_cable.top_level = true
+	_cable.z_index = -1
+	_cable.draw.connect(_draw_cable)
+	add_child(_cable)
+	_cable.global_position = global_position
+	_floor.name = "Floor"
+	_floor.z_index = -1
+	_floor.draw.connect(_draw_floor)
+	add_child(_floor)
 
 
 ## Where the worker stands inside, global x: the middle of the door.
@@ -93,11 +116,20 @@ func _draw() -> void:
 	draw_rect(_opening(), COLOR_INSIDE)
 
 
+func _draw_cable() -> void:
+	var bottom := CABLE_LENGTH if cable_below else 0.0
+	_cable.draw_rect(Rect2(-1, -CABLE_LENGTH, 2, CABLE_LENGTH + bottom), COLOR_CABLE)
+
+
+## The slab the worker stands on inside, lit on top.
+func _draw_floor() -> void:
+	_floor.draw_rect(Rect2(-SIZE.x / 2.0, 0, SIZE.x, FLOOR_DEPTH), COLOR_FRAME)
+	_floor.draw_rect(Rect2(-SIZE.x / 2.0, 0, SIZE.x, 1), COLOR_FRAME_LIGHT)
+
+
 func _draw_front() -> void:
 	var cabin := Rect2(-SIZE.x / 2.0, -SIZE.y, SIZE.x, SIZE.y)
 	var opening := _opening()
-	# The cable it hangs from, up out of the view.
-	_front.draw_rect(Rect2(-1, cabin.position.y - CABLE_LENGTH, 2, CABLE_LENGTH), COLOR_CABLE)
 	# The frame around the opening, lit from the top left.
 	for part: Rect2 in [
 			Rect2(cabin.position, Vector2(cabin.size.x, opening.position.y - cabin.position.y)),

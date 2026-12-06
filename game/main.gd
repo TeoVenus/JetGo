@@ -245,7 +245,9 @@ func _ride_elevator() -> void:
 	await _elevator.close_doors(_tuning.elevator_door_time)
 	_player.visible = false
 	var floor_y := _elevator.global_position.y
-	await _elevator.rise(floor_y - _view.position.y + Elevator.SIZE.y, _tuning.elevator_rise_time)
+	# Until its floor slab is out of the top of the view.
+	await _elevator.rise(floor_y - _view.position.y + Elevator.SIZE.y + Elevator.FLOOR_DEPTH,
+			_tuning.elevator_rise_time)
 
 
 ## Brings the worker into the section just built: a cabin comes up from below
@@ -257,6 +259,7 @@ func _arrive_by_elevator() -> void:
 	var ground := _platform_under(_screens[0], start)
 	var arrival := ELEVATOR_SCENE.instantiate() as Elevator
 	arrival.doors_open = 0.0
+	arrival.cable_below = true
 	# Beside the platform's left end, in the gap the cabin rides up through.
 	arrival.position = Vector2(-Elevator.SIZE.x / 2.0, 0.0)
 	ground.add_child(arrival)

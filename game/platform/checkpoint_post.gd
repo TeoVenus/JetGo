@@ -24,9 +24,9 @@ const FOOT := Vector2i(16, 46)
 ## The display window on the frame (checkpoint_post.py, WINDOW) holds two
 ## of the gauge's small digits with a point between them: their top-left
 ## corners and the point, in frame pixels.
-const FIRST_DIGIT := Vector2i(10, 18)
-const SECOND_DIGIT := Vector2i(19, 18)
-const POINT := Vector2i(17, 28)
+const FIRST_DIGIT := Vector2i(9, 18)
+const SECOND_DIGIT := Vector2i(18, 18)
+const POINT := Vector2i(16, 28)
 ## How often the unsettled display shows new random digits, in seconds.
 const FLICKER_INTERVAL := 0.07
 

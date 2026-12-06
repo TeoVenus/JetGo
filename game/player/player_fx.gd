@@ -502,7 +502,8 @@ func _update_flame(delta: float) -> void:
 		return
 	_burn_time += delta
 	var climb := -_player.velocity.y
-	if _player.state != Player.State.FLYING 			or (climb < FLAME_OUT_SPEED and _burn_time >= FLAME_MIN_TIME):
+	if _player.state != Player.State.FLYING \
+			or (climb < FLAME_OUT_SPEED and _burn_time >= FLAME_MIN_TIME):
 		_burn_time = -1.0
 		_flame.visible = false
 		_flame.stop()

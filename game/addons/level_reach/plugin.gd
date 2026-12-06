@@ -6,8 +6,8 @@ extends EditorPlugin
 ## charge, from both ends and the middle of the platform's top. Every platform
 ## a shot lands on is outlined, labelled with its widest hold window (and the
 ## angles a full charge lands at), its landing spots ticked and one sample arc
-## drawn. The screens below and above (from main.tscn's play order) are drawn
-## faintly and take part, as in the game.
+## drawn. The screens below and above (from the edited level's section in
+## main.tscn) are drawn faintly and take part, as in the game, fans included.
 ##
 ## Colors: cyan lands on the same screen, green the screen's checkpoint,
 ## orange skips ahead (a higher screen, past its checkpoint), red lands above
@@ -41,6 +41,8 @@ class Screen:
 	var start := Vector2.ZERO
 	## {rect (in the level), deadly, exit, name, node (edited level only)}
 	var platforms: Array[Dictionary] = []
+	## {rect (the stream, in the level), push}
+	var fans: Array[Dictionary] = []
 
 	func exit_platform() -> Dictionary:
 		for platform in platforms:
@@ -169,13 +171,16 @@ func _signature_of() -> String:
 	for child in root.get_children():
 		if child is Platform:
 			parts.append("%s%s%s%s%s" % [child.name, child.position, child.size, child.deadly, child.exit])
+		elif child is Fan:
+			parts.append("%s%s%s%s%s" % [child.name, child.position, child.size, child.blow, child.strong])
 	return "|".join(parts)
 
 
 ## The climb around the edited level: [screens, index of the edited one].
-## Screens come from main.tscn's play order; the edited one is read live.
+## Screens come from the play order of the edited level's section in
+## main.tscn; the edited one is read live.
 func _climb(root: Level) -> Array:
-	var paths := _level_paths()
+	var paths := _section_paths(root.scene_file_path)
 	var index := paths.find(root.scene_file_path)
 	if index < 0:
 		return [[_screen_of(root, true)], 0]
@@ -204,17 +209,23 @@ func _climb(root: Level) -> Array:
 	return [screens, index]
 
 
-func _level_paths() -> PackedStringArray:
-	var paths: PackedStringArray = []
+## The level paths of the section in main.tscn that holds `level_path`, in
+## climb order (empty if none does).
+func _section_paths(level_path: String) -> PackedStringArray:
 	var main := load(MAIN_SCENE) as PackedScene
 	if main == null:
-		return paths
+		return PackedStringArray()
 	var state := main.get_state()
 	for i in state.get_node_property_count(0):
-		if state.get_node_property_name(0, i) == &"levels":
-			for scene: PackedScene in state.get_node_property_value(0, i):
+		if state.get_node_property_name(0, i) != &"sections":
+			continue
+		for section: Section in state.get_node_property_value(0, i):
+			var paths: PackedStringArray = []
+			for scene in section.levels:
 				paths.append(scene.resource_path)
-	return paths
+			if paths.has(level_path):
+				return paths
+	return PackedStringArray()
 
 
 func _screen_of(level: Node, edited: bool) -> Screen:
@@ -227,6 +238,8 @@ func _screen_of(level: Node, edited: bool) -> Screen:
 		if child is Platform:
 			screen.platforms.append({"rect": Rect2(child.position, child.size), "deadly": child.deadly,
 					"exit": child.exit, "name": String(child.name), "node": child if edited else null})
+		elif child is Fan:
+			screen.fans.append({"rect": Rect2(child.position, child.size), "push": child.push()})
 	return screen
 
 
@@ -238,11 +251,16 @@ func _start() -> void:
 	var index: int = climb[1]
 	# Every box of the screens in play, with what the overlay needs to know.
 	var boxes: Array[ReachSim.Box] = []
+	var winds: Array[ReachSim.Wind] = []
 	var meta: Array[Dictionary] = []
 	for i in screens.size():
 		var screen: Screen = screens[i]
 		if screen == null:
 			continue
+		for fan in screen.fans:
+			var stream: Rect2 = fan.rect
+			stream.position.y += screen.top
+			winds.append(ReachSim.Wind.new(stream, fan.push))
 		for platform in screen.platforms:
 			var rect: Rect2 = platform.rect
 			rect.position.y += screen.top
@@ -291,7 +309,7 @@ func _start() -> void:
 	var bounds := ClimbCamera.view_for(feet_y, lowest, highest)
 	var tuning := Tuning.current()
 	_job = Job.new()
-	_job.sim = ReachSim.new(tuning, boxes)
+	_job.sim = ReachSim.new(tuning, boxes, winds)
 	_job.spots = standing
 	_job.full_frames = _job.sim.full_frames()
 	_job.multiplier = gauge_screen.multiplier

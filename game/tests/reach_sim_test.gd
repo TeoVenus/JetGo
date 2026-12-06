@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 ## The reach overlay's flight preview (addons/level_reach/reach_sim.gd) must
 ## land where the real worker lands: the same spread of shots is flown by real
-## workers in main.tscn and by the preview, from the first two screens' starts.
+## workers in main.tscn and by the preview, from the first two screens' starts
+## of the first section and of the first with fans.
 ## The preview skips the physics engine's contact margins, so a shot grazing a
 ## platform's edge may end differently: at most 1 in 100 may.
 
@@ -20,18 +21,42 @@ func before_test() -> void:
 
 
 func test_the_preview_lands_where_the_real_worker_lands() -> void:
+	await _compare_section()
+
+
+func test_the_preview_is_pushed_by_fans_as_the_real_worker_is() -> void:
+	var sections: Array[Section] = _main.sections
+	for index in sections.size():
+		var has_fans := false
+		for level in sections[index].levels:
+			var probe := level.instantiate()
+			has_fans = has_fans or probe.find_children("*", "Fan", false, false).size() > 0
+			probe.free()
+		if has_fans:
+			_main.enter_section(index)
+			await _compare_section()
+			return
+	fail("No section has fans")
+
+
+## Flies the shots of the section being climbed both ways and fails on too
+## many differences.
+func _compare_section() -> void:
 	var screens: Array[Level] = []
 	for child in _main.get_children():
-		if child is Level:
+		if child is Level and not child.is_queued_for_deletion():
 			screens.append(child)
 	var platforms: Array[Platform] = []
 	var boxes: Array[ReachSim.Box] = []
+	var winds: Array[ReachSim.Wind] = []
 	for level in screens:
 		for child in level.get_children():
 			if child is Platform:
 				platforms.append(child)
 				boxes.append(ReachSim.Box.new(Rect2(child.global_position, child.size), child.deadly))
-	var sim := ReachSim.new(Tuning.current(), boxes)
+			elif child is Fan:
+				winds.append(ReachSim.Wind.new((child as Fan).stream_rect(), (child as Fan).push()))
+	var sim := ReachSim.new(Tuning.current(), boxes, winds)
 	var shots: Array[Vector3] = []
 	for screen in 2:
 		for angle in range(20, 161, 6):

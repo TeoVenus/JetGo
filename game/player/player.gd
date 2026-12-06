@@ -10,7 +10,7 @@ extends CharacterBody2D
 ## worker into the floor (a fail). Holding past full, the faulty jetpack
 ## sputters: the power falls back the way it rose, so full power is a peak to
 ## time, never a free shot. After the grace window it warns (shaking,
-## flashing light) and finally explodes.
+## flashing light) and finally explodes. In flight, fans push him (Fan).
 ## It only reports what happened through signals; it never restarts levels
 ## or counts attempts (see CLAUDE.md, Architecture).
 
@@ -462,6 +462,8 @@ func _start_teeter() -> void:
 
 
 func _fly(delta: float) -> void:
+	# Fans push the flight while the middle of his body is in their stream.
+	velocity += Fan.wind_at(global_position) * delta
 	velocity.y += _tuning.gravity * delta
 	var motion := velocity * delta
 	# Stops where his body touches the fence (unless a platform is hit first).

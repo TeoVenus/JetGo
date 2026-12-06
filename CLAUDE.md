@@ -25,7 +25,7 @@ The mechanics are in the GDD and pinned by the tests in `game/tests/`. These sha
 
 ## Architecture
 
-- One node owns the game rules: current level, attempt counter, fail and restart, level complete, and the view the worker stands in, whose bottom is the fall line. It is `main.gd`; the play order is its `levels` list in `main.tscn`. The camera (`camera/climb_camera.gd`) frames that view and follows flights; its `view_for` is the one place the view is computed, so the game and the level tools agree.
+- One node owns the game rules: current section and screen, attempt counter, fail and restart, checkpoints, the move to the next section, and the view the worker stands in, whose bottom is the fall line. It is `main.gd`; the play order is its `sections` list in `main.tscn` (`Section` resources in `levels/`, each with its title, levels and wall tiles). Sections load one at a time. The camera (`camera/climb_camera.gd`) frames that view and follows flights; its `view_for` is the one place the view is computed, so the game and the level tools agree.
 - A level is `levels/level_NN.tscn`: a `Level` root (thrust multiplier), a `Start` marker on the start platform top, and `Platform` children, exactly one with `exit` set. Geometry and design rules: `docs/LEVELS.md`.
 - The player only charges, flies and lands, and reports through signals (launched, landed, failed with a fail kind...). It never restarts levels or counts attempts.
 - Presentation (sounds, effects, fail animations, background collapse) listens to those signals and never decides rules.
@@ -51,6 +51,6 @@ The mechanics are in the GDD and pinned by the tests in `game/tests/`. These sha
 - Make scene and node changes through the Godot AI MCP tools so the open editor stays in sync; save scenes after editing.
 - Verify by running the game (logs, screenshots, simulated input), not just by reading code. GDScript with static typing.
 - `godot` (4.7, a launcher in `C:\Tools\Godot`, on the user PATH) runs Godot from the shell. Tests: from `game/`, `addons\gdUnit4\runtest.cmd --headless -a res://tests --ignoreHeadlessMode` (needs `GODOT_BIN`, set to the launcher; the two "Remote Debugger" errors at its start are expected). Tests drive the real `main.tscn`, send `jet` with `Input.parse_input_event` (an `InputEventAction`) and count physics frames, so results are exact. Add a test for every gameplay rule you add or change, and see it fail once on broken code before trusting it. The suite also fails on any GDScript error or warning in the project (`tools/script_check`, runnable alone with `-d`); a Problems entry in VS Code that this check does not report is a stale language-server result: save the file to refresh it.
-- Check level layouts with the level solver (`game/tools/level_solver/level_solver.gd`, usage at its top). Rerun it after any level or flight change.
+- Check level layouts with the level solver (`game/tools/level_solver/level_solver.gd`, usage at its top; arguments are sections or `section.level`, e.g. `2.3`). Rerun it after any level, fan or flight change.
 - Before any PixelLab tool call (`mcp__pixellab__*`), load the `pixellab-art` skill.
 - After creating a script with a new `class_name`, run a filesystem scan before anything else uses it.

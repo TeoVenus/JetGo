@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Section" format=3]
+
+[ext_resource type="Script" path="res://levels/section.gd" id="1_section"]
+[ext_resource type="PackedScene" path="res://levels/level_01.tscn" id="2_l01"]
+[ext_resource type="PackedScene" path="res://levels/level_02.tscn" id="3_l02"]
+[ext_resource type="PackedScene" path="res://levels/level_03.tscn" id="4_l03"]
+[ext_resource type="PackedScene" path="res://levels/level_04.tscn" id="5_l04"]
+[ext_resource type="PackedScene" path="res://levels/level_05.tscn" id="6_l05"]
+[ext_resource type="TileSet" path="res://levels/backgrounds/reactor_core_wall_tiles.tres" id="7_wall"]
+
+[resource]
+script = ExtResource("1_section")
+title = "Reactor Core"
+levels = Array[PackedScene]([ExtResource("2_l01"), ExtResource("3_l02"), ExtResource("4_l03"), ExtResource("5_l04"), ExtResource("6_l05")])
+wall_tiles = ExtResource("7_wall")

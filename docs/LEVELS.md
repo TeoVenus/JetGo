@@ -6,7 +6,8 @@ Check every layout with the level solver (`game/tools/level_solver/level_solver.
 
 ## 1. How a level is built
 
-- One level is one 640x360 screen, `game/levels/level_NN.tscn`. The play order is the `levels` list in `main.tscn`.
+- One level is one 640x360 screen, `game/levels/level_NN.tscn`. Levels are grouped in sections (`game/levels/<section>.tres`, a `Section` resource: title, levels in climb order, wall tiles); the play order is the `sections` list in `main.tscn`. Each section is built and climbed on its own. To playtest a later section, set **Start Section** on the `Main` node (debug builds only; keep it at 1 in commits, a test checks it).
+- A fan is a `Fan` node in the level (`game/fan/fan.gd`): its position is the stream's top-left corner, `size` the stream, `blow` up, left or right, `strong` for the strong push. Place its housing (drawn just outside the stream, on the side the air comes from) in a pipe face or in open background, never where it would read as a ledge.
 - Platforms are multiples of 16 px. The left and right screen walls (16 px each) are electrified and kill; platforms never do (they bounce).
 - Levels form one continuous climb. Only the first level has its own start platform; every later level starts on the previous level's exit: its `Start` marker sits at y 300 on the exit's top. A level's exit top is usually at y 80 (a 220 px rise); it may sit lower when the level needs less climb, and the level above starts that much lower.
 - **Proposed, in playtest:** the levels of a section are the screens of one climb, all in place from the start; each screen's exit is a checkpoint and the last one is the section's goal (see `docs/GDD.md` section 6). The top 140 px of each screen is the bottom of the next one, so a screen's platforms can block the jumps of the screen below: lay out the whole climb as one piece. Landing on a higher screen early skips its checkpoint; the level solver marks it (keep it rare and hard, never easier than the intended route).
@@ -36,9 +37,26 @@ One climb up the shaft, laid out as one piece (**Proposed**, in playtest): a cen
 
 Two skips are accepted, both onto level 3's first ledge, skipping checkpoint 2 (so a fail there costs more), and both no easier than the route: from level 2's start, a near-full jump at the right angle (a hold window of about 4 frames), and from level 2's ledge, a full jump (a hold window of 1-2 frames).
 
-## 4. Coolant Pumps (7 levels)
+## 4. Cooling and Ventilation (7 levels, `level_06` to `level_12`)
 
-Pipes, steam vents, flooded floors. Not planned yet; the MVP needs its first levels (see `docs/ROADMAP.md`).
+The reactor's cooling plant, its own climb after Reactor Core. The new idea is air: fans whose streams push a flight (see `docs/GDD.md` 5.5). The platforms are big water cooling pipes (see `docs/ART.md`). Each screen teaches one thing about the wind, and the gauge keeps changing under it: the fans do not scale with the multiplier, so the same fan matters more at low thrust. Greybox first, numbers tuned with the solver.
+
+| # | Name | Thrust | Lesson | Layout |
+|---|---|---|---|---|
+| 1 | **Updraft** | x1.0 | Wind exists and helps | A floor fan blows straight up between the start and a ledge higher than any plain jump reaches. Flying through the column carries the worker up; a miss drops back onto the start, so it is safe. |
+| 2 | **Crosswind** | x1.2 | Wind pushes sideways | A fan blows across the route from a low left ledge to the checkpoint, away from the electric wall: the first meeting is safe. The wind shifts where a jump lands; it is not needed to make it (with the checkpoint at a fixed height, a jump that only reaches with the wind's help needs a full charge). |
+| 3 | **Headwind** | x1.5 | Wind can work against you | The route goes back through a stream blowing against the jump: more hold, or aim over or under the band. The higher gauge helps, if read. |
+| 4 | **Strong fan** | x0.7 | Low thrust makes wind matter more | A weak jetpack and one strong updraft: the climb is only possible on the air, and the trick is where to enter the column. |
+| 5 | **Chimney** | x0.5 | Chaining updrafts | Two short updraft columns stacked up the right side like stepping stones: jump into one, land on its ledge, jump into the next. On the right so nothing hangs over screen 4's column. |
+| 6 | **Wall wind** | x1.8 | Wind plus overshoot | High thrust and a crosswind blowing toward the electric wall: a careless full jump is blown into it. Short, precise holds. |
+| 7 | **Exhaust shaft** | x1.0 | The exam | Updraft and crosswind on one route, back at x1.0 to test the player's feel for the gauge again. The top platform is where the section's exit elevator goes. |
+
+Greybox numbers (quick check with the flight copy; the level solver confirms the routes): every hold window on the route is 6 frames or more, most 8-30. Screens 1, 4 and 5 cannot be cleared without their fans. Fan layout rules learned here:
+
+- **Wide columns:** a jump leaning toward its target drifts out of a narrow updraft before the air has lifted it. Make a column wide enough to carry a leaning jump (screen 4's is 112 px), and put its top near the target.
+- **Nothing over a strong updraft:** a column carries a jump far higher than the gauge suggests, so keep platforms (including the next screen's) out of the air above it.
+
+Accepted skips, all no easier than the route: from screen 3's start (left end) and ledge onto screen 4's ledge (hold windows of 4 and 3 frames), from screen 6's start onto screen 7's ledge (3 frames), and a few one-frame shots.
 
 ## 5. Assembly Line (9 levels) and Smokestacks (11 levels)
 

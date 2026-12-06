@@ -1,0 +1,171 @@
+@tool
+class_name Fan
+extends Node2D
+## A fan (see docs/GDD.md, Fans): a stream of air that pushes any flight
+## through it one way (up, left or right), weak or strong, the same at every
+## thrust multiplier. Constant and visible, so every flight stays
+## deterministic: the worker is pushed for as long as the middle of his body
+## is in the stream. Standing and skidding are never pushed.
+##
+## The node's position is the stream's top-left corner; `size` is the stream.
+## The housing is drawn just outside the stream on the side the air comes
+## from: a duct in the background (or the face of the pipe it is built into),
+## in background values so it never reads as a place to stand. It never
+## collides. Greybox look: a steel housing and moving streaks (the
+## streaks are presentation; the push never depends on them).
+
+enum Blow { UP, LEFT, RIGHT }
+
+## The most a stream may push, as a share of gravity: below 1, or an updraft
+## could hold a flight in the air forever (the game has no mid-air control).
+const MAX_LIFT := 0.95
+
+## Thickness of the drawn housing, outside the stream.
+const HOUSING := 12.0
+## Streak lanes across the stream, and the streaks along each lane.
+const LANE_GAP := 8.0
+const STREAK_LENGTH := 6.0
+const STREAK_GAP := 18.0
+## How fast the streaks move, pixels a second: weak and strong.
+const STREAK_SPEED_WEAK := 50.0
+const STREAK_SPEED_STRONG := 140.0
+
+const COLOR_HOUSING := Color("3a4466")
+const COLOR_HOUSING_LIGHT := Color("5a6988")
+const COLOR_GRILLE := Color("181425")
+const COLOR_STREAK := Color("8b9bb4")
+const COLOR_STREAK_STRONG := Color("c0cbdc")
+const COLOR_EDITOR_FRAME := Color("2ce8f5")
+
+## Every fan in play (not in the editor), so a flight finds them fast.
+static var _active: Array[Fan] = []
+
+## The stream, from the node's position.
+@export var size := Vector2(64, 160):
+	set(value):
+		size = value.round()
+		queue_redraw()
+## Which way the air blows.
+@export var blow := Blow.UP:
+	set(value):
+		blow = value
+		queue_redraw()
+## A strong fan pushes harder (tuning: fan_strong_lift, else fan_weak_lift).
+@export var strong := false:
+	set(value):
+		strong = value
+		queue_redraw()
+
+var _tuning := Tuning.current()
+
+
+## The sum of the pushes of every fan whose stream holds `point` (global),
+## in px/s².
+static func wind_at(point: Vector2) -> Vector2:
+	var wind := Vector2.ZERO
+	for fan in _active:
+		if fan.stream_rect().has_point(point):
+			wind += fan.push()
+	return wind
+
+
+## The stream in global coordinates.
+func stream_rect() -> Rect2:
+	return Rect2(global_position, size)
+
+
+## The acceleration the stream gives a flight in it, px/s²: a share of
+## gravity, always less than gravity, so every flight comes back down.
+func push() -> Vector2:
+	var lift: float = _tuning.fan_strong_lift if strong else _tuning.fan_weak_lift
+	return direction() * minf(lift, MAX_LIFT) * _tuning.gravity
+
+
+## Unit vector of the air's direction.
+func direction() -> Vector2:
+	match blow:
+		Blow.LEFT:
+			return Vector2.LEFT
+		Blow.RIGHT:
+			return Vector2.RIGHT
+	return Vector2.UP
+
+
+func _enter_tree() -> void:
+	if not Engine.is_editor_hint():
+		_active.append(self)
+
+
+func _exit_tree() -> void:
+	_active.erase(self)
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+func _draw() -> void:
+	_draw_streaks()
+	_draw_housing()
+	if Engine.is_editor_hint():
+		draw_rect(Rect2(Vector2.ZERO, size), COLOR_EDITOR_FRAME, false)
+
+
+## Short dashes moving with the air along lanes across the stream.
+func _draw_streaks() -> void:
+	var along := direction()
+	var across := Vector2(absf(along.y), absf(along.x))
+	var length := absf(size.dot(along))
+	var width := size.dot(across)
+	var speed := STREAK_SPEED_STRONG if strong else STREAK_SPEED_WEAK
+	var color := COLOR_STREAK_STRONG if strong else COLOR_STREAK
+	var travel := Time.get_ticks_msec() / 1000.0 * speed
+	var period := STREAK_LENGTH + STREAK_GAP
+	# Where the air enters the stream, and the lane's start along it.
+	var source := Vector2.ZERO
+	match blow:
+		Blow.UP:
+			source = Vector2(0.0, size.y)
+		Blow.LEFT:
+			source = Vector2(size.x, 0.0)
+	var lane := LANE_GAP / 2.0
+	var index := 0
+	while lane < width:
+		# Lanes staggered so the streaks never line up in rows.
+		var offset := fposmod(travel + index * 7.0, period) - period
+		while offset < length:
+			var from := clampf(offset, 0.0, length)
+			var to := clampf(offset + STREAK_LENGTH, 0.0, length)
+			if to > from:
+				var a := (source + across * lane + along * from).floor()
+				var b := (source + across * lane + along * to).floor()
+				draw_rect(Rect2(a.min(b), (b - a).abs() + Vector2.ONE), color)
+			offset += period
+		lane += LANE_GAP
+		index += 1
+
+
+## A steel housing with a grille, just outside the stream where the air
+## comes from.
+func _draw_housing() -> void:
+	var rect := Rect2()
+	match blow:
+		Blow.UP:
+			rect = Rect2(0.0, size.y, size.x, HOUSING)
+		Blow.LEFT:
+			rect = Rect2(size.x, 0.0, HOUSING, size.y)
+		Blow.RIGHT:
+			rect = Rect2(-HOUSING, 0.0, HOUSING, size.y)
+	draw_rect(rect, COLOR_HOUSING)
+	draw_rect(Rect2(rect.position, Vector2(rect.size.x, 1.0)), COLOR_HOUSING_LIGHT)
+	draw_rect(Rect2(rect.position, Vector2(1.0, rect.size.y)), COLOR_HOUSING_LIGHT)
+	# Grille bars across the opening.
+	var vertical := blow == Blow.UP
+	var span := rect.size.x if vertical else rect.size.y
+	var bar := 3.0
+	while bar < span - 2.0:
+		if vertical:
+			draw_rect(Rect2(rect.position + Vector2(bar, 2.0), Vector2(2.0, rect.size.y - 4.0)), COLOR_GRILLE)
+		else:
+			draw_rect(Rect2(rect.position + Vector2(2.0, bar), Vector2(rect.size.x - 4.0, 2.0)), COLOR_GRILLE)
+		bar += 5.0

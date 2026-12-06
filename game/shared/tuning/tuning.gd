@@ -65,6 +65,17 @@ static var _current: Tuning
 ## back and they fall.
 @export_range(0.0, 1.0, 0.05) var bounce_keep: float
 
+@export_group("Wind")
+## Push of a weak fan's stream on a flight through it, as a share of
+## gravity, the same at every thrust multiplier (see docs/GDD.md, Fans): it
+## nudges a jump. Always below 1, so an updraft only slows the fall and every
+## flight comes back down (a stream stronger than gravity would hold the
+## worker in the air for good).
+@export_range(0.0, 0.95, 0.01) var fan_weak_lift: float
+## Push of a strong fan's stream, as a share of gravity: it makes or breaks a
+## jump. Below 1 for the same reason.
+@export_range(0.0, 0.95, 0.01) var fan_strong_lift: float
+
 @export_group("Landing")
 ## How close to a drop a stop counts as a near miss, in pixels from the
 ## worker's middle to the platform's edge (or past it): landing or skidding to
@@ -102,6 +113,9 @@ static var _current: Tuning
 ## another screen) before that screen's gauge takes over, so the landing reads
 ## clearly.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var level_clear_delay: float
+## Seconds of the fade out and of the fade in between two sections (the
+## greybox stand-in for the elevator ride).
+@export_range(0.0, 2.0, 0.05, "suffix:s") var section_fade_time: float
 
 @export_group("Camera")
 ## Pixels of the view below a standing worker's feet: after every landing the

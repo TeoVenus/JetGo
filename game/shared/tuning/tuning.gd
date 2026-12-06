@@ -116,7 +116,8 @@ static var _current: Tuning
 ## Seconds of the fade out and of the fade in between two sections, after
 ## the elevator has left.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var section_fade_time: float
-## How fast the worker walks into the section exit elevator.
+## How fast the worker walks into and out of the section elevator. 40 keeps
+## his boots planted: the walk animation moves them 2.5 px a frame at 16 FPS.
 @export_range(10.0, 200.0, 5.0, "suffix:px/s") var elevator_walk_speed: float
 ## Seconds the elevator doors take to shut behind him.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var elevator_door_time: float

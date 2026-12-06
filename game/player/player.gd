@@ -646,8 +646,7 @@ func _update_sprite() -> void:
 			# Leans back with the boots dragging, facing the way he slides.
 			_play(&"skid")
 		State.WALKING:
-			# Greybox: slides along standing until the walk frames exist.
-			_play(&"walk" if _sprite.sprite_frames.has_animation(&"walk") else &"idle")
+			_play(&"walk")
 		_:
 			# Standing; a touchdown plays land (started by _fly) first, then a
 			# near miss teeters before he steadies.

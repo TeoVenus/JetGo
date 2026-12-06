@@ -629,6 +629,8 @@ func test_landing_on_the_top_of_a_section_walks_into_the_elevator_and_rides_up()
 	# He walks in in front of the cabin; inside, the doors shut in front of him.
 	await _until(func() -> bool: return _player.state == Player.State.WALKING)
 	assert_bool(elevator.holds_worker()).is_false()
+	await _ticks(2)
+	assert_that((_player.get_node("Sprite") as AnimatedSprite2D).animation).is_equal(&"walk")
 	_jet(true)
 	await _until(func() -> bool: return _player.state == Player.State.WAITING)
 	assert_float(_player.global_position.x).is_equal(elevator.door_x())

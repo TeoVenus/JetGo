@@ -20,16 +20,16 @@ extends Node2D
 
 const SHEET := preload("res://elevator/sprites/elevator.png")
 ## The cabin, its hoist bracket included, from its floor line up.
-const SIZE := Vector2(48, 62)
+const SIZE := Vector2(56, 70)
 ## The shut doors, in the cabin's frame (the node at the floor's middle):
-## 16 px each, sliding out behind the frame's posts.
-const DOORS := Rect2(-16, -44, 32, 43)
+## 20 px each, sliding out behind the frame's posts.
+const DOORS := Rect2(-20, -52, 40, 51)
 ## The floor slab under the cabin, below its floor line.
 const FLOOR_DEPTH := 4.0
 ## Where each part is on the sheet.
-const SHEET_FRAME := Rect2(0, 0, 48, 62)
-const SHEET_DOORS := Rect2(48, 0, 32, 43)
-const SHEET_FLOOR := Rect2(0, 62, 48, 4)
+const SHEET_FRAME := Rect2(0, 0, 56, 70)
+const SHEET_DOORS := Rect2(56, 0, 40, 51)
+const SHEET_FLOOR := Rect2(0, 70, 56, 4)
 
 const COLOR_INSIDE := Color("181425")
 const COLOR_CABLE := Color("181425")

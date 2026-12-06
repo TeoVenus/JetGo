@@ -4,8 +4,8 @@ extends Node2D
 ## The section elevator (see docs/GDD.md, Between sections): a cabin on the
 ## top platform of a section. When the worker lands there, the rules node
 ## (main.gd) walks him in, closes the doors and sends the cabin up, then moves
-## on to the next section, where another cabin comes down onto the start
-## platform and he walks out. Presentation only: it never collides and decides
+## on to the next section, where another cabin comes up beside the start
+## platform and he walks out onto it, so the ride is one climb. Presentation only: it never collides and decides
 ## nothing.
 ##
 ## The node's position is the middle of the cabin's floor, on the platform's
@@ -64,11 +64,11 @@ func open_doors(seconds: float) -> void:
 	await tween.finished
 
 
-## Lowers the cabin onto where it stands from `distance` pixels above, over
+## Brings the cabin up to where it stands from `distance` pixels below, over
 ## `seconds`, slowing to a stop.
 func arrive(distance: float, seconds: float) -> void:
 	var floor_y := position.y
-	position.y -= distance
+	position.y += distance
 	z_index = TRAVEL_Z
 	var tween := create_tween()
 	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)

@@ -666,11 +666,14 @@ func test_the_next_section_starts_with_the_worker_stepping_out_of_an_elevator() 
 	var elevators := first.find_children("*", "Elevator", true, false)
 	assert_int(elevators.size()).is_equal(1)
 	var elevator := elevators[0] as Elevator
-	# He is in the shut cabin, beside the Start, while it comes down.
+	# He is in the shut cabin while it comes up from below, beside the start
+	# platform's left end, so the climb only ever goes up.
+	var ground := elevator.get_parent() as Platform
 	assert_bool(_player.visible).is_false()
 	assert_float(elevator.doors_open).is_equal(0.0)
-	assert_float(elevator.global_position.y).is_less(start.y)
-	assert_float(elevator.door_x()).is_less(start.x)
+	assert_float(elevator.global_position.y).is_greater(start.y)
+	assert_float(elevator.global_position.x + Elevator.SIZE.x / 2.0) \
+			.is_less_equal(ground.global_position.x)
 	await _until(func() -> bool: return _player.state == Player.State.WALKING)
 	assert_bool(_player.visible).is_true()
 	assert_float(elevator.global_position.y).is_equal(start.y)
@@ -681,9 +684,32 @@ func test_the_next_section_starts_with_the_worker_stepping_out_of_an_elevator() 
 	# A press while he walks out never charges the jetpack.
 	assert_int(_count(&"charge_started")).is_equal(0)
 	assert_that(_player.global_position).is_equal(_feet_to_body(start))
-	# The cabin stays on the platform, behind him.
-	assert_float(elevator.global_position.x + Elevator.SIZE.x / 2.0) \
-			.is_less_equal(start.x - Player.SIZE.x / 2.0)
+
+
+func test_every_section_keeps_the_shaft_beside_its_start_platform_clear() -> void:
+	var sections: Array[Section] = _main.sections
+	for section in sections:
+		var level := auto_free(section.levels[0].instantiate()) as Level
+		var start := (level.get_node("Start") as Node2D).position
+		var ground: Platform = null
+		for child in level.get_children():
+			var platform := child as Platform
+			if platform != null and platform.position.y == start.y \
+					and platform.position.x <= start.x \
+					and start.x <= platform.position.x + platform.size.x:
+				ground = platform
+		assert_object(ground).is_not_null()
+		# The arrival cabin rides up from the bottom of the screen to stand
+		# beside the start platform's left end.
+		var shaft := Rect2(ground.position.x - Elevator.SIZE.x, start.y - Elevator.SIZE.y,
+				Elevator.SIZE.x, Level.SIZE.y - start.y + Elevator.SIZE.y)
+		for child in level.get_children():
+			var platform := child as Platform
+			if platform != null:
+				var body := platform.drawn_rect()
+				assert_bool(body.intersects(shaft)).override_failure_message(
+						"%s: %s stands in the arrival elevator's shaft" % [section.title, platform.name]) \
+						.is_false()
 
 
 func test_a_wall_fail_waits_the_wall_restart_delay_for_its_animation() -> void:

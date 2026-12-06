@@ -17,7 +17,7 @@ extends Node2D
 ## bottom of the section before the first. Landing on the last screen's exit
 ## walks him into the section's exit elevator, which rises out of view, then
 ## fades out and starts the next section at its bottom, where another cabin
-## comes down and he walks out onto the start (after the last section, the
+## comes up and he walks out onto the start (after the last section, the
 ## first again, until there is an end screen).
 
 const ELEVATOR_SCENE := preload("res://elevator/elevator.tscn")
@@ -248,23 +248,23 @@ func _ride_elevator() -> void:
 	await _elevator.rise(floor_y - _view.position.y + Elevator.SIZE.y, _tuning.elevator_rise_time)
 
 
-## Brings the worker into the section just built: a cabin comes down onto
-## the start platform beside his Start, the doors open and he walks out onto
-## it. The screen fades in (if dark) as the cabin comes down.
+## Brings the worker into the section just built: a cabin comes up from below
+## the view beside the start platform's left end, its floor level with the
+## platform's top, the doors open and he walks out onto the Start. The screen
+## fades in (if dark) as the cabin comes up.
 func _arrive_by_elevator() -> void:
 	var start := _screens[0].start.global_position
 	var ground := _platform_under(_screens[0], start)
 	var arrival := ELEVATOR_SCENE.instantiate() as Elevator
 	arrival.doors_open = 0.0
-	# Flush with the platform's left end, its side touching the worker's at
-	# the Start.
-	arrival.position = Vector2(Elevator.SIZE.x / 2.0, 0.0)
+	# Beside the platform's left end, in the gap the cabin rides up through.
+	arrival.position = Vector2(-Elevator.SIZE.x / 2.0, 0.0)
 	ground.add_child(arrival)
 	_player.wait()
 	_player.visible = false
 	_player.global_position = Vector2(arrival.door_x(), start.y - Player.SIZE.y / 2.0)
 	_fade_to(0.0)
-	await arrival.arrive(start.y - _view.position.y + Elevator.SIZE.y, _tuning.elevator_rise_time)
+	await arrival.arrive(_view.end.y - start.y + Elevator.SIZE.y, _tuning.elevator_rise_time)
 	_player.visible = true
 	await arrival.open_doors(_tuning.elevator_door_time)
 	await _player.walk_to(start.x, _tuning.elevator_walk_speed)

@@ -98,7 +98,7 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 ## 6. Progression and goals
 
 - **Win (Proposed, in playtest):** A section is one climb of five screens, all in place from the start. Land on the exit platform at the top of the last screen to finish it. Each screen's highest platform is a checkpoint, the start of the screen above. The gauge is the screen's the worker stands in: landing on a checkpoint or on any platform of another screen holds him still a moment (about 0.4 s, tunable) so the landing reads, then the gauge changes to that screen's number. The camera frames him after every landing (see 4). No platform has to be reached to pass; only the top counts.
-- **Fail (Proposed, in playtest):** Any fail sends the worker back to the last checkpoint he landed on (the bottom of the climb before the first); a checkpoint skipped past does not count. Checkpoints are the green-topped platforms, and the gauge changes on them, so a fail never costs more than one stretch of the climb. There are no lives and no game over.
+- **Fail (Proposed, in playtest):** Any fail sends the worker back to the last checkpoint he landed on (the bottom of the climb before the first); a checkpoint skipped past does not count. Every checkpoint carries a signal post with a small copy of the gauge (see `docs/ART.md`): its display shows the number of the screen it starts and its lamp lights green once reached, so a fail never costs more than one stretch of the climb. There are no lives and no game over.
 - **Carry-over:** Unlocked levels persist between sessions (saved locally in the browser).
 - **Score:** An attempt counter for the current level, shown in the HUD. It starts at 1 and goes up with every fail.
 

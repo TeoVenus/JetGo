@@ -15,16 +15,19 @@ const HOUSING := preload("res://ui/thrust_gauge/sprites/thrust_gauge.png")
 
 ## The segments of a 7-segment digit, a to g (top, top right, bottom right,
 ## bottom, bottom left, top left, middle), as rects on the big 12x21 digit:
-## bold 3 px strokes, the most readable thing on screen.
+## bold 3 px strokes whose ends overlap, so the corners are filled (open
+## corners read as broken dashes), the most readable thing on screen.
 const BIG_SEGMENTS: Array[Rect2i] = [
-	Rect2i(3, 0, 6, 3), Rect2i(9, 3, 3, 6), Rect2i(9, 12, 3, 6), Rect2i(3, 18, 6, 3),
-	Rect2i(0, 12, 3, 6), Rect2i(0, 3, 3, 6), Rect2i(3, 9, 6, 3),
+	Rect2i(0, 0, 12, 3), Rect2i(9, 0, 3, 12), Rect2i(9, 9, 3, 12), Rect2i(0, 18, 12, 3),
+	Rect2i(0, 9, 3, 12), Rect2i(0, 0, 3, 12), Rect2i(0, 9, 12, 3),
 ]
 const BIG_SIZE := Vector2i(12, 21)
-## The same on the small 6x11 digit of the angle.
+## The same on the small 6x11 digit of the angle (and the checkpoint posts):
+## 2 px strokes whose ends overlap, so the corners are filled. With 1 px
+## strokes and open corners the small digits read as broken dashes.
 const SMALL_SEGMENTS: Array[Rect2i] = [
-	Rect2i(1, 0, 4, 1), Rect2i(5, 1, 1, 4), Rect2i(5, 6, 1, 4), Rect2i(1, 10, 4, 1),
-	Rect2i(0, 6, 1, 4), Rect2i(0, 1, 1, 4), Rect2i(1, 5, 4, 1),
+	Rect2i(0, 0, 6, 2), Rect2i(4, 0, 2, 6), Rect2i(4, 4, 2, 7), Rect2i(0, 9, 6, 2),
+	Rect2i(0, 4, 2, 7), Rect2i(0, 0, 2, 6), Rect2i(0, 4, 6, 2),
 ]
 const SMALL_SIZE := Vector2i(6, 11)
 ## Lit segments of 0-9 (bits a to g, a lowest) and the minus sign.
@@ -37,7 +40,16 @@ const MINUS := 0b1000000
 ## The multiplier's readout, "x" then digit, point, digit, in housing pixels:
 ## where the x and the first digit's top-left corner go.
 const THRUST_X := Vector2i(10, 29)
-const THRUST_X_SIZE := 7
+## The "x", 7x7 with 3 px strokes, as bold as the digits ("#" lit).
+const THRUST_X_GLYPH: Array[String] = [
+	"##...##",
+	"###.###",
+	".#####.",
+	"..###..",
+	".#####.",
+	"###.###",
+	"##...##",
+]
 const THRUST_DIGITS := Vector2i(19, 15)
 const THRUST_DIGIT_GAP := 7  # room for the point between the digits
 const THRUST_POINT := Rect2i(33, 33, 3, 3)
@@ -73,11 +85,11 @@ func _draw() -> void:
 
 
 func _draw_thrust() -> void:
-	# "x" as a lit cross with 2 px strokes, its bottom on the digits' baseline.
-	for i in THRUST_X_SIZE:
-		for dx in 2:
-			_pixel(THRUST_X + Vector2i(mini(i + dx, THRUST_X_SIZE - 1), i), COLOR_LIT)
-			_pixel(THRUST_X + Vector2i(maxi(THRUST_X_SIZE - 1 - i - dx, 0), i), COLOR_LIT)
+	# The "x", its bottom on the digits' baseline.
+	for y in THRUST_X_GLYPH.size():
+		for x in THRUST_X_GLYPH[y].length():
+			if THRUST_X_GLYPH[y][x] == "#":
+				_pixel(THRUST_X + Vector2i(x, y), COLOR_LIT)
 	var tenths := clampi(roundi(multiplier * 10.0), 0, 99)
 	_draw_digit(THRUST_DIGITS, DIGIT_SEGMENTS[floori(tenths / 10.0)], BIG_SEGMENTS)
 	draw_rect(Rect2(THRUST_POINT), COLOR_LIT)

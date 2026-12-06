@@ -11,7 +11,7 @@ Check every layout with the level solver (`game/tools/level_solver/level_solver.
 - Levels form one continuous climb. Only the first level has its own start platform; every later level starts on the previous level's exit: its `Start` marker sits at y 300 on the exit's top. A level's exit top is usually at y 80 (a 220 px rise); it may sit lower when the level needs less climb, and the level above starts that much lower.
 - **Proposed, in playtest:** the levels of a section are the screens of one climb, all in place from the start; each screen's exit is a checkpoint and the last one is the section's goal (see `docs/GDD.md` section 6). The top 140 px of each screen is the bottom of the next one, so a screen's platforms can block the jumps of the screen below: lay out the whole climb as one piece. Landing on a higher screen early skips its checkpoint; the level solver marks it (keep it rare and hard, never easier than the intended route).
 - **The camera and the fall line (in playtest):** after every landing the camera frames the worker with his feet 88 px above the bottom of the view and 272 px of view above him (`view_below_feet` in the tuning). The bottom of that view is the fall line of his next jump. Lay platforms out with that view in mind: from each standing spot, every platform a jump can hit must be in its view (the reach overlay marks a landing above the view in red), and a missed jump can fall back at most 88 px.
-- Each level sets one thrust multiplier, shown on the gauge. It changes only on a checkpoint (the exits): the green top marks where the number will change, and a fail returns to that checkpoint with its number.
+- Each level sets one thrust multiplier, shown on the gauge. It changes only on a checkpoint (the exits): its signal post (lamp and small display) marks where the number will change, and a fail returns to that checkpoint with its number.
 - Levels have no background of their own: one wall of tiles is drawn behind the whole climb (`Background` in `main.tscn`, see `docs/ART.md`). It lays itself out from the levels, keeping plain wall behind every platform, so a layout change needs nothing else. Each catwalk platform is bolted to the nearer screen wall with its `bracket` setting (decoration only), unless it is meant to look free-standing.
 
 ## 2. Design rules
@@ -34,7 +34,7 @@ One climb up the shaft, laid out as one piece (**Proposed**, in playtest): a cen
 4. **Short thrust** (x0.8): a low ledge by the left wall, a step above it, then a short rise to the checkpoint (its top at y 116). Every jump needs more hold than it looks like.
 5. **Full power** (x0.6): three steps up the right side and back onto the section's exit (its top at y 96). The jumps need near-full charges, so the player meets the sputter past full naturally and learns to let go in time. It combines everything before it as the section's final exam.
 
-One skip is accepted: from level 2's start, a near-full jump at the right angle (a window of about 9 frames) reaches level 3's first ledge. It skips checkpoint 2, so a fail there costs more, and it is no easier than the route.
+Two skips are accepted, both onto level 3's first ledge, skipping checkpoint 2 (so a fail there costs more), and both no easier than the route: from level 2's start, a near-full jump at the right angle (a hold window of about 4 frames), and from level 2's ledge, a full jump (a hold window of 1-2 frames).
 
 ## 4. Coolant Pumps (7 levels)
 

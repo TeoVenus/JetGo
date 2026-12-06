@@ -500,6 +500,41 @@ func test_a_checkpoint_skipped_past_is_not_reached() -> void:
 	assert_that(_camera().position).is_equal(screens[0].position)
 
 
+func test_each_checkpoint_post_stands_for_the_screen_above_and_starts_dark() -> void:
+	var screens := _levels_in_play()
+	for i in screens.size():
+		var post := screens[i].exit_platform().checkpoint_post()
+		assert_object(post).is_not_null()
+		assert_bool(post.reached).is_false()
+		if i + 1 < screens.size():
+			assert_float(post.multiplier).is_equal(screens[i + 1].thrust_multiplier)
+		else:
+			assert_bool(is_nan(post.multiplier)).is_true()
+	assert_object(_route_platform(screens[0]).checkpoint_post()).is_null()
+
+
+func test_a_checkpoint_post_lights_on_landing() -> void:
+	var screens := _levels_in_play()
+	var post := screens[0].exit_platform().checkpoint_post()
+	await _drop_onto(screens[0].exit_platform())
+	assert_bool(post.reached).is_true()
+	await _until_screen_shown()
+	assert_bool(screens[1].exit_platform().checkpoint_post().reached).is_false()
+	# A fail back to it keeps it lit.
+	await _settle()
+	_player.launch_now(_tuning.charge_time, -90.0)
+	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
+	assert_bool(post.reached).is_true()
+
+
+func test_a_checkpoint_post_skipped_past_stays_dark() -> void:
+	var screens := _levels_in_play()
+	await _drop_onto(_route_platform(screens[2]))
+	await _until_screen_shown()
+	for i in 3:
+		assert_bool(screens[i].exit_platform().checkpoint_post().reached).is_false()
+
+
 func test_a_wall_fail_waits_the_wall_restart_delay_for_its_animation() -> void:
 	_stand_by_the_left_fence()
 	await _settle()

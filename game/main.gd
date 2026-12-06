@@ -93,10 +93,21 @@ func _show_screen(index: int) -> void:
 	_screens[_screen].add_to_group(Level.GROUP)
 
 
-## Passes the screen's gauge values to the player and the HUD.
+## Passes the screen's gauge values to the player, the HUD and the
+## checkpoint posts.
 func _apply_gauge() -> void:
 	_player.configure(_screens[_screen].thrust_multiplier, _view)
 	_update_hud()
+	_update_posts()
+
+
+## Each checkpoint's post shows the number of the screen it starts (none on
+## the top of the climb) and is lit once it is the restart point or below it.
+func _update_posts() -> void:
+	for index in _screens.size():
+		var post := _screens[index].exit_platform().checkpoint_post()
+		post.multiplier = _screens[index + 1].thrust_multiplier 				if index + 1 < _screens.size() else NAN
+		post.reached = index < _checkpoint
 
 
 func _update_hud() -> void:
@@ -135,6 +146,10 @@ func _on_player_landed(ground: Node) -> void:
 	if ground == level.exit_platform():
 		index += 1
 		_checkpoint = maxi(_checkpoint, mini(index, _screens.size() - 1))
+		_update_posts()
+		if index >= _screens.size():
+			# The top of the climb is no restart point, but its post lights.
+			(ground as Platform).checkpoint_post().reached = true
 	if index != _screen:
 		_move_to_screen(index)
 

@@ -694,6 +694,38 @@ func test_the_next_section_starts_with_the_worker_stepping_out_of_an_elevator() 
 	assert_that(_player.global_position).is_equal(_feet_to_body(start))
 
 
+func test_pipe_elbows_and_runs_never_cross_another_platform_or_a_fan_stream() -> void:
+	for index in _main.sections.size():
+		_main.enter_section(index)
+		# Every box drawn by a platform or blown by a fan, in the section's
+		# frame, with what it belongs to: screens are stacked, so an elbow
+		# can reach into the screen below or above its own.
+		var boxes: Array[Array] = []
+		var screens: Array[Level] = _main._screens
+		for level in screens:
+			for child in level.get_children():
+				var platform := child as Platform
+				var fan := child as Fan
+				if platform != null and not platform.deadly:
+					for piece in platform.pipe_pieces():
+						boxes.append([Rect2(piece.position + level.position, piece.size),
+								"%s/%s" % [level.name, platform.name], false])
+				elif fan != null:
+					boxes.append([Rect2(fan.global_position, fan.size),
+							"%s/%s" % [level.name, fan.name], true])
+		for i in boxes.size():
+			for j in range(i + 1, boxes.size()):
+				var a: Array = boxes[i]
+				var b: Array = boxes[j]
+				# Its own pieces meet, and streams may cross (a crosswind over
+				# an updraft's top).
+				if a[1] == b[1] or (a[2] and b[2]):
+					continue
+				assert_bool((a[0] as Rect2).intersects(b[0])).override_failure_message(
+						"%s: %s %s crosses %s %s" % [_main.current_section().title,
+						a[1], a[0], b[1], b[0]]).is_false()
+
+
 func test_every_section_keeps_the_shaft_beside_its_start_platform_clear() -> void:
 	var sections: Array[Section] = _main.sections
 	for section in sections:

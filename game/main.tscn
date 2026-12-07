@@ -5,6 +5,7 @@
 [ext_resource type="Resource" uid="uid://dv33bl1jpg1p3" path="res://levels/reactor_core.tres" id="3_4c57u"]
 [ext_resource type="PackedScene" uid="uid://c84uiph0x847b" path="res://player/player.tscn" id="3_lquwl"]
 [ext_resource type="Resource" uid="uid://b7whr7vsemos3" path="res://levels/cooling_ventilation.tres" id="4_efxa6"]
+[ext_resource type="Script" uid="uid://c6x5nsixsjfso" path="res://ui/section_title/section_title.gd" id="7_4c57u"]
 [ext_resource type="Script" uid="uid://5cysbgxdpfki" path="res://ui/thrust_gauge/thrust_gauge.gd" id="8_4c57u"]
 [ext_resource type="TileSet" uid="uid://cnnnkinn8e0im" path="res://levels/backgrounds/reactor_core_wall_tiles.tres" id="8_5vw27"]
 [ext_resource type="Script" uid="uid://jyxxdmkbwmxh" path="res://camera/climb_camera.gd" id="9_efxa6"]
@@ -35,6 +36,11 @@ theme_override_colors/font_color = Color(0.99607843, 0.90588236, 0.38039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "LEVEL 1   TRY 1"
 horizontal_alignment = 2
+
+[node name="SectionTitle" type="Control" parent="HUD" unique_id=1455913882]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("7_4c57u")
 
 [node name="Fade" type="ColorRect" parent="HUD" unique_id=1122591424]
 anchors_preset = 15

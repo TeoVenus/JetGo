@@ -1,0 +1,81 @@
+class_name SectionTitle
+extends Control
+## The section's name card (docs/GDD.md, Interface): when the worker enters a
+## section, its number and name fade in at the top middle of the screen, stay
+## a moment and fade out, so the player knows where in the factory he is.
+## Presentation only: it shows what the rules node reports and never blocks
+## play (clicks go through it).
+
+## Pixels from the top of the screen to the top of the card, below the gauge
+## panel and the status line.
+const TOP := 56
+## Pixels between the frame and the text.
+const PADDING := Vector2i(12, 6)
+const FRAME_WIDTH := 2
+## docs/ART.md, Color roles: Gauge and UI.
+const LIT := Color("fee761")
+const GLASS := Color("181425")
+const PANEL := Color("3a4466")
+## The heading font at its pixel sizes (docs/ART.md, Fonts).
+const NUMBER_SIZE := 16
+const NAME_SIZE := 32
+
+var _panel := PanelContainer.new()
+var _number := Label.new()
+var _name := Label.new()
+var _tween: Tween = null
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	modulate.a = 0.0
+	visible = false
+	var style := StyleBoxFlat.new()
+	style.bg_color = GLASS
+	style.border_color = PANEL
+	style.set_border_width_all(FRAME_WIDTH)
+	style.content_margin_left = PADDING.x
+	style.content_margin_right = PADDING.x
+	style.content_margin_top = PADDING.y
+	style.content_margin_bottom = PADDING.y
+	_panel.add_theme_stylebox_override(&"panel", style)
+	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_panel)
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override(&"separation", 0)
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(lines)
+	for label: Label in [_number, _name]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_color_override(&"font_color", LIT)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lines.add_child(label)
+	_number.add_theme_font_size_override(&"font_size", NUMBER_SIZE)
+	_name.add_theme_font_size_override(&"font_size", NAME_SIZE)
+
+
+## The text on the card now: the number line and the name line.
+func text() -> String:
+	return "%s\n%s" % [_number.text, _name.text]
+
+
+## Shows section `number` (1 for the first) called `title`: fades in, stays
+## `hold` seconds and fades out, each fade `fade` seconds. A new card replaces
+## one still showing.
+func present(number: int, title: String, hold: float, fade: float) -> void:
+	_number.text = "SECTION %d" % number
+	_name.text = title.to_upper()
+	_panel.reset_size()
+	# Whole pixels, centered on the screen.
+	var screen := get_viewport_rect().size
+	_panel.position = Vector2(roundi((screen.x - _panel.size.x) / 2.0), TOP)
+	if _tween != null:
+		_tween.kill()
+	visible = true
+	modulate.a = 0.0
+	_tween = create_tween()
+	_tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_tween.tween_property(self, ^"modulate:a", 1.0, fade)
+	_tween.tween_interval(hold)
+	_tween.tween_property(self, ^"modulate:a", 0.0, fade)
+	_tween.tween_property(self, ^"visible", false, 0.0)

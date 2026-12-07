@@ -1,12 +1,15 @@
 extends GdUnitTestSuite
 ## The reactor on Reactor Core screen 1 (docs/GDD.md, Fail; docs/LEVELS.md):
 ## falling into its pool is the reactor fail, its vessel is never stood on
-## (a flight that hits it bounces off and falls), and its presentation (the
+## (a flight that hits it slides off and falls), and its presentation (the
 ## plunge, the hum) follows. Run on the real game: main.tscn, level 1, shots
 ## fired with the real Player flight code.
 
 const MAIN_SCENE := preload("res://main.tscn")
 const PLAYER_SCENE := preload("res://player/player.tscn")
+## The most physics frames a flight may spend on the vessel's rim, from its
+## first touch to its last.
+const RIM_FRAMES := 24
 
 var _main: Node
 var _player: Player
@@ -44,6 +47,24 @@ func test_a_flight_that_hits_the_vessel_bounces_off_it() -> void:
 			assert_bool(outcome in ["hit fall", "hit reactor", "hit landed"]).override_failure_message(
 					"%d deg, %d frames: %s" % [shot.x, shot.y, outcome]).is_true()
 	assert_int(bounced).override_failure_message("No shot hit the vessel").is_greater(0)
+
+
+func test_a_flight_that_lands_on_the_rim_slides_off_fast() -> void:
+	# The rim sheds him like a platform's side: he is off it and falling
+	# within a moment, not creeping down its slope.
+	var contacts := {}
+	await _fly_from_start(false, contacts)
+	assert_int(contacts.size()).override_failure_message("No shot touched the rim").is_greater(0)
+	var longest := 0
+	var worst := Vector2i.ZERO
+	for shot: Vector2i in contacts:
+		var span: Vector2i = contacts[shot]
+		if span.y - span.x > longest:
+			longest = span.y - span.x
+			worst = shot
+	assert_int(longest).override_failure_message(
+			"%d deg, %d frames stays on the rim %d frames" % [worst.x, worst.y, longest]) \
+			.is_less_equal(RIM_FRAMES)
 
 
 func test_the_plunge_plays_and_clears_on_the_restart() -> void:
@@ -109,7 +130,9 @@ func _reactor() -> Reactor:
 ## returns how each ended, by Vector2i(angle, frames): "reactor", "fall",
 ## "wall", "vessel" (stood on it), "landed" (on anything else) or "stuck".
 ## With `mark_hits`, an ending after touching the vessel gets "hit " in front.
-func _fly_from_start(mark_hits := false) -> Dictionary:
+## `contacts` gets, for each shot that touched the vessel in flight,
+## Vector2i(the physics frame of its first touch, of its last).
+func _fly_from_start(mark_hits := false, contacts := {}) -> Dictionary:
 	var level := get_tree().get_first_node_in_group(Level.GROUP) as Level
 	var start := level.start.global_position
 	var view := ClimbCamera.view_for(start.y, level.position.y, level.position.y)
@@ -119,6 +142,7 @@ func _fly_from_start(mark_hits := false) -> Dictionary:
 	var outcomes := {}
 	var hits := {}
 	var workers: Array[Player] = []
+	var shots := {}
 	for angle in range(92, 181, 2):
 		for frames in range(3, full_frames + 1, 3):
 			var shot := Vector2i(angle, frames)
@@ -141,8 +165,17 @@ func _fly_from_start(mark_hits := false) -> Dictionary:
 					hits[shot] = true)
 			worker.launch_now(frames / 60.0, angle)
 			workers.append(worker)
+			shots[worker] = shot
 	for frame in 900:
 		await get_tree().physics_frame
+		for worker in workers:
+			if worker.state != Player.State.FLYING:
+				continue
+			var below := worker.move_and_collide(Vector2.DOWN * 2.0, true)
+			if below != null and below.get_collider().is_in_group(Player.NO_LANDING_GROUP):
+				var shot: Vector2i = shots[worker]
+				var first: int = (contacts[shot] as Vector2i).x if contacts.has(shot) else frame
+				contacts[shot] = Vector2i(first, frame)
 		if workers.all(func(w: Player) -> bool: return w.state == Player.State.DEAD \
 				or w.state == Player.State.IDLE):
 			break

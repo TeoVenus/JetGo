@@ -57,8 +57,8 @@ const OUT_MARGIN := 32.0
 const LANDING_NORMAL_Y := -0.7
 ## Holds the worker, so set pieces (the reactor) can find him.
 const GROUP := &"player"
-## A body in this group is never stood on: touched from above it bounces the
-## worker off like a platform's side (the reactor's vessel).
+## A body in this group is never stood on: touched from above it sheds the
+## worker off down its slope (see shed_velocity; the reactor's vessel).
 const NO_LANDING_GROUP := &"no_landing"
 ## Touching a body in this group is the reactor fail (the reactor's pool).
 const REACTOR_POOL_GROUP := &"reactor_pool"
@@ -137,6 +137,9 @@ var _walk_target_x := 0.0
 var _walk_speed := 0.0
 ## The drop he teeters over is on his left.
 var _teeter_drop_left := false
+## He touched a top that sheds him (see shed_velocity) in the last frame of
+## flight, so touching it again is the same slide, not a new bounce.
+var _shedding := false
 
 var _thrust_multiplier := 1.0
 var _bounds := Rect2(Vector2.ZERO, Level.SIZE)
@@ -401,6 +404,7 @@ func _launch() -> void:
 	velocity = launch_direction() * speed
 	charge_seconds = 0.0
 	_released_for = 0.0
+	_shedding = false
 	# Level or downward: the ground under the feet takes the vertical push.
 	var into_ground := velocity.y >= 0.0
 	state = State.SKIDDING if into_ground else State.FLYING
@@ -516,33 +520,63 @@ func _fly(delta: float) -> void:
 	velocity += Fan.wind_at(global_position) * delta
 	velocity.y += _tuning.gravity * delta
 	var motion := velocity * delta
-	# Stops where his body touches the fence (unless a platform is hit first).
-	var safe := _safe_from_walls(motion)
-	var collision := move_and_collide(motion * safe)
-	# The screen's bottom edge is the fall line: once half the body is below
-	# it, the worker is gone. Checked before the collision, so a platform of
-	# the level below (still there, just off screen) can never catch them,
-	# even one close enough to be touched in the frame the line is crossed.
-	var outer := _bounds.grow(OUT_MARGIN)
-	if global_position.y > _bounds.end.y or global_position.x < outer.position.x \
-			or global_position.x > outer.end.x:
-		_fail(&"fall")
-		return
-	if collision:
+	var shedding := _shedding
+	_shedding = false
+	# A slide off a shedding top goes on with the rest of the frame's move,
+	# once: without it, each frame would stop where it touches the slope.
+	for _step in 2:
+		# Stops where his body touches the fence (unless a platform is hit first).
+		var safe := _safe_from_walls(motion)
+		var collision := move_and_collide(motion * safe)
+		# The screen's bottom edge is the fall line: once half the body is
+		# below it, the worker is gone. Checked before the collision, so a
+		# platform of the level below (still there, just off screen) can never
+		# catch them, even one close enough to be touched in the frame the
+		# line is crossed.
+		var outer := _bounds.grow(OUT_MARGIN)
+		if global_position.y > _bounds.end.y or global_position.x < outer.position.x \
+				or global_position.x > outer.end.x:
+			_fail(&"fall")
+			return
+		if collision == null:
+			if safe < 1.0:
+				_fail(&"wall")
+			return
 		var kind := _fail_kind(collision)
 		if kind:
 			_fail(kind)
-		elif collision.get_normal().y <= LANDING_NORMAL_Y 				and not collision.get_collider().is_in_group(NO_LANDING_GROUP):
+			return
+		var normal := collision.get_normal()
+		if normal.y > LANDING_NORMAL_Y:
+			_bounce(collision)
+			return
+		if not collision.get_collider().is_in_group(NO_LANDING_GROUP):
 			# Stand exactly where it touched down, on whole pixels so the
 			# landing spot reads cleanly and repeats exactly.
 			_snap_to_pixels(collision)
 			touched_down.emit(velocity.y)
 			_stand()
 			_sprite.play(&"land")
-		else:
-			_bounce(collision)
-	elif safe < 1.0:
-		_fail(&"wall")
+			return
+		if not shedding:
+			bounced.emit(collision.get_collider(), absf(velocity.dot(normal)))
+		shedding = true
+		_shedding = true
+		velocity = shed_velocity(velocity, normal, _tuning.bounce_keep)
+		motion = collision.get_remainder().slide(normal)
+
+
+## Off a top that is never stood on (the reactor's rim, NO_LANDING_GROUP),
+## whose surface has the upward `normal`: the speed into it is lost, the speed
+## along it down its slope kept, and the speed up its slope turned around and
+## shrunk to `keep` (the tuning's bounce_keep), as off a platform's side. So
+## he never climbs it and slides off as fast as gravity takes him.
+static func shed_velocity(speed: Vector2, normal: Vector2, keep: float) -> Vector2:
+	var along := speed.slide(normal)
+	# Down the slope is the way the normal leans.
+	if along.x * normal.x < 0.0:
+		along *= -keep
+	return along
 
 
 ## Knocked back off a platform's side or underside: the speed into the

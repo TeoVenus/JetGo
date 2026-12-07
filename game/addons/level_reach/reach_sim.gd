@@ -167,13 +167,15 @@ func fly(feet: Vector2, angle_deg: float, frames: int, multiplier: float, bounds
 			if is_zero_approx(velocity.x) and absf(normal.x) > absf(normal.y):
 				position.x += signf(normal.x)
 				continue
-			velocity = velocity.bounce(normal) * bounce_keep
-			velocity.y = maxf(velocity.y, 0.0)
 			result.bounced = true
 			if shed:
+				velocity = Player.shed_velocity(velocity, normal, bounce_keep)
 				# Slides off along the top: the sweep stops a resting
 				# contact's whole move, where the real slope lets it go.
 				position.x += velocity.x * dt
+				continue
+			velocity = velocity.bounce(normal) * bounce_keep
+			velocity.y = maxf(velocity.y, 0.0)
 		elif safe < 1.0:
 			result.kind = "wall"
 			return result

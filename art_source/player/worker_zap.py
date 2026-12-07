@@ -271,14 +271,19 @@ def write_sprite_frames(clips: list) -> None:
             (SPRITES / "worker_zap.png.import").read_text().splitlines() if line.startswith("uid="))
     lines = [f'[gd_resource type="SpriteFrames" format=3 uid="{own_uid}"]', "",
             f'[ext_resource type="Texture2D" uid="{sheet_uid}" path="res://player/sprites/worker_zap.png" id="1_zap"]', ""]
-    for i in range(count):
+    # Written exactly as the Godot editor saves it (sub-resources in the order
+    # the clips, sorted by name, first use them; loop as 0 or 1), so an editor
+    # save never rewrites the file.
+    order = [first + k for _, first, durations, _, _ in sorted(clips) for k in range(len(durations))]
+    assert sorted(order) == list(range(count))
+    for i in order:
         lines += [f'[sub_resource type="AtlasTexture" id="AtlasTexture_zap_{i}"]',
                 'atlas = ExtResource("1_zap")', f"region = Rect2({i * W}, 0, {W}, {H})", ""]
     anims = []
     for name, first, durations, fps, loop in sorted(clips):
         frames = ", ".join('{\n"duration": %s,\n"texture": SubResource("AtlasTexture_zap_%d")\n}'
                 % (d, first + k) for k, d in enumerate(durations))
-        anims.append("{\n" + "\n".join([f'"frames": [{frames}],', f'"loop": {str(loop).lower()},',
+        anims.append("{\n" + "\n".join([f'"frames": [{frames}],', f'"loop": {int(loop)},',
                 f'"name": &"{name}",', f'"speed": {fps}']) + "\n}")
     lines += ["[resource]", "animations = [" + ", ".join(anims) + "]", ""]
     (SPRITES / "worker_zap_frames.tres").write_text("\n".join(lines), newline="\n")

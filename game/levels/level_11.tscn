@@ -34,7 +34,8 @@ post_on_right = true
 style = 1
 
 [node name="Crosswind" type="Node2D" parent="." unique_id=1383820647]
-position = Vector2(400, 150)
+position = Vector2(400, 108)
 script = ExtResource("4_fan")
-size = Vector2(80, 90)
-blow = 2
+size = Vector2(192, 112)
+blow = 1
+wall_vent = true

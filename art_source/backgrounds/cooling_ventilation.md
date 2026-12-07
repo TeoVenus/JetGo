@@ -1,6 +1,6 @@
 # Cooling and Ventilation background
 
-The pump hall's back wall as 128x128 tiles with identical edges: `game/levels/backgrounds/cooling_ventilation_wall.png` is the sheet (plain, gauge, left to right), `cooling_ventilation_wall_tiles.tres` its TileSet, laid out by `game/levels/backgrounds/section_wall.gd` like Reactor Core's (see `reactor_core.md` and `docs/ART.md`).
+The pump hall's back wall as 128x128 tiles with identical edges: `game/levels/backgrounds/cooling_ventilation_wall.png` is the sheet (plain, then four gauges, left to right), `cooling_ventilation_wall_tiles.tres` its TileSet, laid out by `game/levels/backgrounds/section_wall.gd` like Reactor Core's (see `reactor_core.md` and `docs/ART.md`).
 
 ## Colour
 
@@ -23,5 +23,7 @@ Picked in the game against the steel coolant pipes: the Reactor Core wall recolo
 Each redraws only the middle of the plain tile (mask x 36-91, y 36-91; the layout keeps `SectionWall.FEATURE_AREA` clear), so its edges stay identical. Tool: `inpaint_image_pro_flash`, 6 generations, source the plain tile, `context_image` the plain tile tiled 3x3 (bounding box at 128,128), usage "the plum glazed tile wall around the tile: match its colors, darkness and pixel style".
 
 - Pressure gauge (`cooling_ventilation_wall_gauge_pixellab.png`, job `befbecce-5b25-4e0d-9c01-e5d23d4adadd`): "A big round industrial pressure gauge bolted onto the glazed tile wall: a thick dark steel bezel ring with four bolts, a dull pale dial face with tick marks around its edge and one dark needle, a short steel pipe stub coming out of its bottom into the wall. Lit from the top left, flat 2-3 tone shading, 1980s cooling plant hardware. Background wall detail only: dark, calm, low contrast, the dial no brighter than dull grey-blue, no outlines, no text, no rust, no red, no green." Two colours came back a shade off and were snapped (`2d2f41` to `262b44`, `626a76` to `5a6988`): `cooling_ventilation_wall_gauge.png`.
+
+  The sheet holds it four times with the needle redrawn (8, 11, 1 and 3 o'clock), so the wall's gauges differ: `cooling_ventilation_gauges.py` (usage at its top) finds the dial face, paints the old needle and hub over in the face colour and draws a needle and hub at each angle.
 
 More features: inpaint the same mask of the plain tile (`game/levels/backgrounds/cooling_ventilation_wall.png`, left tile), append the result to the sheet, add the tile to the TileSet.

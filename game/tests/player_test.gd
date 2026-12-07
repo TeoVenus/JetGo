@@ -694,6 +694,20 @@ func test_the_next_section_starts_with_the_worker_stepping_out_of_an_elevator() 
 	assert_that(_player.global_position).is_equal(_feet_to_body(start))
 
 
+func test_the_arrival_elevator_stays_a_floor_he_can_land_on_again() -> void:
+	var sections: Array[Section] = _main.sections
+	await _drop_onto(_levels_in_play()[-1].exit_platform())
+	await _until(func() -> bool: return _main.current_section() == sections[1] \
+			and _player.state == Player.State.IDLE)
+	var elevator := _levels_in_play()[0].find_children("*", "Elevator", true, false)[0] as Elevator
+	await _settle()
+	_player.reset(Vector2(elevator.door_x(), elevator.global_position.y - 24.0))
+	_player.state = Player.State.FLYING
+	await _until(func() -> bool: return _player.state != Player.State.FLYING)
+	assert_that(_player.state).is_equal(Player.State.IDLE)
+	assert_float(_player.global_position.y + Player.SIZE.y / 2.0).is_equal(elevator.global_position.y)
+
+
 func test_the_worker_bumps_his_head_where_his_hard_hat_is_drawn() -> void:
 	# His collision box runs from his feet to the top of his hard hat as he
 	# stands, so a bump under a platform comes where his head is drawn.

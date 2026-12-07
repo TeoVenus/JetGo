@@ -7,14 +7,16 @@ extends Node2D
 ## Each section (`sections`, bottom of the factory first) is its own climb,
 ## built on its own: its levels are the screens of the climb, all in place
 ## from the start. The first brings its own start platform; every later
-## screen is placed so its Start marker sits on the previous screen's exit,
-## its checkpoint. The camera frames the worker after every landing
-## (ClimbCamera), and the bottom of that view is the fall line of his next
-## jump. The gauge is the screen's he stands in: landing on any platform of
-## another screen, or on a checkpoint (which belongs to the screen above it),
-## switches to that screen's gauge. A fail sends the worker back to the last
-## checkpoint he landed on (one he skipped past does not count), or to the
-## bottom of the section before the first. Landing on the last screen's exit
+## screen is placed so its Start marker sits on the previous screen's exit.
+## The camera frames the worker after every landing (ClimbCamera), and the
+## bottom of that view is the fall line of his next jump. The gauge is the
+## screen's he stands in: landing on any platform of another screen, or on a
+## screen's exit (which belongs to the screen above it), switches to that
+## screen's gauge. A screen's exit is a checkpoint unless the screen says
+## otherwise (Level.checkpoint); then the screen above keeps its number, so
+## the gauge changes only at checkpoints. A fail sends the worker back to the
+## last checkpoint he landed on (one he skipped past does not count), or to
+## the bottom of the section before the first. Landing on the last screen's exit
 ## walks him into the section's exit elevator, which rises out of view, then
 ## fades out and starts the next section at its bottom, where another cabin
 ## comes up and he walks out onto the start (after the last section, the
@@ -130,6 +132,7 @@ func _spawn_screens(levels: Array[PackedScene]) -> void:
 			# The screen sits so its Start marker lands on the exit's top.
 			level.position = Vector2(0, exit.global_position.y - start_y)
 			_warn_if_start_off_exit(level, exit)
+			_warn_if_gauge_changes_off_checkpoint(_screens[index - 1], level)
 		level.gauge_changed.connect(_apply_gauge)
 		add_child(level)
 		# Below the player in draw order.
@@ -176,9 +179,12 @@ func _apply_gauge() -> void:
 func _update_posts() -> void:
 	for index in _screens.size():
 		var post: CheckpointPost = _screens[index].exit_platform().checkpoint_post()
-		post.multiplier = _screens[index + 1].thrust_multiplier \
-				if index + 1 < _screens.size() else NAN
+		var top := index + 1 >= _screens.size()
+		post.multiplier = NAN if top else _screens[index + 1].thrust_multiplier
 		post.reached = index < _checkpoint
+		if not top:
+			# The top's post makes way for the exit elevator.
+			post.visible = _screens[index].checkpoint
 
 
 func _update_hud() -> void:
@@ -224,8 +230,9 @@ func _on_player_landed(ground: Node) -> void:
 		return
 	if ground == level.exit_platform():
 		index += 1
-		_checkpoint = maxi(_checkpoint, mini(index, _screens.size() - 1))
-		_update_posts()
+		if level.checkpoint or index >= _screens.size():
+			_checkpoint = maxi(_checkpoint, mini(index, _screens.size() - 1))
+			_update_posts()
 		if index >= _screens.size():
 			# The top of the section is no restart point, but its post lights.
 			(ground as Platform).checkpoint_post().reached = true
@@ -235,8 +242,14 @@ func _on_player_landed(ground: Node) -> void:
 
 ## Holds the worker still a moment so the landing reads, then switches to
 ## screen `index`'s gauge, or past the last screen moves on to the next
-## section.
+## section. A screen with the same number is switched to at once: there is
+## no change to show.
 func _move_to_screen(index: int) -> void:
+	if index < _screens.size() \
+			and _screens[index].thrust_multiplier == _screens[_screen].thrust_multiplier:
+		_show_screen(index)
+		_apply_gauge()
+		return
 	_player.wait()
 	await get_tree().create_timer(_tuning.level_clear_delay, false, true).timeout
 	if index >= _screens.size():
@@ -319,3 +332,11 @@ func _warn_if_start_off_exit(level: Level, exit: Platform) -> void:
 	if start.x < exit.global_position.x or start.x > exit.global_position.x + exit.size.x \
 			or not is_equal_approx(start.y, exit.global_position.y):
 		push_warning("%s: Start %s is not on the previous exit %s" % [level.name, start, exit.name])
+
+
+## The gauge changes only at checkpoints: a screen above an exit that is no
+## checkpoint keeps the number of the screen below.
+func _warn_if_gauge_changes_off_checkpoint(below: Level, level: Level) -> void:
+	if not below.checkpoint and below.thrust_multiplier != level.thrust_multiplier:
+		push_warning("%s: x%.1f, but %s's exit is no checkpoint (x%.1f)" % [level.name,
+				level.thrust_multiplier, below.name, below.thrust_multiplier])

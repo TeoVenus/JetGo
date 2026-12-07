@@ -26,6 +26,7 @@ func after_test() -> void:
 	release.action = &"jet"
 	release.pressed = false
 	Input.parse_input_event(release)
+	Input.flush_buffered_events()
 
 
 func test_the_game_starts_with_the_first_section_name_card() -> void:
@@ -86,10 +87,12 @@ func test_a_click_on_the_card_still_charges_the_jetpack() -> void:
 	click.position = center
 	click.global_position = center
 	Input.parse_input_event(click)
+	Input.flush_buffered_events()
 	await _ticks(2)
 	click = click.duplicate() as InputEventMouseButton
 	click.pressed = false
 	Input.parse_input_event(click)
+	Input.flush_buffered_events()
 	assert_int(_charges).is_equal(1)
 
 

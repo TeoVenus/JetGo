@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## The reach overlay's flight preview (addons/level_reach/reach_sim.gd) must
 ## land where the real worker lands: the same spread of shots is flown by real
 ## workers in main.tscn and by the preview, from the first two screens' starts
-## of the first section and of the first with fans.
+## of the first section, of the first with fans and of the first with moving
+## platforms (the level solver flies those with the preview).
 ## The preview skips the physics engine's contact margins, so a shot grazing a
 ## platform's edge may end differently: at most 1 in 100 may.
 
@@ -39,9 +40,26 @@ func test_the_preview_is_pushed_by_fans_as_the_real_worker_is() -> void:
 	fail("No section has fans")
 
 
+func test_the_preview_meets_moving_platforms_where_the_real_worker_does() -> void:
+	var sections: Array[Section] = _main.sections
+	for index in sections.size():
+		var has_movers := false
+		for level in sections[index].levels:
+			var probe := level.instantiate()
+			has_movers = has_movers or probe.find_children("*", "MovingPlatform", false, false).size() > 0
+			probe.free()
+		if has_movers:
+			_main.enter_section(index)
+			# Released while the platforms are on their way, not resting.
+			await _compare_section(130)
+			return
+	fail("No section has moving platforms")
+
+
 ## Flies the shots of the section being climbed both ways and fails on too
-## many differences.
-func _compare_section() -> void:
+## many differences. Moving platforms are where they are `launch_tick`
+## physics frames after they were built at the release.
+func _compare_section(launch_tick := 0) -> void:
 	var screens: Array[Level] = []
 	for child in _main.get_children():
 		if child is Level and not child.is_queued_for_deletion():
@@ -51,7 +69,12 @@ func _compare_section() -> void:
 	var winds: Array[ReachSim.Wind] = []
 	for level in screens:
 		for child in level.get_children():
-			if child is Platform:
+			if child is MovingPlatform:
+				var mover := child as MovingPlatform
+				platforms.append(mover)
+				boxes.append(ReachSim.Box.mover(Rect2(level.global_position + mover.home(), mover.size),
+						mover.motion()))
+			elif child is Platform:
 				platforms.append(child)
 				boxes.append(ReachSim.Box.new(Rect2(child.global_position, child.size), child.deadly))
 			elif child is Fan:
@@ -69,13 +92,13 @@ func _compare_section() -> void:
 			for frames in range(8, sim.full_frames() + 1, 4):
 				shots.append(Vector3(screen, angle, frames))
 	await get_tree().physics_frame
-	var real := await _fly_real(screens, shots)
+	var real := await _fly_real(screens, shots, launch_tick)
 	var mismatches: Array[String] = []
 	for i in shots.size():
 		var shot := shots[i]
 		var level := screens[int(shot.x)]
 		var preview := sim.fly(level.start.global_position, shot.y, int(shot.z),
-				level.thrust_multiplier, _view(screens, level))
+				level.thrust_multiplier, _view(screens, level), false, launch_tick)
 		var landed_on := "nothing"
 		if preview.kind == "land":
 			landed_on = "%s/%s" % [platforms[preview.box].get_parent().name, platforms[preview.box].name]
@@ -91,9 +114,11 @@ func _compare_section() -> void:
 
 ## Flies every shot with a real worker at once (they never collide with each
 ## other) and returns where each ended: "Level/Platform", "fall" or "wall".
-func _fly_real(screens: Array[Level], shots: Array[Vector3]) -> Array[String]:
+func _fly_real(screens: Array[Level], shots: Array[Vector3], launch_tick: int) -> Array[String]:
 	var results: Array[String] = []
 	var workers: Array[Player] = []
+	for mover in _main.find_children("*", "MovingPlatform", true, false):
+		(mover as MovingPlatform).set_time(launch_tick / 60.0)
 	for i in shots.size():
 		results.append("stuck")
 		var shot := shots[i]

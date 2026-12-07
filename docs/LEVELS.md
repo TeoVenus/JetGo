@@ -9,6 +9,8 @@ Check every layout with the level solver (`game/tools/level_solver/level_solver.
 - One level is one 640x360 screen, `game/levels/level_NN.tscn`. Levels are grouped in sections (`game/levels/<section>.tres`, a `Section` resource: title, levels in climb order, wall tiles); the play order is the `sections` list in `main.tscn`. Each section is built and climbed on its own. To playtest a later section, set **Start Section** on the `Main` node; it opens with the worker stepping out of the arrival elevator. To start further up a section, set **Start Screen** too: the worker starts on the checkpoint below that screen. Both work in debug builds only; keep them at 1 in commits, a test checks it.
 - A fan is a `Fan` node in the level (`game/fan/fan.gd`): its position is the stream's top-left corner, `size` the stream, `blow` up, left or right, `strong` for the strong push. Place its housing (drawn just outside the stream, on the side the air comes from) on a pipe's side, as thick as the pipe, or for an updraft along a pipe's top, no wider than the pipe. A housing standing alone in the air reads as a wall (upright) or a ledge (flat): blow sideways from a screen wall instead, as a big wall vent (`wall_vent`, a stream 112 px tall starting 48 px from the wall it blows away from, i.e. at x 48 or ending at x 592).
 - Platforms are multiples of 16 px. The left and right screen walls (16 px each) are electrified and kill; platforms never do (they bounce).
+- A moving platform is a `MovingPlatform` (`game/moving_platform/moving_platform.tscn`, see `docs/GDD.md` 5.6): placed at the home end of its way, `travel` px sideways from there (negative: to the left), at `speed`, waiting `pause` seconds at each end; `delay` starts it further into its cycle, so two on one screen can move out of step. In the editor a cyan outline marks the far end. The moving platforms of one screen share one cycle (travel, speed and pause; only `delay` sets them apart), so the screen has one rhythm to read and the solver covers every moment of it (a test checks it). Keep each one's whole way at least 42 px from both screen walls (a test checks it), out from under other platforms by more than the worker's height (48 px), and keep standing spots clear of it.
+- A screen's exit is a checkpoint unless the level's `checkpoint` is off: then it has no post and is no restart point, and the screen above must keep the same thrust multiplier (the gauge changes only at checkpoints; a test checks it). From the Control Room on, only every third screen's exit is a checkpoint.
 - Cooling and Ventilation platforms are coolant pipes (`style` Pipe on the platform). A pipe draws exactly its hitbox and turns into a plate on the wall at both ends, so there is nothing to set; only the flat plates' rims show 4 px around its ends.
 - Levels form one continuous climb. Only the first level of a section has its own start platform, with the 56 px left of it kept clear from its top down: the arrival elevator rides up there. Every later level starts on the previous level's exit: its `Start` marker sits at y 300 on the exit's top. A level's exit top is usually at y 80 (a 220 px rise); it may sit lower when the level needs less climb, and the level above starts that much lower.
 - **Proposed, in playtest:** the levels of a section are the screens of one climb, all in place from the start; each screen's exit is a checkpoint and the last one is the section's goal (see `docs/GDD.md` section 6). The top 140 px of each screen is the bottom of the next one, so a screen's platforms can block the jumps of the screen below: lay out the whole climb as one piece. Landing on a higher screen early skips its checkpoint; the level solver marks it (keep it rare and hard, never easier than the intended route).
@@ -59,6 +61,30 @@ Greybox numbers (quick check with the flight copy; the level solver confirms the
 
 Accepted skips, all no easier than the route: from screen 3's start (left end) and ledge onto screen 4's ledge (hold windows of 4 and 3 frames), from the far left end of screen 7's start, inside the updraft, onto the top (3 frames at nearly full charge; a restart stands clear of the column), and a few one-frame shots.
 
-## 5. Assembly Line (9 levels) and Smokestacks (11 levels)
+## 5. Control Room (9 levels, `level_13` to `level_21`)
 
-Milestone 5. Assembly Line: conveyors, robot arms, crushers. Smokestacks: the final climb up the chimneys into open sky, the escape.
+The plant's computer and office floors, close to the surface. The new idea is moving platforms (see `docs/GDD.md` 5.6): the release gets a *when*. Three floors of three screens; only the top of each floor is a checkpoint (after screens 3 and 6; screen 9 is the section's top), so a fail can cost up to three screens, and each floor has one number on the gauge. Each floor is faster, smaller and harder to read than the one below. Greybox: catwalks on the Reactor Core wall, the three floors' backgrounds come with the art (see `docs/ART.md`).
+
+| Floor | Thrust | Moving platforms | Platforms |
+|---|---|---|---|
+| 1 Computer Room (screens 1-3) | x0.8 | 40 px/s, 1.5 s pauses | 64-96 wide |
+| 2 Control Room (screens 4-6) | x0.7 | 70-80 px/s, 0.6-0.8 s pauses | 32-64 wide |
+| 3 Offices (screens 7-9) | x1.0 | 100 px/s, 0.4 s pauses | 32-48 wide |
+
+| # | Name | Lesson | Layout | Hardest jump (solver) |
+|---|---|---|---|---|
+| 1 | **On the rails** | Jump onto a moving target | A rail slides beside the start; from it up to a ledge by the right wall, then over to the exit. A miss falls back onto the start. | rail to ledge: 8-14 frames |
+| 2 | **Ride it** | Riding is the way across | A rail ferries the worker from beside the start to the far left; only from its far end does the small ledge by the left wall come in reach (jump during the pause there), then up to the exit. | rail to ledge: 7 frames, during the 1.4 s pause |
+| 3 | **Rail to rail** | Two moving platforms | Low rail, high rail moving toward each other, exit: the first checkpoint. Wait until they come close. | low to high rail: 10-16 frames |
+| 4 | **Weak jets** | Low thrust makes the rails the only way up | A low rail out right to a ledge by the right wall, then a high rail back left to the exit. | ledge to high rail: 5-10 frames |
+| 5 | **Out of step** | Rails half a cycle apart | The high rail waits at its far end while the low one arrives: jump on its schedule, not yours. | low to high rail: 6-10 frames, 2-3.3 s per 4.8 s |
+| 6 | **Narrow** | A 32 px rail, short pauses | A narrow fast rail to a ledge reachable only from the rail's home end: the checkpoint of the second floor. | rail to ledge: 12 frames, 0.5-0.6 s per 3.6 s |
+| 7 | **Crosswind** | The air is back | A fast rail carries the worker left into a wall vent's stream blowing toward the left electric wall; up to a ledge by the fence, then the exit. | rail to ledge: 12 frames, at the rail's far end |
+| 8 | **Fast pair** | Fast rails out of step | Low and high rail at 100 px/s, one second apart. | low to high rail: 8-15 frames |
+| 9 | **The top floor** | The exam | A 32 px rail, a 32 px ledge by the right wall, a 32 px high rail, and a headwind from the left wall over the last jump to the top, where the exit elevator waits. | low to high rail: 8 frames |
+
+Accepted skips, all no easier than the route: from screen 3's high rail onto screen 4's low rail, past the first checkpoint (2 frames at nearly full charge), and from screen 9's start straight onto its ledge or high rail (1 frame at full charge).
+
+## 6. Smokestacks (11 levels)
+
+Milestone 5. The final climb up the chimneys into open sky, the escape.

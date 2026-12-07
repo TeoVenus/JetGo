@@ -14,17 +14,35 @@ extends RefCounted
 ## when the collision box touches them (its pool), and boxes that are never
 ## stood on (its vessel): their top sheds the worker off to the side `shed`
 ## (-1 left, 1 right), as the vessel's sloped rim does. 0: a plain top.
+## A moving platform's box sets `motion` (MovingPlatform.motion()): `rect`
+## is then where it stands at home, and it moves as the platform does.
 class Box:
 	var rect: Rect2
 	var deadly: bool
 	var fail: String
 	var shed: float
+	var moving := false
+	var motion := Vector4.ZERO
 
 	func _init(rect_: Rect2, deadly_: bool, fail_ := "", shed_ := 0.0) -> void:
 		rect = rect_
 		deadly = deadly_
 		fail = fail_
 		shed = shed_
+
+	## A moving platform's box: home `rect`, moving by `motion_`.
+	static func mover(rect_: Rect2, motion_: Vector4) -> Box:
+		var box := Box.new(rect_, false)
+		box.moving = true
+		box.motion = motion_
+		return box
+
+	## Where the box is `tick` physics frames after its platform was built.
+	func rect_at(tick: int) -> Rect2:
+		if not moving:
+			return rect
+		return Rect2(rect.position + Vector2(MovingPlatform.offset_for(tick / FPS, motion), 0.0),
+				rect.size)
 
 
 ## A fan's stream to the sim: its rectangle in the climb's frame and its push
@@ -59,6 +77,8 @@ var winds: Array[Wind] = []
 ## The boxes' rectangles, and the deadly ones' indices, read in the hot loop.
 var _rects: Array[Rect2] = []
 var _deadly: Array[int] = []
+## The indices of the moving boxes.
+var _moving: Array[int] = []
 
 
 func _init(tuning: Tuning, boxes_: Array[Box], winds_: Array[Wind] = []) -> void:
@@ -74,6 +94,8 @@ func _init(tuning: Tuning, boxes_: Array[Box], winds_: Array[Wind] = []) -> void
 		_rects.append(boxes[i].rect)
 		if boxes[i].deadly:
 			_deadly.append(i)
+		if boxes[i].moving:
+			_moving.append(i)
 
 
 ## Hold frames that reach a full charge.
@@ -88,10 +110,17 @@ func full_frames() -> int:
 ## is "land" (box is the index landed on, x the feet's whole-pixel x), "fall",
 ## "wall", a box's own fail ("reactor"), "skid" (aimed into the ground) or
 ## "stuck". path holds the body's
-## center every frame when `record` is set.
+## center every frame when `record` is set. Moving boxes are where their
+## platforms are `launch_tick` physics frames after they were built at the
+## launch, and move on frame by frame, as in the game (they move before the
+## worker). A landing also gives `local_x`, the feet's x from the box's left
+## edge, and `tick`, the frame it came to rest on.
 func fly(feet: Vector2, angle_deg: float, frames: int, multiplier: float, bounds: Rect2,
-		record := false) -> Dictionary:
-	var result := {"kind": "stuck", "box": -1, "x": 0.0, "bounced": false, "path": PackedVector2Array()}
+		record := false, launch_tick := 0) -> Dictionary:
+	var result := {"kind": "stuck", "box": -1, "x": 0.0, "local_x": 0.0, "tick": 0,
+			"bounced": false, "path": PackedVector2Array()}
+	# Moving boxes change place: each flight moves its own copy.
+	var rects := _rects if _moving.is_empty() else _rects.duplicate()
 	var charge := Player.charge_at(frames / FPS, charge_time)
 	var speed := Player.launch_speed(Player.charge_power(charge, charge_start_rate, charge_top_rate),
 			multiplier, base_thrust)
@@ -110,6 +139,8 @@ func fly(feet: Vector2, angle_deg: float, frames: int, multiplier: float, bounds
 	var dt := 1.0 / FPS
 	var gravity_step := gravity * dt
 	for frame in MAX_FRAMES:
+		for i in _moving:
+			rects[i] = boxes[i].rect_at(launch_tick + frame + 1)
 		if record:
 			result.path.append(position)
 		# Summed first, as Fan.wind_at, so the float sums match the game.
@@ -127,17 +158,17 @@ func fly(feet: Vector2, angle_deg: float, frames: int, multiplier: float, bounds
 				.expand(hurt_center + motion + hurt_half)
 		var safe := 1.0
 		for i in _deadly:
-			if _rects[i].intersects(hurt_reach):
-				safe = minf(safe, _sweep(hurt_center, hurt_half, motion, _rects[i]).x)
+			if rects[i].intersects(hurt_reach):
+				safe = minf(safe, _sweep(hurt_center, hurt_half, motion, rects[i]).x)
 		# The collision box against every box, over the safe part of the move.
 		var move := motion * safe
 		var reach := Rect2(position - half, Player.SIZE).expand(position + move - half) \
 				.expand(position + move + half)
 		var first := MISS
 		var first_box := -1
-		for i in _rects.size():
-			if _rects[i].intersects(reach):
-				var hit := _sweep(position, half, move, _rects[i])
+		for i in rects.size():
+			if rects[i].intersects(reach):
+				var hit := _sweep(position, half, move, rects[i])
 				if hit.x < first.x:
 					first = hit
 					first_box = i
@@ -161,6 +192,8 @@ func fly(feet: Vector2, angle_deg: float, frames: int, multiplier: float, bounds
 				result.kind = "land"
 				result.box = first_box
 				result.x = roundf(position.x)
+				result.local_x = result.x - rects[first_box].position.x
+				result.tick = launch_tick + frame + 1
 				if record:
 					result.path.append(position)
 				return result

@@ -137,6 +137,9 @@ var _walk_target_x := 0.0
 var _walk_speed := 0.0
 ## The drop he teeters over is on his left.
 var _teeter_drop_left := false
+## The platform he stands on, from the last landing or reset: a moving one
+## carries him (see _ride).
+var _ground: Node = null
 ## He touched a top that sheds him (see shed_velocity) in the last frame of
 ## flight, so touching it again is the same slide, not a new bounce.
 var _shedding := false
@@ -168,6 +171,7 @@ func reset(feet_position: Vector2) -> void:
 	_teeter_left = 0.0
 	state = State.IDLE
 	visible = true
+	_ground = _ground_under()
 	if is_node_ready():
 		_sprite.play(&"idle")
 	_update_aim()
@@ -328,6 +332,7 @@ func _notification(what: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_ride()
 	_simulate(delta)
 	_update_sprite()
 
@@ -373,6 +378,26 @@ func _simulate(delta: float) -> void:
 			_walk(delta)
 		State.FLYING:
 			_fly(delta)
+
+
+## Standing on a moving platform (or skidding along it), moves as far as it
+## moved this frame. It moves first (MovingPlatform), so he is carried, never
+## left behind. A launch carries none of its speed: the jump flies as from a
+## still platform.
+func _ride() -> void:
+	if state == State.FLYING or state == State.DEAD or not is_instance_valid(_ground):
+		return
+	var mover := _ground as MovingPlatform
+	if mover != null:
+		global_position += mover.moved
+
+
+## What he stands on, or null.
+func _ground_under() -> Node:
+	if not is_inside_tree():
+		return null
+	var ground := move_and_collide(Vector2.DOWN, true)
+	return ground.get_collider() if ground else null
 
 
 func _walk(delta: float) -> void:
@@ -496,8 +521,8 @@ func _stand() -> void:
 	state = State.IDLE
 	queue_redraw()
 	_start_teeter()
-	var ground := move_and_collide(Vector2.DOWN, true)
-	landed.emit(ground.get_collider() if ground else null)
+	_ground = _ground_under()
+	landed.emit(_ground)
 
 
 ## A near miss: stopped with a drop within the tuning's teeter_edge_distance

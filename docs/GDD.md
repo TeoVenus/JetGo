@@ -84,7 +84,7 @@ Balance numbers live in the tuning data file, not here.
 
 Introduced one at a time, each with a few levels that teach it:
 
-- Moving platforms (the timing of the release matters).
+- Moving platforms (the timing of the release matters): in the game, see 5.6.
 - Conveyor belts on landing surfaces.
 - Steam vents that push the player mid-flight in bursts (constant fans come first, see 5.5).
 - Crushers and sparking machinery as hazards.
@@ -103,13 +103,24 @@ The first force the player does not control. A fan blows a visible stream of air
 - **Never on the electric walls:** fans are built into platforms, so the walls still mean only "this kills".
 - Fans can help (an updraft carries the worker higher than any jump), hinder (a headwind) or set up a fail (a crosswind toward a wall).
 
-### 5.6 Chained jumps (TBD)
+### 5.6 Moving platforms (in playtest)
+
+The first platforms that move, and the first time the release has a *when* as well as an angle and a hold: the player watches a platform slide, then starts the hold so the release comes as it is in reach. Introduced in the Control Room.
+
+- **Back and forth on a rail:** a moving platform slides sideways along a rail drawn behind it, waits a moment at each end, and slides back, forever, always the same way. The rail shows where it goes and where it stops. Horizontal only for now: a vertical lift would move the view the worker stands in, which sets the fall line.
+- **Slow first, faster higher up:** the pause at each end shrinks and the speed rises floor by floor, so "jump when it stops" becomes "jump while it moves".
+- **Riding:** the worker standing on one rides along, and can charge while riding.
+- **No speed carried into the jump:** a launch from a moving platform flies exactly as from a still one. The same hold and angle always give the same flight, so the gauge stays the only number to read; the platform only changes where the jump starts and where its target is.
+- **Deterministic:** where a platform is follows from the time since the section was built, so the level solver can try every release moment.
+- **Never into a wall:** a platform's rail stops far enough from the electric walls that the worker standing on its end never touches them.
+
+### 5.7 Chained jumps (TBD)
 
 Later levels may need several jumps in a row with one plan. Whether the player queues all charges before going or charges again mid-flight is undecided until the single-jump core is proven fun.
 
 ## 6. Progression and goals
 
-- **Win (Proposed, in playtest):** A section is one climb of its screens (five in Reactor Core, seven in Cooling and Ventilation), all in place from the start. Land on the exit platform at the top of the last screen to finish it. Each screen's highest platform is a checkpoint, the start of the screen above. The gauge is the screen's the worker stands in: landing on a checkpoint or on any platform of another screen holds him still a moment (about 0.4 s, tunable) so the landing reads, then the gauge changes to that screen's number. The camera frames him after every landing (see 4). No platform has to be reached to pass; only the top counts.
+- **Win (Proposed, in playtest):** A section is one climb of its screens (five in Reactor Core, seven in Cooling and Ventilation, nine in the Control Room), all in place from the start. Land on the exit platform at the top of the last screen to finish it. Each screen's highest platform is the start of the screen above. In the first two sections each of them is a checkpoint; from the Control Room on, only every third is (after screens 3 and 6 of 9), so a fail can cost up to three screens. The gauge changes only at checkpoints: the screens between two checkpoints share one number. The gauge is the screen's the worker stands in: landing on a checkpoint or on any platform of another screen holds him still a moment (about 0.4 s, tunable) so the landing reads, then the gauge changes to that screen's number. The camera frames him after every landing (see 4). No platform has to be reached to pass; only the top counts.
 - **Fail (Proposed, in playtest):** Any fail sends the worker back to the last checkpoint he landed on (the bottom of the climb before the first); a checkpoint skipped past does not count. Every checkpoint carries a signal post with a small copy of the gauge (see `docs/ART.md`): its display shows the number of the screen it starts and its lamp lights green once reached, so a fail never costs more than one stretch of the climb. There are no lives and no game over.
 - **Carry-over:** Unlocked levels persist between sessions (saved locally in the browser).
 - **Score:** An attempt counter for the current level, shown in the HUD. It starts at 1 and goes up with every fail.
@@ -123,7 +134,7 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 - **Sections:** Four sections, bottom to top, 32 levels in all. Each section is longer than the one before it. The first teaches the basics, and each of the others adds new hazards. Section names are **Proposed**:
   1. **Reactor Core** (5 levels): the tutorial. No hazards on the route: charge, launch, landing spot, the gauge changing, bouncing off platforms, and over-charging. Only the reactor beside the start, off the route (see 5.3).
   2. **Cooling and Ventilation** (7 levels): the reactor's cooling plant. Fans that push the worker mid-flight (see 5.5); the platforms are big water cooling pipes.
-  3. **Assembly Line** (9 levels): conveyors, robot arms, crushers.
+  3. **Control Room** (9 levels): the plant's computer and office floors, close to the surface. Moving platforms (see 5.6), and a checkpoint only every third screen. Three floors of three screens, each with its own number on the gauge and its own room: the Computer Room (mainframes, tape drives), the Control Room (a wall of monitors, the plant diagram, alarm beacons) and the Offices (filing cabinets, water coolers, the first windows with daylight). The platforms look the same on every floor; a concrete floor slab across the background marks each change of floor, at the checkpoint where the gauge changes.
   4. **Smokestacks** (11 levels): the final climb up the chimneys into open sky, the escape.
 - **Level design:** each level teaches one idea, no exit is reachable in one jump from the start, and the jump length sets the difficulty. The rules and every level's plan are in `docs/LEVELS.md`.
 - **The collapsing factory:** Background and atmosphere first, with no effect on gameplay in the MVP. Periodic rumbles with light screen shake, dust falling from above, flickering lights, debris and machinery falling in a parallax background layer, sirens and warning lights. Damage gets worse section by section, and the reactor glow below brightens as you climb. Gameplay forms come later (see 5.4).
@@ -155,6 +166,6 @@ Retro synthesized effects, all from one worn diesel jetpack, so they read as one
 
 ## 12. Open questions
 
-- Chained jumps: queue-then-go or charge mid-flight (5.5)?
+- Chained jumps: queue-then-go or charge mid-flight (5.7)?
 - Section names (7).
 - When the collapse becomes gameplay: crumbling platforms, rising hazard, or both (5.4)? Decide after the core mechanic is proven.

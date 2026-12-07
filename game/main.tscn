@@ -5,6 +5,7 @@
 [ext_resource type="Resource" uid="uid://dv33bl1jpg1p3" path="res://levels/reactor_core.tres" id="3_4c57u"]
 [ext_resource type="PackedScene" uid="uid://c84uiph0x847b" path="res://player/player.tscn" id="3_lquwl"]
 [ext_resource type="Resource" uid="uid://b7whr7vsemos3" path="res://levels/cooling_ventilation.tres" id="4_efxa6"]
+[ext_resource type="Resource" path="res://levels/control_room.tres" id="5_efxa6"]
 [ext_resource type="Script" uid="uid://c6x5nsixsjfso" path="res://ui/section_title/section_title.gd" id="7_4c57u"]
 [ext_resource type="Script" uid="uid://5cysbgxdpfki" path="res://ui/thrust_gauge/thrust_gauge.gd" id="8_4c57u"]
 [ext_resource type="TileSet" uid="uid://cnnnkinn8e0im" path="res://levels/backgrounds/reactor_core_wall_tiles.tres" id="8_5vw27"]
@@ -13,7 +14,7 @@
 
 [node name="Main" type="Node2D" unique_id=374799190]
 script = ExtResource("1_h2yge")
-sections = Array[ExtResource("2_kek77")]([ExtResource("3_4c57u"), ExtResource("4_efxa6")])
+sections = Array[ExtResource("2_kek77")]([ExtResource("3_4c57u"), ExtResource("4_efxa6"), ExtResource("5_efxa6")])
 
 [node name="Player" parent="." unique_id=721488730 instance=ExtResource("3_lquwl")]
 

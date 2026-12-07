@@ -22,6 +22,11 @@ const MAX_LIFT := 0.95
 
 ## Thickness of the drawn housing, outside the stream.
 const HOUSING := 12.0
+## The big wall vent: a louvered exhaust unit bolted to a screen wall,
+## drawn facing right (mirrored to blow left). A sideways stream only, as
+## tall as the sprite, placed so the vent's back touches the screen wall.
+const WALL_VENT := preload("res://fan/sprites/fan_wall_vent.png")
+const WALL_VENT_SIZE := Vector2(32, 112)
 ## Streak lanes across the stream, and the streaks along each lane.
 const LANE_GAP := 8.0
 const STREAK_LENGTH := 6.0
@@ -55,6 +60,13 @@ static var _active: Array[Fan] = []
 	set(value):
 		strong = value
 		queue_redraw()
+## Drawn as the big wall vent against a screen wall instead of a duct
+## (a fan whose housing would otherwise stand alone in the air).
+@export var wall_vent := false:
+	set(value):
+		wall_vent = value
+		queue_redraw()
+		update_configuration_warnings()
 
 var _tuning := Tuning.current()
 
@@ -145,17 +157,40 @@ func _draw_streaks() -> void:
 		index += 1
 
 
+## Where the housing is drawn, in the parent's coordinates (the stream is
+## left out: streaks may cross the background).
+func drawn_rect() -> Rect2:
+	var rect := _housing_rect()
+	return Rect2(rect.position + position, rect.size)
+
+
+## The housing, just outside the stream on the side the air comes from.
+func _housing_rect() -> Rect2:
+	var depth := WALL_VENT_SIZE.x if wall_vent else HOUSING
+	var top := floorf((size.y - WALL_VENT_SIZE.y) / 2.0) if wall_vent else 0.0
+	var height := WALL_VENT_SIZE.y if wall_vent else size.y
+	match blow:
+		Blow.LEFT:
+			return Rect2(size.x, top, depth, height)
+		Blow.RIGHT:
+			return Rect2(-depth, top, depth, height)
+	return Rect2(0.0, size.y, size.x, HOUSING)
+
+
+func _get_configuration_warnings() -> PackedStringArray:
+	var warnings := PackedStringArray()
+	if wall_vent and (blow == Blow.UP or size.y != WALL_VENT_SIZE.y):
+		warnings.append("A wall vent blows left or right, with a stream %d px tall." % WALL_VENT_SIZE.y)
+	return warnings
+
+
 ## A steel housing with a grille, just outside the stream where the air
 ## comes from.
 func _draw_housing() -> void:
-	var rect := Rect2()
-	match blow:
-		Blow.UP:
-			rect = Rect2(0.0, size.y, size.x, HOUSING)
-		Blow.LEFT:
-			rect = Rect2(size.x, 0.0, HOUSING, size.y)
-		Blow.RIGHT:
-			rect = Rect2(-HOUSING, 0.0, HOUSING, size.y)
+	if wall_vent:
+		_draw_wall_vent()
+		return
+	var rect := _housing_rect()
 	draw_rect(rect, COLOR_HOUSING)
 	draw_rect(Rect2(rect.position, Vector2(rect.size.x, 1.0)), COLOR_HOUSING_LIGHT)
 	draw_rect(Rect2(rect.position, Vector2(1.0, rect.size.y)), COLOR_HOUSING_LIGHT)
@@ -169,3 +204,15 @@ func _draw_housing() -> void:
 		else:
 			draw_rect(Rect2(rect.position + Vector2(2.0, bar), Vector2(rect.size.x - 4.0, 2.0)), COLOR_GRILLE)
 		bar += 5.0
+
+
+## The big wall vent, its back against the screen wall, its outlet on the
+## stream; mirrored when it blows left.
+func _draw_wall_vent() -> void:
+	var rect := _housing_rect()
+	if blow == Blow.LEFT:
+		draw_set_transform(Vector2(rect.end.x, rect.position.y), 0.0, Vector2(-1, 1))
+	else:
+		draw_set_transform(rect.position)
+	draw_texture(WALL_VENT, Vector2.ZERO)
+	draw_set_transform(Vector2.ZERO)

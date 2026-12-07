@@ -2,8 +2,8 @@ class_name SectionWall
 extends TileMapLayer
 ## A section's back wall (see docs/ART.md, Backgrounds): plain plate tiles
 ## everywhere, and feature tiles (a hatch, a vent...) spread over the open
-## wall, never behind a platform on any level's screen, so platforms always
-## stand on plain wall. Presentation only: laid out once from the play order
+## wall, never behind a platform or a fan housing in any view the camera
+## rests on, so they always stand on plain wall. Presentation only: laid out once from the play order
 ## by the rules node; the parent Parallax2D repeats the layout endlessly.
 ##
 ## The atlas holds the plain tile at (0, 0) and the features after it in the
@@ -25,14 +25,15 @@ const LAYOUT_SEED := 7
 ## the first level's top at 0, each next one with its Start on the exit.
 func lay_out(levels: Array[PackedScene]) -> void:
 	clear()
-	var screens := _level_screens(levels)
+	var climb := _climb(levels)
+	var rests: Array[float] = climb.rests
+	var drawn: Array[Rect2] = climb.drawn
 	var tile := Vector2(tile_set.tile_size)
 	var columns := ceili(Level.SIZE.x / tile.x)
-	# The wall moves at scroll_scale of the camera: a level resting with the
-	# camera at `top` shows the wall from scroll * top down.
+	# The wall moves at scroll_scale of the camera: a view resting with its
+	# top at `top` shows the wall from scroll * top down.
 	var scroll := _parallax.scroll_scale.y
-	var lowest_top: float = screens.map(func(s: Dictionary) -> float: return s.top).min()
-	var first_row := floori(scroll * lowest_top / tile.y)
+	var first_row := floori(scroll * rests.min() / tile.y)
 	var rows := ceili(Level.SIZE.y / tile.y) - first_row
 	_parallax.repeat_size = Vector2(0, rows * tile.y)
 
@@ -41,7 +42,7 @@ func lay_out(levels: Array[PackedScene]) -> void:
 		for column in columns:
 			var cell := Vector2i(column, row)
 			set_cell(cell, 0, PLAIN)
-			if not _covered(cell, tile, rows, scroll, screens):
+			if not _covered(cell, tile, rows, scroll, rests, drawn):
 				open.append(cell)
 
 	var features := _feature_tiles()
@@ -61,44 +62,56 @@ func lay_out(levels: Array[PackedScene]) -> void:
 		placed.append(cell)
 
 
-## For each level, where its screen top rests and what its platforms draw,
-## with the level below it, which is still on screen.
-func _level_screens(levels: Array[PackedScene]) -> Array[Dictionary]:
-	var screens: Array[Dictionary] = []
+## The climb as the rules node builds it: `rests`, the top of every view the
+## camera rests on (the worker standing on any platform, framed as the rules
+## node frames him), and `drawn`, every platform and fan housing in the world.
+func _climb(levels: Array[PackedScene]) -> Dictionary:
+	var tops: Array[float] = []
+	var feet: Array[float] = []
+	var drawn: Array[Rect2] = []
 	var top := 0.0
-	var below: Array[Rect2] = []
+	var exit_top := 0.0
 	for index in levels.size():
 		var level := levels[index].instantiate() as Level
 		if index > 0:
-			var start := level.get_node("Start") as Node2D
-			top = screens[index - 1].exit_top - start.position.y
-		var drawn: Array[Rect2] = []
-		var exit_top := 0.0
+			top = exit_top - (level.get_node("Start") as Node2D).position.y
+		tops.append(top)
+		var shift := Vector2(0, top)
 		for child in level.get_children():
 			var platform := child as Platform
-			if platform == null:
-				continue
-			var rect: Rect2 = platform.drawn_rect()
-			drawn.append(Rect2(rect.position + Vector2(0, top), rect.size))
-			if platform.exit:
-				exit_top = top + platform.position.y
+			if platform != null:
+				var rect: Rect2 = platform.drawn_rect()
+				drawn.append(Rect2(rect.position + shift, rect.size))
+				if not platform.deadly:
+					feet.append(top + platform.position.y)
+				if platform.exit:
+					exit_top = top + platform.position.y
+			var fan := child as Fan
+			if fan != null:
+				var housing := fan.drawn_rect()
+				drawn.append(Rect2(housing.position + shift, housing.size))
 		level.free()
-		screens.append({top = top, exit_top = exit_top, drawn = drawn + below})
-		below = drawn
-	return screens
+	var rests: Array[float] = []
+	for y in feet:
+		var view_top := ClimbCamera.view_for(y, tops[0], tops[-1]).position.y
+		if view_top not in rests:
+			rests.append(view_top)
+	return {rests = rests, drawn = drawn}
 
 
-## Whether a feature in `cell` would sit behind a platform on any level's
-## resting screen.
-func _covered(cell: Vector2i, tile: Vector2, rows: int, scroll: float, screens: Array[Dictionary]) -> bool:
+## Whether a feature in `cell` would sit behind a platform or a fan housing
+## in any resting view.
+func _covered(cell: Vector2i, tile: Vector2, rows: int, scroll: float, rests: Array[float], drawn: Array[Rect2]) -> bool:
 	var area := Rect2(Vector2(cell) * tile + FEATURE_AREA.position, FEATURE_AREA.size)
-	for screen: Dictionary in screens:
-		# Where the wall's own frame sits in the world while this level rests.
-		var shift: float = (1.0 - scroll) * screen.top
+	for view_top in rests:
+		var view := Rect2(Vector2(0, view_top), Level.SIZE)
+		# Where the wall's own frame sits in the world in this view.
+		var shift := (1.0 - scroll) * view_top
 		for copy in [-1, 0, 1]:
 			var placed := Rect2(area.position + Vector2(0, shift + copy * rows * tile.y), area.size)
-			for rect: Rect2 in screen.drawn:
-				if placed.intersects(rect):
+			for rect in drawn:
+				var seen := rect.intersection(view)
+				if seen.has_area() and placed.intersects(seen):
 					return true
 	return false
 

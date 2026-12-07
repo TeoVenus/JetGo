@@ -27,3 +27,24 @@ func test_every_level_has_a_deadly_wall_on_each_side() -> void:
 			assert_array(sides).override_failure_message(
 					"%s: walls %s, not one on each side" % [scene.resource_path, sides]) \
 					.is_equal([Wall.Side.LEFT, Wall.Side.RIGHT])
+
+
+func test_the_walls_arcs_crackle_in_the_running_game() -> void:
+	# Walls are Platforms, and a Platform turns its processing off when it has
+	# no pipe bubbles to move: that once froze the arcs on every wall.
+	var main: Node = auto_free(MAIN_SCENE.instantiate())
+	add_child(main)
+	await await_idle_frame()
+	var walls: Array[Wall] = []
+	for node in main.find_children("*", "Wall", true, false):
+		walls.append(node as Wall)
+	assert_array(walls).is_not_empty()
+	for wall in walls:
+		assert_bool(wall.is_processing()).override_failure_message(
+				"%s does not process" % wall.get_path()).is_true()
+	var seen := {}
+	for step in 10:
+		await await_millis(50)
+		seen[walls[0]._arc_frame] = true
+	# Half a second spans several arc frames.
+	assert_int(seen.size()).is_greater(1)

@@ -262,6 +262,12 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
+## Whether the platform redraws over time, so it processes. A pipe's sight
+## window moves bubbles; a subclass with its own animation says so here.
+func _animates() -> bool:
+	return _window.has_area()
+
+
 ## Rebuilds the pipe's picture after a change, or drops it when the platform
 ## is not a pipe.
 func _update_pipe() -> void:
@@ -275,7 +281,7 @@ func _update_pipe() -> void:
 		_pipe_texture = ImageTexture.create_from_image(PipeArt.render(Vector2i(size)))
 		_plates_texture = ImageTexture.create_from_image(PipeArt.plates(Vector2i(size)))
 		_window = Rect2(PipeArt.window_rect(Vector2i(size)))
-	set_process(_window.has_area())
+	set_process(_animates())
 	if not pipe:
 		if is_instance_valid(_plates):
 			_plates.queue_free()

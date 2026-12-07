@@ -20,6 +20,9 @@ extends Node2D
 ## comes up and he walks out onto the start (after the last section, the
 ## first again, until there is an end screen).
 
+## A section was built and the worker is put in it: `index` 0 for the first.
+signal section_entered(index: int)
+
 const ELEVATOR_SCENE := preload("res://elevator/elevator.tscn")
 
 ## The sections in climb order, bottom of the factory first.
@@ -55,6 +58,7 @@ var _elevator: Elevator = null
 @onready var _gauge: ThrustGauge = $HUD/Gauge
 @onready var _status: Label = $HUD/Status
 @onready var _fade: ColorRect = $HUD/Fade
+@onready var _title: SectionTitle = $HUD/SectionTitle
 @onready var _wall: SectionWall = $Background/Wall
 @onready var _tuning := Tuning.current()
 
@@ -64,6 +68,7 @@ func _ready() -> void:
 	_player.landed.connect(_on_player_landed)
 	_player.aim_changed.connect(_update_hud.unbind(1))
 	_camera.target = _player
+	section_entered.connect(_on_section_entered)
 	if not OS.is_debug_build():
 		enter_section(0)
 		return
@@ -102,6 +107,7 @@ func enter_section(index: int) -> void:
 	_camera.lowest_top = _screens[0].position.y
 	_camera.highest_top = _screens[-1].position.y
 	_restart()
+	section_entered.emit(index)
 
 
 ## Stands the exit elevator in the middle of the top platform, in place of
@@ -181,6 +187,11 @@ func _update_hud() -> void:
 	_gauge.angle_deg = roundi(_player.aim_angle_deg)
 	_status.text = "%s   SCREEN %d/%d   TRY %d" % [current_section().title.to_upper(), _screen + 1,
 			_screens.size(), _attempt]
+
+
+func _on_section_entered(index: int) -> void:
+	_title.present(index + 1, sections[index].title, _tuning.section_title_time,
+			_tuning.section_title_fade_time)
 
 
 func _on_player_failed(kind: StringName) -> void:

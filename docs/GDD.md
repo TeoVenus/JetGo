@@ -140,6 +140,7 @@ Retro synthesized effects, all from one worn diesel jetpack, so they read as one
 ## 10. UI and feel
 
 - **HUD:** Thrust gauge (multiplier and aimed angle), charge meter, level number, attempt counter. Kept small and at the edges, apart from the gauge.
+- **Section name card:** when a section starts (the game's start, and each arrival by elevator), its number and name ("SECTION 2 / COOLING AND VENTILATION") fade in at the top middle of the screen, stay about 2.5 s (tunable) and fade out, so the player knows where in the factory he is. Not on restarts after a fail. Play goes on under it: clicks reach the jetpack.
 - **Screens:** Title, level select (per section), pause, level complete, section complete.
 - **Look:** pixel fonts, and the gauge as an 80s 7-segment display whose segments flicker for the glitch (see `docs/ART.md`).
 - **Game feel:** Shaking and sparking while charging, a crouch before launch, a squash and stretch on launch and landing, dust puffs on the platform at launch and landing (bigger for hard landings), screen shake on hard fails, a short hit pause before fail animations, steam and spark particles.

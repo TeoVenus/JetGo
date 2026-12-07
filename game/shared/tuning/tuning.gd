@@ -109,6 +109,10 @@ static var _current: Tuning
 ## and the restart: he slides into the fence and the wall splat plays out, so
 ## about wall_restart_delay plus the slide.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var slam_fence_restart_delay: float
+## Seconds between falling into the reactor's pool and the restart: he sinks
+## with a splash, the pool flares, and his hard hat bobs up to the surface
+## (Reactor), which needs the time to read.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var reactor_restart_delay: float
 ## Seconds the worker stands still on a checkpoint (or on a platform of
 ## another screen) before that screen's gauge takes over, so the landing reads
 ## clearly.

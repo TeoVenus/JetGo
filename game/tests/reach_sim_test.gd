@@ -56,6 +56,12 @@ func _compare_section() -> void:
 				boxes.append(ReachSim.Box.new(Rect2(child.global_position, child.size), child.deadly))
 			elif child is Fan:
 				winds.append(ReachSim.Wind.new((child as Fan).stream_rect(), (child as Fan).push()))
+			elif child is Reactor:
+				for box: Dictionary in (child as Reactor).preview_boxes():
+					platforms.append(null)
+					var rect: Rect2 = box.rect
+					rect.position += level.global_position
+					boxes.append(ReachSim.Box.new(rect, false, box.fail, box.shed))
 	var sim := ReachSim.new(Tuning.current(), boxes, winds)
 	var shots: Array[Vector3] = []
 	for screen in 2:
@@ -73,7 +79,7 @@ func _compare_section() -> void:
 		var landed_on := "nothing"
 		if preview.kind == "land":
 			landed_on = "%s/%s" % [platforms[preview.box].get_parent().name, platforms[preview.box].name]
-		elif preview.kind in ["fall", "wall"]:
+		elif preview.kind in ["fall", "wall", "reactor"]:
 			landed_on = preview.kind
 		if landed_on != real[i]:
 			mismatches.append("screen %d, %d deg, %d frames: preview %s, game %s" % [
@@ -103,7 +109,7 @@ func _fly_real(screens: Array[Level], shots: Array[Vector3]) -> Array[String]:
 		worker.landed.connect(func(ground: Node) -> void:
 			results[index] = "%s/%s" % [ground.get_parent().name, ground.name])
 		worker.failed.connect(func(kind: StringName) -> void:
-			results[index] = "fall" if kind == &"fall" else "wall")
+			results[index] = String(kind) if kind in [&"fall", &"reactor"] else "wall")
 		worker.launch_now(shot.z / 60.0, shot.y)
 		workers.append(worker)
 	for frame in 900:

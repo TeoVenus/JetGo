@@ -27,13 +27,18 @@ const FONT := preload("res://shared/fonts/m6x11.ttf")
 const NUMBER_SIZE := 16
 const NAME_SIZE := 32
 
-var _panel := PanelContainer.new()
-var _number := Label.new()
-var _name := Label.new()
+var _panel: PanelContainer
+var _number: Label
+var _name: Label
 var _tween: Tween = null
 
 
 func _ready() -> void:
+	# Made here, not as member defaults, so a card freed without ever entering
+	# the tree leaves no orphan nodes behind.
+	_panel = PanelContainer.new()
+	_number = Label.new()
+	_name = Label.new()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	modulate.a = 0.0
 	visible = false

@@ -1,0 +1,21 @@
+# Reactor (Reactor Core set piece)
+
+The live nuclear reactor on screen 1, left of the start platform: `game/reactor/sprites/reactor.png`, 197x240, drawn by `game/reactor/reactor.gd` (`game/reactor/reactor.tscn`), placed in `levels/level_01.tscn` at (3, 200). A third of it is below the bottom of the screen; its left edge tucks behind the left wall and its right edge stops at x 200, clear of the elevator shaft beside the start platform. `z_index` -6: in front of the back wall, behind the elevator, brackets, platforms and the worker.
+
+Gameplay shapes (in `reactor.tscn`, the art's pixels): the `Vessel` body (group `no_landing`) is the rim's two outward slopes and the cylinder below them, never stood on: a flight that hits it bounces off. The `Pool` body (group `reactor_pool`) fills the opening from y 20, 4 px above the rim's inner corners so a flight reaching a corner meets the water, not a flat corner that would hold it in the air. Touching it is the reactor fail. The reach overlay flies against boxes instead (`Reactor.preview_boxes`).
+
+Presentation, all in code: the glow pixels inside the pool's ellipse ripple outward from the core (8 frames of 120 ms, one step brighter on each ring, `0099db` / `2ce8f5` / `124e89` only), the fail's flare lifts the darkest blue for 0.7 s, the plunge cuts the worker's falling frame off at the waterline (y 56) and the hard hat that bobs up is the idle frame's hat (rows 16-25, columns 15-34, as in the explosion).
+
+## Version 2 (the one in the game)
+
+- Tool: `create_image_pro`, 248x256, transparent, 10 generations a call, one candidate each, three calls (seed none, 7, 42): `candidate_0.png` to `candidate_2.png` here. Candidate 0 kept: closest to the first version (hatches on the rim, the control box, the rust). Cropped to its bounds (197x240); no pixel fixes needed (9 Endesga 32 colors, alpha 0 or 255, lint clean).
+- Job ids: `099ed44c-8adb-4e4a-accb-f6a8c3416436` (kept), `e02dc536-4b1b-4a28-b9fa-74c010e274b9`, `a65df061-569d-4e76-a5bd-8a6e4822defc`.
+- Palette: `181425 262b44 3a4466 5a6988 3e2731 733e39 124e89 0099db 2ce8f5`.
+- Reference images: the first version (usage: "the subject: this exact reactor design ... Redraw it much bigger with more detail, without the stairs") and a 400x256 screenshot of the left side of screen 1 with the worker (usage: "the game scene it goes into: match its pixel scale, darkness and style. The worker on the platform is 48 px tall; the new reactor is about four times his height. It must stay darker than the grey catwalk platform").
+- Prompt:
+
+> 16-bit pixel art, side view, a huge 1980s nuclear reactor vessel for the background of a 2D platformer, on a transparent background. Redraw the reactor in the first reference image much bigger and with more detail: the same design, a thick round steel vessel seen from the side and slightly from above, its wide top rim a ring of heavy bolted steel flanges with round bolted hatches, the open top showing the pool inside: brilliant glowing blue water (Cherenkov light) and deep down the glowing grid of the fuel core. The vessel fills the whole canvas width, its rim near the top of the canvas, and its straight cylinder wall runs all the way down off the bottom edge of the canvas (no base, no feet, no floor: the bottom is cut off by the edge). Thick vertical bands and riveted seams on the cylinder, a few pipes and conduits clamped to it, rust streaks and grime. No stairs, no ladder, no railing, nothing that looks like a step or a ledge. The steel is dark blue-grey background machinery, darker than the game's platforms, lit from the top left, flat shading with 2-3 tones, chunky industrial. The rim's top edge stays dark (no bright top edge), so it never looks like a ledge to stand on: the only bright thing is the blue glow of the pool. No outline, no text, no red, no green, no people. Crisp hard pixels, no anti-aliasing.
+
+## Version 1 (the reference for version 2)
+
+122x127, too small beside the 48 px worker, with stairs down toward the start. `create_image_pro`, 168x160, 15 generations, 4 candidates (`first_version_candidate_0.png` to `_3.png`), candidate 2 kept. Job / image id `5e673ffc-392b-412f-959f-5849331fc767`. Its references were a photo of a real reactor pool seen from above (the owner's) and a screenshot of screen 1.

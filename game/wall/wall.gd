@@ -69,6 +69,23 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 
+## The Platform settings a wall never changes: it is always deadly, with no
+## bracket, post or pipe. Never saved, so a level file cannot turn a wall
+## harmless (an editor save after a script reload once wrote scrambled
+## values onto them), and hidden from the inspector.
+const FIXED_PROPERTIES: Array[StringName] = [
+	&"exit", &"post_on_right", &"deadly", &"bracket", &"style"]
+
+
+func _validate_property(property: Dictionary) -> void:
+	if property.name in FIXED_PROPERTIES:
+		property.usage &= ~(PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_EDITOR)
+
+
+func _animates() -> bool:
+	return true
+
+
 func _process(_delta: float) -> void:
 	var frame := int(Time.get_ticks_msec() / (ARC_FRAME_TIME * 1000.0)) % ARC_FRAMES
 	if frame != _arc_frame:

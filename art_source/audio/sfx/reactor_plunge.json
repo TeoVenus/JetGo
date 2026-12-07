@@ -1,0 +1,74 @@
+{
+  "brief": "Reactor plunge (the worker falls into the reactor pool). A comic, round cartoon 'SPLOOSH' into deep glowing water: a heavy splash of water, a deep bassy 'gloop' sliding down as he goes under, then the glowing water fizzing and crackling softly where he went in (Cherenkov fizz), and two small 'blub' bubbles coming back up last, a beat apart. Slapstick, never a verdict. Round and muffled, energy 60 Hz - 3 kHz, about 1 s, ending before the hard hat bobs up.",
+  "output": "reactor/sounds/plunge.wav",
+  "layers": [
+    {
+      "swoosh": {
+        "seconds": 0.45,
+        "swell": 0.06,
+        "from_hz": 1400,
+        "to_hz": 300,
+        "q": 0.5,
+        "lowpass_hz": 2500
+      }
+    },
+    {
+      "gain_db": -2,
+      "sfxr": {
+        "wave_type": 2,
+        "p_base_freq": 0.3,
+        "p_freq_ramp": -0.22,
+        "p_env_attack": 0.03,
+        "p_env_sustain": 0.12,
+        "p_env_decay": 0.3,
+        "sound_vol": 0.5
+      }
+    },
+    {
+      "delay": 0.15,
+      "gain_db": -12,
+      "crackle": {
+        "seconds": 0.6,
+        "rate": [
+          [
+            0,
+            260
+          ],
+          [
+            0.6,
+            10
+          ]
+        ],
+        "click_ms": 1.5,
+        "from_hz": 900,
+        "to_hz": 3000
+      }
+    },
+    {
+      "delay": 0.7,
+      "gain_db": -9,
+      "sfxr": {
+        "wave_type": 2,
+        "p_base_freq": 0.26,
+        "p_freq_ramp": 0.3,
+        "p_env_attack": 0.02,
+        "p_env_sustain": 0.03,
+        "p_env_decay": 0.1,
+        "sound_vol": 0.4
+      }
+    },
+    {
+      "delay": 0.88,
+      "gain_db": -12,
+      "sfxr": {
+        "wave_type": 2,
+        "p_base_freq": 0.3,
+        "p_freq_ramp": 0.3,
+        "p_env_attack": 0.02,
+        "p_env_sustain": 0.02,
+        "p_env_decay": 0.08,
+        "sound_vol": 0.4
+      }
+    }
+  ]
+}

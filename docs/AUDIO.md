@@ -39,6 +39,8 @@ List every moment that needs a sound before making any. Mark the ones the player
 | ⬜ | Slam | a full-power burst into the floor | a heavy steel thud as he is slammed down, a scraping skid, then the engine roaring as it blasts him down out of the screen. For now it reuses the hardest landing thud, the fall's plunge and the thrust roar (or the wall zap when he slides into a fence) | |
 | ⬜ | Restart | the worker reappears after a fail | a starter motor cranks and the diesel catches | |
 | 🟡 | Fall | falling off the bottom of the screen | a cartoon plunge, no jingle (the most common fail must never sound like a verdict): the engine's last putt, a soft slide-whistle drop fading as the worker falls away, then a faint distant clank in the scrap heap below. About 0.7 s, 3 variants | `player/sounds/fall_1..3.wav` |
+| 🟡 | Reactor plunge | falling into the reactor's pool | a round cartoon "sploosh": a heavy splash, a deep "gloop" sliding down as he goes under, the glowing water fizzing softly, then two small "blub" bubbles. About 0.9 s | `reactor/sounds/plunge.wav` |
+| 🟡 | Reactor hum (ambient loop) | always on Reactor Core's first screen, after the first input | a deep, steady electrical hum around 110 Hz with a softer octave and a low churn of water, one slow swell per 2.4 s loop. The game fades it in as the worker comes near the reactor (loudest -14 dB within 60 px of the pool, silent past 420 px) | `reactor/sounds/hum.wav` |
 | ⬜ | Gauge glitch | level start | electronic flicker and click | |
 | ⬜ | Level complete | reaching the exit platform | short rising jingle | |
 | ⬜ | Camera pan | moving up to the next level | soft whoosh | |

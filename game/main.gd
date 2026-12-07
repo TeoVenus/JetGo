@@ -206,6 +206,8 @@ func _on_player_failed(kind: StringName) -> void:
 			delay = _tuning.slam_restart_delay
 		&"slam_fence":
 			delay = _tuning.slam_fence_restart_delay
+		&"reactor":
+			delay = _tuning.reactor_restart_delay
 	await get_tree().create_timer(delay).timeout
 	_restart()
 

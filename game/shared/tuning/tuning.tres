@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="Tuning" format=3]
+[gd_resource type="Resource" script_class="Tuning" format=3 uid="uid://dusqi0nvv2fn3"]
 
-[ext_resource type="Script" path="res://shared/tuning/tuning.gd" id="1"]
+[ext_resource type="Script" uid="uid://dm0j1mqsx7gyu" path="res://shared/tuning/tuning.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
@@ -26,6 +26,7 @@ explode_restart_delay = 1.2
 wall_restart_delay = 1.4
 slam_restart_delay = 1.3
 slam_fence_restart_delay = 1.8
+reactor_restart_delay = 1.8
 level_clear_delay = 0.4
 section_fade_time = 0.35
 section_title_time = 2.5

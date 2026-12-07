@@ -14,6 +14,10 @@ extends SceneTree
 ##
 ## Fans push the flights as in the game (they are part of the levels).
 ##
+## A section entered by elevator keeps the arrival cabin beside its first
+## start platform as a floor, as in the game: the solver adds it and also
+## launches from its far end.
+##
 ## Each level is built like main.gd builds it: on top of the previous level
 ## of its section, its Start on that level's exit. The search starts at Start
 ## and, as the first attempt starts wherever the worker landed on the previous
@@ -32,6 +36,7 @@ extends SceneTree
 ## Shots simulated at once (each one its own worker; workers never collide).
 const BATCH := 6000
 const PLAYER_SCENE := preload("res://player/player.tscn")
+const ELEVATOR_SCENE := preload("res://elevator/elevator.tscn")
 ## A flight still going after this long is reported as stuck.
 const MAX_FLIGHT_FRAMES := 900
 ## Physics frames per second the hold windows are counted in.
@@ -77,12 +82,14 @@ func _run() -> void:
 			continue
 		print("
 ##### Section %d: %s" % [pick.x + 1, sections[pick.x].title])
-		await _solve_level(levels, pick.y)
+		await _solve_level(levels, pick.y, pick.x > 0)
 	quit()
 
 
 ## Builds level `index` on top of the one before it and searches its routes.
-func _solve_level(levels: Array[PackedScene], index: int) -> void:
+## `arrival`: the section is entered by elevator, whose cabin stays beside
+## the first level's start platform as a floor (as main.gd leaves it).
+func _solve_level(levels: Array[PackedScene], index: int, arrival: bool) -> void:
 	var world := Node2D.new()
 	root.add_child(world)
 	var previous: Level
@@ -107,6 +114,9 @@ func _solve_level(levels: Array[PackedScene], index: int) -> void:
 		_highest_top = level.position.y
 	elif index + 1 == levels.size() - 1:
 		_highest_top = next.position.y
+	var cabin: Elevator = null
+	if arrival and index <= 1:
+		cabin = _place_arrival_cabin(level if index == 0 else previous)
 	await physics_frame
 	print("\n=== Level %d: %s, thrust x%.1f ===" % [index + 1, level.name, level.thrust_multiplier])
 	var exit_name := _platform_name(level.exit_platform())
@@ -123,6 +133,12 @@ func _solve_level(levels: Array[PackedScene], index: int) -> void:
 			if _overlaps_platform([previous, level], body):
 				continue
 			spots.append({"name": "Start platform @x%d" % x, "feet": Vector2(x, top.position.y)})
+	if cabin != null and index == 0:
+		# Its far end: the near one joins the start platform.
+		var x := cabin.global_position.x - Elevator.SIZE.x / 2.0 - (Player.SIZE.x / 2.0 - 1.0)
+		var body := Rect2(Vector2(x - Player.SIZE.x / 2.0, cabin.global_position.y - Player.SIZE.y), Player.SIZE)
+		if not _overlaps_platform([level], body):
+			spots.append({"name": "Arrival elevator @x%d" % x, "feet": Vector2(x, cabin.global_position.y)})
 	var expanded := {}
 	var edges: Array[String] = []
 	while not spots.is_empty():
@@ -156,6 +172,21 @@ func _solve_level(levels: Array[PackedScene], index: int) -> void:
 		print("  %s%s" % [edge, mark])
 	world.queue_free()
 	await physics_frame
+
+
+## The arrival cabin beside the left end of `level`'s start platform, its
+## floor solid, placed as main.gd places it.
+func _place_arrival_cabin(level: Level) -> Elevator:
+	var start := level.start.global_position
+	for child in level.get_children():
+		var platform := child as Platform
+		if platform != null and is_equal_approx(platform.global_position.y, start.y) 				and platform.global_position.x <= start.x 				and start.x <= platform.global_position.x + platform.size.x:
+			var cabin := ELEVATOR_SCENE.instantiate() as Elevator
+			cabin.position = Vector2(-Elevator.SIZE.x / 2.0, 0.0)
+			cabin.solid = true
+			platform.add_child(cabin)
+			return cabin
+	return null
 
 
 ## Fires every shot from `feet` and returns one result per shot:

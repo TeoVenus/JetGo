@@ -269,6 +269,8 @@ func _arrive_by_elevator() -> void:
 	_player.global_position = Vector2(arrival.door_x(), start.y - Player.SIZE.y / 2.0)
 	_fade_to(0.0)
 	await arrival.arrive(_view.end.y - start.y + Elevator.SIZE.y, _tuning.elevator_rise_time)
+	# It stays: a floor beside the start platform he can land on again.
+	arrival.solid = true
 	arrival.hold_worker(true)
 	_player.visible = true
 	await arrival.open_doors(_tuning.elevator_door_time)

@@ -24,6 +24,7 @@ skull_signs = PackedInt32Array(164)
 
 [node name="Ledge" parent="." unique_id=164181216 instance=ExtResource("3_platform")]
 position = Vector2(96, 268)
+size = Vector2(112, 32)
 style = 1
 
 [node name="ExitPlatform" parent="." unique_id=1463186220 instance=ExtResource("3_platform")]
@@ -33,7 +34,7 @@ exit = true
 style = 1
 
 [node name="Updraft" type="Node2D" parent="." unique_id=980083952]
-position = Vector2(120, 24)
+position = Vector2(96, 24)
 script = ExtResource("4_fan")
 size = Vector2(112, 244)
 strong = true

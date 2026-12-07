@@ -5,8 +5,9 @@ extends Node2D
 ## top platform of a section. When the worker lands there, the rules node
 ## (main.gd) walks him in, closes the doors and sends the cabin up, then moves
 ## on to the next section, where another cabin comes up beside the start
-## platform and he walks out onto it, so the ride is one climb. Presentation
-## only: it never collides and decides nothing.
+## platform and he walks out onto it, so the ride is one climb. It decides
+## nothing. Only a `solid` cabin collides: the arrival cabin's floor, once it
+## has come up, is a floor beside the start platform he can land on again.
 ##
 ## The node's position is the middle of the cabin's floor, level with the
 ## platform's top. The elevator sits a layer back, in front of the background
@@ -42,6 +43,15 @@ const HOLD_Z := 0
 ## The cable's layer, fixed (it does not follow the cabin): behind the cabin.
 const CABLE_Z := -4
 
+## The worker stands on the floor (its slab, level with the platform's top).
+## Off for the exit cabin, whose floor stands on the top platform: landing
+## there must count as landing on the exit.
+@export var solid := false:
+	set(value):
+		solid = value
+		if is_node_ready():
+			_floor_shape.disabled = not solid
+
 ## How far the doors are open: 1 open, 0 shut.
 @export_range(0.0, 1.0, 0.01) var doors_open := 1.0:
 	set(value):
@@ -60,6 +70,8 @@ const CABLE_Z := -4
 ## The cable stays where it hangs while the cabin moves along it.
 var _cable := Node2D.new()
 var _floor := Node2D.new()
+var _floor_body := StaticBody2D.new()
+var _floor_shape := CollisionShape2D.new()
 
 
 func _ready() -> void:
@@ -76,6 +88,14 @@ func _ready() -> void:
 	_floor.z_index = -1
 	_floor.draw.connect(_draw_floor)
 	add_child(_floor)
+	var slab := RectangleShape2D.new()
+	slab.size = Vector2(SIZE.x, FLOOR_DEPTH)
+	_floor_shape.shape = slab
+	_floor_shape.position = Vector2(0, FLOOR_DEPTH / 2.0)
+	_floor_shape.disabled = not solid
+	_floor_body.name = "FloorBody"
+	_floor_body.add_child(_floor_shape)
+	add_child(_floor_body)
 
 
 ## Brings the cabin forward so its doors move in front of the worker inside

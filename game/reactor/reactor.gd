@@ -4,7 +4,7 @@ extends Node2D
 ## The live reactor on Reactor Core screen 1: a big vessel sunk into the
 ## floor left of the start platform, its open top glowing. The node's
 ## position is the art's top-left corner. Its bodies are gameplay (see
-## Player): the Vessel bounces the worker off and is never stood on, and
+## Player): the Vessel sheds the worker off and is never stood on, and
 ## falling into the Pool is the reactor fail. Everything else here is
 ## presentation and decides no rules:
 ## - The pool's light ripples out from the core: the glow colors cycled,

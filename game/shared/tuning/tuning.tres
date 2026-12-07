@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="Tuning" format=3]
+[gd_resource type="Resource" script_class="Tuning" format=3 uid="uid://dusqi0nvv2fn3"]
 
-[ext_resource type="Script" path="res://shared/tuning/tuning.gd" id="1"]
+[ext_resource type="Script" uid="uid://dm0j1mqsx7gyu" path="res://shared/tuning/tuning.gd" id="1"]
 
 [resource]
 script = ExtResource("1")

@@ -22,6 +22,13 @@ const GROUP := &"level"
 		thrust_multiplier = value
 		gauge_changed.emit()
 
+## The exit is a checkpoint: it carries a signal post, a fail returns to
+## it, and the screen above may have another number. Off, the exit only
+## joins this screen to the next one: no post, no restart point, and the
+## screen above keeps this screen's number (the gauge changes only at
+## checkpoints, docs/LEVELS.md). The top of a section ignores it.
+@export var checkpoint := true
+
 ## Where the player's feet start, on the start platform's top edge.
 @onready var start: Marker2D = $Start
 

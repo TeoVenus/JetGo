@@ -135,15 +135,19 @@ Order inside this milestone is decided after the public MVP feedback.
 ### Gameplay
 - [ ] Decide chained jumps (queue-then-go or charge mid-flight) and build it if kept
 - [ ] Collapse as gameplay: crumbling platforms, then rare rising-hazard levels
-- [ ] Hazards: steam vents, moving platforms, conveyors, crushers, mid-level multiplier changes
+- [x] Moving platforms: slide back and forth on a rail with a pause at each end, carry the worker, never add their speed to a jump; the level solver tries every release moment
+- [x] Checkpoints every third screen (a screen's exit can be no checkpoint); the gauge changes only at checkpoints
+- [ ] Hazards: steam vents, conveyors, crushers, mid-level multiplier changes
 - [ ] Ending sequence: reaching the surface
 
 ### Levels
-- [ ] Assembly Line (9 levels)
+- [x] Control Room: 9 greybox levels teaching moving platforms, three floors with a checkpoint after each (plan in `docs/LEVELS.md`)
+- [ ] Playtest checkpoint: play the Control Room, decide what to change
 - [ ] Smokestacks (11 levels)
 
 ### Art
-- [ ] Assembly Line and Smokestacks tilesets and backgrounds, hazard sprites, electrified screen walls
+- [ ] Control Room: cable tray platforms, the moving platform's carriage and rail, three floors of background tiles (Computer Room, Control Room, Offices) with a concrete floor slab at each checkpoint, electrified screen walls
+- [ ] Smokestacks tilesets and backgrounds, hazard sprites, electrified screen walls
 - [ ] More fail animation variants
 
 ### Audio

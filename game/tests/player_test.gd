@@ -547,6 +547,64 @@ func test_a_checkpoint_post_skipped_past_stays_dark() -> void:
 		assert_bool(screens[i].exit_platform().checkpoint_post().reached).is_false()
 
 
+func test_an_exit_that_is_no_checkpoint_moves_up_but_is_no_restart_point() -> void:
+	_enter_first_section_with_stretches()
+	var screens := _levels_in_play()
+	assert_bool(screens[0].checkpoint).is_false()
+	assert_bool(screens[0].exit_platform().checkpoint_post().visible).is_false()
+	await _drop_onto(screens[0].exit_platform())
+	# The number stays, so there is nothing to hold still for.
+	await _ticks(2)
+	assert_that(_player.state).is_equal(Player.State.IDLE)
+	assert_str(_status().text).contains("SCREEN 2/")
+	await _settle()
+	_player.launch_now(_tuning.charge_time, -90.0)
+	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
+	# Back to the bottom of the section: no checkpoint was reached.
+	assert_str(_status().text).contains("SCREEN 1/").contains("TRY 2")
+	assert_that(_player.global_position).is_equal(_feet_to_body(screens[0].start.global_position))
+
+
+func test_a_fail_returns_to_the_last_checkpoint_of_a_stretch() -> void:
+	_enter_first_section_with_stretches()
+	var screens := _levels_in_play()
+	var checkpoint := -1
+	for i in screens.size() - 1:
+		if screens[i].checkpoint:
+			checkpoint = i
+			break
+	assert_int(checkpoint).is_greater(0)
+	var post := screens[checkpoint].exit_platform().checkpoint_post()
+	assert_bool(post.visible).is_true()
+	assert_float(post.multiplier).is_equal(screens[checkpoint + 1].thrust_multiplier)
+	await _drop_onto(screens[checkpoint].exit_platform())
+	await _until_screen_shown()
+	assert_bool(post.reached).is_true()
+	# On, up the next screen, past its exit (no checkpoint).
+	await _drop_onto(screens[checkpoint + 1].exit_platform())
+	await _ticks(2)
+	await _settle()
+	_player.launch_now(_tuning.charge_time, -90.0)
+	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
+	assert_str(_status().text).contains("SCREEN %d/" % (checkpoint + 2))
+	assert_that(_player.global_position).is_equal(
+			_feet_to_body(screens[checkpoint + 1].start.global_position))
+
+
+func test_the_gauge_changes_only_at_checkpoints() -> void:
+	# A screen above an exit that is no checkpoint keeps the number of the
+	# screen below (docs/LEVELS.md).
+	var sections: Array[Section] = _main.sections
+	for section in sections:
+		for i in range(1, section.levels.size()):
+			var below: Level = auto_free(section.levels[i - 1].instantiate())
+			var level: Level = auto_free(section.levels[i].instantiate())
+			if not below.checkpoint:
+				assert_float(level.thrust_multiplier).override_failure_message(
+						"%s: x%.1f above %s (x%.1f), whose exit is no checkpoint" % [
+						level.name, level.thrust_multiplier, below.name, below.thrust_multiplier]) 						.is_equal(below.thrust_multiplier)
+
+
 func test_a_fan_pushes_a_flight_while_its_body_is_in_the_stream() -> void:
 	var fan := _add_fan(Fan.Blow.RIGHT, false)
 	_start_flight_at(fan.stream_rect().get_center())
@@ -858,11 +916,15 @@ func _start_flight_at(center: Vector2) -> void:
 
 
 ## Sends `jet` the way a player does (an input event, never the global state).
+## Delivered at once: a queued event waits for the next idle frame, and under
+## load several physics frames can run before it, so counted holds would
+## drift.
 func _jet(pressed: bool) -> void:
 	var event := InputEventAction.new()
 	event.action = &"jet"
 	event.pressed = pressed
 	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 
 func _ticks(count: int) -> void:
@@ -926,6 +988,17 @@ func _status() -> Label:
 
 func _camera() -> Camera2D:
 	return _main.get_node("Camera")
+
+
+## Builds the first section whose bottom screen's exit is no checkpoint.
+func _enter_first_section_with_stretches() -> void:
+	var sections: Array[Section] = _main.sections
+	for index in sections.size():
+		var bottom: Level = auto_free(sections[index].levels[0].instantiate())
+		if not bottom.checkpoint:
+			_main.enter_section(index)
+			return
+	fail("No section has an exit that is no checkpoint")
 
 
 ## A platform of `level` to stand on that is not its checkpoint.

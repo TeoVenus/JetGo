@@ -1,6 +1,6 @@
 """Builds the Cooling and Ventilation wall sheet: the plain tile, then the
 pressure gauge with its needle redrawn at several angles, so the gauges on
-the wall are not all the same.
+the wall are not all the same, then any other feature tiles as they are.
 
 The dial face is found as the gauge's face colour flooded from inside the
 dial; everything enclosed by it (the old needle and hub) is painted over in
@@ -10,9 +10,10 @@ Usage, from the repository root:
     python art_source/backgrounds/cooling_ventilation_gauges.py \
         game/levels/backgrounds/cooling_ventilation_wall.png \
         art_source/backgrounds/cooling_ventilation_wall_gauge.png \
-        game/levels/backgrounds/cooling_ventilation_wall.png
+        game/levels/backgrounds/cooling_ventilation_wall.png         art_source/backgrounds/cooling_ventilation_wall_valve.png
 (arguments: the plain tile or a sheet starting with it, the gauge tile, the
-sheet to write). Pass --preview <png> to also write an 8x enlargement.
+sheet to write, then other feature tiles). Pass --preview <png> to also
+write an 8x enlargement of the gauges.
 """
 
 import math
@@ -94,16 +95,18 @@ def draw_needle(image: Image.Image, disc: set[tuple[int, int]], angle: float) ->
     pixels[cx, cy] = NEEDLE
 
 
-def main(plain_path: str, gauge_path: str, out_path: str, preview: str | None) -> None:
+def main(plain_path: str, gauge_path: str, out_path: str, extras: list[str], preview: str | None) -> None:
     plain = Image.open(plain_path).convert("RGBA").crop((0, 0, TILE, TILE))
     gauge = Image.open(gauge_path).convert("RGBA")
     disc = face_disc(gauge)
-    sheet = Image.new("RGBA", (TILE * (1 + len(ANGLES)), TILE))
+    sheet = Image.new("RGBA", (TILE * (1 + len(ANGLES) + len(extras)), TILE))
     sheet.paste(plain, (0, 0))
     for index, angle in enumerate(ANGLES):
         tile = gauge.copy()
         draw_needle(tile, disc, angle)
         sheet.paste(tile, (TILE * (index + 1), 0))
+    for index, path in enumerate(extras):
+        sheet.paste(Image.open(path).convert("RGBA"), (TILE * (1 + len(ANGLES) + index), 0))
     sheet.save(out_path)
     if preview:
         crop = Image.new("RGBA", (64 * len(ANGLES), 64))
@@ -119,4 +122,4 @@ if __name__ == "__main__":
         at = args.index("--preview")
         preview = args[at + 1]
         del args[at : at + 2]
-    main(*args, preview)
+    main(args[0], args[1], args[2], args[3:], preview)

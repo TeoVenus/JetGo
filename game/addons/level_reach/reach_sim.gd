@@ -9,14 +9,22 @@ extends RefCounted
 ## the level solver stays the authority.
 
 ## What a platform is to the sim: its rectangle in the climb's frame, and
-## whether touching it kills.
+## whether touching it kills. A set piece (the reactor, see
+## Reactor.preview_boxes) adds boxes that end a shot with their own `fail`
+## when the collision box touches them (its pool), and boxes that are never
+## stood on (its vessel): their top sheds the worker off to the side `shed`
+## (-1 left, 1 right), as the vessel's sloped rim does. 0: a plain top.
 class Box:
 	var rect: Rect2
 	var deadly: bool
+	var fail: String
+	var shed: float
 
-	func _init(rect_: Rect2, deadly_: bool) -> void:
+	func _init(rect_: Rect2, deadly_: bool, fail_ := "", shed_ := 0.0) -> void:
 		rect = rect_
 		deadly = deadly_
+		fail = fail_
+		shed = shed_
 
 
 ## A fan's stream to the sim: its rectangle in the climb's frame and its push
@@ -32,6 +40,10 @@ class Wind:
 
 const FPS := 60.0
 const MAX_FRAMES := 900
+## The normal a box that is never stood on pushes back with from its top,
+## shedding to the right (mirrored to the left): the reactor rim's slope
+## (Reactor.RIM_SLOPE_NORMAL).
+const SHED_NORMAL := Vector2(0.6, -0.8)
 
 ## No hit, from _sweep.
 const MISS := Vector3(INF, 0, 0)
@@ -74,7 +86,8 @@ func full_frames() -> int:
 ## the view the jump leaves from (ClimbCamera.view_for: the fall line is its
 ## bottom). Returns {kind, box, x, bounced, path}: kind
 ## is "land" (box is the index landed on, x the feet's whole-pixel x), "fall",
-## "wall", "skid" (aimed into the ground) or "stuck". path holds the body's
+## "wall", a box's own fail ("reactor"), "skid" (aimed into the ground) or
+## "stuck". path holds the body's
 ## center every frame when `record` is set.
 func fly(feet: Vector2, angle_deg: float, frames: int, multiplier: float, bounds: Rect2,
 		record := false) -> Dictionary:
@@ -134,10 +147,17 @@ func fly(feet: Vector2, angle_deg: float, frames: int, multiplier: float, bounds
 			return result
 		if first_box >= 0:
 			var normal := Vector2(first.y, first.z)
-			if boxes[first_box].deadly:
+			var box := boxes[first_box]
+			if box.deadly:
 				result.kind = "wall"
 				return result
-			if normal.y <= Player.LANDING_NORMAL_Y:
+			if box.fail:
+				result.kind = box.fail
+				return result
+			var shed := normal.y <= Player.LANDING_NORMAL_Y and box.shed != 0.0
+			if shed:
+				normal = Vector2(SHED_NORMAL.x * box.shed, SHED_NORMAL.y)
+			elif normal.y <= Player.LANDING_NORMAL_Y:
 				result.kind = "land"
 				result.box = first_box
 				result.x = roundf(position.x)
@@ -150,6 +170,10 @@ func fly(feet: Vector2, angle_deg: float, frames: int, multiplier: float, bounds
 			velocity = velocity.bounce(normal) * bounce_keep
 			velocity.y = maxf(velocity.y, 0.0)
 			result.bounced = true
+			if shed:
+				# Slides off along the top: the sweep stops a resting
+				# contact's whole move, where the real slope lets it go.
+				position.x += velocity.x * dt
 		elif safe < 1.0:
 			result.kind = "wall"
 			return result

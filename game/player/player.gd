@@ -3,7 +3,8 @@ extends CharacterBody2D
 ## The jetpack worker (greybox). Aims the nozzle at the mouse cursor, charges
 ## while `jet` is held, launches on release, flies a deterministic arc and
 ## stops exactly where it lands. Hitting a platform's side or underside bounces
-## it off and it falls; only deadly surfaces (the screen walls) kill. A burst
+## it off and it falls; only deadly surfaces (the screen walls) and the
+## reactor's pool kill, and the reactor's vessel is never stood on. A burst
 ## aimed level or into the ground skids along the platform top (the ground
 ## takes the downward push, more power skids farther) until it stops or runs
 ## off the edge and falls; once the charge has reached full it slams the
@@ -54,6 +55,13 @@ static var _hurt_shape: RectangleShape2D
 const OUT_MARGIN := 32.0
 ## A collision normal at least this much upward counts as landing on a top.
 const LANDING_NORMAL_Y := -0.7
+## Holds the worker, so set pieces (the reactor) can find him.
+const GROUP := &"player"
+## A body in this group is never stood on: touched from above it bounces the
+## worker off like a platform's side (the reactor's vessel).
+const NO_LANDING_GROUP := &"no_landing"
+## Touching a body in this group is the reactor fail (the reactor's pool).
+const REACTOR_POOL_GROUP := &"reactor_pool"
 
 ## The worker's animations (frames, speed, loop) live in the Sprite node's
 ## SpriteFrames, `sprites/worker_frames.tres`: open it in the editor's
@@ -301,6 +309,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Standing idle long enough after a landing or reset for a press to start a
 ## charge (the tuning's land_settle_time).
+func _init() -> void:
+	add_to_group(GROUP)
+
+
 func _ready_to_charge() -> bool:
 	return state == State.IDLE and _standing_for >= _tuning.land_settle_time
 
@@ -420,8 +432,9 @@ func _skid(delta: float) -> void:
 	var safe := _safe_from_walls(motion)
 	var collision := move_and_collide(motion * safe)
 	if collision:
-		if _is_deadly(collision):
-			_fail(&"wall")
+		var kind := _fail_kind(collision)
+		if kind:
+			_fail(kind)
 			return
 		# Bounced back off a platform's side; keeps skidding the other way.
 		var speed := absf(velocity.x)
@@ -516,9 +529,10 @@ func _fly(delta: float) -> void:
 		_fail(&"fall")
 		return
 	if collision:
-		if _is_deadly(collision):
-			_fail(&"wall")
-		elif collision.get_normal().y <= LANDING_NORMAL_Y:
+		var kind := _fail_kind(collision)
+		if kind:
+			_fail(kind)
+		elif collision.get_normal().y <= LANDING_NORMAL_Y 				and not collision.get_collider().is_in_group(NO_LANDING_GROUP):
 			# Stand exactly where it touched down, on whole pixels so the
 			# landing spot reads cleanly and repeats exactly.
 			_snap_to_pixels(collision)
@@ -569,9 +583,16 @@ func _safe_from_walls(motion: Vector2) -> float:
 	return get_world_2d().direct_space_state.cast_motion(query)[0]
 
 
-static func _is_deadly(collision: KinematicCollision2D) -> bool:
-	var platform := collision.get_collider() as Platform
-	return platform != null and platform.deadly
+## The fail a touch of what `collision` hit is, empty when it is no fail:
+## "wall" for a deadly platform, "reactor" for the reactor's pool.
+static func _fail_kind(collision: KinematicCollision2D) -> StringName:
+	var collider := collision.get_collider() as Node
+	var platform := collider as Platform
+	if platform != null and platform.deadly:
+		return &"wall"
+	if collider != null and collider.is_in_group(REACTOR_POOL_GROUP):
+		return &"reactor"
+	return &""
 
 
 func _fail(kind: StringName) -> void:

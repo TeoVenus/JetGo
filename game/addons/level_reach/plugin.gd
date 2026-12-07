@@ -173,6 +173,8 @@ func _signature_of() -> String:
 			parts.append("%s%s%s%s%s" % [child.name, child.position, child.size, child.deadly, child.exit])
 		elif child is Fan:
 			parts.append("%s%s%s%s%s" % [child.name, child.position, child.size, child.blow, child.strong])
+		elif child is Reactor:
+			parts.append("%s%s" % [child.name, child.position])
 	return "|".join(parts)
 
 
@@ -238,6 +240,11 @@ func _screen_of(level: Node, edited: bool) -> Screen:
 		if child is Platform:
 			screen.platforms.append({"rect": Rect2(child.position, child.size), "deadly": child.deadly,
 					"exit": child.exit, "name": String(child.name), "node": child if edited else null})
+		elif child is Reactor:
+			for box: Dictionary in (child as Reactor).preview_boxes():
+				screen.platforms.append({"rect": box.rect, "deadly": false, "exit": false,
+						"fail": box.fail, "shed": box.shed, "name": String(child.name),
+						"node": null})
 		elif child is Fan:
 			screen.fans.append({"rect": Rect2(child.position, child.size), "push": child.push()})
 	return screen
@@ -264,7 +271,8 @@ func _start() -> void:
 		for platform in screen.platforms:
 			var rect: Rect2 = platform.rect
 			rect.position.y += screen.top
-			boxes.append(ReachSim.Box.new(rect, platform.deadly))
+			boxes.append(ReachSim.Box.new(rect, platform.deadly, platform.get("fail", ""),
+					platform.get("shed", 0.0)))
 			# A checkpoint belongs to the screen above it.
 			meta.append({"rect": rect, "deadly": platform.deadly, "exit": platform.exit,
 					"name": "%s/%s" % [screen.name, platform.name], "screen": i + (1 if platform.exit else 0),

@@ -891,7 +891,11 @@ func _frames(seconds: float) -> int:
 ## Stands the worker on a ledge added to level 1 by its left fence: the
 ## ledge runs from 16 px off the fence's face to 144 px from the screen's
 ## left, with open air past its right end. The worker stands 56 px out.
+## Level 1's reactor stands there, so it is taken away first.
 func _stand_by_the_left_fence() -> Platform:
+	for reactor in _level().find_children("*", "Reactor", false, false):
+		_level().remove_child(reactor)
+		reactor.free()
 	var ledge := preload("res://platform/platform.tscn").instantiate() as Platform
 	ledge.position = Vector2(32, 300)
 	ledge.size = Vector2(112, 60)

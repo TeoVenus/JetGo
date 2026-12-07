@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://c8wgtkpv40d4"]
+
+[ext_resource type="Script" uid="uid://20tf3nst836u" path="res://reactor/reactor.gd" id="1_o6ihl"]
+[ext_resource type="AudioStream" uid="uid://blcnxdr5egofc" path="res://reactor/sounds/hum.wav" id="2_v0dqm"]
+[ext_resource type="AudioStream" uid="uid://tiwvmit3e1lf" path="res://reactor/sounds/plunge.wav" id="3_c0skh"]
+
+[node name="Reactor" type="Node2D" unique_id=1105081978]
+z_index = -6
+script = ExtResource("1_o6ihl")
+
+[node name="Vessel" type="StaticBody2D" parent="." unique_id=1385280797 groups=["no_landing"]]
+
+[node name="Left" type="CollisionPolygon2D" parent="Vessel" unique_id=617053943]
+polygon = PackedVector2Array(0, 56, 42, 24, 42, 240, 4, 240, 4, 72, 0, 64)
+
+[node name="Right" type="CollisionPolygon2D" parent="Vessel" unique_id=202667237]
+polygon = PackedVector2Array(155, 24, 196, 56, 196, 64, 192, 72, 192, 240, 155, 240)
+
+[node name="Pool" type="StaticBody2D" parent="." unique_id=480618704 groups=["reactor_pool"]]
+
+[node name="Water" type="CollisionPolygon2D" parent="Pool" unique_id=959789111]
+polygon = PackedVector2Array(42, 20, 155, 20, 155, 240, 42, 240)
+
+[node name="Hum" type="AudioStreamPlayer" parent="." unique_id=118004732]
+stream = ExtResource("2_v0dqm")
+bus = &"SFX"
+
+[node name="PlungeSound" type="AudioStreamPlayer" parent="." unique_id=2045716235]
+stream = ExtResource("3_c0skh")
+bus = &"SFX"

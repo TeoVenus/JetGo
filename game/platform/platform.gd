@@ -25,7 +25,8 @@ const BRACKET_DROP := 12.0
 ## How far the beam reaches under the platform from its far end.
 const BRACKET_TUCK := 8.0
 
-## How far the checkpoint post's center stands from the platform's left end.
+## How far the checkpoint post's center stands from the platform's left end
+## (or right end, with post_on_right).
 const POST_X := 24.0
 
 ## Which screen wall a bracket bolts the platform to, if any.
@@ -53,6 +54,7 @@ const HAZARD_LAYER := 2
 		size = value.round()
 		_update_shape()
 		_update_pipe()
+		_update_post()
 		queue_redraw()
 
 ## The level's exit, its checkpoint: landing here moves up to the screen
@@ -60,6 +62,13 @@ const HAZARD_LAYER := 2
 @export var exit := false:
 	set(value):
 		exit = value
+		_update_post()
+
+## Stands the checkpoint post near the right end instead of the left, for an
+## exit whose left end carries something else (a fan housing).
+@export var post_on_right := false:
+	set(value):
+		post_on_right = value
 		_update_post()
 
 ## Kills on any touch (a wall splat) instead of bouncing the player off.
@@ -137,7 +146,7 @@ func _update_post() -> void:
 		_post = CheckpointPost.new()
 		_post.name = "Post"
 		add_child(_post)
-	_post.position = Vector2(POST_X, 0)
+	_post.position = Vector2(size.x - POST_X if post_on_right else POST_X, 0)
 
 
 func _update_bracket() -> void:

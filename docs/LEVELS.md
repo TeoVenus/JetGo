@@ -50,14 +50,14 @@ The reactor's cooling plant, its own climb after Reactor Core. The new idea is a
 | 4 | **Strong fan** | x0.7 | Low thrust makes wind matter more | A weak jetpack and one strong updraft: the climb is only possible on the air, and the trick is where to enter the column. |
 | 5 | **Chimney** | x0.5 | Chaining updrafts | Two short updraft columns stacked up the right side like stepping stones: jump into one, land on its ledge, jump into the next. On the right so nothing hangs over screen 4's column. |
 | 6 | **Wall wind** | x1.8 | Wind plus overshoot | High thrust and a crosswind blowing toward the electric wall: a careless full jump is blown into it. Short, precise holds. |
-| 7 | **Exhaust shaft** | x1.0 | The exam | Updraft and crosswind on one route, back at x1.0 to test the player's feel for the gauge again. The top platform is where the section's exit elevator goes. |
+| 7 | **Exhaust shaft** | x1.0 | The exam | Updraft and crosswind on one route, back at x1.0 to test the player's feel for the gauge again. The updraft's fan stands on the left end of screen 6's checkpoint pipe, widened to the left for it (its post on the right end), so a fall down the column lands on the checkpoint; the crosswind is a wall vent on the left wall. The top platform is where the section's exit elevator goes. |
 
 Greybox numbers (quick check with the flight copy; the level solver confirms the routes): every hold window on the route is 6 frames or more, most 8-30. Screens 1, 4 and 5 cannot be cleared without their fans. Fan layout rules learned here:
 
 - **Wide columns:** a jump leaning toward its target drifts out of a narrow updraft before the air has lifted it. Make a column wide enough to carry a leaning jump (screen 4's is 112 px), and put its top near the target.
 - **Nothing over a strong updraft:** a column carries a jump far higher than the gauge suggests, so keep platforms (including the next screen's) out of the air above it.
 
-Accepted skips, all no easier than the route: from screen 3's start (left end) and ledge onto screen 4's ledge (hold windows of 4 and 3 frames), from screen 6's start onto screen 7's ledge (3 frames), and a few one-frame shots.
+Accepted skips, all no easier than the route: from screen 3's start (left end) and ledge onto screen 4's ledge (hold windows of 4 and 3 frames), from the far left end of screen 7's start, inside the updraft, onto the top (3 frames at nearly full charge; a restart stands clear of the column), and a few one-frame shots.
 
 ## 5. Assembly Line (9 levels) and Smokestacks (11 levels)
 

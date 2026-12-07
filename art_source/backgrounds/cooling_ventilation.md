@@ -26,4 +26,6 @@ Each redraws only the middle of the plain tile (mask x 36-91, y 36-91; the layou
 
   The sheet holds it four times with the needle redrawn (8, 11, 1 and 3 o'clock), so the wall's gauges differ: `cooling_ventilation_gauges.py` (usage at its top) finds the dial face, paints the old needle and hub over in the face colour and draws a needle and hub at each angle.
 
-More features: inpaint the same mask of the plain tile (`game/levels/backgrounds/cooling_ventilation_wall.png`, left tile), append the result to the sheet, add the tile to the TileSet.
+- Valve wheel (`cooling_ventilation_wall_valve_pixellab.png`, job `b4e0160f-1eb1-462d-b002-5e413e116494`, asset `95635232-d13c-59e5-bd65-dcbe051c9398`): "A big round steel valve hand wheel mounted on the glazed tile wall: a thick spoked wheel rim with four spokes and a hub nut in the middle, on a short stubby valve body bolted flat to the wall with a small flange plate behind it. Dark blue-grey steel, lit from the top left, flat 2-3 tone shading, 1980s cooling plant hardware. Background wall detail only: dark, calm, low contrast, no outlines, no text, no rust, no red, no green, no pipes running off it." Two colours snapped (`292d46` to `262b44`, `414d6e` to `3a4466`): `cooling_ventilation_wall_valve.png`, appended after the gauges by `cooling_ventilation_gauges.py`.
+
+More features: inpaint the same mask of the plain tile (`game/levels/backgrounds/cooling_ventilation_wall.png`, left tile), pass it to `cooling_ventilation_gauges.py` after the valve so it lands at the end of the sheet, add the tile to the TileSet.

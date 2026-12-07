@@ -27,9 +27,10 @@ position = Vector2(480, 220)
 style = 1
 
 [node name="ExitPlatform" parent="." unique_id=661985313 instance=ExtResource("3_platform")]
-position = Vector2(256, 80)
-size = Vector2(128, 48)
+position = Vector2(184, 80)
+size = Vector2(200, 48)
 exit = true
+post_on_right = true
 style = 1
 
 [node name="Crosswind" type="Node2D" parent="." unique_id=1383820647]

@@ -35,9 +35,17 @@ const STREAK_GAP := 18.0
 const STREAK_SPEED_WEAK := 50.0
 const STREAK_SPEED_STRONG := 140.0
 
-const COLOR_HOUSING := Color("3a4466")
-const COLOR_HOUSING_LIGHT := Color("5a6988")
-const COLOR_GRILLE := Color("181425")
+## The duct housing, in the wall vent's colours: a steel frame (lit top
+## and left edges, dark bottom and right) around a dark cavity crossed by
+## louver slats, each a lit edge and a body.
+const COLOR_FRAME := Color("262b44")
+const COLOR_FRAME_LIGHT := Color("5a6988")
+const COLOR_CAVITY := Color("181425")
+const COLOR_SLAT_EDGE := Color("8b9bb4")
+const COLOR_SLAT := Color("5a6988")
+## Frame thickness and the louver slats' spacing, pixels.
+const FRAME := 2.0
+const SLAT_PERIOD := 4.0
 const COLOR_STREAK := Color("8b9bb4")
 const COLOR_STREAK_STRONG := Color("c0cbdc")
 const COLOR_EDITOR_FRAME := Color("2ce8f5")
@@ -184,26 +192,36 @@ func _get_configuration_warnings() -> PackedStringArray:
 	return warnings
 
 
-## A steel housing with a grille, just outside the stream where the air
-## comes from.
+## A louvered duct outlet just outside the stream where the air comes from,
+## drawn in the wall vent's style so it fits any size: slats across the
+## opening, upright for an updraft, flat for a sideways stream.
 func _draw_housing() -> void:
 	if wall_vent:
 		_draw_wall_vent()
 		return
 	var rect := _housing_rect()
-	draw_rect(rect, COLOR_HOUSING)
-	draw_rect(Rect2(rect.position, Vector2(rect.size.x, 1.0)), COLOR_HOUSING_LIGHT)
-	draw_rect(Rect2(rect.position, Vector2(1.0, rect.size.y)), COLOR_HOUSING_LIGHT)
-	# Grille bars across the opening.
-	var vertical := blow == Blow.UP
-	var span := rect.size.x if vertical else rect.size.y
-	var bar := 3.0
-	while bar < span - 2.0:
-		if vertical:
-			draw_rect(Rect2(rect.position + Vector2(bar, 2.0), Vector2(2.0, rect.size.y - 4.0)), COLOR_GRILLE)
+	draw_rect(rect, COLOR_FRAME)
+	draw_rect(Rect2(rect.position, Vector2(rect.size.x, 1.0)), COLOR_FRAME_LIGHT)
+	draw_rect(Rect2(rect.position, Vector2(1.0, rect.size.y)), COLOR_FRAME_LIGHT)
+	draw_rect(Rect2(rect.position.x, rect.end.y - 1.0, rect.size.x, 1.0), COLOR_CAVITY)
+	draw_rect(Rect2(rect.end.x - 1.0, rect.position.y, 1.0, rect.size.y), COLOR_CAVITY)
+	var cavity := rect.grow(-FRAME)
+	draw_rect(cavity, COLOR_CAVITY)
+	# The frame shades the cavity's top and left pixel; slats start past it.
+	var upright := blow == Blow.UP
+	var span := cavity.size.x if upright else cavity.size.y
+	var depth := (cavity.size.y if upright else cavity.size.x) - 1.0
+	var at := 1.0
+	while at + 2.0 <= span:
+		if upright:
+			var x := cavity.position.x + at
+			draw_rect(Rect2(x, cavity.position.y + 1.0, 1.0, depth), COLOR_SLAT_EDGE)
+			draw_rect(Rect2(x + 1.0, cavity.position.y + 1.0, 1.0, depth), COLOR_SLAT)
 		else:
-			draw_rect(Rect2(rect.position + Vector2(2.0, bar), Vector2(rect.size.x - 4.0, 2.0)), COLOR_GRILLE)
-		bar += 5.0
+			var y := cavity.position.y + at
+			draw_rect(Rect2(cavity.position.x + 1.0, y, depth, 1.0), COLOR_SLAT_EDGE)
+			draw_rect(Rect2(cavity.position.x + 1.0, y + 1.0, depth, 1.0), COLOR_SLAT)
+		at += SLAT_PERIOD
 
 
 ## The big wall vent, its back against the screen wall, its outlet on the

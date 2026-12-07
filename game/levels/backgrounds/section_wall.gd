@@ -45,6 +45,8 @@ func lay_out(levels: Array[PackedScene]) -> void:
 				open.append(cell)
 
 	var features := _feature_tiles()
+	if features.is_empty():
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = LAYOUT_SEED
 	_shuffle(open, rng)

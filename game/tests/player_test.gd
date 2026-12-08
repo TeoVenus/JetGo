@@ -701,6 +701,21 @@ func test_landing_on_the_top_of_a_section_walks_into_the_elevator_and_rides_up()
 	assert_int(_count(&"charge_started")).is_equal(0)
 
 
+func test_a_near_miss_on_the_top_of_a_section_never_teeters_in_the_elevator() -> void:
+	var sprite: AnimatedSprite2D = _player.get_node("Sprite")
+	var top := _levels_in_play()[-1].exit_platform()
+	await _settle()
+	# Right at the edge: he teeters there, then walks off it into the cabin.
+	_player.reset(top.global_position + Vector2(top.size.x - 1.0, -8.0))
+	_player.state = Player.State.FLYING
+	await _until(func() -> bool: return sprite.animation == &"teeter")
+	await _until(func() -> bool: return _player.state == Player.State.WALKING)
+	await _until(func() -> bool: return _player.state == Player.State.WAITING)
+	while _player.visible:
+		assert_that(sprite.animation).is_equal(&"idle")
+		await get_tree().physics_frame
+
+
 func test_landing_on_the_top_of_a_section_moves_on_to_the_bottom_of_the_next() -> void:
 	var sections: Array[Section] = _main.sections
 	assert_int(sections.size()).is_greater(1)

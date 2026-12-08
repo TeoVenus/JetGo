@@ -208,6 +208,7 @@ func walk_to(x: float, speed: float) -> void:
 		return
 	_walk_target_x = x
 	_walk_speed = speed
+	_teeter_left = 0.0  # walking off the edge ends the near miss
 	state = State.WALKING
 	await walked
 

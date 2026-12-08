@@ -8,7 +8,7 @@ Every Cooling and Ventilation platform is a big steel coolant pipe, drawn in cod
 
 ## Concept (PixelLab)
 
-- Tool: `create_image_pro`, 128x128, transparent, 10 generations, 4 candidates (`cooling_pipe_concept_1.png` to `_4.png`); the user picked candidate 3 (clean steel, chrome flanges with bolts, a wide window with bubbles).
+- Tool: `create_image_pro`, 128x128, transparent, 10 generations, 4 candidates; the user picked candidate 3 (`cooling_pipe_concept_3.png`, the others were removed) (clean steel, chrome flanges with bolts, a wide window with bubbles).
 - Job / image id: `1eb4e02c-662b-48a0-927f-41ad3f01e0a9` (asset `c6e647b8-87c9-5244-b269-95866bc65b64`).
 - Palette: `181425 262b44 3a4466 5a6988 8b9bb4 c0cbdc ffffff 3e2731 733e39 b86f50 124e89 0099db 2ce8f5`.
 - Reference image: the photo above (512x384), usage "the look of the cooling tubes: thick tubes with smooth 90 degree bends, chrome fittings, glowing cyan coolant (take shapes and mood, not its purple colors)".

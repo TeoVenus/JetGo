@@ -8,7 +8,7 @@ Presentation, all in code: the glow pixels inside the pool's ellipse ripple outw
 
 ## Version 2 (the one in the game)
 
-- Tool: `create_image_pro`, 248x256, transparent, 10 generations a call, one candidate each, three calls (seed none, 7, 42): `candidate_0.png` to `candidate_2.png` here. Candidate 0 kept: closest to the first version (hatches on the rim, the control box, the rust). Cropped to its bounds (197x240); no pixel fixes needed (9 Endesga 32 colors, alpha 0 or 255, lint clean).
+- Tool: `create_image_pro`, 248x256, transparent, 10 generations a call, one candidate each, three calls (seed none, 7, 42). Candidate 0 kept (`candidate_0.png` here; the others were removed): closest to the first version (hatches on the rim, the control box, the rust). Cropped to its bounds (197x240); no pixel fixes needed (9 Endesga 32 colors, alpha 0 or 255, lint clean).
 - Job ids: `099ed44c-8adb-4e4a-accb-f6a8c3416436` (kept), `e02dc536-4b1b-4a28-b9fa-74c010e274b9`, `a65df061-569d-4e76-a5bd-8a6e4822defc`.
 - Palette: `181425 262b44 3a4466 5a6988 3e2731 733e39 124e89 0099db 2ce8f5`.
 - Reference images: the first version (usage: "the subject: this exact reactor design ... Redraw it much bigger with more detail, without the stairs") and a 400x256 screenshot of the left side of screen 1 with the worker (usage: "the game scene it goes into: match its pixel scale, darkness and style. The worker on the platform is 48 px tall; the new reactor is about four times his height. It must stay darker than the grey catwalk platform").
@@ -18,4 +18,4 @@ Presentation, all in code: the glow pixels inside the pool's ellipse ripple outw
 
 ## Version 1 (the reference for version 2)
 
-122x127, too small beside the 48 px worker, with stairs down toward the start. `create_image_pro`, 168x160, 15 generations, 4 candidates (`first_version_candidate_0.png` to `_3.png`), candidate 2 kept. Job / image id `5e673ffc-392b-412f-959f-5849331fc767`. Its references were a photo of a real reactor pool seen from above (the owner's) and a screenshot of screen 1.
+122x127, too small beside the 48 px worker, with stairs down toward the start. `create_image_pro`, 168x160, 15 generations, 4 candidates, candidate 2 kept (`first_version_candidate_2.png` here; the others were removed). Job / image id `5e673ffc-392b-412f-959f-5849331fc767`. Its references were a photo of a real reactor pool seen from above (the owner's) and a screenshot of screen 1.

@@ -2,7 +2,7 @@
 
 A sideways fan bolted to a screen wall: `game/fan/sprites/fan_wall_vent.png`, 32x112, drawn facing right by `game/fan/fan.gd` (a fan with `wall_vent` set; mirrored when it blows left). It replaces the greybox duct where that would stand alone in the air: an upright one read as a wall, a flat one as a ledge. Against the electric wall it reads as part of the wall, and its open slats lead into the streaks.
 
-- Tool: `create_image_pro`, 32x112, transparent, 10 generations, 4 candidates (`fan_wall_vent_0.png` to `_3.png` here); candidate 0 kept as is (palette clean, no fixes).
+- Tool: `create_image_pro`, 32x112, transparent, 10 generations, 4 candidates; candidate 0 kept (`fan_wall_vent_0.png` here; the others were removed) as is (palette clean, no fixes).
 - Job / image id: `531a8895-d3fd-456e-a208-2e9d3bddbf35` (asset `9cfcf449-7cc8-5cd3-981e-81c421251eb1`).
 - Palette: `181425 262b44 3a4466 5a6988 8b9bb4` (background machinery, the slat tops at the streaks' value).
 - Reference image: a 192x192 screenshot of the left wall column, the plum wall and a pipe platform, with the old greybox duct, usage "the game scene it goes into ... The vent mounts right against that left wall column; it must stay darker than the pipe and look like machinery on the wall, not a platform. The tall dark grille bar in the scene is the old placeholder: replace its look."

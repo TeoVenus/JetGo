@@ -136,6 +136,37 @@ func test_the_moving_platforms_of_a_screen_share_one_cycle() -> void:
 
 
 ## A moving platform on the first screen, home at `at` (level frame), 64x24.
+## Drawn as a rail cart exactly its size (docs/ART.md, Moving platform): the
+## deck's top row is the brightest thing, end to end, so the whole top reads
+## as a place to stand.
+func test_it_is_drawn_as_a_cart_its_own_size_with_the_brightest_top() -> void:
+	for width in [32, 48, 64, 80]:
+		var mover := _add_mover(HOME, 48.0, 40.0, 0.0)
+		mover.size = Vector2(width, 24)
+		var picture := mover._art_texture.get_image()
+		assert_vector(Vector2(picture.get_size())).is_equal(mover.size)
+		for x in width:
+			assert_that(picture.get_pixel(x, 0)).override_failure_message(
+					"%d px cart: its top row is not the brightest at x %d" % [width, x]) 					.is_equal(CartArt.TOP)
+		mover.free()
+
+
+## The wheels turn as it rolls, a quarter turn every QUARTER_TURN px, and
+## stand still while it waits.
+func test_its_wheels_turn_as_it_rolls() -> void:
+	var center := CartArt.wheel_centers(Vector2i(64, 24))[0]
+	var marks: Array[Vector2i] = []
+	for quarter in 4:
+		var mark := CartArt.wheel_mark(center, quarter * CartArt.QUARTER_TURN)
+		assert_bool(mark in marks).override_failure_message(
+				"quarter turn %d shows the mark where an earlier one did" % quarter).is_false()
+		marks.append(mark)
+	assert_that(CartArt.wheel_mark(center, 4 * CartArt.QUARTER_TURN)).is_equal(marks[0])
+	assert_that(CartArt.wheel_mark(center, CartArt.QUARTER_TURN - 1.0)).is_equal(marks[0])
+	# Rolling left turns them back.
+	assert_that(CartArt.wheel_mark(center, -1.0)).is_equal(marks[3])
+
+
 func _add_mover(at: Vector2, travel: float, speed: float, pause: float) -> MovingPlatform:
 	var mover := MOVER_SCENE.instantiate() as MovingPlatform
 	mover.position = at

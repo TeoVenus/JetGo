@@ -63,7 +63,7 @@ Accepted skips, all no easier than the route: from screen 3's start (left end) a
 
 ## 5. Control Room (9 levels, `level_13` to `level_21`)
 
-The plant's computer and office floors, close to the surface. The new idea is moving platforms (see `docs/GDD.md` 5.6): the release gets a *when*. Three floors of three screens; only the top of each floor is a checkpoint (after screens 3 and 6; screen 9 is the section's top), so a fail can cost up to three screens, and each floor has one number on the gauge. Each floor is faster, smaller and harder to read than the one below. Each floor has its own wall, a concrete floor slab between them under each checkpoint; the platforms are still greybox catwalks (see `docs/ART.md`).
+The plant's computer and office floors, close to the surface. The new idea is moving platforms (see `docs/GDD.md` 5.6): the release gets a *when*. Three floors of three screens; only the top of each floor is a checkpoint (after screens 3 and 6; screen 9 is the section's top), so a fail can cost up to three screens, and each floor has one number on the gauge. Each floor is faster, smaller and harder to read than the one below. Each floor has its own wall, a concrete floor slab between them under each checkpoint; the platforms still stand as raised floor sections and the moving ones are rail carts (see `docs/ART.md`).
 
 | Floor | Thrust | Moving platforms | Platforms |
 |---|---|---|---|

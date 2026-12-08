@@ -10,11 +10,6 @@ extends Sprite2D
 ## collides.
 
 
-## A big poster (NOTICE, CAUTION): no view ever shows two. Off for a small
-## hazard plate, which may show beside one.
-@export var poster := true
-
-
 func _init() -> void:
 	centered = false
 

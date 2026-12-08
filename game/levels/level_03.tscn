@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_level"]
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_85vqe"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="2_platform"]
+[ext_resource type="Texture2D" uid="uid://l7nk2ycnfval" path="res://safety_sign/sprites/shock_hazard.png" id="4_ngl01"]
+[ext_resource type="Script" uid="uid://th3b5eomesu7" path="res://safety_sign/safety_sign.gd" id="5_wq170"]
 
 [node name="Level03" type="Node2D" unique_id=1328185580]
 script = ExtResource("1_level")
@@ -34,3 +36,10 @@ exit = true
 position = Vector2(400, 152)
 size = Vector2(80, 32)
 bracket = 2
+
+[node name="SignShockHazard" type="Sprite2D" parent="." unique_id=1753825771]
+position = Vector2(180, 208)
+texture = ExtResource("4_ngl01")
+centered = false
+script = ExtResource("5_wq170")
+poster = false

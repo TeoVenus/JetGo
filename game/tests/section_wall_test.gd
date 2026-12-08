@@ -68,14 +68,15 @@ func test_no_wall_feature_or_window_shows_behind_a_platform_in_any_resting_view(
 
 ## Each level's safety signs: on the wall where the level places them while
 ## the worker stands on its start, and, scrolling with the wall, never behind
-## a platform or a fan housing, and never two at once, in any view the camera
-## rests on.
-func test_safety_signs_show_where_placed_one_at_a_time_never_behind_a_platform() -> void:
+## a platform or a fan housing, and never two posters at once, in any view
+## the camera rests on. No sign is ever repeated: one warning is enough.
+func test_safety_signs_show_where_placed_once_one_poster_at_a_time_never_behind_a_platform() -> void:
 	var camera := _main.get_node("Camera") as Camera2D
 	var background := _main.get_node("Background") as Parallax2D
 	var wall := _main.get_node("Background/Wall") as SectionWall
 	var sections: Array[Section] = _main.sections
 	var total := 0
+	var textures := {}
 	for index in sections.size():
 		_main.enter_section(index)
 		await get_tree().process_frame
@@ -98,6 +99,10 @@ func test_safety_signs_show_where_placed_one_at_a_time_never_behind_a_platform()
 		var bolted := wall.bolted_signs()
 		assert_int(bolted.size()).is_equal(placed.size())
 		total += placed.size()
+		for safety_sign in placed:
+			assert_bool(textures.has(safety_sign.texture)).override_failure_message(
+					"%s repeats a sign" % safety_sign.name).is_false()
+			textures[safety_sign.texture] = true
 		# On the same wall, signs keep their places to each other in every view.
 		for i in bolted.size():
 			for j in range(i + 1, bolted.size()):
@@ -126,12 +131,13 @@ func test_safety_signs_show_where_placed_one_at_a_time_never_behind_a_platform()
 				var seen := _shown(bolted[i], background, feet_y).intersection(view)
 				if not seen.has_area():
 					continue
-				in_view.append(placed[i].name)
+				if placed[i].poster:
+					in_view.append(placed[i].name)
 				for rect in solid:
 					assert_bool(seen.intersects(rect)).override_failure_message(
 							"%s, standing at y %d: %s shows behind %s" % [sections[index].title,
 							feet_y, placed[i].name, rect]).is_false()
-			# One sign at a time: more reads as clutter.
+			# One poster at a time: more reads as clutter.
 			assert_int(in_view.size()).override_failure_message("%s, standing at y %d: %s all show"
 					% [sections[index].title, feet_y, in_view]).is_less_equal(1)
 	assert_int(total).is_greater(0)

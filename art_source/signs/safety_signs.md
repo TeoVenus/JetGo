@@ -1,6 +1,6 @@
 # Reactor Core safety signs
 
-The factory safety signs on the Reactor Core back wall (docs/ART.md, Safety signs): `check_thrust.png` (screen 2) and `overcharge.png` (screen 5), 100x96, in `game/safety_sign/sprites/`. `safety_signs.py` (this folder) builds both from the PixelLab plate and pictograms below: run `python art_source/signs/safety_signs.py` from the repository root.
+The factory safety signs on the Reactor Core back wall (docs/ART.md, Safety signs): `check_thrust.png` (screen 2) and `overcharge.png` (screen 5), 100x96, in `game/safety_sign/sprites/`. `safety_signs.py` (this folder) builds both from the PixelLab plate and pictograms below: run `python art_source/signs/safety_signs.py` from the repository root. The screen 3 warning, `shock_hazard.png` (52x73), is drawn by `shock_hazard.py`, see the end.
 
 ## Plate (PixelLab)
 
@@ -24,4 +24,8 @@ Prompt: "A blank 1980s industrial safety sign plate bolted flat onto a dark stee
 
 - Cream, then tan enamel with colored bands (NOTICE blue, DANGER red, CAUTION yellow): every color in Endesga 32, but against the color roles. The signs were the brightest, warmest things on the dark steel wall, louder than the platforms, and the bands borrowed the gauge's yellow and the reactor glow's blue. Recolored into the wall's own values.
 - 144x64 landscape signs, the pictogram beside the words: the signs hang on the back wall, which scrolls at half the camera's speed, so each sweeps across the screens around its own, and on screens 2 and 3 no spot that size stayed clear of the platforms in every resting view. Portrait 100x96 fits.
-- A third sign on screen 3 (DANGER, KEEP OFF, 72x80): it showed together with screen 2's in the same views, which read as spam. Dropped; the live walls carry their own warning signs.
+- A third poster on screen 3 (DANGER, KEEP OFF, 72x80): it showed together with screen 2's in the same views, which read as spam. Replaced by the small warning below.
+
+## Shock hazard warning (screen 3)
+
+`shock_hazard.py` draws it pixel by pixel, no PixelLab: a road-style warning triangle (41x36, 4 px red border) with a bold lightning bolt, 2 px over a supplementary plate (52x35, 2 px red border) reading "SHOCK / HAZARD" in m6x11 at 16 px. Colors of the 12x12 warning plates on the fences (`game/wall/sprites/sign_*.png`): white field with a `c0cbdc` shade on its right and bottom, `e43b44` border with `a22633` on the shaded sides, `181425` outline, bolt and letters. Small and in hazard red, so it may show beside a poster; there is one in the whole game.

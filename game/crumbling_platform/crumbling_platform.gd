@@ -137,23 +137,38 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## Jagged cracks down from the top, one every 32 px, and a notch out of each
-## top corner.
+## Bites out of the bright top edge (so it never reads as sound ground), a
+## jagged 2 px crack down from each, and a ragged underside.
 func _draw_cracks() -> void:
 	var w := size.x
 	var h := size.y
+	# The top corners are broken off.
 	draw_rect(Rect2(0, 0, 4, 3), COLOR_CRACK)
 	draw_rect(Rect2(0, 3, 2, 2), COLOR_CRACK)
 	draw_rect(Rect2(w - 4, 0, 4, 3), COLOR_CRACK)
 	draw_rect(Rect2(w - 2, 3, 2, 2), COLOR_CRACK)
-	var x := 12.0
-	while x < w - 8.0:
-		var y := 0.0
-		var step := 0
-		while y < h - 2.0:
-			var dx := 1.0 if step % 2 == 0 else -1.0
-			draw_rect(Rect2(x, y, 1, 3), COLOR_CRACK)
-			x += dx
+	var x := 14.0
+	var crack := 0
+	while x < w - 10.0:
+		# A V-shaped bite out of the top edge.
+		draw_rect(Rect2(x - 3, 0, 7, 2), COLOR_CRACK)
+		draw_rect(Rect2(x - 1, 2, 3, 2), COLOR_CRACK)
+		# The crack zigzags down from it to the bottom.
+		var cx := x
+		var y := 4.0
+		var step := crack
+		while y < h:
+			draw_rect(Rect2(cx, y, 2, 3), COLOR_CRACK)
+			cx += 2.0 if step % 2 == 0 else -2.0
 			y += 3.0
 			step += 1
-		x += 32.0
+		x += 22.0 + 6.0 * (crack % 2)
+		crack += 1
+	# The underside crumbles: chunks missing along the bottom edge.
+	var bx := 2.0
+	var chunk := 0
+	while bx < w - 2.0:
+		var chunk_h := 2.0 + float(chunk % 3)
+		draw_rect(Rect2(bx, h - chunk_h, 4, chunk_h), COLOR_CRACK)
+		bx += 9.0 + 4.0 * float(chunk % 2)
+		chunk += 1

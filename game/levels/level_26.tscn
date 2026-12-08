@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://wall/wall.tscn" id="2_wall"]
+[ext_resource type="PackedScene" path="res://platform/platform.tscn" id="3_platform"]
+[ext_resource type="PackedScene" path="res://crumbling_platform/crumbling_platform.tscn" id="4_crumble"]
+[ext_resource type="Script" path="res://fan/fan.gd" id="5_fan"]
+
+[node name="Level26" type="Node2D"]
+script = ExtResource("1_level")
+checkpoint = false
+
+[node name="Start" type="Marker2D" parent="."]
+position = Vector2(320, 300)
+
+[node name="WallLeft" parent="." instance=ExtResource("2_wall")]
+
+[node name="WallRight" parent="." instance=ExtResource("2_wall")]
+position = Vector2(624, 0)
+side = 1
+
+[node name="LooseRight" parent="." instance=ExtResource("4_crumble")]
+position = Vector2(448, 236)
+size = Vector2(80, 24)
+
+[node name="LooseLeft" parent="." instance=ExtResource("4_crumble")]
+position = Vector2(144, 150)
+size = Vector2(80, 24)
+
+[node name="ExitPlatform" parent="." instance=ExtResource("3_platform")]
+position = Vector2(256, 80)
+size = Vector2(128, 48)
+exit = true
+
+[node name="Crosswind" type="Node2D" parent="."]
+position = Vector2(240, 124)
+script = ExtResource("5_fan")
+size = Vector2(352, 112)
+blow = 1
+wall_vent = true

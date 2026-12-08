@@ -38,7 +38,7 @@ style = 2
 [node name="Rail" parent="." unique_id=187485479 instance=ExtResource("4_mover")]
 process_physics_priority = -10
 position = Vector2(320, 240)
-travel = -160.0
+travel = -216.0
 speed = 100.0
 pause = 0.4
 size = Vector2(48, 24)

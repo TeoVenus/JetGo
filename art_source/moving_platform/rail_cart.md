@@ -4,7 +4,7 @@ Every moving platform is a small motorized rail cart, drawn in code by `game/mov
 
 ## Concept (PixelLab)
 
-- Tool: `create_image_pro`, 128x128, transparent, 10 generations, 4 candidates (`carriage_concept_1.png` to `_4.png`, shown on the three Control Room walls in `carriage_concepts_on_walls.png`). Candidate 1 picked by the user: a bright diamond tread deck that reads as "stand here" and looks nothing like the raised floor's tiles, a plain riveted body and two big wheels; the simplest silhouette, so it holds at 32x24. 2 was a closed box van, 3 an open motor frame (muddy when small), 4 a ribbed mine cart (too Reactor Core).
+- Tool: `create_image_pro`, 128x128, transparent, 10 generations, 4 candidates (the kept one is `carriage_concept_1.png`; all four are shown on the three Control Room walls in `carriage_concepts_on_walls.png`). Candidate 1 picked by the user: a bright diamond tread deck that reads as "stand here" and looks nothing like the raised floor's tiles, a plain riveted body and two big wheels; the simplest silhouette, so it holds at 32x24. 2 was a closed box van, 3 an open motor frame (muddy when small), 4 a ribbed mine cart (too Reactor Core).
 - Job / image id: `16e8ebdd-fe20-4ac9-a753-dad3b12ad55e` (asset `199fd0ce-5b81-5337-8250-c8340002034a`).
 - Palette: `181425 262b44 3a4466 5a6988 8b9bb4 c0cbdc 3e2731 733e39`.
 - Style image: `carriage_style.png`, a 128x128 crop of the game (the worker on a raised floor section over the Offices wall), `style_copy` outline, detail, shading.

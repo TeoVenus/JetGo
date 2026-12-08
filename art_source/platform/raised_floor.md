@@ -8,7 +8,7 @@ Chosen after the three floors' walls were in, against them. Dropped before it: s
 
 ## Concept (PixelLab)
 
-- Tool: `create_image_pro`, 128x128, transparent, 10 generations, 4 candidates (`raised_floor_concept_1.png` to `_4.png`, shown on the three walls in `raised_floor_concepts_on_walls.png`). Candidate 2 picked: its cavity is filled dark with cables, so it reads as one solid block; 1 and 3 showed the wall between their posts and looked like a bench, 4 had lumpy tiles.
+- Tool: `create_image_pro`, 128x128, transparent, 10 generations, 4 candidates (the kept one is `raised_floor_concept_2.png`; all four are shown on the three walls in `raised_floor_concepts_on_walls.png`). Candidate 2 picked: its cavity is filled dark with cables, so it reads as one solid block; 1 and 3 showed the wall between their posts and looked like a bench, 4 had lumpy tiles.
 - Job / image id: `45392bf9-ebf5-4ef3-b3e2-0b409d47b3d6` (asset `34afed51-8ade-5a04-a60a-fea9f3874362`).
 - Palette: `181425 262b44 3a4466 5a6988 8b9bb4 c0cbdc 3e2731 733e39`.
 - Style image: `raised_floor_style.png`, a 128x128 crop of the game (the Computer Room wall, the worker, a catwalk), `style_copy` outline, detail, shading.

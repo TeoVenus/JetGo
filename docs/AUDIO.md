@@ -16,7 +16,7 @@ One tired, comic machine in a grimy 80s plant. The jetpack is a worn diesel that
 - **One meaning per sound.** Different events never share a sound.
 - **Ambience leads, music stays sparse.** It is a retry game: one screen can take dozens of attempts, and a looping track heard that often becomes the most tiring thing in it. The collapsing factory is the soundtrack during play; music sits under it and rests often (see the mix below).
 - **Nothing nags.** A sound that repeats while the player is busy (a loop, a beep, an alarm) wears thin fast: the over-charge whine and its beeps were cut for that. Prefer one clear event over a repeating signal.
-- **Silent until the first input.** Browsers block audio until the player interacts, so nothing plays (music included) before the first click or key.
+- **Silent until the first input.** Browsers block audio until the player interacts, so nothing plays (music included) before the first click or key. Sounds that play on their own wait for the `AudioGate` autoload (`game/autoload/audio_gate.gd`), which also starts the ones that come into play later.
 
 ## Sound palette
 
@@ -58,7 +58,7 @@ List every moment that needs a sound before making any. Mark the ones the player
 | 🟡 | Reactor hum (ambient loop) | always on Reactor Core's first screen, after the first input | a deep, steady electrical hum around 110 Hz with a softer octave and a low churn of water, one slow swell per 2.4 s loop. The game fades it in as the worker comes near the reactor (loudest -14 dB within 60 px of the pool, silent past 420 px) | `reactor/sounds/hum.wav` |
 | ⬜ | Level complete | reaching the exit platform | short rising jingle | |
 | ⬜ | UI click | menu buttons | short blip | |
-| ⬜ | Fan | a fan's stream on screen | machinery: the Cooling section's room tone. A steady breathy rush, louder near its stream and fading with distance (like the reactor hum); strong streams deeper and rougher, so weak and strong can be told apart without looking. Several fans blend into one airy bed, never a whistle | |
+| 🟡 | Fan (machinery loop) | every fan, after the first input | a breathy rush of air through a grille with a faint blade chop; the strong fan lower, rougher, with a faster chop and a loose louver rattling, so the two are told apart without looking. One loop per fan, starting at a random point so several blend into one bed. Louder the closer the worker is to its stream (loudest -20 dB, strong +3 dB, within 24 px of the stream, silent past 320 px) | `fan/sounds/fan_weak.wav`, `fan/sounds/fan_strong.wav` |
 | ⬜ | Rail cart | a moving platform rolls and stops | machinery: a low steel-on-rail rumble while it moves, quieter for carts further away, and a soft "clunk" against the end stop when it pauses. The clunk is the "jump now" moment, so it stands out a little | |
 | ⬜ | Elevator | the section elevator | machinery: the doors' rattling slide, the hoist motor's low strained drone while it rides with the cable creaking, and a heavy "thunk" as it arrives. It carries the player across the fade between sections, like a scene change in a film | |
 | ⬜ | Checkpoint post | its lamp lights | cue: a relay's dull "clack" and a short rising hum as the lamp comes on. Relief ("safe"), not a reward jingle | |

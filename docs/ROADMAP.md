@@ -104,7 +104,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [ ] Background collapse events: periodic rumble with light shake
 
 ### Audio
-- [ ] Fans: a wind loop
+- [x] Fans: a wind loop
 - [ ] Rail carts: a rolling rumble
 - [ ] Elevator: doors, motor, arrival
 - [ ] Checkpoint posts lighting up

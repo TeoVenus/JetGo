@@ -1,0 +1,116 @@
+{
+  "brief": "Strong fan (loop, machinery). A powerful duct blowing hard: a deeper, rougher roar of air than the weak fan, a heavy low body, a clear throbbing chop of big blades and a loose louver rattling in the stream. Still air, not an engine, and never harsh. The game plays one per fan, louder the closer the worker is to its stream. Told apart from the weak fan without looking: lower, rougher, faster chop. Energy 60 Hz - 1.8 kHz.",
+  "output": "fan/sounds/fan_strong.wav",
+  "loop_seconds": 2.4,
+  "layers": [
+    {
+      "gain_db": 0,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 420,
+        "to_hz": 420,
+        "q": 0.5,
+        "lowpass_hz": 1600
+      },
+      "tremolo": {
+        "hz": 12.5,
+        "depth": 0.25
+      }
+    },
+    {
+      "gain_db": 0,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 420,
+        "to_hz": 420,
+        "q": 0.5,
+        "lowpass_hz": 1600
+      },
+      "delay": 0.8,
+      "tremolo": {
+        "hz": 12.5,
+        "depth": 0.25
+      }
+    },
+    {
+      "gain_db": 0,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 420,
+        "to_hz": 420,
+        "q": 0.5,
+        "lowpass_hz": 1600
+      },
+      "delay": 1.6,
+      "tremolo": {
+        "hz": 12.5,
+        "depth": 0.25
+      }
+    },
+    {
+      "gain_db": 3,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 90,
+        "to_hz": 90,
+        "q": 0.7,
+        "lowpass_hz": 400
+      },
+      "tremolo": {
+        "hz": 12.5,
+        "depth": 0.2
+      }
+    },
+    {
+      "gain_db": 3,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 90,
+        "to_hz": 90,
+        "q": 0.7,
+        "lowpass_hz": 400
+      },
+      "delay": 0.8,
+      "tremolo": {
+        "hz": 12.5,
+        "depth": 0.2
+      }
+    },
+    {
+      "gain_db": 3,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 90,
+        "to_hz": 90,
+        "q": 0.7,
+        "lowpass_hz": 400
+      },
+      "delay": 1.6,
+      "tremolo": {
+        "hz": 12.5,
+        "depth": 0.2
+      }
+    },
+    {
+      "gain_db": -14,
+      "crackle": {
+        "seconds": 2.4,
+        "rate": [
+          [
+            0,
+            25
+          ]
+        ],
+        "click_ms": 3,
+        "from_hz": 250,
+        "to_hz": 900
+      }
+    }
+  ]
+}

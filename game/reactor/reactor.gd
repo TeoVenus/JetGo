@@ -108,7 +108,6 @@ class Drop:
 var _frames: Array[ImageTexture] = []
 var _frame := 0
 var _player: Player
-var _audio_allowed := false
 
 var _plunge := Plunge.NONE
 ## The worker's feet in this node's pixels, his speed, the frame he plunges
@@ -134,15 +133,10 @@ func _ready() -> void:
 	_player = get_tree().get_first_node_in_group(Player.GROUP) as Player
 	if _player != null:
 		_player.failed.connect(_on_player_failed)
-
-
-func _input(event: InputEvent) -> void:
-	# Browsers block audio until the player's first input (docs/AUDIO.md).
-	# Only read here, never consumed.
-	if Engine.is_editor_hint() or _audio_allowed or not event.is_pressed():
-		return
-	_audio_allowed = true
-	_hum.play()
+	if AudioGate.is_open:
+		_hum.play()
+	else:
+		AudioGate.opened.connect(_hum.play)
 
 
 func _process(delta: float) -> void:

@@ -215,7 +215,9 @@ func _on_player_failed(kind: StringName) -> void:
 			delay = _tuning.slam_fence_restart_delay
 		&"reactor":
 			delay = _tuning.reactor_restart_delay
-	await get_tree().create_timer(delay).timeout
+	# Counted in physics frames like every rule, so a hitch never cuts a
+	# fail's animation short.
+	await get_tree().create_timer(delay, false, true).timeout
 	_restart()
 
 

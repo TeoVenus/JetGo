@@ -25,4 +25,4 @@ From the concept, at any size (all depths scale with the height):
 - Void: `181425`, its lower third `262b44`. Pedestals one in from each end and under each seam not too close to them: a 7 px rusty head plate (`733e39`, `3e2731`), a 3 px post (`8b9bb4` `5a6988` `3a4466`), a 9 px rusty foot plate on a steel strip. One thick cable bundle sags between each pair of posts (`5a6988` over `3a4466` and `262b44`), now and then a thin `3a4466` cable beside it. Steel end caps close the void at both ends: on the dark Computer Room wall it merged into the wall without them and read as a bench.
 - Base plate: 3-6 px, a `5a6988` top edge with rust under each foot, `3a4466` body, a `262b44` bottom row.
 
-The cables and scuffs are picked with the platform's position as seed. The moving platforms keep the catwalk until their own carriage is made.
+The cables and scuffs are picked with the platform's position as seed. The moving platforms are rail carts: `art_source/moving_platform/rail_cart.md`.

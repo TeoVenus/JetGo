@@ -9,18 +9,21 @@ extends Platform
 ## can try every moment (set_time).
 ##
 ## The worker standing on it rides along (Player); a launch from it flies as
-## from a still platform: its speed is never added to the jump. The rail is
-## drawn behind it from end to end, in background values, so where it goes
-## and where it stops is always visible. In the editor a faint outline marks
-## the far end.
+## from a still platform: its speed is never added to the jump. It is drawn
+## as a small rail cart (CartArt) whose wheels roll on a rail drawn behind it
+## from end to end, in background values, so where it goes and where it
+## stops is always visible. In the editor a faint outline marks the far end.
 
-## The rail: a dark track through the middle of the platform, lit on top,
-## with an end stop past each end of the platform's way.
+## The rail: a dark track under the cart's wheels, lit on top, with an end
+## stop past each end of the platform's way.
 const COLOR_RAIL := Color("262b44")
 const COLOR_RAIL_LIGHT := Color("3a4466")
 const COLOR_STOP := Color("5a6988")
 const RAIL_THICKNESS := 4.0
-const STOP_SIZE := Vector2(4, 12)
+const STOP_SIZE := Vector2(4, 8)
+## How far the rail's top is above the platform's bottom: the wheels sit in
+## it.
+const RAIL_RISE := 2.0
 const COLOR_EDITOR_FAR := Color("2ce8f5")
 
 ## How far it slides from home, px: positive to the right, negative to the
@@ -126,12 +129,32 @@ func _physics_process(_delta: float) -> void:
 	var before := position
 	_place()
 	moved = position - before
-	if moved != Vector2.ZERO and is_instance_valid(_rail):
-		_rail.queue_redraw()
+	if moved != Vector2.ZERO:
+		# The rail stays put while the cart moves, and the wheels turn.
+		queue_redraw()
+		if is_instance_valid(_rail):
+			_rail.queue_redraw()
 
 
 func _place() -> void:
 	position = _home + Vector2(offset_at(time()), 0.0)
+
+
+## The cart's picture, whatever its style says.
+func _update_art() -> void:
+	super._update_art()
+	if not is_node_ready():
+		return
+	_art_texture = ImageTexture.create_from_image(CartArt.render(Vector2i(size)))
+	queue_redraw()
+
+
+## The cart, then its wheels' hub marks, turned by how far it rolled.
+func _draw() -> void:
+	super._draw()
+	var rolled := position.x - home().x
+	for center in CartArt.wheel_centers(Vector2i(size)):
+		draw_rect(Rect2(Vector2(CartArt.wheel_mark(center, rolled)), Vector2.ONE), CartArt.TOP)
 
 
 func _update_rail() -> void:
@@ -157,7 +180,7 @@ func _draw_rail() -> void:
 	var from := home() - position
 	var left := from.x + minf(0.0, travel) - STOP_SIZE.x
 	var right := from.x + maxf(0.0, travel) + size.x + STOP_SIZE.x
-	var y := from.y + floorf((size.y - RAIL_THICKNESS) / 2.0)
+	var y := from.y + size.y - RAIL_RISE
 	_rail.draw_rect(Rect2(left, y, right - left, RAIL_THICKNESS), COLOR_RAIL)
 	_rail.draw_rect(Rect2(left, y, right - left, 1.0), COLOR_RAIL_LIGHT)
 	var stop_y := y + RAIL_THICKNESS / 2.0 - STOP_SIZE.y / 2.0

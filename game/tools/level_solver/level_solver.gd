@@ -41,9 +41,9 @@ extends SceneTree
 ## longest stretch of them in a row: the timing window.
 ##
 ## The next screen of the climb is in place above, as in the game: a landing
-## on one of its platforms skips this screen's checkpoint, and one on its exit
-## skips that whole screen (both marked in the routes). A layout should keep
-## those rare.
+## on one of its platforms skips this screen's exit (its checkpoint still
+## counts), and one on its exit skips that whole screen (both marked in the
+## routes). A layout should keep those rare.
 
 ## Shots simulated at once (each one its own worker; workers never collide).
 const BATCH := 6000
@@ -191,7 +191,7 @@ func _solve_level(levels: Array[PackedScene], index: int, arrival: bool) -> void
 		elif next and edge.ends_with(_platform_name(next.exit_platform())):
 			mark = "   <- skips the whole next screen"
 		elif next and edge.get_slice(" -> ", 1).begins_with(String(next.name) + "/"):
-			mark = "   <- skips this screen's checkpoint"
+			mark = "   <- skips this screen's exit"
 		print("  %s%s" % [edge, mark])
 	world.queue_free()
 	await physics_frame
@@ -482,7 +482,7 @@ func _solve_timed(world: Node2D, level: Level, previous: Level, next: Level, cab
 		elif next and edge.ends_with(_platform_name(next.exit_platform())):
 			mark = "   <- skips the whole next screen"
 		elif next and edge.get_slice(" -> ", 1).begins_with(String(next.name) + "/"):
-			mark = "   <- skips this screen's checkpoint"
+			mark = "   <- skips this screen's exit"
 		print("  %s%s" % [edge, mark])
 
 

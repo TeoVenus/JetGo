@@ -7,7 +7,6 @@
 
 [node name="Level20" type="Node2D" unique_id=1877518077]
 script = ExtResource("1_level")
-checkpoint = false
 
 [node name="Start" type="Marker2D" parent="." unique_id=1544250327]
 position = Vector2(192, 300)

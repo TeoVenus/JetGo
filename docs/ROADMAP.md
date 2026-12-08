@@ -104,7 +104,6 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [ ] Background collapse events: periodic rumble with light shake
 
 ### Audio
-- [x] Over-charge warning: a relief-valve whine rising toward the blast and an alarm beep on every flash of the warning lamp
 - [ ] Fans: a wind loop
 - [ ] Rail carts: a rolling rumble
 - [ ] Elevator: doors, motor, arrival

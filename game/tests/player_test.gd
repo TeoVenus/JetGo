@@ -178,34 +178,6 @@ func test_holding_past_full_and_the_grace_window_explodes() -> void:
 	assert_int(_count(&"launched")).is_equal(0)
 
 
-func test_the_overcharge_warning_whines_and_beeps_with_the_lamp_until_the_release() -> void:
-	var whine: AudioStreamPlayer = _player.get_node("Sfx/OverchargeWhine")
-	var beep: AudioStreamPlayer = _player.get_node("Sfx/OverchargeBeep")
-	await _settle()
-	_jet(true)
-	# Silent through the charge and the grace past full.
-	for i in _frames(_tuning.charge_time + _tuning.grace_time) - 2:
-		await get_tree().physics_frame
-		assert_bool(whine.playing).is_false()
-		assert_bool(beep.playing).is_false()
-	# Then the whine, and a beep on each flash of the lamp.
-	var beeps := 0
-	var was_beeping := false
-	for i in _frames((_tuning.explode_time - _tuning.grace_time) * 0.8):
-		await get_tree().physics_frame
-		if beep.playing and not was_beeping:
-			beeps += 1
-			# A beep starts with a flash of the lamp.
-			assert_bool(_player.warning_lamp_lit()).is_true()
-		was_beeping = beep.playing
-	assert_bool(whine.playing).is_true()
-	assert_int(beeps).is_greater(2)
-	# A release ends it at once, before its launch.
-	_jet(false)
-	await _ticks(2)
-	assert_bool(whine.playing).is_false()
-
-
 func test_holding_past_full_sputters_the_power_back_down() -> void:
 	# Past full the faulty jetpack loses power the way it built it up, so a
 	# hold past full fires like one the same time short of full: there is no

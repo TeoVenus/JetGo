@@ -17,11 +17,6 @@ extends Node
 ##   burns (PlayerFx.thrust_strength): loud and high at a strong launch, its
 ##   level and pitch dropping as the climb slows (a "wroooom"), fading out
 ##   with the flame just before the apex.
-## - Over-charge warning: from the start of the warning (held past full and
-##   its grace) until the release or the blast, the tank's relief valve
-##   screams, higher and louder as the blast nears, and a dull alarm beep
-##   sounds on every flash of the red warning lamp, so the beeps speed up
-##   with its blinking.
 ## - Land: one of the variants, never the same twice in a row, with a little
 ##   random pitch, louder the harder the touchdown.
 ## - Bonk: a dry tok off a platform's side or underside, one of the variants
@@ -60,11 +55,6 @@ const THRUST_SOFT_DB := 12.0
 ## the flame goes out.
 const THRUST_FADE_IN := 0.06
 const THRUST_FADE_OUT := 0.15
-## Over-charge whine pitch at the start of the warning and just before the
-## blast, and how much quieter (dB) it starts than it ends.
-const WHINE_PITCH_START := 0.9
-const WHINE_PITCH_END := 1.5
-const WHINE_SOFT_DB := 6.0
 ## Falling speed (px/s) that counts as a full-strength landing for the sound.
 const LAND_FULL_SPEED := 300.0
 const LAND_SOFT_DB := 10.0
@@ -91,8 +81,6 @@ var _charge_power := 0.0
 ## last followed, held while it fades out.
 var _thrust_fade := 0.0
 var _thrust_strength := 0.0
-## Whether the warning lamp was lit last frame: a beep marks each flash.
-var _lamp_was_lit := false
 
 @onready var _player: Player = get_parent()
 @onready var _fx: PlayerFx = $"../Fx"
@@ -105,13 +93,10 @@ var _lamp_was_lit := false
 @onready var _explode: AudioStreamPlayer = $Explode
 @onready var _wall_zap: AudioStreamPlayer = $WallZap
 @onready var _wall_voice: AudioStreamPlayer = $WallVoice
-@onready var _whine: AudioStreamPlayer = $OverchargeWhine
-@onready var _beep: AudioStreamPlayer = $OverchargeBeep
 @onready var _thrust_db := _thrust.volume_db
 @onready var _launch_db := _launch.volume_db
 @onready var _land_db := _land.volume_db
 @onready var _bonk_db := _bonk.volume_db
-@onready var _whine_db := _whine.volume_db
 
 
 func _ready() -> void:
@@ -127,7 +112,6 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_update_thrust(delta)
 	_update_charge()
-	_update_warning()
 
 
 ## Follows the thrust flame with the roar: plays while it burns, its level
@@ -162,28 +146,6 @@ func _update_charge() -> void:
 		return
 	_charge_power = _player.power_ratio()
 	_charge.pitch_scale = _charge_pitch(_charge_power)
-
-
-## Follows the over-charge warning: the whine plays while it lasts, rising
-## with it, and the beep marks each time the warning lamp lights. A release
-## (before its launch) or the blast ends it, and the whine with it.
-func _update_warning() -> void:
-	# Silent from the release on: the launch follows the debounce.
-	var holding := _player.state == Player.State.CHARGING and _player.release_ratio() <= 0.0
-	var warning := _player.overcharge_warning_ratio() if holding else 0.0
-	if warning <= 0.0:
-		if _whine.playing:
-			_whine.stop()
-		_lamp_was_lit = false
-		return
-	if not _whine.playing:
-		_whine.play()
-	_whine.pitch_scale = lerpf(WHINE_PITCH_START, WHINE_PITCH_END, warning)
-	_whine.volume_db = _whine_db - WHINE_SOFT_DB * (1.0 - warning)
-	var lit := _player.warning_lamp_lit()
-	if lit and not _lamp_was_lit:
-		_beep.play()
-	_lamp_was_lit = lit
 
 
 func _charge_pitch(power: float) -> float:

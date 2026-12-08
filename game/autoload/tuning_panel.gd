@@ -9,7 +9,7 @@ extends Node
 ## player reads `jet` from its own window's input events, so clicks in this
 ## window never charge the jetpack.
 
-const WINDOW_TITLE := "JetJetGoGo Tuning"
+const WINDOW_TITLE := "JetGo Tuning"
 const WINDOW_SIZE := Vector2i(420, 490)
 ## Gap to the right of the game window, in screen pixels.
 const WINDOW_MARGIN := 8

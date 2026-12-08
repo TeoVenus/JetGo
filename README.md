@@ -1,4 +1,4 @@
-# JetJetGoGo
+# JetGo
 
 A one-button pixel-art platformer for the web. An earthquake hits the factory, and a worker from the nuclear core has to climb out with a faulty jetpack. Its thrust gauge glitches to a new number every level: read it, hold to charge the jump, release, and watch where you land.
 

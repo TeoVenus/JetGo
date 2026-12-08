@@ -1,4 +1,4 @@
-# JetJetGoGo - Game Design Document
+# JetGo - Game Design Document
 
 > Status: v0.1 concept.
 > **Proposed** marks a suggestion that still needs the designer's confirmation. **TBD** marks an open decision.
@@ -6,7 +6,7 @@
 
 ## 1. Pitch
 
-- **Title:** JetJetGoGo
+- **Title:** JetGo
 - **One-sentence pitch:** Read your broken jetpack's glitched thrust number, hold one button to charge exactly the right jump, then watch your plan send you to the next platform - or into the machinery.
 - **Hook:** The thrust gauge glitches to a different number every level, so a charge that worked a moment ago now launches you across the room. Each jump is a quick guess at the math, and the misses are funny to watch.
 - **Genre:** One-button physics platformer / precision puzzle.

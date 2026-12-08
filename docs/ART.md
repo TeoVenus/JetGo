@@ -1,4 +1,4 @@
-# JetJetGoGo - Art
+# JetGo - Art
 
 Everything about the game's visuals: the direction, the hard rules, what every asset must look like, how it gets made, and the list of assets with their status. Items marked **Proposed** still need the owner's OK.
 
@@ -168,7 +168,7 @@ Reactor Core uses two styles and an exit marker: the catwalk for every thin plat
 | Aim arrow          | about 50 px long                      | A dotted arrow from the worker toward the cursor, at the exact aimed angle: drawn by the game pixel by pixel (1 px `181425` outline, steel `c0cbdc` / `8b9bb4`, white tip), never a rotated image. It stays steel while charging; the charge meter shows power and warning. |
 | Charge meter       | 40x12                                 | Above the worker's head: a steel panel housing with a dark `262b44` window, filled by the game pixel by pixel: yellow `fee761` while charging, red `e43b44` at full, flashing `ff0044` with the jetpack lamp past full. |
 | Section name card  | sized to the name, about 190-350x54   | At the top middle of the screen when a section starts: "SECTION n" over the section name, both upper case in m6x11 (16 and 32 px), lit `fee761` on black `181425` glass in a 2 px `3a4466` frame, like the gauge. Fades in and out. |
-| Title logo         | about 320x96                          | "JetJetGoGo" in chunky 80s chrome-and-hazard-stripe lettering, with a little jetpack flame.                                                                     |
+| Title logo         | about 320x96                          | "JetGo" in chunky 80s chrome-and-hazard-stripe lettering, with a little jetpack flame.                                                                     |
 
 ## 8. Asset list
 
@@ -214,7 +214,7 @@ Reactor Core uses two styles and an exit marker: the catwalk for every thin plat
 | 🟡 | Charge meter | 40x12 | 80s panel gauge above the head while charging. The fill is drawn in code and shows launch power: yellow while charging, red at full, flashing brighter red with the jetpack lamp in the over-charge warning | `game/player/sprites/charge_meter.png`, `game/player/charge_meter.gd` | PixelLab housing, `art_source/player/charge_meter.md` |
 | ⬜ | Attempt counter | text | m5x7 | | |
 | 🟡 | Section name card | about 190-350x54 | Number and name of the section at the top middle when it starts; plain glass, frame and 1 px `181425` outline, drawn in code; text 10 px from the sides, 6 px from top and bottom | `game/ui/section_title/section_title.gd` | Drawn in code |
-| ⬜ | Title logo | about 320x96 | JetJetGoGo | | |
+| ⬜ | Title logo | about 320x96 | JetGo | | |
 | ⬜ | Menu buttons and panels | various | m5x7 text, m6x11 headings | | |
 | ⬜ | Particles: sparks, steam, dust | 4-8 px | launch, landing, collapse. Greybox dust puffs (2-4 px squares) at launch and landing, sized by landing speed, in `player/player_fx.gd` | | |
 | ⬜ | itch.io cover image | 630x500 | plus screenshots and a short GIF | | |

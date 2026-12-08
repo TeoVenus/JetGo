@@ -1,4 +1,4 @@
-# JetJetGoGo - Audio
+# JetGo - Audio
 
 Everything about the game's sound: the principles, the palette of sounds, the list of sounds and music with their status, and how sounds are made.
 

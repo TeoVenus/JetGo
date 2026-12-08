@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 ## The back wall's layout rule from docs/ART.md (Backgrounds), checked on the
 ## real game: in every view the camera rests on, no wall feature shows behind
-## a platform or a fan housing, so they always stand on plain wall. The wall
+## a platform or a fan housing, and no window behind a platform that stands
+## still, so they always stand on plain wall. The wall
 ## is read where the real Parallax2D draws it, not recomputed.
 
 const MAIN_SCENE := preload("res://main.tscn")
@@ -14,7 +15,7 @@ func before_test() -> void:
 	add_child(_main)
 
 
-func test_no_wall_feature_shows_behind_a_platform_or_fan_in_any_resting_view() -> void:
+func test_no_wall_feature_or_window_shows_behind_a_platform_in_any_resting_view() -> void:
 	var camera := _main.get_node("Camera") as Camera2D
 	var background := _main.get_node("Background") as Parallax2D
 	var wall := _main.get_node("Background/Wall") as TileMapLayer
@@ -24,12 +25,15 @@ func test_no_wall_feature_shows_behind_a_platform_or_fan_in_any_resting_view() -
 		await get_tree().process_frame
 		var levels := _levels_in_play()
 		var solid: Array[Rect2] = []
+		var standing: Array[Rect2] = []
 		var feet: Array[float] = []
 		for level in levels:
 			for child in level.get_children():
 				var platform := child as Platform
 				if platform != null:
 					solid.append(_global(level, platform.drawn_rect()))
+					if platform is not MovingPlatform:
+						standing.append(_global(level, platform.drawn_rect()))
 					if not platform.deadly:
 						feet.append(platform.global_position.y)
 				var fan := child as Fan
@@ -41,10 +45,12 @@ func test_no_wall_feature_shows_behind_a_platform_or_fan_in_any_resting_view() -
 			await get_tree().process_frame
 			await get_tree().process_frame
 			for cell in wall.get_used_cells():
-				# Plain wall, or a step of it (row 1).
 				var coords := wall.get_cell_atlas_coords(cell)
-				if coords == SectionWall.PLAIN or coords.y == 1:
+				if coords == SectionWall.PLAIN:
 					continue
+				# A window (row 1 on) only has to keep clear of standing platforms.
+				var window := coords.y >= 1
+				var kind := "window" if window else "feature"
 				var tile := Vector2(wall.tile_set.tile_size)
 				var corner := wall.to_global(wall.map_to_local(cell) - tile / 2.0)
 				# The Parallax2D repeats the layout above and below.
@@ -54,10 +60,10 @@ func test_no_wall_feature_shows_behind_a_platform_or_fan_in_any_resting_view() -
 					var seen := feature.intersection(view)
 					if not seen.has_area():
 						continue
-					for rect in solid:
+					for rect in standing if window else solid:
 						assert_bool(seen.intersects(rect)).override_failure_message(
-								"%s, standing at y %d: the feature in cell %s shows behind %s"
-								% [sections[index].title, feet_y, cell, rect]).is_false()
+								"%s, standing at y %d: the %s in cell %s shows behind %s"
+								% [sections[index].title, feet_y, kind, cell, rect]).is_false()
 
 
 func test_a_floor_slab_lies_under_each_checkpoint_where_the_wall_changes_floor() -> void:
@@ -101,15 +107,15 @@ func test_a_floor_slab_lies_under_each_checkpoint_where_the_wall_changes_floor()
 			assert_int(wall.get_cell_source_id(above)).override_failure_message(
 					"%s: the wall over the slab is not floor %d" % [label, k + 2]) \
 					.is_equal(wall.tile_set.get_source_id(k + 1))
-			# The row the change cuts through shows no feature.
+			# The row the change cuts through shows no feature or window.
 			for column in ceili(Level.SIZE.x / tile):
 				var cut := Vector2i(column, below.y)
 				var coords := wall.get_cell_atlas_coords(cut)
-				assert_bool(coords == SectionWall.PLAIN or coords.y == 1).override_failure_message(
-						"%s: a feature in %s, cut by the floor change" % [label, cut]).is_true()
+				assert_bool(coords == SectionWall.PLAIN).override_failure_message(
+						"%s: a feature or window in %s, cut by the floor change" % [label, cut]).is_true()
 
 
-func test_the_offices_windows_open_their_blinds_going_up() -> void:
+func test_the_offices_windows_stand_in_a_grid_take_turns_and_open_their_blinds_going_up() -> void:
 	var wall := _main.get_node("Background/Wall") as SectionWall
 	var sections: Array[Section] = _main.sections
 	_main.enter_section(sections.find_custom(func(section: Section) -> bool:
@@ -117,9 +123,12 @@ func test_the_offices_windows_open_their_blinds_going_up() -> void:
 	await get_tree().process_frame
 	var windows: Array[Vector2i] = []
 	for cell in wall.get_used_cells():
-		if wall.get_cell_atlas_coords(cell).y == 1:
+		if wall.get_cell_atlas_coords(cell).y >= 1:
 			windows.append(cell)
 	assert_int(windows.size()).is_greater_equal(3)
+	for cell in windows:
+		assert_int(cell.x % SectionWall.WINDOW_COLUMN_STEP).override_failure_message(
+				"the window in %s is off the grid" % cell).is_zero()
 	# Lowest first: the step never goes back down.
 	windows.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y > b.y)
 	for i in range(1, windows.size()):
@@ -129,6 +138,17 @@ func test_the_offices_windows_open_their_blinds_going_up() -> void:
 	var steps := windows.map(func(cell: Vector2i) -> int: return wall.get_cell_atlas_coords(cell).x)
 	assert_int(steps.min()).is_equal(0)
 	assert_int(steps.max()).is_equal(2)
+	# Both views show, and no window shows the same view as its neighbour in
+	# the grid, beside it or over it.
+	var views := windows.map(func(cell: Vector2i) -> int: return wall.get_cell_atlas_coords(cell).y)
+	assert_int(views.min()).is_equal(1)
+	assert_int(views.max()).is_equal(2)
+	for a in windows:
+		for b in windows:
+			var gap := (b - a).abs()
+			if gap == Vector2i(SectionWall.WINDOW_COLUMN_STEP, 0) or gap == Vector2i(0, 1):
+				assert_int(wall.get_cell_atlas_coords(a).y).override_failure_message(
+						"the windows in %s and %s show the same view" % [a, b]) 						.is_not_equal(wall.get_cell_atlas_coords(b).y)
 
 
 ## The platforms' top and body colors mean "you can stand here": no back wall

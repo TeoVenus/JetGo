@@ -1,6 +1,6 @@
 # Control Room background
 
-Three floors' back walls as 128x128 tiles, one sheet each in `game/levels/backgrounds/`: `computer_room_wall.png`, `control_room_wall.png`, `offices_wall.png` (row 0: the plain tile, then the features; the Offices' row 1: its window wall in three steps). `control_room_wall_tiles.tres` holds them as atlas sources 0-2, bottom floor first, and `control_room_floor_slab.png` is the slab drawn where they meet. `game/levels/backgrounds/section_wall.gd` lays them out (see `docs/ART.md`, Backgrounds).
+Three floors' back walls as 128x128 tiles, one sheet each in `game/levels/backgrounds/`: `computer_room_wall.png`, `control_room_wall.png`, `offices_wall.png` (row 0: the plain tile, then the features; the Offices' rows 1 and 2: its window's two views, each in three steps). `control_room_wall_tiles.tres` holds them as atlas sources 0-2, bottom floor first, and `control_room_floor_slab.png` is the slab drawn where they meet. `game/levels/backgrounds/section_wall.gd` lays them out (see `docs/ART.md`, Backgrounds).
 
 Rebuild the sheets after changing a feature: `python art_source/backgrounds/control_room/build_sheets.py` from the repository root (it keeps each sheet's plain tile).
 
@@ -38,7 +38,9 @@ The filing cabinet and water cooler came back as bright as a platform (`c9c8c2`,
 
 ## Window wall (daylight)
 
-The window's glass came back flat; `window_blinds.py` (usage at its top) redraws it in three steps from `offices_window.png`, all with the same frame and edges: `offices_window_0.png` blinds shut (2 px `3a4466`/`262b44` slats, `b86f50` light in the gaps), `_1` blinds half up over the top panes, `_2` open, all on an `e4a672` dawn sky with far-off rooftops in `b86f50` low in the lower panes. They are the Offices' plain tile in steps (sheet row 1): the wall picks one by the row's height on the floor, so the blinds open as the worker climbs toward the surface.
+The window's glass came back flat; `window_blinds.py` (usage at its top) redraws it in three steps from `offices_window.png`, all with the same frame and edges: `offices_window_0.png` blinds shut (2 px `3a4466`/`262b44` slats, `b86f50` light in the gaps), `_1` blinds half up over the top panes, `_2` open, all on an `e4a672` dawn sky with far-off rooftops in `b86f50` low in the lower panes. A second skyline ("b": a tall block, a gabled roof, a factory chimney) makes `offices_window_b_0` to `_2`, so neighbouring windows never show the same view. They are the Offices' window in steps (sheet rows 1 and 2, one view each), set in a grid on every other column and left out where a standing platform would hide one: the wall picks the step by the row's height on the floor, so the blinds open as the worker climbs toward the surface.
+
+The filing cabinet and water cooler (below) were dropped from the sheet: on the window wall they read as clutter. Their sources stay here.
 
 Windows were tried first as features (one tile in four at most): the Offices' platforms leave only four open cells, all in its top rows, so the daylight could not grow from the bottom of the floor to the top.
 

@@ -3,8 +3,12 @@
 2 open, on a warm dawn sky, with a far-off skyline low in the lower panes. The wall puts them
 bottom to top on the Offices floor, so daylight grows as the worker climbs.
 
-Usage: python window_blinds.py <offices_window.png> <out_prefix>
-Writes <out_prefix>_0.png, _1.png, _2.png.
+Two skylines, so neighbouring windows never show the same view: "a" low
+broken rooftops, "b" a tall block, a gabled roof and a small factory with a
+chimney.
+
+Usage: python window_blinds.py <offices_window.png> <out_prefix> [a|b]
+Writes <out_prefix>_0.png, _1.png, _2.png (skyline "a" if not given).
 """
 import sys
 from PIL import Image
@@ -18,10 +22,15 @@ SKY, HAZE, SLAT, SLAT_SHADE, RAIL = rgb("e4a672"), rgb("b86f50"), rgb("3a4466"),
 # The four panes, inclusive (x0, y0, x1, y1), as PixelLab drew them.
 PANES = [(43, 38, 61, 57), (66, 38, 84, 57), (43, 62, 61, 81), (66, 62, 84, 81)]
 TOP, BOTTOM = 38, 81
-# Far-off rooftops along the bottom of the lower panes: height per column.
-SKYLINE = [3, 3, 5, 5, 5, 2, 2, 4, 4, 7, 7, 7, 7, 3, 3, 3, 5, 5, 2, 2, 2, 4, 4, 4, 6, 6, 3, 3, 3, 5, 5, 5, 2, 2, 4, 4, 4, 6, 6, 6, 3, 3]
+# Far-off rooftops along the bottom of the lower panes: height per column,
+# x 43-84 (the mullion's 62-65 is never drawn).
+SKYLINES = {
+    "a": [3, 3, 5, 5, 5, 2, 2, 4, 4, 7, 7, 7, 7, 3, 3, 3, 5, 5, 2, 2, 2, 4, 4, 4, 6, 6, 3, 3, 3, 5, 5, 5, 2, 2, 4, 4, 4, 6, 6, 6, 3, 3],
+    "b": [2, 2, 2, 10, 10, 10, 10, 10, 10, 2, 2, 3, 4, 5, 6, 5, 4, 3, 2, 2, 2, 2, 2, 2, 2, 6, 6, 6, 6, 13, 13, 6, 6, 6, 3, 3, 3, 4, 4, 4, 2, 2],
+}
 
 src, prefix = sys.argv[1], sys.argv[2]
+SKYLINE = SKYLINES[sys.argv[3] if len(sys.argv) > 3 else "a"]
 base = Image.open(src).convert("RGBA")
 
 def in_pane(x, y):

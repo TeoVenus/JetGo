@@ -4,12 +4,18 @@ Everything about the game's sound: the principles, the palette of sounds, the li
 
 **Status:** ✅ Final · 🟡 Draft (in the game, not final yet) · ⬜ To do
 
+## Theme
+
+One tired, comic machine in a grimy 80s plant. The jetpack is a worn diesel that putts and coughs, the steel is dull and thick (no bright clangs), and every fail is a cartoon (a slide whistle, a sploosh, a round boom, a stuttering yell). Warm and low, rounded, a little lo-fi: the world is collapsing and the hero's gear is junk, but nothing sounds threatening. Industrial, but warm and a bit ridiculous, never grim or harsh. Everything new (ambience, music, cues) keeps to this.
+
 ## Principles
 
 - **Gameplay first.** Sounds carry information (you jumped, you got hit, you won), so they stay clear and never get buried under music.
 - **Frequent sounds are quiet and soft.** A sound that plays hundreds of times per session needs variants that never repeat back to back and slight random pitch, or it becomes tiring.
 - **Consistent style.** Generated from settings files in `art_source/audio/`, so any sound can be regenerated and tweaked.
 - **One meaning per sound.** Different events never share a sound.
+- **Ambience leads, music stays sparse.** It is a retry game: one screen can take dozens of attempts, and a looping track heard that often becomes the most tiring thing in it. The collapsing factory is the soundtrack during play; music sits under it and rests often (see the mix below).
+- **Nothing nags.** A sound that repeats while the player is busy (a loop, a beep, an alarm) wears thin fast: the over-charge whine and its beeps were cut for that. Prefer one clear event over a repeating signal.
 - **Silent until the first input.** Browsers block audio until the player interacts, so nothing plays (music included) before the first click or key.
 
 ## Sound palette
@@ -20,6 +26,15 @@ The worker's jetpack is one worn little diesel burner in a dented steel tank, an
 - **The steel:** short, damped sine partials, like a strike on a thick plate. A dull ring, never a bright clang or ping.
 
 Shared rules: rounded onsets (peak after 5 ms or more), energy between 60 Hz and 2 kHz, nothing above 6 kHz. The frequent sounds (charge, launch, land, bonk) are a second layer, mixed around -11 to -16 dB with strength scaling below that; the rare, comic moments (fails, level complete) get to be louder. Each definition's `brief` is the sound designer's description of what it should sound like.
+
+## The mix: three layers
+
+Loudest to quietest: the worker's own sounds and the cues the player acts on, then the machinery, then the room tone, with music under all of it.
+
+- **Cues (they cut through):** sounds that mean something for play: the jetpack, the fails, a checkpoint post lighting up, a crumbling platform's countdown, the section title sting. Never buried.
+- **Machinery (mid level, tied to what is on screen):** things the player can see and time against: fans, rail carts, the elevator. Louder near the worker, quieter further away, like the reactor hum.
+- **Room tone (quiet, constant):** where you are: the reactor's hum, the fans' air, and the collapse events (rumbles, distant sirens and crashes) that come at random, so the bed never reads as a loop. It changes section by section and fades out toward the surface, where wind and birds take over.
+- **Music (under the ambience):** a soft section track with long silent rests. It gets the spotlight only where no one is jumping: the title screen, the section title cards and the ending.
 
 ## Sound effects
 
@@ -43,22 +58,24 @@ List every moment that needs a sound before making any. Mark the ones the player
 | 🟡 | Reactor hum (ambient loop) | always on Reactor Core's first screen, after the first input | a deep, steady electrical hum around 110 Hz with a softer octave and a low churn of water, one slow swell per 2.4 s loop. The game fades it in as the worker comes near the reactor (loudest -14 dB within 60 px of the pool, silent past 420 px) | `reactor/sounds/hum.wav` |
 | ⬜ | Level complete | reaching the exit platform | short rising jingle | |
 | ⬜ | UI click | menu buttons | short blip | |
-| ⬜ | Fan | a fan's stream on screen | a wind loop, louder near the stream, strong streams deeper and rougher | |
-| ⬜ | Rail cart | a moving platform rolls | a rolling rumble on the rail, a clunk at each end stop | |
-| ⬜ | Elevator | the section elevator | the doors sliding, the hoist motor while it rides, an arrival clunk | |
-| ⬜ | Checkpoint post | its lamp lights | a relay clack and a short hum as the lamp comes on | |
-| ⬜ | Section title | a section's title card | a short sting under the card | |
-| ⬜ | Crumbling platform | landing on one, its countdown, its break | a crack on landing, grit trickling louder as the time runs out, then the break as it drops away | |
+| ⬜ | Fan | a fan's stream on screen | machinery: the Cooling section's room tone. A steady breathy rush, louder near its stream and fading with distance (like the reactor hum); strong streams deeper and rougher, so weak and strong can be told apart without looking. Several fans blend into one airy bed, never a whistle | |
+| ⬜ | Rail cart | a moving platform rolls and stops | machinery: a low steel-on-rail rumble while it moves, quieter for carts further away, and a soft "clunk" against the end stop when it pauses. The clunk is the "jump now" moment, so it stands out a little | |
+| ⬜ | Elevator | the section elevator | machinery: the doors' rattling slide, the hoist motor's low strained drone while it rides with the cable creaking, and a heavy "thunk" as it arrives. It carries the player across the fade between sections, like a scene change in a film | |
+| ⬜ | Checkpoint post | its lamp lights | cue: a relay's dull "clack" and a short rising hum as the lamp comes on. Relief ("safe"), not a reward jingle | |
+| ⬜ | Section title | a section's title card | cue, the only musical moment during play: two or three low synth notes over one deep rumble, a little more hopeful for each section going up | |
+| ⬜ | Crumbling platform | landing on one, its countdown, its break | cue, the most important of the new sounds: a gritty crack on landing, sand and pebbles trickling louder and faster as the time runs out, then a heavy break and the rubble falling away below. The player hears how much time is left without looking at the ledge | |
 | ⬜ | Rumble | background collapse events | low rumble | |
 | ⬜ | Siren | ambience | distant 80s factory alarm | |
 | ⬜ | Distant crash | debris falling in the background | muffled metal crash | |
+| ⬜ | Near the surface | the Main Shaft's upper screens and the surface | room tone: the rumble and sirens fade as wind and birds come in, the clearest sign that the climb is nearly over | |
 
 ## Music
 
 | Status | Track | Plays when | Character | File |
 |:---:|---|---|---|---|
-| ⬜ | Main theme | title screen and MVP levels | (**Proposed**) looping 80s synth with an industrial beat, sits under the effects, fades in after the first click | |
-| ⬜ | Section tracks | one per section (Milestone 5) | same style, more intense higher up | |
+| ⬜ | Title theme | the title screen, from its first click (browsers block audio until then) | short, comic 80s synth with a muffled industrial pulse: it sets the tone before the first jump. Its melody comes back at the ending | |
+| ⬜ | Section tracks | during play, one per section | under the ambience: slow bass, pads and a muffled industrial pulse for a couple of minutes, then a long silent rest before it comes back, so retries never wear it out. A little more intense going up; the Main Shaft's thins out toward the surface | |
+| ⬜ | Ending | landing on the surface | the title theme's melody in full, over the wind and birds: the payoff | |
 
 ## Making and changing a sound
 

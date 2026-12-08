@@ -147,7 +147,7 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 
 ## 9. Audio
 
-Retro synthesized effects, all from one worn diesel jetpack, so they read as one machine: rising charge rattle, launch burst, landing clank, one sound per fail type, level complete. Music is TBD (**Proposed:** a looping 80s synth track with an industrial beat, under the effects, fading in after the first click since browsers block audio until then). Everything else (the sound list, the palette of sounds, how sounds are made) is in `docs/AUDIO.md`.
+Retro synthesized effects, all from one worn diesel jetpack, so they read as one machine: rising charge rattle, launch burst, landing clank, one sound per fail type, level complete. Ambience leads during play (the collapsing factory, fading to wind and birds near the surface) and music stays sparse under it: a title theme from the first click, a soft track per section with long rests, and the title melody again at the ending. Everything else (the sound list, the palette of sounds, how sounds are made) is in `docs/AUDIO.md`.
 
 ## 10. UI and feel
 

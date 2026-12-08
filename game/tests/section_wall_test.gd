@@ -41,7 +41,9 @@ func test_no_wall_feature_shows_behind_a_platform_or_fan_in_any_resting_view() -
 			await get_tree().process_frame
 			await get_tree().process_frame
 			for cell in wall.get_used_cells():
-				if wall.get_cell_atlas_coords(cell) == SectionWall.PLAIN:
+				# Plain wall, or a step of it (row 1).
+				var coords := wall.get_cell_atlas_coords(cell)
+				if coords == SectionWall.PLAIN or coords.y == 1:
 					continue
 				var tile := Vector2(wall.tile_set.tile_size)
 				var corner := wall.to_global(wall.map_to_local(cell) - tile / 2.0)
@@ -56,6 +58,77 @@ func test_no_wall_feature_shows_behind_a_platform_or_fan_in_any_resting_view() -
 						assert_bool(seen.intersects(rect)).override_failure_message(
 								"%s, standing at y %d: the feature in cell %s shows behind %s"
 								% [sections[index].title, feet_y, cell, rect]).is_false()
+
+
+func test_a_floor_slab_lies_under_each_checkpoint_where_the_wall_changes_floor() -> void:
+	var camera := _main.get_node("Camera") as Camera2D
+	var wall := _main.get_node("Background/Wall") as SectionWall
+	var sections: Array[Section] = _main.sections
+	for index in sections.size():
+		_main.enter_section(index)
+		await get_tree().process_frame
+		var floors := wall.tile_set.get_source_count()
+		var changes := wall.floor_changes()
+		var checkpoints: Array[Platform] = []
+		var levels := _levels_in_play()
+		for level in levels.slice(0, -1):
+			if level.checkpoint:
+				checkpoints.append(level.exit_platform())
+		assert_int(changes.size()).override_failure_message(
+				"%s: %d floors need %d changes" % [sections[index].title, floors, floors - 1]) \
+				.is_equal(mini(floors - 1, checkpoints.size()))
+		var tile := float(wall.tile_set.tile_size.y)
+		var slab_height := float(sections[index].floor_slab.get_height()) if changes.size() > 0 else 0.0
+		for k in changes.size():
+			var feet_y := checkpoints[k].global_position.y
+			camera.frame(ClimbCamera.view_for(feet_y, camera.lowest_top, camera.highest_top).position.y, true)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			var label := "%s, checkpoint %d" % [sections[index].title, k + 1]
+			# Standing on the checkpoint, the slab's top is just under his feet.
+			var slab_top := wall.to_global(Vector2(0, changes[k] - slab_height / 2.0)).y
+			# The Parallax2D draws the layout once more above and below.
+			var repeat := (_main.get_node("Background") as Parallax2D).repeat_size.y
+			slab_top += roundf((feet_y - slab_top) / repeat) * repeat
+			assert_float(slab_top - feet_y).override_failure_message(
+					"%s: the slab's top is %.1f px under the feet" % [label, slab_top - feet_y]) \
+					.is_equal_approx(SectionWall.SLAB_BELOW_FEET, 1.0)
+			var below := wall.local_to_map(Vector2(0, changes[k] + 1))
+			var above := wall.local_to_map(Vector2(0, changes[k] - tile - 1))
+			assert_int(wall.get_cell_source_id(below)).override_failure_message(
+					"%s: the wall under the slab is not floor %d" % [label, k + 1]) \
+					.is_equal(wall.tile_set.get_source_id(k))
+			assert_int(wall.get_cell_source_id(above)).override_failure_message(
+					"%s: the wall over the slab is not floor %d" % [label, k + 2]) \
+					.is_equal(wall.tile_set.get_source_id(k + 1))
+			# The row the change cuts through shows no feature.
+			for column in ceili(Level.SIZE.x / tile):
+				var cut := Vector2i(column, below.y)
+				var coords := wall.get_cell_atlas_coords(cut)
+				assert_bool(coords == SectionWall.PLAIN or coords.y == 1).override_failure_message(
+						"%s: a feature in %s, cut by the floor change" % [label, cut]).is_true()
+
+
+func test_the_offices_windows_open_their_blinds_going_up() -> void:
+	var wall := _main.get_node("Background/Wall") as SectionWall
+	var sections: Array[Section] = _main.sections
+	_main.enter_section(sections.find_custom(func(section: Section) -> bool:
+			return section.title == "Control Room"))
+	await get_tree().process_frame
+	var windows: Array[Vector2i] = []
+	for cell in wall.get_used_cells():
+		if wall.get_cell_atlas_coords(cell).y == 1:
+			windows.append(cell)
+	assert_int(windows.size()).is_greater_equal(3)
+	# Lowest first: the step never goes back down.
+	windows.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y > b.y)
+	for i in range(1, windows.size()):
+		assert_int(wall.get_cell_atlas_coords(windows[i]).x).override_failure_message(
+				"the window in %s is darker than one below it" % windows[i]) \
+				.is_greater_equal(wall.get_cell_atlas_coords(windows[i - 1]).x)
+	var steps := windows.map(func(cell: Vector2i) -> int: return wall.get_cell_atlas_coords(cell).x)
+	assert_int(steps.min()).is_equal(0)
+	assert_int(steps.max()).is_equal(2)
 
 
 func _global(level: Level, rect: Rect2) -> Rect2:

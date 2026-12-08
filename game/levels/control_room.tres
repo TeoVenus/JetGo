@@ -10,10 +10,12 @@
 [ext_resource type="PackedScene" path="res://levels/level_19.tscn" id="8_l19"]
 [ext_resource type="PackedScene" path="res://levels/level_20.tscn" id="9_l20"]
 [ext_resource type="PackedScene" path="res://levels/level_21.tscn" id="10_l21"]
-[ext_resource type="TileSet" path="res://levels/backgrounds/reactor_core_wall_tiles.tres" id="11_wall"]
+[ext_resource type="TileSet" path="res://levels/backgrounds/control_room_wall_tiles.tres" id="11_wall"]
+[ext_resource type="Texture2D" path="res://levels/backgrounds/control_room_floor_slab.png" id="12_slab"]
 
 [resource]
 script = ExtResource("1_section")
 title = "Control Room"
 levels = Array[PackedScene]([ExtResource("2_l13"), ExtResource("3_l14"), ExtResource("4_l15"), ExtResource("5_l16"), ExtResource("6_l17"), ExtResource("7_l18"), ExtResource("8_l19"), ExtResource("9_l20"), ExtResource("10_l21")])
 wall_tiles = ExtResource("11_wall")
+floor_slab = ExtResource("12_slab")

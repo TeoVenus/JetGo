@@ -31,6 +31,7 @@ level_clear_delay = 0.4
 section_fade_time = 0.35
 section_title_time = 2.5
 section_title_fade_time = 0.3
+controls_hint_fade_time = 0.3
 elevator_walk_speed = 40.0
 elevator_door_time = 0.5
 elevator_rise_time = 1.2

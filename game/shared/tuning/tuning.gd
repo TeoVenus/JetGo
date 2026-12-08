@@ -125,6 +125,9 @@ static var _current: Tuning
 @export_range(0.0, 6.0, 0.1, "suffix:s") var section_title_time: float
 ## Seconds the section's name card takes to fade in, and again to fade out.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var section_title_fade_time: float
+## Seconds the controls hint on the first screen takes to fade in when the
+## game starts, and again to fade out after the first launch.
+@export_range(0.0, 2.0, 0.05, "suffix:s") var controls_hint_fade_time: float
 ## How fast the worker walks into and out of the section elevator. 40 keeps
 ## his boots planted: the walk animation moves them 2.5 px a frame at 16 FPS.
 @export_range(10.0, 200.0, 5.0, "suffix:px/s") var elevator_walk_speed: float

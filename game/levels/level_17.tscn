@@ -1,46 +1,47 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dtxvpp52o52yj"]
 
-[ext_resource type="Script" path="res://levels/level.gd" id="1_level"]
-[ext_resource type="PackedScene" path="res://wall/wall.tscn" id="2_wall"]
-[ext_resource type="PackedScene" path="res://platform/platform.tscn" id="3_platform"]
+[ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
+[ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" path="res://moving_platform/moving_platform.tscn" id="4_mover"]
-[ext_resource type="Script" path="res://fan/fan.gd" id="5_fan"]
 
-[node name="Level17" type="Node2D"]
+[node name="Level17" type="Node2D" unique_id=1247770678]
 script = ExtResource("1_level")
 thrust_multiplier = 0.7
 checkpoint = false
 
-[node name="Start" type="Marker2D" parent="."]
+[node name="Start" type="Marker2D" parent="." unique_id=1772048395]
 position = Vector2(224, 300)
 
-[node name="WallLeft" parent="." instance=ExtResource("2_wall")]
+[node name="WallLeft" parent="." unique_id=1802459264 instance=ExtResource("2_wall")]
 high_voltage_signs = PackedInt32Array(132)
 skull_signs = PackedInt32Array(260)
 
-[node name="WallRight" parent="." instance=ExtResource("2_wall")]
+[node name="WallRight" parent="." unique_id=2082837674 instance=ExtResource("2_wall")]
 position = Vector2(624, 0)
 side = 1
 high_voltage_signs = PackedInt32Array(196)
 skull_signs = PackedInt32Array(100)
 
-[node name="ExitPlatform" parent="." instance=ExtResource("3_platform")]
+[node name="ExitPlatform" parent="." unique_id=733063789 instance=ExtResource("3_platform")]
 position = Vector2(336, 80)
 size = Vector2(96, 48)
 exit = true
+style = 2
 
-[node name="RailLow" parent="." instance=ExtResource("4_mover")]
+[node name="RailLow" parent="." unique_id=331056083 instance=ExtResource("4_mover")]
+process_physics_priority = -10
 position = Vector2(304, 240)
-size = Vector2(48, 24)
 travel = 112.0
 speed = 70.0
 pause = 0.8
-delay = 0.0
-
-[node name="RailHigh" parent="." instance=ExtResource("4_mover")]
-position = Vector2(544, 164)
 size = Vector2(48, 24)
+
+[node name="RailHigh" parent="." unique_id=1725871692 instance=ExtResource("4_mover")]
+process_physics_priority = -10
+position = Vector2(544, 164)
 travel = -112.0
 speed = 70.0
 pause = 0.8
 delay = 2.4
+size = Vector2(48, 24)

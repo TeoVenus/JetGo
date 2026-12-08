@@ -1,6 +1,6 @@
 """Makes the Offices window's three daylight steps from the PixelLab window
 (offices_window.png, colours snapped): 0 blinds shut, 1 blinds half up,
-2 open, with a far-off skyline low in the lower panes. The wall puts them
+2 open, on a warm dawn sky, with a far-off skyline low in the lower panes. The wall puts them
 bottom to top on the Offices floor, so daylight grows as the worker climbs.
 
 Usage: python window_blinds.py <offices_window.png> <out_prefix>
@@ -12,7 +12,9 @@ from PIL import Image
 def rgb(h):
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255)
 
-SKY, HAZE, SLAT, SLAT_SHADE, RAIL = rgb("8b9bb4"), rgb("5a6988"), rgb("3a4466"), rgb("262b44"), rgb("262b44")
+# Warm dawn light, never the platforms' pale blue-grey (it read as a ledge to
+# stand on): an amber sky, rust rooftops and light between the slats.
+SKY, HAZE, SLAT, SLAT_SHADE, RAIL = rgb("e4a672"), rgb("b86f50"), rgb("3a4466"), rgb("262b44"), rgb("262b44")
 # The four panes, inclusive (x0, y0, x1, y1), as PixelLab drew them.
 PANES = [(43, 38, 61, 57), (66, 38, 84, 57), (43, 62, 61, 81), (66, 62, 84, 81)]
 TOP, BOTTOM = 38, 81

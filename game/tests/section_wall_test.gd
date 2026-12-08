@@ -131,6 +131,25 @@ func test_the_offices_windows_open_their_blinds_going_up() -> void:
 	assert_int(steps.max()).is_equal(2)
 
 
+## The platforms' top and body colors mean "you can stand here": no back wall
+## (and no daylight in it) may use them, or it reads as a platform.
+func test_no_back_wall_uses_a_platform_color() -> void:
+	var platform_colors: Array[Color] = [Color("c0cbdc"), Color("8b9bb4"), Color.WHITE]
+	var sections: Array[Section] = _main.sections
+	for section in sections:
+		for i in section.wall_tiles.get_source_count():
+			var atlas := section.wall_tiles.get_source(section.wall_tiles.get_source_id(i)) as TileSetAtlasSource
+			var image := atlas.texture.get_image()
+			var found := {}
+			for y in image.get_height():
+				for x in image.get_width():
+					var pixel := image.get_pixel(x, y)
+					if pixel.a > 0.0 and pixel in platform_colors:
+						found[pixel.to_html(false)] = true
+			assert_array(found.keys()).override_failure_message("%s: %s uses platform colors %s"
+					% [section.title, atlas.texture.resource_path, found.keys()]).is_empty()
+
+
 func _global(level: Level, rect: Rect2) -> Rect2:
 	return Rect2(level.to_global(rect.position), rect.size)
 

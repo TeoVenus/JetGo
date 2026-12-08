@@ -805,6 +805,41 @@ func test_every_pipe_draws_exactly_its_hitbox() -> void:
 									"%s: a hole in the edge at (%d, %d)" % [label, x, y]).is_equal(1.0)
 
 
+func test_every_control_room_platform_that_stands_still_is_raised_floor_filling_its_hitbox() -> void:
+	var floors := 0
+	for section: Section in _main.sections:
+		for scene in section.levels:
+			var level := auto_free(scene.instantiate()) as Level
+			for child in level.get_children():
+				var platform := child as Platform
+				if platform == null or platform.deadly or platform is MovingPlatform:
+					continue
+				var label := "%s/%s" % [level.name, platform.name]
+				assert_bool(platform.style == Platform.Style.RAISED_FLOOR).override_failure_message(
+						"%s: the Control Room's platforms are raised floor, no other section's are" % label) \
+						.is_equal(section.title == "Control Room")
+				if platform.style != Platform.Style.RAISED_FLOOR:
+					continue
+				floors += 1
+				var size := Vector2i(platform.size)
+				var image := RaisedFloorArt.render(size, hash(Vector2i(platform.position)))
+				assert_that(image.get_size()).is_equal(size)
+				# Solid everywhere: what looks like floor is floor, and the
+				# top row, where the worker stands, is the brightest colour
+				# from end to end.
+				var top := Color(RaisedFloorArt.TOP)
+				for x in size.x:
+					assert_that(image.get_pixel(x, 0)).override_failure_message(
+							"%s: the top edge is not lit at x %d" % [label, x]).is_equal(top)
+					for y in size.y:
+						assert_float(image.get_pixel(x, y).a).override_failure_message(
+								"%s: a hole at (%d, %d)" % [label, x, y]).is_equal(1.0)
+						assert_bool(image.get_pixel(x, y).get_luminance() <= top.get_luminance()) \
+								.override_failure_message("%s: brighter than the top edge at (%d, %d)"
+								% [label, x, y]).is_true()
+	assert_int(floors).is_greater(0)
+
+
 func test_every_section_keeps_the_shaft_beside_its_start_platform_clear() -> void:
 	var sections: Array[Section] = _main.sections
 	for section in sections:

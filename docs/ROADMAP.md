@@ -73,7 +73,7 @@ Still mostly greybox. Goal: a complete short game from title screen to the end o
 - [ ] Section and level names
 
 ### Audio
-- [ ] Sounds for the gauge glitch, level complete and UI clicks
+- [ ] Sounds for the level complete and UI clicks
 
 ### Release
 - [ ] Updated private itch.io draft with the MVP
@@ -104,6 +104,11 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [ ] Background collapse events: periodic rumble with light shake
 
 ### Audio
+- [ ] Fans: a wind loop
+- [ ] Rail carts: a rolling rumble
+- [ ] Elevator: doors, motor, arrival
+- [ ] Checkpoint posts lighting up
+- [ ] Section titles: a sting under the card
 - [ ] Final sound effects for everything in `docs/AUDIO.md`
 - [ ] Ambience: rumble, sirens, distant crashes
 - [ ] Music: one looping 80s synth track, starting after the first input
@@ -154,6 +159,7 @@ Order inside this milestone is decided after the public MVP feedback.
 - [ ] More fail animation variants
 
 ### Audio
+- [ ] Crumbling platforms: a crack on landing, grit rising as the time runs out, then the break
 - [ ] Sounds for every new hazard and fail
 - [ ] Music for each section
 

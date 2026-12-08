@@ -2,7 +2,7 @@
 class_name Platform
 extends StaticBody2D
 ## Platform: a solid rectangle whose top edge the player lands on, drawn as a
-## catwalk 9-slice or a coolant pipe (`style`). Its sides and underside bounce
+## catwalk 9-slice, a coolant pipe or a section of raised floor (`style`). Its sides and underside bounce
 ## the player off, unless it is deadly (the screen walls, later electrified
 ## platforms): then any touch is a fail. The node's position is the rectangle's top-left corner. Resize
 ## it with `size` in the inspector; the collision shape follows.
@@ -32,9 +32,10 @@ const POST_X := 24.0
 ## Which screen wall a bracket bolts the platform to, if any.
 enum Bracket { NONE, LEFT_WALL, RIGHT_WALL }
 
-## How the platform is drawn: a Reactor Core catwalk or a Cooling and
-## Ventilation coolant pipe (see docs/ART.md, Environment).
-enum Style { CATWALK, PIPE }
+## How the platform is drawn: a Reactor Core catwalk, a Cooling and
+## Ventilation coolant pipe or a Control Room raised floor section (see
+## docs/ART.md, Environment).
+enum Style { CATWALK, PIPE, RAISED_FLOOR }
 
 ## Where a pipe's wall plates draw: flat on the wall, behind everything in
 ## front of it (the elevator's cabin and cable included), only the wall
@@ -53,7 +54,7 @@ const HAZARD_LAYER := 2
 	set(value):
 		size = value.round()
 		_update_shape()
-		_update_pipe()
+		_update_art()
 		_update_post()
 		queue_redraw()
 
@@ -86,19 +87,20 @@ const HAZARD_LAYER := 2
 		_update_bracket()
 
 ## The look. A pipe fills the platform exactly and turns into the wall
-## behind it at both ends, so it needs no bracket.
+## behind it at both ends, so it needs no bracket. A raised floor section
+## fills it exactly too.
 @export var style := Style.CATWALK:
 	set(value):
 		style = value
-		_update_pipe()
+		_update_art()
 
 ## Draws the bracket behind every platform and the player. Made in code and
 ## never saved with the scene.
 var _bracket_node: Node2D
 ## The exit's checkpoint post, made in code like the bracket.
 var _post: CheckpointPost
-## A pipe's picture, built from its size.
-var _pipe_texture: ImageTexture
+## A pipe's or raised floor's picture, built from its size.
+var _art_texture: ImageTexture
 ## Draws the wall plates a pipe's ends go into, from their picture.
 var _plates: Node2D
 var _plates_texture: ImageTexture
@@ -112,7 +114,7 @@ func _ready() -> void:
 	_update_shape()
 	_update_bracket()
 	_update_post()
-	_update_pipe()
+	_update_art()
 	if Engine.is_editor_hint():
 		# Moving a platform in the editor changes how far its wall is.
 		set_notify_transform(true)
@@ -123,6 +125,9 @@ func _notification(what: int) -> void:
 		return
 	if is_instance_valid(_bracket_node):
 		_bracket_node.queue_redraw()
+	# A raised floor's cables and wear are picked by its place.
+	if style == Style.RAISED_FLOOR:
+		_update_art()
 
 
 ## The checkpoint post standing on the exit, null on any other platform.
@@ -246,8 +251,8 @@ func _draw() -> void:
 	if deadly:
 		draw_rect(Rect2(Vector2.ZERO, size), COLOR_DEADLY)
 		return
-	if style == Style.PIPE and _pipe_texture != null:
-		draw_texture(_pipe_texture, Vector2.ZERO)
+	if _art_texture != null:
+		draw_texture(_art_texture, Vector2.ZERO)
 		_draw_bubbles()
 		return
 	_draw_nine_slice(CATWALK)
@@ -268,17 +273,20 @@ func _animates() -> bool:
 	return _window.has_area()
 
 
-## Rebuilds the pipe's picture after a change, or drops it when the platform
-## is not a pipe.
-func _update_pipe() -> void:
+## Rebuilds the pipe's or raised floor's picture after a change, or drops it
+## when the platform is a catwalk.
+func _update_art() -> void:
 	if not is_node_ready():
 		return
 	var pipe := style == Style.PIPE
-	_pipe_texture = null
+	_art_texture = null
 	_plates_texture = null
 	_window = Rect2()
+	if style == Style.RAISED_FLOOR:
+		_art_texture = ImageTexture.create_from_image(
+				RaisedFloorArt.render(Vector2i(size), hash(Vector2i(position))))
 	if pipe:
-		_pipe_texture = ImageTexture.create_from_image(PipeArt.render(Vector2i(size)))
+		_art_texture = ImageTexture.create_from_image(PipeArt.render(Vector2i(size)))
 		_plates_texture = ImageTexture.create_from_image(PipeArt.plates(Vector2i(size)))
 		_window = Rect2(PipeArt.window_rect(Vector2i(size)))
 	set_process(_animates())

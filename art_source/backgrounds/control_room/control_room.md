@@ -38,6 +38,8 @@ The filing cabinet and water cooler came back as bright as a platform (`c9c8c2`,
 
 ## Window wall (daylight)
 
-The window's glass came back flat; `window_blinds.py` (usage at its top) redraws it in three steps from `offices_window.png`, all with the same frame and edges: `offices_window_0.png` blinds shut (2 px `3a4466`/`262b44` slats, `5a6988` light in the gaps), `_1` blinds half up over the top panes, `_2` open, all on an `8b9bb4` sky with far-off rooftops in `5a6988` low in the lower panes. They are the Offices' plain tile in steps (sheet row 1): the wall picks one by the row's height on the floor, so the blinds open as the worker climbs toward the surface.
+The window's glass came back flat; `window_blinds.py` (usage at its top) redraws it in three steps from `offices_window.png`, all with the same frame and edges: `offices_window_0.png` blinds shut (2 px `3a4466`/`262b44` slats, `b86f50` light in the gaps), `_1` blinds half up over the top panes, `_2` open, all on an `e4a672` dawn sky with far-off rooftops in `b86f50` low in the lower panes. They are the Offices' plain tile in steps (sheet row 1): the wall picks one by the row's height on the floor, so the blinds open as the worker climbs toward the surface.
 
 Windows were tried first as features (one tile in four at most): the Offices' platforms leave only four open cells, all in its top rows, so the daylight could not grow from the bottom of the floor to the top.
+
+The daylight was first pale blue-grey (`8b9bb4` sky, `5a6988` rooftops): with the raised floor platforms in, a lit window read as a pale ledge in a dark frame, just like a platform. It is now warm dawn light, which also tells the story better (sunrise getting stronger toward the surface).

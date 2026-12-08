@@ -111,7 +111,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [ ] Section titles: a sting under the card
 - [ ] Final sound effects for everything in `docs/AUDIO.md`
 - [ ] Ambience: rumble, sirens, distant crashes
-- [ ] Music: one looping 80s synth track, starting after the first input
+- [ ] Music: the title theme, starting after the first input
 - [ ] Music and SFX volume settings
 
 ## Milestone 4 - Public release on itch.io
@@ -161,7 +161,7 @@ Order inside this milestone is decided after the public MVP feedback.
 ### Audio
 - [ ] Crumbling platforms: a crack on landing, grit rising as the time runs out, then the break
 - [ ] Sounds for every new hazard and fail
-- [ ] Music for each section
+- [ ] Music for each section (long silent rests between plays) and the ending
 
 ### Writing
 - [ ] Ending text

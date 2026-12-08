@@ -1,6 +1,6 @@
 class_name SectionTitle
 extends Control
-## The section's name card (docs/GDD.md, Interface): when the worker enters a
+## The section's name card (docs/GDD.md, UI and feel): when the worker enters a
 ## section, its number and name fade in at the top middle of the screen, stay
 ## a moment and fade out, so the player knows where in the factory he is.
 ## Presentation only: it shows what the rules node reports and never blocks

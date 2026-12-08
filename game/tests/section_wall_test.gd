@@ -66,6 +66,71 @@ func test_no_wall_feature_or_window_shows_behind_a_platform_in_any_resting_view(
 								% [sections[index].title, feet_y, kind, cell, rect]).is_false()
 
 
+## Each level's safety signs: on the wall where the level places them while
+## the worker stands on its start, and, scrolling with the wall, never behind
+## a platform or a fan housing in any view the camera rests on.
+func test_safety_signs_show_where_placed_and_never_behind_a_platform() -> void:
+	var camera := _main.get_node("Camera") as Camera2D
+	var background := _main.get_node("Background") as Parallax2D
+	var wall := _main.get_node("Background/Wall") as SectionWall
+	var sections: Array[Section] = _main.sections
+	var total := 0
+	for index in sections.size():
+		_main.enter_section(index)
+		await get_tree().process_frame
+		var levels := _levels_in_play()
+		var placed: Array[SafetySign] = []
+		var solid: Array[Rect2] = []
+		var feet: Array[float] = []
+		for level in levels:
+			for child in level.get_children():
+				if child is SafetySign:
+					placed.append(child)
+				var platform := child as Platform
+				if platform != null:
+					solid.append(_global(level, platform.drawn_rect()))
+					if not platform.deadly:
+						feet.append(platform.global_position.y)
+				var fan := child as Fan
+				if fan != null:
+					solid.append(_global(level, fan.drawn_rect()))
+		var bolted := wall.bolted_signs()
+		assert_int(bolted.size()).is_equal(placed.size())
+		total += placed.size()
+		# On the same wall, signs keep their places to each other in every view.
+		for i in bolted.size():
+			for j in range(i + 1, bolted.size()):
+				var a := Rect2(bolted[i].position, bolted[i].texture.get_size())
+				var b := Rect2(bolted[j].position, bolted[j].texture.get_size())
+				assert_bool(a.intersects(b)).override_failure_message("%s: %s overlaps %s on the wall"
+						% [sections[index].title, placed[i].name, placed[j].name]).is_false()
+		# Standing on its level's start, each sign shows where the level puts it.
+		for i in placed.size():
+			var level := placed[i].get_parent() as Level
+			var start := level.start.global_position.y
+			camera.frame(ClimbCamera.view_for(start, camera.lowest_top, camera.highest_top).position.y, true)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			assert_vector(_shown(bolted[i], background, start).position) \
+					.override_failure_message("%s: %s shows at %s" % [level.name, placed[i].name,
+							_shown(bolted[i], background, start).position]) \
+					.is_equal(placed[i].global_position)
+		for feet_y in feet:
+			var view := ClimbCamera.view_for(feet_y, camera.lowest_top, camera.highest_top)
+			camera.frame(view.position.y, true)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			for i in bolted.size():
+				var seen := _shown(bolted[i], background, feet_y).intersection(view)
+				if not seen.has_area():
+					continue
+				for rect in solid:
+					assert_bool(seen.intersects(rect)).override_failure_message(
+							"%s, standing at y %d: %s shows behind %s" % [sections[index].title,
+							feet_y, placed[i].name, rect]).is_false()
+	assert_int(total).is_greater(0)
+
+
 func test_a_floor_slab_lies_under_each_checkpoint_where_the_wall_changes_floor() -> void:
 	var camera := _main.get_node("Camera") as Camera2D
 	var wall := _main.get_node("Background/Wall") as SectionWall
@@ -168,6 +233,15 @@ func test_no_back_wall_uses_a_platform_color() -> void:
 						found[pixel.to_html(false)] = true
 			assert_array(found.keys()).override_failure_message("%s: %s uses platform colors %s"
 					% [section.title, atlas.texture.resource_path, found.keys()]).is_empty()
+
+
+## Where `sprite`, bolted on the wall, shows in the world now: the copy of
+## the Parallax2D's repeat nearest `near_y`.
+func _shown(sprite: Sprite2D, background: Parallax2D, near_y: float) -> Rect2:
+	var at := sprite.global_position
+	var repeat := background.repeat_size.y
+	at.y += roundf((near_y - at.y) / repeat) * repeat
+	return Rect2(at, sprite.texture.get_size())
 
 
 func _global(level: Level, rect: Rect2) -> Rect2:

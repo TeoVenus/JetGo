@@ -23,6 +23,10 @@ extends TileMapLayer
 ## office front, and left out where a standing platform would hide one in a
 ## resting view or a floor change cuts the row. All tiles of a floor share
 ## the same edges, so any layout is seamless.
+##
+## The levels' safety signs (SafetySign) are bolted on here too, each where it
+## shows in its level while the worker stands on the level's start, and no
+## feature or window is laid under one.
 
 const PLAIN := Vector2i(0, 0)
 ## Where every feature and window is drawn inside its tile.
@@ -49,6 +53,7 @@ var _floor_changes: Array[float] = []
 ## The wall's own top and bottom of the laid rows.
 var _laid := Vector2.ZERO
 var _slabs: Node2D
+var _signs: Node2D
 
 @onready var _parallax := get_parent() as Parallax2D
 
@@ -67,6 +72,7 @@ func lay_out(levels: Array[PackedScene]) -> void:
 	# The wall moves at scroll_scale of the camera: a view resting with its
 	# top at `top` shows the wall from scroll * top down.
 	var scroll := _parallax.scroll_scale.y
+	var signs := _place_signs(climb.signs, scroll)
 	var first_row := floori(scroll * rests.min() / tile.y)
 	var rows := ceili(Level.SIZE.y / tile.y) - first_row
 	_parallax.repeat_size = Vector2(0, rows * tile.y)
@@ -88,7 +94,7 @@ func lay_out(levels: Array[PackedScene]) -> void:
 			var cell := Vector2i(column, row)
 			var source := _source(cell)
 			set_cell(cell, source, PLAIN)
-			if _cut(cell):
+			if _cut(cell) or _under_sign(cell, tile, rows, signs):
 				continue
 			var window := _window(source, cell)
 			if column % WINDOW_COLUMN_STEP == 0 and window != PLAIN:
@@ -157,6 +163,54 @@ func _window(source: int, cell: Vector2i) -> Vector2i:
 	return steps[clampi(floori(up * steps.size()), 0, steps.size() - 1)]
 
 
+## Bolts each sign of `placed` (its texture, where it shows in the world and
+## the top of the view it shows there in) onto the wall, and returns where
+## each sits in the wall's own frame.
+func _place_signs(placed: Array[Dictionary], scroll: float) -> Array[Rect2]:
+	if not is_instance_valid(_signs):
+		_signs = Node2D.new()
+		_signs.name = "Signs"
+		# Over the wall's tiles.
+		_signs.z_index = 1
+		add_child(_signs)
+	for child in _signs.get_children():
+		_signs.remove_child(child)
+		child.queue_free()
+	var rects: Array[Rect2] = []
+	for entry in placed:
+		var world: Rect2 = entry.world
+		# The wall shows its own y at y + (1 - scroll) * view_top in the world.
+		var at := (world.position - Vector2(0, (1.0 - scroll) * float(entry.view_top))).round()
+		var sprite := Sprite2D.new()
+		sprite.texture = entry.texture
+		sprite.centered = false
+		sprite.position = at
+		_signs.add_child(sprite)
+		rects.append(Rect2(at, world.size))
+	return rects
+
+
+## The signs bolted on the wall, in the wall's own frame (for tests).
+func bolted_signs() -> Array[Sprite2D]:
+	var sprites: Array[Sprite2D] = []
+	if is_instance_valid(_signs):
+		for child in _signs.get_children():
+			sprites.append(child as Sprite2D)
+	return sprites
+
+
+## Whether a feature or window in `cell` would sit under any of `signs`, also
+## across the repeat.
+func _under_sign(cell: Vector2i, tile: Vector2, rows: int, signs: Array[Rect2]) -> bool:
+	var area := Rect2(Vector2(cell) * tile + FEATURE_AREA.position, FEATURE_AREA.size)
+	for copy in [-1, 0, 1]:
+		var placed := Rect2(area.position + Vector2(0, copy * rows * tile.y), area.size)
+		for rect in signs:
+			if placed.intersects(rect):
+				return true
+	return false
+
+
 ## Whether a floor change cuts through `cell`.
 func _cut(cell: Vector2i) -> bool:
 	var top := cell.y * tile_set.tile_size.y
@@ -205,7 +259,9 @@ func _draw_slabs() -> void:
 ## camera rests on (the worker standing on any platform, framed as the rules
 ## node frames him), `drawn`, every platform and fan housing in the world,
 ## `standing`, every platform that never moves (moving ones pass over windows
-## anyway), and
+## anyway), `signs`, every safety sign (its texture, where it shows in the
+## world and the top of the view it shows there in: the one the worker
+## standing on its level's start sees), and
 ## `checkpoints`, for every checkpoint below the top, bottom first, its top
 ## (x) and the top of the view the worker stands in on it (y).
 func _climb(levels: Array[PackedScene]) -> Dictionary:
@@ -214,6 +270,7 @@ func _climb(levels: Array[PackedScene]) -> Dictionary:
 	var drawn: Array[Rect2] = []
 	var standing: Array[Rect2] = []
 	var checkpoint_feet: Array[float] = []
+	var signs: Array[Dictionary] = []
 	var top := 0.0
 	var exit_top := 0.0
 	for index in levels.size():
@@ -222,7 +279,14 @@ func _climb(levels: Array[PackedScene]) -> Dictionary:
 			top = exit_top - (level.get_node("Start") as Node2D).position.y
 		tops.append(top)
 		var shift := Vector2(0, top)
+		var start_feet := top + (level.get_node("Start") as Node2D).position.y
 		for child in level.get_children():
+			var safety_sign := child as SafetySign
+			if safety_sign != null:
+				var rect := safety_sign.rect()
+				# The view top is only known once every level is placed.
+				signs.append({texture = safety_sign.texture,
+						world = Rect2(rect.position + shift, rect.size), feet = start_feet})
 			var platform := child as Platform
 			if platform != null:
 				var rect: Rect2 = platform.drawn_rect()
@@ -248,7 +312,10 @@ func _climb(levels: Array[PackedScene]) -> Dictionary:
 	var checkpoints: Array[Vector2] = []
 	for y in checkpoint_feet:
 		checkpoints.append(Vector2(y, ClimbCamera.view_for(y, tops[0], tops[-1]).position.y))
-	return {rests = rests, drawn = drawn, standing = standing, checkpoints = checkpoints}
+	for entry in signs:
+		entry.view_top = ClimbCamera.view_for(entry.feet, tops[0], tops[-1]).position.y
+	return {rests = rests, drawn = drawn, standing = standing, checkpoints = checkpoints,
+			signs = signs}
 
 
 ## Whether a feature or window in `cell` would sit behind any of `drawn` in

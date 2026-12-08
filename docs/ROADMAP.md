@@ -69,7 +69,7 @@ Still mostly greybox. Goal: a complete short game from title screen to the end o
 
 ### Writing
 - [ ] Short intro: the earthquake and the climb out of the reactor (one or two screens, skippable)
-- [x] Tutorial hints in the Reactor Core levels: a controls hint on the first screen that goes at the first launch, and safety signs on the back wall for the gauge, the live walls and over-charging
+- [x] Tutorial hints in the Reactor Core levels: a controls hint on the first screen that goes at the first launch, and safety signs on the back wall for the gauge and over-charging
 - [ ] Section and level names
 
 ### Audio

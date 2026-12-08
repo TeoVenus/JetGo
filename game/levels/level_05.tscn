@@ -43,7 +43,7 @@ size = Vector2(64, 32)
 bracket = 2
 
 [node name="SignOvercharge" type="Sprite2D" parent="." unique_id=465588543]
-position = Vector2(88, 108)
+position = Vector2(144, 60)
 texture = ExtResource("4_7d3dm")
 centered = false
 script = ExtResource("5_g3bu7")

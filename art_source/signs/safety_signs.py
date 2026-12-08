@@ -4,8 +4,8 @@ From the PixelLab plate (plate_pixellab_1.png) and pictograms (pictogram_*_pixel
 safety_signs.md. The plate is reshaped into each sign's portrait size by cutting and
 repeating clean strips of whole pixels (never scaled): narrowed by cutting plain
 columns, its header band deepened and its body lengthened by repeating plain rows.
-The band is filled with the sign's color, the enamel aged a step darker, and the
-words set in m6x11 at 16 px, its native pixel size, so every letter is crisp. Run
+The plate is recolored into the back wall's own steel, the band filled, and the
+words stenciled in m6x11 at 16 px, its native pixel size, so every letter is crisp. Run
 from the repository root:
 
     python art_source/signs/safety_signs.py
@@ -22,7 +22,6 @@ FONT = ImageFont.truetype(str(ROOT / "game" / "shared" / "fonts" / "m6x11.ttf"),
 CAP_HEIGHT = 11
 
 INK = (0x18, 0x14, 0x25, 255)
-CREAM = (0xEA, 0xD4, 0xAA, 255)
 
 # The plate in plate_pixellab_1.png (its bounding box); rows and columns below
 # are in that crop. Its rim is 3 rows deep at the top; the header band (left
@@ -31,50 +30,41 @@ PLATE_BOX = (21, 2, 139, 59)
 BAND_ROWS = (3, 15)
 BODY_ROWS = (16, 52)
 INNER_LEFT = 4
-# Where plain columns are cut to narrow the plate, by the width cut: past the
-# rust drip in the band for a narrow sign. A band row repeated to deepen the
+# Where plain columns are cut to narrow the plate. A band row repeated to deepen the
 # band (between the bolts' rust drips) and a plain body row repeated to
 # lengthen the body.
-CUT_COLUMNS = {18: 30, 46: 44}
+CUT_COLUMNS = 30
 BAND_ROW = 10
 BAND_EXTRA = 2
 BODY_ROW = 42
 
-# The enamel aged one step darker (cream to tan, its stains to rust), so the
-# sign stays a step under the platforms' bright top edges.
-AGED = {
-    (0xEA, 0xD4, 0xAA, 255): (0xE4, 0xA6, 0x72, 255),
-    (0xE4, 0xA6, 0x72, 255): (0xB8, 0x6F, 0x50, 255),
+# The enamel recolored into the back wall's own values (docs/ART.md, Color
+# roles: Background), so the sign sits on the wall like its hatches and vents
+# and never outshines a platform: the plate the wall's lit steel, its stains
+# and rust the wall's dark rust.
+WALL = {
+    (0xEA, 0xD4, 0xAA, 255): (0x3A, 0x44, 0x66, 255),
+    (0xE4, 0xA6, 0x72, 255): (0x3E, 0x27, 0x31, 255),
+    (0xB8, 0x6F, 0x50, 255): (0x3E, 0x27, 0x31, 255),
 }
+# Every sign's header band and the word in it.
+BAND = (0x26, 0x2B, 0x44, 255)
+HEADER_INK = (0x5A, 0x69, 0x88, 255)
 
 PICTOGRAM_TEXT_GAP = 5
 LINE_GAP = 3
 
 SIGNS = {
-    # Screen 2, read the gauge: blue NOTICE.
+    # Screen 2, read the gauge.
     "check_thrust": {
         "header": "NOTICE",
-        "band": (0x12, 0x4E, 0x89, 255),
-        "header_ink": CREAM,
         "lines": ["CHECK THRUST", "EVERY JUMP"],
         "pictogram": "pictogram_gauge_pixellab.png",
         "size": (100, 96),
     },
-    # Screen 3, live walls: red DANGER. Narrow, to fit the one gap on the wall
-    # clear of the platforms and the other signs in every view.
-    "keep_off": {
-        "header": "DANGER",
-        "band": (0xA2, 0x26, 0x33, 255),
-        "header_ink": CREAM,
-        "lines": ["KEEP OFF"],
-        "pictogram": "pictogram_shock_pixellab.png",
-        "size": (72, 80),
-    },
-    # Screen 5, full power: yellow CAUTION.
+    # Screen 5, full power.
     "overcharge": {
         "header": "CAUTION",
-        "band": (0xFE, 0xAE, 0x34, 255),
-        "header_ink": INK,
         "lines": ["DO NOT", "OVERCHARGE"],
         "pictogram": "pictogram_blast_pixellab.png",
         "size": (100, 96),
@@ -100,10 +90,10 @@ def repeat_row(image: Image.Image, row: int, count: int) -> Image.Image:
 
 
 def plate(size: tuple[int, int]) -> tuple[Image.Image, tuple[int, int], tuple[int, int]]:
-    """The plate reshaped to `size` and aged, its band rows and its body rows."""
+    """The plate reshaped to `size` in the wall's colors, its band and body rows."""
     image = Image.open(HERE / "plate_pixellab_1.png").convert("RGBA").crop(PLATE_BOX)
     width_cut = image.width - size[0]
-    image = cut_columns(image, CUT_COLUMNS[width_cut], width_cut)
+    image = cut_columns(image, CUT_COLUMNS, width_cut)
     image = repeat_row(image, BAND_ROW, BAND_EXTRA)
     body_extra = size[1] - image.height
     image = repeat_row(image, BODY_ROW + BAND_EXTRA, body_extra)
@@ -113,8 +103,8 @@ def plate(size: tuple[int, int]) -> tuple[Image.Image, tuple[int, int], tuple[in
     px = image.load()
     for y in range(image.height):
         for x in range(image.width):
-            if px[x, y] in AGED:
-                px[x, y] = AGED[px[x, y]]
+            if px[x, y] in WALL:
+                px[x, y] = WALL[px[x, y]]
     return image, band, body
 
 
@@ -131,7 +121,7 @@ def build(name: str, sign: dict) -> Image.Image:
     for y in range(band[0], band[1] + 1):
         for x in range(INNER_LEFT, w - INNER_LEFT):
             if px[x, y][3] == 0:
-                px[x, y] = sign["band"]
+                px[x, y] = BAND
     # A few stray holes in the source's enamel take the color left of them.
     for y in range(body[0], body[1] + 1):
         for x in range(INNER_LEFT, w - INNER_LEFT):
@@ -142,7 +132,7 @@ def build(name: str, sign: dict) -> Image.Image:
     header = sign["header"]
     band_height = band[1] - band[0] + 1
     draw.text(((w - lit_width(header)) // 2, band[0] + (band_height - CAP_HEIGHT) // 2), header,
-              font=FONT, fill=sign["header_ink"])
+              font=FONT, fill=HEADER_INK)
     # The pictogram over the words, the pair centred in the body.
     pictogram = Image.open(HERE / sign["pictogram"]).convert("RGBA")
     pictogram = pictogram.crop(pictogram.getbbox())

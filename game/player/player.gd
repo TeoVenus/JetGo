@@ -342,6 +342,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _simulate(delta: float) -> void:
+	if state in [State.IDLE, State.CHARGING] and move_and_collide(Vector2.DOWN, true) == null:
+		_drop()
+		return
 	match state:
 		State.IDLE:
 			_update_aim()
@@ -382,6 +385,21 @@ func _simulate(delta: float) -> void:
 			_walk(delta)
 		State.FLYING:
 			_fly(delta)
+
+
+## The ground under him is gone (a crumbling platform broke): he drops from
+## where he stands, and a charge is lost without a launch. The fall is like
+## any other: below the fall line it is a fail.
+func _drop() -> void:
+	velocity = Vector2.ZERO
+	charge_seconds = 0.0
+	_released_for = 0.0
+	_warning_seconds = 0.0
+	_jet_press_pending = false
+	_teeter_left = 0.0
+	_ground = null
+	state = State.FLYING
+	queue_redraw()
 
 
 ## Standing on a moving platform (or skidding along it), moves as far as it

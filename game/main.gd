@@ -149,6 +149,8 @@ func _spawn_screens(levels: Array[PackedScene]) -> void:
 ## Puts the worker back on the last checkpoint reached (the Start of the
 ## screen above it), or on the bottom of the section before the first.
 func _restart() -> void:
+	# Every crumbling platform is whole again after a fail.
+	get_tree().call_group(CrumblingPlatform.GROUP, &"restore")
 	var start := _screens[_checkpoint].start.global_position
 	_show_screen(_checkpoint)
 	_frame_standing(start.y, true)
@@ -231,6 +233,8 @@ func _on_player_failed(kind: StringName) -> void:
 ## exit. Every checkpoint up to that screen counts as reached, also one
 ## jumped past.
 func _on_player_landed(ground: Node) -> void:
+	if ground is CrumblingPlatform:
+		(ground as CrumblingPlatform).step_on()
 	_frame_standing(_player.global_position.y + Player.SIZE.y / 2.0)
 	_apply_gauge()
 	var level := ground.get_parent() as Level if ground != null else null

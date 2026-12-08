@@ -10,6 +10,7 @@ Check every layout with the level solver (`game/tools/level_solver/level_solver.
 - A fan is a `Fan` node in the level (`game/fan/fan.gd`): its position is the stream's top-left corner, `size` the stream, `blow` up, left or right, `strong` for the strong push. Place its housing (drawn just outside the stream, on the side the air comes from) on a pipe's side, as thick as the pipe, or for an updraft along a pipe's top, no wider than the pipe. A housing standing alone in the air reads as a wall (upright) or a ledge (flat): blow sideways from a screen wall instead, as a big wall vent (`wall_vent`, a stream 112 px tall starting 48 px from the wall it blows away from, i.e. at x 48 or ending at x 592).
 - Platforms are multiples of 16 px. The left and right screen walls (16 px each) are electrified and kill; platforms never do (they bounce).
 - A moving platform is a `MovingPlatform` (`game/moving_platform/moving_platform.tscn`, see `docs/GDD.md` 5.6): placed at the home end of its way, `travel` px sideways from there (negative: to the left), at `speed`, waiting `pause` seconds at each end; `delay` starts it further into its cycle, so two on one screen can move out of step. In the editor a cyan outline marks the far end. The moving platforms of one screen share one cycle (travel, speed and pause; only `delay` sets them apart), so the screen has one rhythm to read and the solver covers every moment of it (a test checks it). Keep each one's whole way at least 42 px from both screen walls (a test checks it), out from under other platforms by more than the worker's height (48 px), and keep standing spots clear of it.
+- A crumbling platform is a `CrumblingPlatform` (`game/crumbling_platform/crumbling_platform.tscn`, see `docs/GDD.md` 5.8): a platform that breaks `crumble_time` after the worker lands on it and comes back later. Keep a solid platform or the start under the first one a player meets, so its first break is safe.
 - A screen's exit is a checkpoint unless the level's `checkpoint` is off: then it has no post and is no restart point, and the screen above must keep the same thrust multiplier (the gauge changes only at checkpoints; a test checks it). From the Control Room on, fewer exits are checkpoints (see each section's plan).
 - Cooling and Ventilation platforms are coolant pipes (`style` Pipe on the platform). A pipe draws exactly its hitbox and turns into a plate on the wall at both ends, so there is nothing to set; only the flat plates' rims show 4 px around its ends.
 - Levels form one continuous climb. Only the first level of a section has its own start platform, with the 56 px left of it kept clear from its top down: the arrival elevator rides up there. Every later level starts on the previous level's exit: its `Start` marker sits at y 300 on the exit's top. A level's exit top is usually at y 80 (a 220 px rise); it may sit lower when the level needs less climb, and the level above starts that much lower.
@@ -86,6 +87,20 @@ The plant's computer and office floors, close to the surface. The new idea is mo
 
 Accepted skips, all no easier than the route: from screen 3's high rail onto screen 4's low rail, past the first checkpoint (2 frames at nearly full charge), from screen 8's high rail straight up onto screen 9's low rail (8 frames at nearly full charge: wider than a skip should be, but harmless, since that rail is the next step of the route and the checkpoint still counts), and from screen 9's start straight onto its ledge or high rail (1 frame at full charge).
 
-## 6. Smokestacks (11 levels)
+## 6. Main Shaft (7 levels, `level_22` to `level_28`)
 
-Milestone 5. The final climb up the chimneys into open sky, the escape.
+**Proposed.** The plant's main hoist shaft, the escape to the surface. The new idea is crumbling platforms (see `docs/GDD.md` 5.8): the hold gets a deadline. The arrival elevator jams on the way up and the worker steps out onto a ledge in the shaft. One checkpoint, after screen 3: screens 1-3 teach crumbling, screens 4-7 are one stretch with one number on the gauge. Screen 7 is the surface: its last jump leaves the shaft's mouth for the ground of the plant yard, which ends the climb (no exit elevator).
+
+Every screen shows how close the surface is: a stenciled depth marker on the shaft wall ("-60 M" on screen 1 ... "-10 M" on screen 6) and more daylight from above on each (see `docs/ART.md`).
+
+| # | Name | Lesson | Layout |
+|---|---|---|---|
+| 1 | **Loose** | A cracked ledge holds only a moment | A crumbling ledge just above the start: if it breaks, he drops back onto the start, safe. From it to a solid ledge, then the exit. |
+| 2 | **Keep moving** | Land and go | Two crumbling ledges in a row on short, comfortable hops, then a solid exit. |
+| 3 | **Long hold** | The charge eats the time | From a crumbling ledge, the jump to the exit needs a near-full charge: plan it before landing. The checkpoint. |
+| 4 | **Shaft draft** | The ventilation is back | An updraft from the shaft's fan carries the jump from a crumbling ledge up to a ledge out of a normal jump's reach. |
+| 5 | **Crosswind** | Air toward the fence | A wall vent's stream blows toward an electric wall over the jump between two crumbling ledges. |
+| 6 | **The last pour** | The exam | Three small crumbling ledges up the shaft to its top, no solid rest between. |
+| 7 | **Daylight** | Out | From the lip of the shaft, one big jump out of its mouth onto the yard's ground. A wide, clean landing: the reward. |
+
+Thrust: screens 1-3 x1.0, screens 4-7 decided in greybox.

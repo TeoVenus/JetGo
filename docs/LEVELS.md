@@ -1,4 +1,4 @@
-# JetJetGoGo - Levels
+# JetGo - Levels
 
 Everything about the levels: the rules every layout follows and the plan for each level. The world and its sections are summed up in `docs/GDD.md` section 7; which levels are built is tracked in `docs/ROADMAP.md`. Items marked **Proposed** still need the owner's OK.
 

@@ -1,4 +1,4 @@
-# JetJetGoGo
+# JetGo
 
 One-button 2D pixel-art platformer for the web: a reactor worker climbs out of a collapsing 80s factory with a faulty jetpack. Built solo with AI assistance in Godot.
 

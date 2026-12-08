@@ -3,7 +3,7 @@ name: pixellab-art
 description: How this project makes art with the PixelLab MCP tools (mcp__pixellab__*). Load it before the first PixelLab call of a session, for any sprite, animation, tile, prop, effect or UI image, and also before free calls such as pixelart_workbench or search_help.
 ---
 
-# Making JetJetGoGo art with PixelLab
+# Making JetGo art with PixelLab
 
 PixelLab generates and edits pixel art. It does not know this project: these are the project's rules for using it. The art rules themselves live in `docs/ART.md` (hard rules, color roles, sizes, animation lists); read its section for the asset before generating it.
 

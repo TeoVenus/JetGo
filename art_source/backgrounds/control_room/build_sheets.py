@@ -4,8 +4,8 @@ row 1 (Offices only) the windows from shut to open, which the wall lays
 bottom to top (see section_wall.gd).
 
 A floor in WALL_COLORS has its wall repainted: every pixel of the wall in
-those colors, but not the machines drawn on it (in each row of a feature,
-the span of its big groups of pixels that differ from the plain tile), so the machines keep their steel. Its plain tile is read from
+those colors, but not the machines drawn on it (the box around the big
+groups of pixels in a feature that differ from the plain tile), so the machines keep their steel. Its plain tile is read from
 <floor>_plain.png here, in the colors the features were drawn on.
 
 Usage, from the repository root: python art_source/backgrounds/control_room/build_sheets.py
@@ -59,11 +59,13 @@ def repaint(tile, plain, colors):
                         stack.append(n)
         if len(group) >= MACHINE_MIN:
             body.update(group)
+    # Its whole box, so its parts drawn in the wall's own colors (under a
+    # cabinet's overhanging top) stay with it.
     machine = set()
-    for y in range(128):
-        xs = [x for (x, yy) in body if yy == y]
-        if xs:
-            machine.update((x, y) for x in range(min(xs), max(xs) + 1))
+    if body:
+        x0, x1 = min(x for x, _ in body), max(x for x, _ in body)
+        y0, y1 = min(y for _, y in body), max(y for _, y in body)
+        machine = {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
     for y in range(128):
         for x in range(128):
             if (x, y) not in machine and px[x, y] in colors:

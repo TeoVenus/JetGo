@@ -1,0 +1,49 @@
+{
+  "brief": "Rail cart stop (one shot). The cart reaching the end of its rail and bumping the end stop: a soft, heavy 'clunk', a low dull thud of a buffer with no ring at all (so it never sounds like the landing's ringing tunk), then a short rattle of the cart's loose parts settling. It marks the moment the cart waits: the 'jump now' moment, so it stands out a little over the rumble. Energy 60 Hz - 1.2 kHz.",
+  "output": "moving_platform/sounds/cart_stop.wav",
+  "layers": [
+    {
+      "sfxr": {
+        "wave_type": 3,
+        "p_base_freq": 0.1,
+        "p_env_attack": 0.05,
+        "p_env_sustain": 0.06,
+        "p_env_decay": 0.2,
+        "p_lpf_freq": 0.3,
+        "sound_vol": 0.5
+      }
+    },
+    {
+      "sfxr": {
+        "wave_type": 2,
+        "p_base_freq": 0.15,
+        "p_freq_ramp": -0.12,
+        "p_env_attack": 0.05,
+        "p_env_sustain": 0.08,
+        "p_env_decay": 0.25,
+        "p_env_punch": 0.3,
+        "sound_vol": 0.6
+      }
+    },
+    {
+      "delay": 0.03,
+      "gain_db": -10,
+      "crackle": {
+        "seconds": 0.18,
+        "rate": [
+          [
+            0,
+            120
+          ],
+          [
+            0.18,
+            0
+          ]
+        ],
+        "click_ms": 3,
+        "from_hz": 300,
+        "to_hz": 1200
+      }
+    }
+  ]
+}

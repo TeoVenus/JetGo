@@ -52,3 +52,5 @@ reactor_plunge_volume = -13.0
 fan_weak_volume = -32.5
 fan_strong_volume = -21.5
 fan_wall_vent_volume = -28.0
+cart_roll_volume = -24.0
+cart_stop_volume = -18.0

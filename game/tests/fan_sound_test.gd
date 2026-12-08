@@ -22,12 +22,12 @@ func after_test() -> void:
 
 func test_the_air_is_loudest_by_its_stream_and_dies_out_far_from_it() -> void:
 	var loud := -20.0
-	assert_float(Fan.sound_volume_db(0.0, loud)).is_equal_approx(loud, 0.01)
-	assert_float(Fan.sound_volume_db(Fan.SOUND_NEAR, loud)).is_equal_approx(loud, 0.01)
-	assert_float(Fan.sound_volume_db(Fan.SOUND_FAR, loud)).is_equal(Fan.SOUND_SILENT_DB)
-	var previous := Fan.sound_volume_db(0.0, loud)
-	for distance in range(10, int(Fan.SOUND_FAR), 10):
-		var volume := Fan.sound_volume_db(distance, loud)
+	assert_float(MachinerySound.volume_db(0.0, loud)).is_equal_approx(loud, 0.01)
+	assert_float(MachinerySound.volume_db(MachinerySound.NEAR, loud)).is_equal_approx(loud, 0.01)
+	assert_float(MachinerySound.volume_db(MachinerySound.FAR, loud)).is_equal(MachinerySound.SILENT_DB)
+	var previous := MachinerySound.volume_db(0.0, loud)
+	for distance in range(10, int(MachinerySound.FAR), 10):
+		var volume := MachinerySound.volume_db(distance, loud)
 		assert_float(volume).is_less_equal(previous)
 		previous = volume
 
@@ -56,7 +56,7 @@ func test_fans_stay_silent_until_the_first_input_then_all_play() -> void:
 		var heard := fan.sound().playing or fan.sound().stream_paused
 		assert_bool(heard).is_true()
 		var player := get_tree().get_first_node_in_group(Player.GROUP) as Player
-		var expected := Fan.sound_volume_db(fan.distance_to_stream(player.global_position), fan.loud_db())
+		var expected := MachinerySound.volume_db(fan.distance_to_stream(player.global_position), fan.loud_db())
 		assert_float(fan.sound().volume_db).is_equal_approx(expected, 0.01)
 
 
@@ -109,9 +109,9 @@ func test_a_level_changed_on_the_sound_board_is_heard_at_once() -> void:
 	tuning.fan_weak_volume = saved - 6.0
 	await get_tree().process_frame
 	var heard := fan.sound().volume_db
-	var expected := Fan.sound_volume_db(fan.distance_to_stream(player.global_position), saved - 6.0)
+	var expected := MachinerySound.volume_db(fan.distance_to_stream(player.global_position), saved - 6.0)
 	tuning.fan_weak_volume = saved
-	assert_float(expected).is_greater(Fan.SOUND_SILENT_DB)
+	assert_float(expected).is_greater(MachinerySound.SILENT_DB)
 	assert_float(heard).is_equal_approx(expected, 0.01)
 
 

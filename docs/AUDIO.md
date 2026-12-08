@@ -33,7 +33,7 @@ List every moment that needs a sound before making any. Mark the ones the player
 | 🟡 | Land (frequent) | landing on a platform | cushioned boot "tunk" on a steel grate, 3 variants, louder for harder landings | `player/sounds/land_1..3.wav` |
 | 🟡 | Bonk (frequent) | hitting a platform's side or underside | a small, dry "tok" (helmet on a steel plate), no ring so it never reads as a landing; the quietest sound, softer for softer hits. One sound for side hits and head bonks, 3 variants | `player/sounds/bonk_1..3.wav` |
 | ⬜ | Teeter | landing near an edge | wobbly, comic | |
-| ⬜ | Over-charge warning | held past full | rising whine with beeping | |
+| 🟡 | Over-charge warning | from the start of the warning (held past full and its grace) until the release or the blast | the tank about to burst: its relief valve screaming, a breathy two-tone whistle around 1 kHz (a kettle, not a smoke alarm) fluttering as the valve chatters, a loop the game raises in pitch and level as the blast nears; over it a dull square alarm "bip" on every flash of the red warning lamp, so the beeps speed up from 6 to 20 a second like a cartoon bomb. Silent the moment the button is released | `player/sounds/overcharge_whine.wav`, `overcharge_beep.wav` |
 | 🟡 | Explosion | jetpack explodes | a big round cartoon boom (crack, deep thump, rumbling roar and a rush of air), the burst tank ringing dully, two scrap tinks, then the hard hat's hollow tok as it lands on the boots (with its bounce), timed to the explosion animation. About 1 s | `player/sounds/explode.wav` |
 | 🟡 | Wall zap | hitting an electrified wall | a comic electrocution timed to the zap animation: nothing steady or evenly repeating (a held pitch, an even buzz or pulse rings like a bowed string): a spark snap, then irregular bursts of crunchy electric noise ("kzt-KZZT-zt"), each a different length and grit, with crackling sparks, then the fire catching (a soft "fwoomp", a low roar, a few crackles). Over it, the worker's voice: a strained, stuttering "nnnghhh" through clenched teeth, then a pained, falling "AHHh" trailing off into a sigh. About 1.4 s, ends before the restart | `player/sounds/wall_zap.wav`, `wall_voice.wav` |
 | ⬜ | Slam | a full-power burst into the floor | a heavy steel thud as he is slammed down, a scraping skid, then the engine roaring as it blasts him down out of the screen. For now it reuses the hardest landing thud, the fall's plunge and the thrust roar (or the wall zap when he slides into a fence) | |
@@ -41,10 +41,14 @@ List every moment that needs a sound before making any. Mark the ones the player
 | 🟡 | Fall | falling off the bottom of the screen | a cartoon plunge, no jingle (the most common fail must never sound like a verdict): the engine's last putt, a soft slide-whistle drop fading as the worker falls away, then a faint distant clank in the scrap heap below. About 0.7 s, 3 variants | `player/sounds/fall_1..3.wav` |
 | 🟡 | Reactor plunge | falling into the reactor's pool | a round cartoon "sploosh": a heavy splash, a deep "gloop" sliding down as he goes under, the glowing water fizzing softly, then two small "blub" bubbles. About 0.9 s | `reactor/sounds/plunge.wav` |
 | 🟡 | Reactor hum (ambient loop) | always on Reactor Core's first screen, after the first input | a deep, steady electrical hum around 110 Hz with a softer octave and a low churn of water, one slow swell per 2.4 s loop. The game fades it in as the worker comes near the reactor (loudest -14 dB within 60 px of the pool, silent past 420 px) | `reactor/sounds/hum.wav` |
-| ⬜ | Gauge glitch | level start | electronic flicker and click | |
 | ⬜ | Level complete | reaching the exit platform | short rising jingle | |
-| ⬜ | Camera pan | moving up to the next level | soft whoosh | |
 | ⬜ | UI click | menu buttons | short blip | |
+| ⬜ | Fan | a fan's stream on screen | a wind loop, louder near the stream, strong streams deeper and rougher | |
+| ⬜ | Rail cart | a moving platform rolls | a rolling rumble on the rail, a clunk at each end stop | |
+| ⬜ | Elevator | the section elevator | the doors sliding, the hoist motor while it rides, an arrival clunk | |
+| ⬜ | Checkpoint post | its lamp lights | a relay clack and a short hum as the lamp comes on | |
+| ⬜ | Section title | a section's title card | a short sting under the card | |
+| ⬜ | Crumbling platform | landing on one, its countdown, its break | a crack on landing, grit trickling louder as the time runs out, then the break as it drops away | |
 | ⬜ | Rumble | background collapse events | low rumble | |
 | ⬜ | Siren | ambience | distant 80s factory alarm | |
 | ⬜ | Distant crash | debris falling in the background | muffled metal crash | |

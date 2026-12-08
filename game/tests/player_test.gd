@@ -498,17 +498,20 @@ func test_a_fail_restarts_at_the_last_checkpoint_reached() -> void:
 	assert_that(_camera().position).is_equal(view.position)
 
 
-func test_a_checkpoint_skipped_past_is_not_reached() -> void:
+func test_a_checkpoint_jumped_past_still_counts() -> void:
 	var screens := _levels_in_play()
-	# Onto screen 3 without landing on screen 1's or screen 2's checkpoint.
+	# Onto screen 3 without landing on screen 1's or screen 2's checkpoint:
+	# a skip saves time, never progress.
 	await _drop_onto(_route_platform(screens[2]))
 	await _until_screen_shown()
 	await _settle()
 	_player.launch_now(_tuning.charge_time, -90.0)
 	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
-	assert_str(_status().text).contains("SCREEN 1/").contains("TRY 2")
-	assert_that(_player.global_position).is_equal(_feet_to_body(screens[0].start.global_position))
-	assert_that(_camera().position).is_equal(screens[0].position)
+	assert_str(_status().text).contains("SCREEN 3/").contains("TRY 2")
+	assert_that(_player.global_position).is_equal(_feet_to_body(screens[2].start.global_position))
+	var view := ClimbCamera.view_for(screens[2].start.global_position.y, screens[0].position.y,
+			screens[-1].position.y)
+	assert_that(_camera().position).is_equal(view.position)
 
 
 func test_each_checkpoint_post_stands_for_the_screen_above_and_starts_dark() -> void:
@@ -539,12 +542,13 @@ func test_a_checkpoint_post_lights_on_landing() -> void:
 	assert_bool(post.reached).is_true()
 
 
-func test_a_checkpoint_post_skipped_past_stays_dark() -> void:
+func test_a_checkpoint_post_jumped_past_lights() -> void:
 	var screens := _levels_in_play()
 	await _drop_onto(_route_platform(screens[2]))
 	await _until_screen_shown()
-	for i in 3:
-		assert_bool(screens[i].exit_platform().checkpoint_post().reached).is_false()
+	for i in 2:
+		assert_bool(screens[i].exit_platform().checkpoint_post().reached).is_true()
+	assert_bool(screens[2].exit_platform().checkpoint_post().reached).is_false()
 
 
 func test_an_exit_that_is_no_checkpoint_moves_up_but_is_no_restart_point() -> void:
@@ -589,6 +593,28 @@ func test_a_fail_returns_to_the_last_checkpoint_of_a_stretch() -> void:
 	assert_str(_status().text).contains("SCREEN %d/" % (checkpoint + 2))
 	assert_that(_player.global_position).is_equal(
 			_feet_to_body(screens[checkpoint + 1].start.global_position))
+
+
+func test_a_checkpoint_jumped_past_counts_within_a_stretch() -> void:
+	_enter_first_section_with_stretches()
+	var screens := _levels_in_play()
+	var checkpoint := -1
+	for i in screens.size() - 2:
+		if screens[i].checkpoint and not screens[i + 1].checkpoint:
+			checkpoint = i
+			break
+	assert_int(checkpoint).is_greater(-1)
+	# Past the checkpoint without landing on it, onto the screen after the
+	# one it starts: back to the checkpoint, not to the screen landed in.
+	await _drop_onto(_route_platform(screens[checkpoint + 2]))
+	await _until_screen_shown()
+	await _settle()
+	_player.launch_now(_tuning.charge_time, -90.0)
+	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
+	assert_str(_status().text).contains("SCREEN %d/" % (checkpoint + 2))
+	assert_that(_player.global_position).is_equal(
+			_feet_to_body(screens[checkpoint + 1].start.global_position))
+	assert_bool(screens[checkpoint].exit_platform().checkpoint_post().reached).is_true()
 
 
 func test_the_gauge_changes_only_at_checkpoints() -> void:

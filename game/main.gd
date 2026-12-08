@@ -15,8 +15,9 @@ extends Node2D
 ## screen's gauge. A screen's exit is a checkpoint unless the screen says
 ## otherwise (Level.checkpoint); then the screen above keeps its number, so
 ## the gauge changes only at checkpoints. A fail sends the worker back to the
-## last checkpoint he landed on (one he skipped past does not count), or to
-## the bottom of the section before the first. Landing on the last screen's exit
+## highest checkpoint at or below the screen he last stood in (one jumped past
+## counts too: a skip saves time, never progress), or to the bottom of the
+## section before the first. Landing on the last screen's exit
 ## walks him into the section's exit elevator, which rises out of view, then
 ## fades out and starts the next section at its bottom, where another cabin
 ## comes up and he walks out onto the start (after the last section, the
@@ -222,8 +223,9 @@ func _on_player_failed(kind: StringName) -> void:
 
 
 ## Frames the worker where he landed, and moves the rules to the screen he
-## now stands in: the screen of the platform, or the one above it for a
-## checkpoint.
+## now stands in: the screen of the platform, or the one above it for an
+## exit. Every checkpoint up to that screen counts as reached, also one
+## jumped past.
 func _on_player_landed(ground: Node) -> void:
 	_frame_standing(_player.global_position.y + Player.SIZE.y / 2.0)
 	_apply_gauge()
@@ -233,14 +235,24 @@ func _on_player_landed(ground: Node) -> void:
 		return
 	if ground == level.exit_platform():
 		index += 1
-		if level.checkpoint or index >= _screens.size():
-			_checkpoint = maxi(_checkpoint, mini(index, _screens.size() - 1))
-			_update_posts()
 		if index >= _screens.size():
 			# The top of the section is no restart point, but its post lights.
+			_checkpoint = _screens.size() - 1
+			_update_posts()
 			(ground as Platform).checkpoint_post().reached = true
+	_reach_checkpoints(mini(index, _screens.size() - 1))
 	if index != _screen:
 		_move_to_screen(index)
+
+
+## Makes the highest checkpoint that starts screen `index` or one below it
+## the restart point, unless a higher one already is.
+func _reach_checkpoints(index: int) -> void:
+	for screen in range(index, _checkpoint, -1):
+		if _screens[screen - 1].checkpoint:
+			_checkpoint = screen
+			_update_posts()
+			return
 
 
 ## Holds the worker still a moment so the landing reads, then switches to

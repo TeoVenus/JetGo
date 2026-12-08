@@ -4,8 +4,8 @@ extends Node
 ## player's signals and reads its public state, and never changes gameplay.
 ## Random variant and pitch picks are presentation, so they never touch the
 ## flight. The charge, launch and landing play constantly, so they are mixed
-## quietly as a second layer (see docs/AUDIO.md): each player's volume_db sets
-## the loudest it gets. The bonk can play several times in one fall, so it is
+## quietly as a second layer (see docs/AUDIO.md): each sound's level on the
+## tuning's sound board (Audio) is the loudest it gets, read as it plays. The bonk can play several times in one fall, so it is
 ## the quietest of all. Fails are the punchline and play louder.
 ## - Charge: a looping diesel sputter whose pitch (and so its putt rate) climbs
 ##   with the meter's power, like an engine revving. Stops at the launch or a
@@ -93,10 +93,7 @@ var _thrust_strength := 0.0
 @onready var _explode: AudioStreamPlayer = $Explode
 @onready var _wall_zap: AudioStreamPlayer = $WallZap
 @onready var _wall_voice: AudioStreamPlayer = $WallVoice
-@onready var _thrust_db := _thrust.volume_db
-@onready var _launch_db := _launch.volume_db
-@onready var _land_db := _land.volume_db
-@onready var _bonk_db := _bonk.volume_db
+var _tuning := Tuning.current()
 
 
 func _ready() -> void:
@@ -133,7 +130,7 @@ func _update_thrust(delta: float) -> void:
 	else:
 		return
 	_thrust.pitch_scale = lerpf(THRUST_PITCH_LOW, THRUST_PITCH_HIGH, _thrust_strength)
-	_thrust.volume_db = _thrust_db - THRUST_SOFT_DB * (1.0 - _thrust_strength) \
+	_thrust.volume_db = _tuning.thrust_volume - THRUST_SOFT_DB * (1.0 - _thrust_strength) \
 			+ linear_to_db(_thrust_fade)
 
 
@@ -145,6 +142,7 @@ func _update_charge() -> void:
 		_charge.stop()
 		return
 	_charge_power = _player.power_ratio()
+	_charge.volume_db = _tuning.charge_volume
 	_charge.pitch_scale = _charge_pitch(_charge_power)
 
 
@@ -155,6 +153,7 @@ func _charge_pitch(power: float) -> float:
 func _on_charge_started() -> void:
 	_charge_power = 0.0
 	_charge.pitch_scale = CHARGE_PITCH_EMPTY
+	_charge.volume_db = _tuning.charge_volume
 	_charge.play()
 
 
@@ -168,7 +167,7 @@ func _on_launched() -> void:
 	elif _charge_power < LAUNCH_MEDIUM_BELOW:
 		base_pitch = LAUNCH_MEDIUM_BASE_PITCH
 		_launch.stream = launch_medium
-	_launch.volume_db = _launch_db - LAUNCH_SOFT_DB * (1.0 - _charge_power)
+	_launch.volume_db = _tuning.launch_volume - LAUNCH_SOFT_DB * (1.0 - _charge_power)
 	_launch.pitch_scale = _charge_pitch(_charge_power) / base_pitch * _jitter()
 	_launch.play()
 
@@ -179,7 +178,7 @@ func _on_touched_down(speed: float) -> void:
 	var strength := clampf(speed / LAND_FULL_SPEED, 0.0, 1.0)
 	_last_land = _next_variant(land_sounds.size(), _last_land)
 	_land.stream = land_sounds[_last_land]
-	_land.volume_db = _land_db - LAND_SOFT_DB * (1.0 - strength)
+	_land.volume_db = _tuning.land_volume - LAND_SOFT_DB * (1.0 - strength)
 	_land.pitch_scale = _jitter()
 	_land.play()
 
@@ -190,13 +189,14 @@ func _on_bounced(_platform: Node, speed: float) -> void:
 	var strength := clampf(speed / BONK_FULL_SPEED, 0.0, 1.0)
 	_last_bonk = _next_variant(bonk_sounds.size(), _last_bonk)
 	_bonk.stream = bonk_sounds[_last_bonk]
-	_bonk.volume_db = _bonk_db - BONK_SOFT_DB * (1.0 - strength)
+	_bonk.volume_db = _tuning.bonk_volume - BONK_SOFT_DB * (1.0 - strength)
 	_bonk.pitch_scale = _jitter()
 	_bonk.play()
 
 
 func _on_failed(kind: StringName) -> void:
 	if kind == &"explode":
+		_explode.volume_db = _tuning.explode_volume
 		_explode.play()
 		return
 	if kind == &"wall":
@@ -214,6 +214,8 @@ func _on_failed(kind: StringName) -> void:
 
 
 func _play_wall() -> void:
+	_wall_zap.volume_db = _tuning.wall_zap_volume
+	_wall_voice.volume_db = _tuning.wall_voice_volume
 	_wall_zap.play()
 	_wall_voice.play()
 
@@ -224,6 +226,7 @@ func _play_fall() -> void:
 	_last_fall = _next_variant(fall_sounds.size(), _last_fall)
 	_fail.stream = fall_sounds[_last_fall]
 	_fail.pitch_scale = _jitter()
+	_fail.volume_db = _tuning.fall_volume
 	_fail.play()
 
 

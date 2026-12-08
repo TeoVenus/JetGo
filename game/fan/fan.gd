@@ -14,8 +14,9 @@ extends Node2D
 ## collides. Greybox look: a steel housing and moving streaks (the
 ## streaks are presentation; the push never depends on them).
 ##
-## Its air is heard (docs/AUDIO.md, Fan): a breathy loop, lower and rougher
-## for a strong fan, louder the closer the worker's middle is to the stream.
+## Its air is heard (docs/AUDIO.md, Fan): a breathy loop for a small duct
+## fan, a lower, rumbling one for a strong fan or the big wall vent, louder
+## the closer the worker's middle is to the stream (levels: tuning, Audio).
 ## Machinery, so it sits under the worker's own sounds. Each fan starts at a
 ## random point of its loop, so several blend into one bed instead of
 ## doubling one sound (presentation only, like the streaks).
@@ -58,11 +59,8 @@ const COLOR_EDITOR_FRAME := Color("2ce8f5")
 
 const SOUND_WEAK: AudioStream = preload("res://fan/sounds/fan_weak.wav")
 const SOUND_STRONG: AudioStream = preload("res://fan/sounds/fan_strong.wav")
-## The air's loudness in or right by its stream, a strong fan's extra, and
-## the distance from the stream (to the worker's middle) where it starts to
-## fade and where it dies out.
-const SOUND_LOUD_DB := -20.0
-const SOUND_STRONG_EXTRA_DB := 3.0
+## The distance from the stream (to the worker's middle) where the air
+## starts to fade and where it dies out.
 const SOUND_NEAR := 24.0
 const SOUND_FAR := 320.0
 ## Quieter than this is off (paused).
@@ -134,13 +132,25 @@ func direction() -> Vector2:
 
 
 ## The air's loudness for the worker's middle `distance` px from the
-## stream (0 inside it): loudest within SOUND_NEAR, gone at SOUND_FAR.
-static func sound_volume_db(distance: float, is_strong: bool) -> float:
+## stream (0 inside it): `loudest` dB within SOUND_NEAR, gone at SOUND_FAR.
+static func sound_volume_db(distance: float, loudest: float) -> float:
 	var closeness := clampf((SOUND_FAR - distance) / (SOUND_FAR - SOUND_NEAR), 0.0, 1.0)
 	if closeness <= 0.0:
 		return SOUND_SILENT_DB
-	var loud := SOUND_LOUD_DB + (SOUND_STRONG_EXTRA_DB if is_strong else 0.0)
-	return maxf(loud + linear_to_db(closeness * closeness), SOUND_SILENT_DB)
+	return maxf(loudest + linear_to_db(closeness * closeness), SOUND_SILENT_DB)
+
+
+## The rumbling loop for a strong fan or a big wall vent, the light one for a
+## small duct fan.
+func rumbles() -> bool:
+	return strong or wall_vent
+
+
+## The air's loudest level, dB, from the tuning's sound board.
+func loud_db() -> float:
+	if wall_vent:
+		return _tuning.fan_wall_vent_volume
+	return _tuning.fan_strong_volume if strong else _tuning.fan_weak_volume
 
 
 ## How far `point` (global) is from the stream; 0 inside it.
@@ -161,6 +171,9 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	_active.erase(self)
+	# Out of play (its section left): never started by the gate after this.
+	if not Engine.is_editor_hint() and AudioGate.opened.is_connected(_start_sound):
+		AudioGate.opened.disconnect(_start_sound)
 
 
 func _ready() -> void:
@@ -169,7 +182,7 @@ func _ready() -> void:
 	_sound = AudioStreamPlayer.new()
 	_sound.name = "Air"
 	_sound.bus = &"SFX"
-	_sound.stream = SOUND_STRONG if strong else SOUND_WEAK
+	_sound.stream = SOUND_STRONG if rumbles() else SOUND_WEAK
 	_sound.volume_db = SOUND_SILENT_DB
 	add_child(_sound)
 	if AudioGate.is_open:
@@ -198,7 +211,7 @@ func _update_sound() -> void:
 		_player = get_tree().get_first_node_in_group(Player.GROUP) as Player
 		if _player == null:
 			return
-	var volume := sound_volume_db(distance_to_stream(_player.global_position), strong)
+	var volume := sound_volume_db(distance_to_stream(_player.global_position), loud_db())
 	_sound.volume_db = volume
 	_sound.stream_paused = volume <= SOUND_SILENT_DB
 

@@ -89,11 +89,12 @@ func test_the_plunge_plays_and_clears_on_the_restart() -> void:
 
 
 func test_the_hum_is_loudest_by_the_pool_and_dies_out_far_from_it() -> void:
-	assert_float(Reactor.hum_volume_db(0.0)).is_equal_approx(Reactor.HUM_LOUD_DB, 0.01)
-	assert_float(Reactor.hum_volume_db(Reactor.HUM_FAR)).is_equal(Reactor.HUM_SILENT_DB)
-	var previous := Reactor.hum_volume_db(0.0)
+	var loud := Tuning.current().reactor_hum_volume
+	assert_float(Reactor.hum_volume_db(0.0, loud)).is_equal_approx(loud, 0.01)
+	assert_float(Reactor.hum_volume_db(Reactor.HUM_FAR, loud)).is_equal(Reactor.HUM_SILENT_DB)
+	var previous := Reactor.hum_volume_db(0.0, loud)
 	for distance in range(10, int(Reactor.HUM_FAR), 10):
-		var volume := Reactor.hum_volume_db(distance)
+		var volume := Reactor.hum_volume_db(distance, loud)
 		assert_float(volume).is_less_equal(previous)
 		previous = volume
 

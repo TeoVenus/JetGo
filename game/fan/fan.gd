@@ -13,6 +13,13 @@ extends Node2D
 ## in background values so it never reads as a place to stand. It never
 ## collides. Greybox look: a steel housing and moving streaks (the
 ## streaks are presentation; the push never depends on them).
+##
+## Its air is heard (docs/AUDIO.md, Fan): a breathy loop for a small duct
+## fan, a lower, rumbling one for a strong fan or the big wall vent, louder
+## the closer the worker's middle is to the stream (levels: tuning, Audio).
+## Machinery, so it sits under the worker's own sounds. Each fan starts at a
+## random point of its loop, so several blend into one bed instead of
+## doubling one sound (presentation only, like the streaks).
 
 enum Blow { UP, LEFT, RIGHT }
 
@@ -50,6 +57,15 @@ const COLOR_STREAK := Color("8b9bb4")
 const COLOR_STREAK_STRONG := Color("c0cbdc")
 const COLOR_EDITOR_FRAME := Color("2ce8f5")
 
+const SOUND_WEAK: AudioStream = preload("res://fan/sounds/fan_weak.wav")
+const SOUND_STRONG: AudioStream = preload("res://fan/sounds/fan_strong.wav")
+## The distance from the stream (to the worker's middle) where the air
+## starts to fade and where it dies out.
+const SOUND_NEAR := 24.0
+const SOUND_FAR := 320.0
+## Quieter than this is off (paused).
+const SOUND_SILENT_DB := -60.0
+
 ## Every fan in play (not in the editor), so a flight finds them fast.
 static var _active: Array[Fan] = []
 
@@ -77,6 +93,10 @@ static var _active: Array[Fan] = []
 		update_configuration_warnings()
 
 var _tuning := Tuning.current()
+var _sound: AudioStreamPlayer
+## Started (after the first input); it may be paused while silent.
+var _sound_started := false
+var _player: Player
 
 
 ## The sum of the pushes of every fan whose stream holds `point` (global),
@@ -111,6 +131,39 @@ func direction() -> Vector2:
 	return Vector2.UP
 
 
+## The air's loudness for the worker's middle `distance` px from the
+## stream (0 inside it): `loudest` dB within SOUND_NEAR, gone at SOUND_FAR.
+static func sound_volume_db(distance: float, loudest: float) -> float:
+	var closeness := clampf((SOUND_FAR - distance) / (SOUND_FAR - SOUND_NEAR), 0.0, 1.0)
+	if closeness <= 0.0:
+		return SOUND_SILENT_DB
+	return maxf(loudest + linear_to_db(closeness * closeness), SOUND_SILENT_DB)
+
+
+## The rumbling loop for a strong fan or a big wall vent, the light one for a
+## small duct fan.
+func rumbles() -> bool:
+	return strong or wall_vent
+
+
+## The air's loudest level, dB, from the tuning's sound board.
+func loud_db() -> float:
+	if wall_vent:
+		return _tuning.fan_wall_vent_volume
+	return _tuning.fan_strong_volume if strong else _tuning.fan_weak_volume
+
+
+## How far `point` (global) is from the stream; 0 inside it.
+func distance_to_stream(point: Vector2) -> float:
+	var rect := stream_rect()
+	return point.distance_to(point.clamp(rect.position, rect.end))
+
+
+## The air's sound player; null in the editor.
+func sound() -> AudioStreamPlayer:
+	return _sound
+
+
 func _enter_tree() -> void:
 	if not Engine.is_editor_hint():
 		_active.append(self)
@@ -118,10 +171,49 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	_active.erase(self)
+	# Out of play (its section left): never started by the gate after this.
+	if not Engine.is_editor_hint() and AudioGate.opened.is_connected(_start_sound):
+		AudioGate.opened.disconnect(_start_sound)
+
+
+func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
+	_sound = AudioStreamPlayer.new()
+	_sound.name = "Air"
+	_sound.bus = &"SFX"
+	_sound.stream = SOUND_STRONG if rumbles() else SOUND_WEAK
+	_sound.volume_db = SOUND_SILENT_DB
+	add_child(_sound)
+	if AudioGate.is_open:
+		_start_sound()
+	else:
+		AudioGate.opened.connect(_start_sound)
 
 
 func _process(_delta: float) -> void:
 	queue_redraw()
+	if not Engine.is_editor_hint():
+		_update_sound()
+
+
+func _start_sound() -> void:
+	# A random point of the loop: presentation only (CLAUDE.md).
+	_sound.play(randf() * _sound.stream.get_length())
+	_sound_started = true
+	_update_sound()
+
+
+func _update_sound() -> void:
+	if not _sound_started:
+		return
+	if _player == null:
+		_player = get_tree().get_first_node_in_group(Player.GROUP) as Player
+		if _player == null:
+			return
+	var volume := sound_volume_db(distance_to_stream(_player.global_position), loud_db())
+	_sound.volume_db = volume
+	_sound.stream_paused = volume <= SOUND_SILENT_DB
 
 
 func _draw() -> void:

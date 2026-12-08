@@ -1,0 +1,89 @@
+{
+  "brief": "Weak fan (loop, machinery). A cooling duct's updraft or crosswind on screen: a soft, steady, breathy rush of air, mid-low and rounded like a big desk fan heard through a grille, with a faint even chop of the blades. Calm and airy, never a whistle or a hiss. The game plays one per fan, louder the closer the worker is to its stream. Several overlap into one airy bed (each starts at a random point of the loop). Must be told apart from the strong fan: lighter and higher. Energy 120 Hz - 2.5 kHz.",
+  "output": "fan/sounds/fan_weak.wav",
+  "loop_seconds": 2.4,
+  "layers": [
+    {
+      "gain_db": 0,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 650,
+        "to_hz": 650,
+        "q": 0.6,
+        "lowpass_hz": 2200
+      },
+      "tremolo": {
+        "hz": 7.5,
+        "depth": 0.12
+      }
+    },
+    {
+      "gain_db": 0,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 650,
+        "to_hz": 650,
+        "q": 0.6,
+        "lowpass_hz": 2200
+      },
+      "delay": 0.8,
+      "tremolo": {
+        "hz": 7.5,
+        "depth": 0.12
+      }
+    },
+    {
+      "gain_db": 0,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 650,
+        "to_hz": 650,
+        "q": 0.6,
+        "lowpass_hz": 2200
+      },
+      "delay": 1.6,
+      "tremolo": {
+        "hz": 7.5,
+        "depth": 0.12
+      }
+    },
+    {
+      "gain_db": -4,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 160,
+        "to_hz": 160,
+        "q": 0.8,
+        "lowpass_hz": 600
+      }
+    },
+    {
+      "gain_db": -4,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 160,
+        "to_hz": 160,
+        "q": 0.8,
+        "lowpass_hz": 600
+      },
+      "delay": 0.8
+    },
+    {
+      "gain_db": -4,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 160,
+        "to_hz": 160,
+        "q": 0.8,
+        "lowpass_hz": 600
+      },
+      "delay": 1.6
+    }
+  ]
+}

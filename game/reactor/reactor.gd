@@ -40,10 +40,9 @@ const RIPPLE_FRAME_TIME := 0.12
 const RING_SPACING := 0.5
 const RING_WIDTH := 0.3
 
-## The hum's loudness right by the pool and the distance (from the worker's
-## middle to the pool's middle) where it is loudest and where it dies out.
-## Under every gameplay sound (docs/AUDIO.md).
-const HUM_LOUD_DB := -14.0
+## The distance (from the worker's middle to the pool's middle) where the
+## hum is loudest (tuning, Audio: under every gameplay sound) and where it
+## dies out.
 const HUM_NEAR := 60.0
 const HUM_FAR := 420.0
 ## Quieter than this is off.
@@ -108,7 +107,6 @@ class Drop:
 var _frames: Array[ImageTexture] = []
 var _frame := 0
 var _player: Player
-var _audio_allowed := false
 
 var _plunge := Plunge.NONE
 ## The worker's feet in this node's pixels, his speed, the frame he plunges
@@ -134,15 +132,16 @@ func _ready() -> void:
 	_player = get_tree().get_first_node_in_group(Player.GROUP) as Player
 	if _player != null:
 		_player.failed.connect(_on_player_failed)
+	if AudioGate.is_open:
+		_hum.play()
+	else:
+		AudioGate.opened.connect(_hum.play)
 
 
-func _input(event: InputEvent) -> void:
-	# Browsers block audio until the player's first input (docs/AUDIO.md).
-	# Only read here, never consumed.
-	if Engine.is_editor_hint() or _audio_allowed or not event.is_pressed():
-		return
-	_audio_allowed = true
-	_hum.play()
+func _exit_tree() -> void:
+	# Out of play (its section left): never started by the gate after this.
+	if not Engine.is_editor_hint() and AudioGate.opened.is_connected(_hum.play):
+		AudioGate.opened.disconnect(_hum.play)
 
 
 func _process(delta: float) -> void:
@@ -178,18 +177,19 @@ func pool_center() -> Vector2:
 
 
 ## The hum's loudness for the worker's middle `distance` px from the pool's
-## middle: loudest within HUM_NEAR, fading out at HUM_FAR.
-static func hum_volume_db(distance: float) -> float:
+## middle: `loud_db` within HUM_NEAR, fading out at HUM_FAR.
+static func hum_volume_db(distance: float, loud_db: float) -> float:
 	var closeness := clampf((HUM_FAR - distance) / (HUM_FAR - HUM_NEAR), 0.0, 1.0)
 	if closeness <= 0.0:
 		return HUM_SILENT_DB
-	return maxf(HUM_LOUD_DB + linear_to_db(closeness * closeness), HUM_SILENT_DB)
+	return maxf(loud_db + linear_to_db(closeness * closeness), HUM_SILENT_DB)
 
 
 func _update_hum() -> void:
 	if _player == null:
 		return
-	_hum.volume_db = hum_volume_db(_player.global_position.distance_to(pool_center()))
+	_hum.volume_db = hum_volume_db(_player.global_position.distance_to(pool_center()),
+			Tuning.current().reactor_hum_volume)
 
 
 func _on_player_failed(kind: StringName) -> void:
@@ -239,6 +239,7 @@ func _update_plunge(delta: float) -> void:
 
 func _splash() -> void:
 	_since_splash = 0.0
+	_plunge_sound.volume_db = Tuning.current().reactor_plunge_volume
 	_plunge_sound.play()
 	# Random drops: presentation only, never gameplay (CLAUDE.md).
 	var colors: Array[Color] = [GLOW[1], GLOW[2], GLOW[2], SPLASH_WHITE]

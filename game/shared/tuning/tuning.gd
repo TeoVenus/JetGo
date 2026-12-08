@@ -149,6 +149,37 @@ static var _current: Tuning
 ## screen.
 @export_range(0.0, 120.0, 4.0, "suffix:px") var camera_top_margin: float
 
+@export_group("Audio")
+## Each sound's loudest level in dB, on the SFX bus: the sound board for
+## playtesting (docs/AUDIO.md, the mix). Read when a sound plays and every
+## frame for the loops, so a change is heard at once. Sounds that vary
+## (a softer launch, a lighter landing) go quieter from here.
+## The charge loop's rev while `jet` is held.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var charge_volume: float
+## The launch at full power.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var launch_volume: float
+## The thrust roar at full strength.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var thrust_volume: float
+## The hardest landing.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var land_volume: float
+## The hardest bonk off a platform's side or underside.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var bonk_volume: float
+## The fall fail.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var fall_volume: float
+## The slam fail's explosion.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var explode_volume: float
+## The wall fail's electric jolt, and the worker's yell over it.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var wall_zap_volume: float
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var wall_voice_volume: float
+## The reactor's hum right by the pool, and its splash.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var reactor_hum_volume: float
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var reactor_plunge_volume: float
+## A fan's air in or right by its stream: a small duct fan (weak), a strong
+## duct fan and the big wall vent (both the rumbling loop).
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var fan_weak_volume: float
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var fan_strong_volume: float
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var fan_wall_vent_volume: float
+
 
 ## The shared tuning instance every gameplay script reads.
 static func current() -> Tuning:

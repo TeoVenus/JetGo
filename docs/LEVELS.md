@@ -70,7 +70,7 @@ The plant's computer and office floors, close to the surface. The new idea is mo
 |---|---|---|---|
 | 1 Computer Room (screens 1-3) | x0.8 | 40 px/s, 1.5 s pauses | 64-96 wide |
 | 2 Control Room (screens 4-6) | x0.7 | 70-80 px/s, 0.6-0.8 s pauses | 32-64 wide |
-| 3 Offices (screens 7-9) | x1.0 | 100 px/s, 0.4 s pauses | 32-48 wide |
+| 3 Switch Room (screens 7-9) | x1.0 | 100 px/s, 0.4 s pauses | 32-48 wide |
 
 | # | Name | Lesson | Layout | Hardest jump (solver) |
 |---|---|---|---|---|

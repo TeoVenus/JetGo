@@ -151,7 +151,7 @@ Order inside this milestone is decided after the public MVP feedback.
 - [ ] Smokestacks (11 levels)
 
 ### Art
-- [x] Control Room: three floors of background tiles (Computer Room, Control Room, Offices) with a concrete floor slab at each checkpoint
+- [x] Control Room: three floors of background tiles (Computer Room, Control Room, Switch Room) with a concrete floor slab at each checkpoint
 - [x] Control Room: platforms, designed against the new walls
 - [x] Control Room: the moving platform's carriage and rail
 - [ ] Control Room: electrified screen walls (sparking busbars)

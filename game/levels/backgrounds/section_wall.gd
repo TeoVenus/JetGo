@@ -15,24 +15,16 @@ extends TileMapLayer
 ## tile, with the floor above's drawn over its upper part, and no feature.
 ##
 ## Each atlas holds the plain tile at (0, 0) and the features after it in the
-## same row. Any further rows hold a window, one view per row (the Offices:
-## two skylines), in steps that change going up the floor, lowest first (from
-## blinds shut to open, so daylight grows toward the surface). The views take
-## turns along the grid, so no window shows the same view as its neighbours. Windows are set in an orderly grid,
-## every `WINDOW_COLUMN_STEP`-th column from the first in every row, like an
-## office front, and left out where a standing platform would hide one in a
-## resting view or a floor change cuts the row. All tiles of a floor share
-## the same edges, so any layout is seamless.
+## same row. All tiles of a floor share the same edges, so any layout is
+## seamless.
 ##
 ## The levels' safety signs (SafetySign) are bolted on here too, each where it
 ## shows in its level while the worker stands on the level's start, and no
-## feature or window is laid under one.
+## feature is laid under one.
 
 const PLAIN := Vector2i(0, 0)
-## Where every feature and window is drawn inside its tile.
+## Where every feature is drawn inside its tile.
 const FEATURE_AREA := Rect2(36, 36, 56, 56)
-## Windows go in every this-many-th column, from the first.
-const WINDOW_COLUMN_STEP := 2
 ## Fixed, so the wall looks the same on every run.
 const LAYOUT_SEED := 7
 ## How far a floor slab's top is under the checkpoint's top, in the view of
@@ -50,8 +42,6 @@ var slab: Texture2D
 
 ## The wall's own y of every floor change, bottom floor first.
 var _floor_changes: Array[float] = []
-## The wall's own top and bottom of the laid rows.
-var _laid := Vector2.ZERO
 var _slabs: Node2D
 var _signs: Node2D
 
@@ -65,7 +55,6 @@ func lay_out(levels: Array[PackedScene]) -> void:
 	var climb := _climb(levels)
 	var rests: Array[float] = climb.rests
 	var drawn: Array[Rect2] = climb.drawn
-	var standing: Array[Rect2] = climb.standing
 	var checkpoints: Array[Vector2] = climb.checkpoints
 	var tile := Vector2(tile_set.tile_size)
 	var columns := ceili(Level.SIZE.x / tile.x)
@@ -76,7 +65,6 @@ func lay_out(levels: Array[PackedScene]) -> void:
 	var first_row := floori(scroll * rests.min() / tile.y)
 	var rows := ceili(Level.SIZE.y / tile.y) - first_row
 	_parallax.repeat_size = Vector2(0, rows * tile.y)
-	_laid = Vector2(first_row, first_row + rows) * tile.y
 
 	# Where the wall shows each checkpoint's top in the view of the worker
 	# standing on it, and the slab under it.
@@ -96,11 +84,7 @@ func lay_out(levels: Array[PackedScene]) -> void:
 			set_cell(cell, source, PLAIN)
 			if _cut(cell) or _under_sign(cell, tile, rows, signs):
 				continue
-			var window := _window(source, cell)
-			if column % WINDOW_COLUMN_STEP == 0 and window != PLAIN:
-				if not _covered(cell, tile, rows, scroll, rests, standing):
-					set_cell(cell, source, window)
-			elif not _covered(cell, tile, rows, scroll, rests, drawn):
+			if not _covered(cell, tile, rows, scroll, rests, drawn):
 				open.append(cell)
 	_update_slabs()
 
@@ -143,26 +127,6 @@ func _source(cell: Vector2i) -> int:
 	return tile_set.get_source_id(floor_index)
 
 
-## The window of `source` in `cell`: its view by its place in the grid, its
-## step by the row's height on the floor, or PLAIN if the floor has no windows.
-func _window(source: int, cell: Vector2i) -> Vector2i:
-	var views := (tile_set.get_source(source) as TileSetAtlasSource).get_atlas_grid_size().y - 1
-	if views < 1:
-		return PLAIN
-	var view := 1 + posmod(floori(float(cell.x) / WINDOW_COLUMN_STEP) + cell.y, views)
-	var steps := _row_tiles(source, view)
-	var row := cell.y
-	var index := 0
-	for i in tile_set.get_source_count():
-		if tile_set.get_source_id(i) == source:
-			index = i
-	var bottom := _floor_changes[index - 1] if index > 0 else _laid.y
-	var top := _floor_changes[index] if index < _floor_changes.size() else _laid.x
-	var middle := (row + 0.5) * tile_set.tile_size.y
-	var up := (bottom - middle) / (bottom - top)
-	return steps[clampi(floori(up * steps.size()), 0, steps.size() - 1)]
-
-
 ## Bolts each sign of `placed` (its texture, where it shows in the world and
 ## the top of the view it shows there in) onto the wall, and returns where
 ## each sits in the wall's own frame.
@@ -199,7 +163,7 @@ func bolted_signs() -> Array[Sprite2D]:
 	return sprites
 
 
-## Whether a feature or window in `cell` would sit under any of `signs`, also
+## Whether a feature in `cell` would sit under any of `signs`, also
 ## across the repeat.
 func _under_sign(cell: Vector2i, tile: Vector2, rows: int, signs: Array[Rect2]) -> bool:
 	var area := Rect2(Vector2(cell) * tile + FEATURE_AREA.position, FEATURE_AREA.size)
@@ -258,8 +222,7 @@ func _draw_slabs() -> void:
 ## The climb as the rules node builds it: `rests`, the top of every view the
 ## camera rests on (the worker standing on any platform, framed as the rules
 ## node frames him), `drawn`, every platform and fan housing in the world,
-## `standing`, every platform that never moves (moving ones pass over windows
-## anyway), `signs`, every safety sign (its texture, where it shows in the
+## `signs`, every safety sign (its texture, where it shows in the
 ## world and the top of the view it shows there in: the one the worker
 ## standing on its level's start sees), and
 ## `checkpoints`, for every checkpoint below the top, bottom first, its top
@@ -268,7 +231,6 @@ func _climb(levels: Array[PackedScene]) -> Dictionary:
 	var tops: Array[float] = []
 	var feet: Array[float] = []
 	var drawn: Array[Rect2] = []
-	var standing: Array[Rect2] = []
 	var checkpoint_feet: Array[float] = []
 	var signs: Array[Dictionary] = []
 	var top := 0.0
@@ -291,8 +253,6 @@ func _climb(levels: Array[PackedScene]) -> Dictionary:
 			if platform != null:
 				var rect: Rect2 = platform.drawn_rect()
 				drawn.append(Rect2(rect.position + shift, rect.size))
-				if platform is not MovingPlatform:
-					standing.append(Rect2(rect.position + shift, rect.size))
 				if not platform.deadly:
 					feet.append(top + platform.position.y)
 				if platform.exit:
@@ -314,11 +274,11 @@ func _climb(levels: Array[PackedScene]) -> Dictionary:
 		checkpoints.append(Vector2(y, ClimbCamera.view_for(y, tops[0], tops[-1]).position.y))
 	for entry in signs:
 		entry.view_top = ClimbCamera.view_for(entry.feet, tops[0], tops[-1]).position.y
-	return {rests = rests, drawn = drawn, standing = standing, checkpoints = checkpoints,
+	return {rests = rests, drawn = drawn, checkpoints = checkpoints,
 			signs = signs}
 
 
-## Whether a feature or window in `cell` would sit behind any of `drawn` in
+## Whether a feature in `cell` would sit behind any of `drawn` in
 ## any resting view.
 func _covered(cell: Vector2i, tile: Vector2, rows: int, scroll: float, rests: Array[float], drawn: Array[Rect2]) -> bool:
 	var area := Rect2(Vector2(cell) * tile + FEATURE_AREA.position, FEATURE_AREA.size)
@@ -341,19 +301,13 @@ func _touching(a: Vector2i, b: Vector2i, rows: int) -> bool:
 	return absi(a.x - b.x) <= 1 and mini(dy, rows - dy) <= 1
 
 
-## The first row's features of `source`, left to right.
+## The features of `source` (every tile but the plain one), left to right.
 func _feature_tiles(source: int) -> Array[Vector2i]:
-	var tiles := _row_tiles(source, 0)
-	tiles.erase(PLAIN)
-	return tiles
-
-
-func _row_tiles(source: int, row: int) -> Array[Vector2i]:
 	var atlas := tile_set.get_source(source) as TileSetAtlasSource
 	var tiles: Array[Vector2i] = []
 	for index in atlas.get_tiles_count():
 		var coords := atlas.get_tile_id(index)
-		if coords.y == row:
+		if coords != PLAIN:
 			tiles.append(coords)
 	tiles.sort()
 	return tiles

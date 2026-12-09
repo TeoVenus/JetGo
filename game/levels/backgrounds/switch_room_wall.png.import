@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bn0v2qnx0iqh6"
-path="res://.godot/imported/offices_wall.png-fdc01d17f003418576ec75b0496701a4.ctex"
+uid="uid://qjp66hmgiqh7"
+path="res://.godot/imported/switch_room_wall.png-3ebec7a0a91fe04435d3bfd245c14aae.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://levels/backgrounds/offices_wall.png"
-dest_files=["res://.godot/imported/offices_wall.png-fdc01d17f003418576ec75b0496701a4.ctex"]
+source_file="res://levels/backgrounds/switch_room_wall.png"
+dest_files=["res://.godot/imported/switch_room_wall.png-3ebec7a0a91fe04435d3bfd245c14aae.ctex"]
 
 [params]
 

@@ -59,12 +59,6 @@ const COLOR_EDITOR_FRAME := Color("2ce8f5")
 
 const SOUND_WEAK: AudioStream = preload("res://fan/sounds/fan_weak.wav")
 const SOUND_STRONG: AudioStream = preload("res://fan/sounds/fan_strong.wav")
-## The distance from the stream (to the worker's middle) where the air
-## starts to fade and where it dies out.
-const SOUND_NEAR := 24.0
-const SOUND_FAR := 320.0
-## Quieter than this is off (paused).
-const SOUND_SILENT_DB := -60.0
 
 ## Every fan in play (not in the editor), so a flight finds them fast.
 static var _active: Array[Fan] = []
@@ -131,15 +125,6 @@ func direction() -> Vector2:
 	return Vector2.UP
 
 
-## The air's loudness for the worker's middle `distance` px from the
-## stream (0 inside it): `loudest` dB within SOUND_NEAR, gone at SOUND_FAR.
-static func sound_volume_db(distance: float, loudest: float) -> float:
-	var closeness := clampf((SOUND_FAR - distance) / (SOUND_FAR - SOUND_NEAR), 0.0, 1.0)
-	if closeness <= 0.0:
-		return SOUND_SILENT_DB
-	return maxf(loudest + linear_to_db(closeness * closeness), SOUND_SILENT_DB)
-
-
 ## The rumbling loop for a strong fan or a big wall vent, the light one for a
 ## small duct fan.
 func rumbles() -> bool:
@@ -155,8 +140,7 @@ func loud_db() -> float:
 
 ## How far `point` (global) is from the stream; 0 inside it.
 func distance_to_stream(point: Vector2) -> float:
-	var rect := stream_rect()
-	return point.distance_to(point.clamp(rect.position, rect.end))
+	return MachinerySound.distance_to_rect(point, stream_rect())
 
 
 ## The air's sound player; null in the editor.
@@ -183,7 +167,7 @@ func _ready() -> void:
 	_sound.name = "Air"
 	_sound.bus = &"SFX"
 	_sound.stream = SOUND_STRONG if rumbles() else SOUND_WEAK
-	_sound.volume_db = SOUND_SILENT_DB
+	_sound.volume_db = MachinerySound.SILENT_DB
 	add_child(_sound)
 	if AudioGate.is_open:
 		_start_sound()
@@ -211,9 +195,9 @@ func _update_sound() -> void:
 		_player = get_tree().get_first_node_in_group(Player.GROUP) as Player
 		if _player == null:
 			return
-	var volume := sound_volume_db(distance_to_stream(_player.global_position), loud_db())
+	var volume := MachinerySound.volume_db(distance_to_stream(_player.global_position), loud_db())
 	_sound.volume_db = volume
-	_sound.stream_paused = volume <= SOUND_SILENT_DB
+	_sound.stream_paused = volume <= MachinerySound.SILENT_DB
 
 
 func _draw() -> void:

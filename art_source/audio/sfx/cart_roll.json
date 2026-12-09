@@ -1,0 +1,104 @@
+{
+  "brief": "Rail cart rolling (loop, machinery). A small steel cart on a rail: a low, steady steel-on-rail rumble of its wheels, a soft flutter of the wheels turning, a faint grind of steel singing under it, and a little grit crunching under the wheels. Heavy and warm, never a squeal or a whistle. The game plays it while a cart slides, fading in as it sets off and out as it stops, louder the closer the worker is, pitched a little higher for a faster cart. Energy 60 Hz - 1.5 kHz.",
+  "output": "moving_platform/sounds/cart_roll.wav",
+  "loop_seconds": 2.4,
+  "layers": [
+    {
+      "gain_db": 3,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 140,
+        "to_hz": 140,
+        "q": 1.0,
+        "lowpass_hz": 400
+      },
+      "tremolo": {
+        "hz": 7.5,
+        "depth": 0.25
+      }
+    },
+    {
+      "gain_db": 3,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 140,
+        "to_hz": 140,
+        "q": 1.0,
+        "lowpass_hz": 400
+      },
+      "delay": 0.8,
+      "tremolo": {
+        "hz": 7.5,
+        "depth": 0.25
+      }
+    },
+    {
+      "gain_db": 3,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 140,
+        "to_hz": 140,
+        "q": 1.0,
+        "lowpass_hz": 400
+      },
+      "delay": 1.6,
+      "tremolo": {
+        "hz": 7.5,
+        "depth": 0.25
+      }
+    },
+    {
+      "gain_db": -6,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 700,
+        "to_hz": 700,
+        "q": 4.0,
+        "lowpass_hz": 1500
+      }
+    },
+    {
+      "gain_db": -6,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 700,
+        "to_hz": 700,
+        "q": 4.0,
+        "lowpass_hz": 1500
+      },
+      "delay": 0.8
+    },
+    {
+      "gain_db": -6,
+      "swoosh": {
+        "seconds": 2.4,
+        "swell": 0.5,
+        "from_hz": 700,
+        "to_hz": 700,
+        "q": 4.0,
+        "lowpass_hz": 1500
+      },
+      "delay": 1.6
+    },
+    {
+      "gain_db": -10,
+      "crackle": {
+        "seconds": 2.4,
+        "rate": [
+          [
+            0,
+            6
+          ]
+        ],
+        "click_ms": 4,
+        "from_hz": 200,
+        "to_hz": 600
+      }
+    }
+  ]
+}

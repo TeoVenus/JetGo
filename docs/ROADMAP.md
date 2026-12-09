@@ -105,7 +105,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 
 ### Audio
 - [x] Fans: a wind loop
-- [ ] Rail carts: a rolling rumble
+- [x] Rail carts: a rolling rumble
 - [ ] Elevator: doors, motor, arrival
 - [ ] Checkpoint posts lighting up
 - [ ] Section titles: a sting under the card

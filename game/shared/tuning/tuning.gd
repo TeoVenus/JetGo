@@ -179,6 +179,9 @@ static var _current: Tuning
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var fan_weak_volume: float
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var fan_strong_volume: float
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var fan_wall_vent_volume: float
+## A rail cart's rumble while it slides, and its clunk at the end stop.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var cart_roll_volume: float
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var cart_stop_volume: float
 
 
 ## The shared tuning instance every gameplay script reads.

@@ -26,6 +26,9 @@ const STOP_SIZE := Vector2(4, 8)
 const RAIL_RISE := 2.0
 const COLOR_EDITOR_FAR := Color("2ce8f5")
 
+## The parts of its way, in order (see leg_at).
+enum Leg { HOME, OUT, FAR, BACK }
+
 ## How far it slides from home, px: positive to the right, negative to the
 ## left.
 @export var travel := 128.0:
@@ -104,6 +107,31 @@ static func offset_for(seconds: float, motion_: Vector4) -> float:
 		return travel_
 	t -= pause_
 	return roundf(travel_ * (1.0 - t / run))
+
+
+## Which part of its way it is on `seconds` after it was built: waiting at
+## home, sliding out, waiting at the far end or sliding back. With no pause
+## it never waits.
+func leg_at(seconds: float) -> Leg:
+	var run := absf(travel) / speed
+	var t := fposmod(seconds + delay, cycle())
+	if t < pause:
+		return Leg.HOME
+	if t < pause + run:
+		return Leg.OUT
+	if t < 2.0 * pause + run:
+		return Leg.FAR
+	return Leg.BACK
+
+
+## The part of its way it is on now.
+func leg() -> Leg:
+	return leg_at(time())
+
+
+## Whether `leg` is one it slides on.
+static func rolls_on(leg_: Leg) -> bool:
+	return leg_ == Leg.OUT or leg_ == Leg.BACK
 
 
 ## Jumps to where it is `seconds` after it was built, as if it had moved

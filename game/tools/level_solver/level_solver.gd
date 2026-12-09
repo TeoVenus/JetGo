@@ -1,4 +1,4 @@
-extends SceneTree
+extends Node
 ## Level solver: a debug tool, never part of the game. For each level, fires
 ## every shot a player can make (every whole-degree angle in the tuning's aim
 ## range times every hold, frame by frame, up to a full charge; a longer hold
@@ -10,7 +10,11 @@ extends SceneTree
 ## Usage, from the repository root. Arguments optional, default every level
 ## of every section: a section number for all its levels, section.level for
 ## one (2.3: the third level of the second section).
-##   godot --headless --path game --fixed-fps 60 -s res://tools/level_solver/level_solver.gd -- 1 2.3
+##   godot --headless --path game --fixed-fps 60 res://tools/level_solver/level_solver.tscn -- 1 2.3
+##
+## It runs as the main scene, not as a -s script: the game's scripts use
+## autoloads (AudioGate), which only exist once the main loop has started,
+## after a -s script and everything it uses have been compiled.
 ##
 ## Fans push the flights as in the game (they are part of the levels).
 ##
@@ -67,7 +71,7 @@ var _lowest_top := INF
 var _highest_top := -INF
 
 
-func _initialize() -> void:
+func _ready() -> void:
 	_run.call_deferred()
 
 
@@ -101,7 +105,7 @@ func _run() -> void:
 		print("
 ##### Section %d: %s" % [pick.x + 1, sections[pick.x].title])
 		await _solve_level(levels, pick.y, pick.x > 0)
-	quit()
+	get_tree().quit()
 
 
 ## Builds level `index` on top of the one before it and searches its routes.
@@ -109,7 +113,7 @@ func _run() -> void:
 ## the first level's start platform as a floor (as main.gd leaves it).
 func _solve_level(levels: Array[PackedScene], index: int, arrival: bool) -> void:
 	var world := Node2D.new()
-	root.add_child(world)
+	get_tree().root.add_child(world)
 	var previous: Level
 	var level := levels[index].instantiate() as Level
 	if index > 0:
@@ -135,12 +139,12 @@ func _solve_level(levels: Array[PackedScene], index: int, arrival: bool) -> void
 	var cabin: Elevator = null
 	if arrival and index <= 1:
 		cabin = _place_arrival_cabin(level if index == 0 else previous)
-	await physics_frame
+	await get_tree().physics_frame
 	print("\n=== Level %d: %s, thrust x%.1f ===" % [index + 1, level.name, level.thrust_multiplier])
 	if not world.find_children("*", "MovingPlatform", true, false).is_empty():
 		_solve_timed(world, level, previous, next, cabin)
 		world.queue_free()
-		await physics_frame
+		await get_tree().physics_frame
 		return
 	var exit_name := _platform_name(level.exit_platform())
 	# Standing spots still to launch from, and every platform reached so far.
@@ -194,7 +198,7 @@ func _solve_level(levels: Array[PackedScene], index: int, arrival: bool) -> void
 			mark = "   <- skips this screen's exit"
 		print("  %s%s" % [edge, mark])
 	world.queue_free()
-	await physics_frame
+	await get_tree().physics_frame
 
 
 ## The arrival cabin beside the left end of `level`'s start platform, its
@@ -251,7 +255,7 @@ func _fire_batch(world: Node2D, level: Level, feet: Vector2, shots: Array[Vector
 		worker.launch_now(shot.y / FPS, shot.x)
 		workers.append(worker)
 	for frame in MAX_FLIGHT_FRAMES:
-		await physics_frame
+		await get_tree().physics_frame
 		# Done workers leave at once, so the physics only steps live flights.
 		var flying: Array[Player] = []
 		for worker in workers:

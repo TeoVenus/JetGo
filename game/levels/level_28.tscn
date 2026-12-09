@@ -5,24 +5,16 @@
 [ext_resource type="PackedScene" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" path="res://crumbling_platform/crumbling_platform.tscn" id="4_crumble"]
 [ext_resource type="Script" path="res://fan/fan.gd" id="5_fan"]
+[ext_resource type="Texture2D" path="res://levels/backgrounds/surface.png" id="6_sky"]
 
 [node name="Level28" type="Node2D"]
 script = ExtResource("1_level")
 
-[node name="Sky" type="ColorRect" parent="."]
+[node name="Sky" type="Sprite2D" parent="."]
 z_index = -5
-offset_top = -64.0
-offset_right = 640.0
-offset_bottom = 80.0
-mouse_filter = 2
-color = Color(0.72156864, 0.43529412, 0.3137255, 1)
-
-[node name="Horizon" type="ColorRect" parent="Sky"]
-offset_top = 128.0
-offset_right = 640.0
-offset_bottom = 144.0
-mouse_filter = 2
-color = Color(0.89411765, 0.6509804, 0.44705883, 1)
+position = Vector2(0, -256)
+texture = ExtResource("6_sky")
+centered = false
 
 [node name="Start" type="Marker2D" parent="."]
 position = Vector2(320, 300)

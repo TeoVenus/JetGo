@@ -160,7 +160,7 @@ Order inside this milestone is decided after the public MVP feedback.
 - [ ] Control Room: electrified screen walls (sparking busbars)
 - [ ] Main Shaft: the shaft wall, dark at the bottom and lit more by daylight from above on each screen, with a stenciled depth marker per screen counting down to the surface
 - [ ] Main Shaft: crumbling ledges (cracked, chunks missing, the shake and the break) and electrified screen walls
-- [ ] The surface: the shaft's mouth under the headframe and the plant yard at dawn, its own background for screen 7
+- [ ] The surface: the golden-hour sky over the factory skyline (in), the headframe over the shaft's mouth and the yard's ground, its own background for screen 7
 - [ ] Relief at the surface: the worker pulls off his mask and sinks to his knees, breathing
 - [ ] Main Shaft: the arrival elevator jams (shudder, sparks, doors stuck part open)
 - [ ] The ending's collapse: the headframe dropping into the shaft, the chimney toppling far off

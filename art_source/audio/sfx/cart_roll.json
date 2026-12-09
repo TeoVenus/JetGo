@@ -1,103 +1,233 @@
 {
-  "brief": "Rail cart rolling (loop, machinery). A small steel cart on a rail: a low, steady steel-on-rail rumble of its wheels, a soft flutter of the wheels turning, a faint grind of steel singing under it, and a little grit crunching under the wheels. Heavy and warm, never a squeal or a whistle. The game plays it while a cart slides, fading in as it sets off and out as it stops, louder the closer the worker is, pitched a little higher for a faster cart. Energy 60 Hz - 1.5 kHz.",
+  "brief": "Rail cart rolling (loop, machinery). Must never sound like air, so it has no rushing noise at all (the fans are air): an electric drive motor's low whir, a tonal, gear-like 'vrrr' pulsing gently with the wheels turning, and a rhythmic 'ka-tunk ka-tunk' of the wheels running over the rail joints (two axles, a quick pair of dry clicks every 0.4 s), with a faint chain rattle. Mechanical and steady, never a squeal. The game plays it while a cart slides, fading in as it sets off and out as it stops, louder the closer the worker is, pitched a little higher for a faster cart. Energy 80 Hz - 1.5 kHz.",
   "output": "moving_platform/sounds/cart_roll.wav",
-  "loop_seconds": 2.4,
+  "loop_seconds": 1.6,
   "layers": [
     {
-      "gain_db": 3,
-      "swoosh": {
-        "seconds": 2.4,
-        "swell": 0.5,
-        "from_hz": 140,
-        "to_hz": 140,
-        "q": 1.0,
-        "lowpass_hz": 400
+      "instrument": {
+        "wave_type": 1,
+        "p_env_attack": 0.18,
+        "p_env_decay": 0.22,
+        "p_lpf_freq": 0.22,
+        "p_lpf_resonance": 0.3,
+        "sound_vol": 0.45
       },
-      "tremolo": {
-        "hz": 7.5,
-        "depth": 0.25
-      }
-    },
-    {
-      "gain_db": 3,
-      "swoosh": {
-        "seconds": 2.4,
-        "swell": 0.5,
-        "from_hz": 140,
-        "to_hz": 140,
-        "q": 1.0,
-        "lowpass_hz": 400
-      },
-      "delay": 0.8,
-      "tremolo": {
-        "hz": 7.5,
-        "depth": 0.25
-      }
-    },
-    {
-      "gain_db": 3,
-      "swoosh": {
-        "seconds": 2.4,
-        "swell": 0.5,
-        "from_hz": 140,
-        "to_hz": 140,
-        "q": 1.0,
-        "lowpass_hz": 400
-      },
-      "delay": 1.6,
-      "tremolo": {
-        "hz": 7.5,
-        "depth": 0.25
-      }
+      "notes": [
+        [
+          "A2",
+          0.2,
+          0.14
+        ],
+        [
+          "A2",
+          0.2,
+          0.14
+        ],
+        [
+          "A2",
+          0.2,
+          0.14
+        ],
+        [
+          "A2",
+          0.2,
+          0.14
+        ],
+        [
+          "A2",
+          0.2,
+          0.14
+        ],
+        [
+          "A2",
+          0.2,
+          0.14
+        ],
+        [
+          "A2",
+          0.2,
+          0.14
+        ],
+        [
+          "A2",
+          0.2,
+          0.14
+        ]
+      ]
     },
     {
       "gain_db": -6,
-      "swoosh": {
-        "seconds": 2.4,
-        "swell": 0.5,
-        "from_hz": 700,
-        "to_hz": 700,
-        "q": 4.0,
-        "lowpass_hz": 1500
-      }
+      "instrument": {
+        "wave_type": 0,
+        "p_env_attack": 0.18,
+        "p_env_decay": 0.22,
+        "p_lpf_freq": 0.22,
+        "p_lpf_resonance": 0.3,
+        "sound_vol": 0.45,
+        "p_duty": 0.3
+      },
+      "notes": [
+        [
+          "A3",
+          0.2,
+          0.14
+        ],
+        [
+          "A3",
+          0.2,
+          0.14
+        ],
+        [
+          "A3",
+          0.2,
+          0.14
+        ],
+        [
+          "A3",
+          0.2,
+          0.14
+        ],
+        [
+          "A3",
+          0.2,
+          0.14
+        ],
+        [
+          "A3",
+          0.2,
+          0.14
+        ],
+        [
+          "A3",
+          0.2,
+          0.14
+        ],
+        [
+          "A3",
+          0.2,
+          0.14
+        ]
+      ]
+    },
+    {
+      "gain_db": -4,
+      "instrument": {
+        "wave_type": 3,
+        "p_env_attack": 0.02,
+        "p_env_decay": 0.1,
+        "p_lpf_freq": 0.5,
+        "p_hpf_freq": 0.15,
+        "sound_vol": 0.4
+      },
+      "notes": [
+        [
+          "C5",
+          0.09,
+          0.01
+        ],
+        [
+          "C5",
+          0.31,
+          0.01
+        ],
+        [
+          "C5",
+          0.09,
+          0.01
+        ],
+        [
+          "C5",
+          0.31,
+          0.01
+        ],
+        [
+          "C5",
+          0.09,
+          0.01
+        ],
+        [
+          "C5",
+          0.31,
+          0.01
+        ],
+        [
+          "C5",
+          0.09,
+          0.01
+        ],
+        [
+          "C5",
+          0.31,
+          0.01
+        ]
+      ]
     },
     {
       "gain_db": -6,
-      "swoosh": {
-        "seconds": 2.4,
-        "swell": 0.5,
-        "from_hz": 700,
-        "to_hz": 700,
-        "q": 4.0,
-        "lowpass_hz": 1500
+      "instrument": {
+        "wave_type": 0,
+        "p_duty": 0.4,
+        "p_env_attack": 0.02,
+        "p_env_decay": 0.1,
+        "p_lpf_freq": 0.28,
+        "sound_vol": 0.35
       },
-      "delay": 0.8
+      "notes": [
+        [
+          "E3",
+          0.09,
+          0.01
+        ],
+        [
+          "E3",
+          0.31,
+          0.01
+        ],
+        [
+          "E3",
+          0.09,
+          0.01
+        ],
+        [
+          "E3",
+          0.31,
+          0.01
+        ],
+        [
+          "E3",
+          0.09,
+          0.01
+        ],
+        [
+          "E3",
+          0.31,
+          0.01
+        ],
+        [
+          "E3",
+          0.09,
+          0.01
+        ],
+        [
+          "E3",
+          0.31,
+          0.01
+        ]
+      ]
     },
     {
-      "gain_db": -6,
-      "swoosh": {
-        "seconds": 2.4,
-        "swell": 0.5,
-        "from_hz": 700,
-        "to_hz": 700,
-        "q": 4.0,
-        "lowpass_hz": 1500
-      },
-      "delay": 1.6
-    },
-    {
-      "gain_db": -10,
+      "gain_db": -18,
       "crackle": {
-        "seconds": 2.4,
+        "seconds": 1.6,
         "rate": [
           [
             0,
-            6
+            25
           ]
         ],
-        "click_ms": 4,
-        "from_hz": 200,
-        "to_hz": 600
+        "click_ms": 2,
+        "from_hz": 500,
+        "to_hz": 1500
       }
     }
   ]

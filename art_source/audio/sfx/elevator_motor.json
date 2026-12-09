@@ -1,0 +1,14 @@
+{
+  "brief": "Elevator hoist motor (loop while the cabin rides). A tired electric hoist straining: a low, steady drone around 65 Hz with a rougher upper harmonic and a slow surge as it labours, the cable creaking now and then (soft, low creaks, no squeal) and a faint rattle of the cabin. Seamless 2 s loop (two overlapping 2 s swells, half a loop apart, keep its level even); the game fades it in as the cabin sets off and out as it stops.",
+  "output": "elevator/sounds/elevator_motor.wav",
+  "loop_seconds": 2.0,
+  "layers": [
+    { "tremolo": { "hz": 3, "depth": 0.25 }, "swoosh": { "seconds": 2.0, "swell": 0.5, "from_hz": 67, "to_hz": 67, "q": 6, "lowpass_hz": 400 } },
+    { "delay": 1.0, "tremolo": { "hz": 3, "depth": 0.25 }, "swoosh": { "seconds": 2.0, "swell": 0.5, "from_hz": 67, "to_hz": 67, "q": 6, "lowpass_hz": 400 } },
+    { "gain_db": -7, "swoosh": { "seconds": 2.0, "swell": 0.5, "from_hz": 134, "to_hz": 134, "q": 3, "lowpass_hz": 800 } },
+    { "delay": 1.0, "gain_db": -7, "swoosh": { "seconds": 2.0, "swell": 0.5, "from_hz": 134, "to_hz": 134, "q": 3, "lowpass_hz": 800 } },
+    { "delay": 0.6, "gain_db": -12, "sfxr": { "wave_type": 1, "p_base_freq": 0.3, "p_vib_strength": 0.3, "p_vib_speed": 0.6, "p_env_attack": 0.1, "p_env_sustain": 0.1, "p_env_decay": 0.2, "p_lpf_freq": 0.25, "sound_vol": 0.3 } },
+    { "delay": 1.55, "gain_db": -15, "sfxr": { "wave_type": 1, "p_base_freq": 0.27, "p_vib_strength": 0.3, "p_vib_speed": 0.55, "p_env_attack": 0.1, "p_env_sustain": 0.08, "p_env_decay": 0.18, "p_lpf_freq": 0.25, "sound_vol": 0.3 } },
+    { "gain_db": -18, "crackle": { "seconds": 2.0, "rate": [[0, 15]], "click_ms": 3, "from_hz": 300, "to_hz": 1000 } }
+  ]
+}

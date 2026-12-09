@@ -3,10 +3,11 @@ extends Node
 ## A rail cart's sounds (docs/AUDIO.md, Rail cart), a child of its
 ## MovingPlatform. Presentation only: it reads the cart's way and never moves
 ## it.
-## - Roll: a steel-on-rail rumble while the cart slides, fading in as it sets
-##   off and out as it stops, a little higher for a faster cart.
-## - Stop: a clunk each time it reaches an end of its rail (the moment it
-##   waits, or turns back when it never waits).
+## - Roll: a drive motor's whir and the wheels clicking over the rail
+##   joints while the cart slides, fading in as it sets off and out as it
+##   stops, a little higher for a faster cart.
+## - Stop: a latch clack and the motor spinning down each time it reaches an
+##   end of its rail (the moment it waits, or turns back when it never waits).
 ## Both are machinery: louder the closer the worker is (MachinerySound),
 ## levels on the sound board (tuning, Audio), silent until the first input
 ## (AudioGate).

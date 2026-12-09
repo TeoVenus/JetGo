@@ -25,6 +25,8 @@
 [ext_resource type="AudioStream" uid="uid://bx34o60yih1s0" path="res://player/sounds/wall_zap.wav" id="21_7pqkx"]
 [ext_resource type="SpriteFrames" uid="uid://dph1t1mh76mha" path="res://player/sprites/worker_explode_frames.tres" id="22_bjvpn"]
 [ext_resource type="AudioStream" uid="uid://ca3osdxwkm2i0" path="res://player/sounds/wall_voice.wav" id="22_uw77l"]
+[ext_resource type="AudioStream" uid="uid://ck7qqgbfffac2" path="res://player/sounds/teeter.wav" id="23_r7pn3"]
+[ext_resource type="AudioStream" uid="uid://c4m8t8dgpu71h" path="res://player/sounds/slam.wav" id="24_b8hi5"]
 [ext_resource type="SpriteFrames" uid="uid://xu5ko7h187xl" path="res://player/sprites/worker_zap_frames.tres" id="24_g4c7l"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7pqkx"]
@@ -93,6 +95,14 @@ bus = &"SFX"
 
 [node name="WallVoice" type="AudioStreamPlayer" parent="Sfx" unique_id=672203090]
 stream = ExtResource("22_uw77l")
+bus = &"SFX"
+
+[node name="Teeter" type="AudioStreamPlayer" parent="Sfx" unique_id=1005508967]
+stream = ExtResource("23_r7pn3")
+bus = &"SFX"
+
+[node name="Slam" type="AudioStreamPlayer" parent="Sfx" unique_id=1391951874]
+stream = ExtResource("24_b8hi5")
 bus = &"SFX"
 
 [node name="AimArrow" type="Node2D" parent="." unique_id=795553022]

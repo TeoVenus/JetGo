@@ -1,3 +1,4 @@
+class_name PlayerSfx
 extends Node
 ## The worker's own sounds: the charge loop, the launch, the landing and the
 ## fails. Presentation only (see CLAUDE.md, Architecture): it listens to the
@@ -29,6 +30,11 @@ extends Node
 ##   convulsions, sparks, then the fire catching) and, over it, the worker's
 ##   strained "nnnghhh... AHHh". Timed to the zap animation like the
 ##   explosion, so no jitter either.
+## - Teeter: a comic wobble of the loose tank and a scuff of the boots when
+##   he stops near an edge; a charge cuts it short.
+## - Slam: a heavy thud into the deck and a gritty skid as he shoots off;
+##   then the thrust roar follows the flame and the fall's plunge (or the
+##   wall's zap) plays as he goes over the edge (or into the fence).
 
 ## Charge loop pitch at empty and at full power.
 const CHARGE_PITCH_EMPTY := 0.85
@@ -93,6 +99,8 @@ var _thrust_strength := 0.0
 @onready var _explode: AudioStreamPlayer = $Explode
 @onready var _wall_zap: AudioStreamPlayer = $WallZap
 @onready var _wall_voice: AudioStreamPlayer = $WallVoice
+@onready var _teeter: AudioStreamPlayer = $Teeter
+@onready var _slam: AudioStreamPlayer = $Slam
 var _tuning := Tuning.current()
 
 
@@ -102,6 +110,7 @@ func _ready() -> void:
 	_player.touched_down.connect(_on_touched_down)
 	_player.bounced.connect(_on_bounced)
 	_player.failed.connect(_on_failed)
+	_player.teetered.connect(_on_teetered)
 	_fx.slam_dropped.connect(_play_fall)
 	_fx.slam_zapped.connect(_play_wall)
 
@@ -152,6 +161,7 @@ func _charge_pitch(power: float) -> float:
 
 func _on_charge_started() -> void:
 	_charge_power = 0.0
+	_teeter.stop()  # the charge cuts the teeter short
 	_charge.pitch_scale = CHARGE_PITCH_EMPTY
 	_charge.volume_db = _tuning.charge_volume
 	_charge.play()
@@ -203,14 +213,20 @@ func _on_failed(kind: StringName) -> void:
 		_play_wall()
 		return
 	if kind in [&"slam", &"slam_fence"]:
-		# Until it has its own sound (docs/AUDIO.md): the hardest landing
-		# thud, then the fall's plunge and the thrust roar (it follows the
-		# flame) as he is blasted off the edge, or the wall's zap as he slides
-		# into a fence.
-		_on_touched_down(LAND_FULL_SPEED)
+		# The thud and skid; the fall's plunge and the thrust roar (it
+		# follows the flame) come as he is blasted off the edge, or the
+		# wall's zap as he slides into a fence.
+		_slam.volume_db = _tuning.slam_volume
+		_slam.play()
 		return
 	if kind == &"fall":
 		_play_fall()
+
+
+func _on_teetered() -> void:
+	_teeter.volume_db = _tuning.teeter_volume
+	_teeter.pitch_scale = _jitter()
+	_teeter.play()
 
 
 func _play_wall() -> void:

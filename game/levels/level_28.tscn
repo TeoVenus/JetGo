@@ -9,6 +9,21 @@
 [node name="Level28" type="Node2D"]
 script = ExtResource("1_level")
 
+[node name="Sky" type="ColorRect" parent="."]
+z_index = -5
+offset_top = -64.0
+offset_right = 640.0
+offset_bottom = 80.0
+mouse_filter = 2
+color = Color(0.72156864, 0.43529412, 0.3137255, 1)
+
+[node name="Horizon" type="ColorRect" parent="Sky"]
+offset_top = 128.0
+offset_right = 640.0
+offset_bottom = 144.0
+mouse_filter = 2
+color = Color(0.89411765, 0.6509804, 0.44705883, 1)
+
 [node name="Start" type="Marker2D" parent="."]
 position = Vector2(320, 300)
 
@@ -24,5 +39,5 @@ size = Vector2(112, 24)
 
 [node name="Ground" parent="." instance=ExtResource("3_platform")]
 position = Vector2(16, 80)
-size = Vector2(192, 48)
+size = Vector2(272, 48)
 exit = true

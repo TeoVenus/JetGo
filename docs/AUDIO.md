@@ -63,9 +63,15 @@ List every moment that needs a sound before making any. Mark the ones the player
 | 🟡 | Checkpoint post | its lamp lights (a new restart point) | cue: a relay's dull "clack" and a short rising hum as the lamp comes on. Relief ("safe"), not a reward jingle | `platform/sounds/checkpoint.wav` |
 | 🟡 | Section title | a section's title card, after the first input (so not the first card at the game's start) | cue, the only musical moment during play: three low pad notes (A2, E3, a held C#4) over one deep rumble, played two semitones higher for each section going up. About 2.3 s | `ui/section_title/sounds/section_title.wav` |
 | ⬜ | Crumbling platform | landing on one, its countdown, its break | cue, the most important of the new sounds: a gritty crack on landing, sand and pebbles trickling louder and faster as the time runs out, then a heavy break and the rubble falling away below. The player hears how much time is left without looking at the ledge | |
-| ⬜ | Rumble | background collapse events | low rumble | |
-| ⬜ | Siren | ambience | distant 80s factory alarm | |
-| ⬜ | Distant crash | debris falling in the background | muffled metal crash | |
+| ⬜ | Quake | the start of the game (the intro) | the earthquake: a deep jolt and a long rolling rumble, the lights' relays clacking off and on, then one klaxon blast. The one big, scary moment, and it is over fast | |
+| ⬜ | Rumble | an aftershock (a collapse event, with a light shake and dust) | room tone: a low rumble, 3 variants. Rare and faint in Reactor Core, more often and closer each section up, from below in the Main Shaft (`docs/GDD.md`, The collapsing factory) | |
+| ⬜ | Siren | ambience | an 80s factory alarm: none in Reactor Core (only the quake's klaxon), one far away in Cooling and Ventilation, nearer and several at once in the Control Room, dying out in the Main Shaft | |
+| ⬜ | Steel groan | ambience, Control Room and Main Shaft | the building under strain: a long low creak of steel, rare, never during the jetpack's frequent sounds | |
+| ⬜ | Distant crash | debris falling in the background | muffled metal crash. In the Main Shaft a big piece falls past: a short whoosh as it passes, then the crash far below a beat later, fainter | |
+| ⬜ | Steam leak | Cooling and Ventilation, near the leaking pipe | machinery: a thin steady hiss, louder near it, like a fan | |
+| ⬜ | Elevator jam | the Main Shaft's arrival | machinery: the hoist motor straining and slowing, a grinding screech and a jolt as the cabin stops short, a crackle of sparks, then the doors jerking open with a rattle and a clunk. Comic, not scary | |
+| ⬜ | Relief | the ending, as he kneels | the worker's voice, the same man as the wall zap: a long tired exhale through the removed mask, then a small breathless laugh | |
+| ⬜ | Headframe collapse | the ending, behind the kneeling worker | a deep groan of steel, a snap, then a long crash tumbling down the shaft and fading far below, and a soft puff of dust. The chimney's fall follows, distant and muffled | |
 | ⬜ | Near the surface | the Main Shaft's upper screens and the surface | room tone: the rumble and sirens fade as wind and birds come in, the clearest sign that the climb is nearly over | |
 
 ## Music

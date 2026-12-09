@@ -881,6 +881,56 @@ func test_every_control_room_platform_that_stands_still_is_raised_floor_filling_
 	assert_int(floors).is_greater(0)
 
 
+func test_the_top_of_the_last_section_is_the_surface_with_no_elevator_or_post() -> void:
+	var sections: Array[Section] = _main.sections
+	_main.enter_section(sections.size() - 1)
+	var top := _levels_in_play()[-1].exit_platform()
+	assert_int(top.find_children("*", "Elevator", true, false).size()).is_equal(0)
+	assert_bool(top.checkpoint_post().visible).is_false()
+	# Every other section still leaves by elevator.
+	_main.enter_section(sections.size() - 2)
+	top = _levels_in_play()[-1].exit_platform()
+	assert_int(top.find_children("*", "Elevator", true, false).size()).is_equal(1)
+
+
+func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom() -> void:
+	var sections: Array[Section] = _main.sections
+	_main.enter_section(sections.size() - 1)
+	var finished := [0]
+	_main.climb_finished.connect(func() -> void: finished[0] += 1)
+	var gauge: Node2D = _main.get_node("HUD/Gauge")
+	var ground := _levels_in_play()[-1].exit_platform()
+	await _drop_onto(ground)
+	var landed_x := _player.global_position.x
+	await _until(func() -> bool: return finished[0] == 1)
+	assert_bool(gauge.visible).is_false()
+	assert_bool(_status().visible).is_false()
+	# He walks a few steps away from the shaft in the middle of the screen,
+	# staying on the ground, and a press meanwhile never charges the jetpack.
+	_jet(true)
+	await _until(func() -> bool: return _player.state == Player.State.WALKING)
+	await _until(func() -> bool: return _player.state == Player.State.WAITING)
+	_jet(false)
+	var middle := ground.global_position.x + ground.size.x / 2.0
+	var screen_middle := _levels_in_play()[-1].global_position.x + Level.SIZE.x / 2.0
+	var walked := _player.global_position.x - landed_x
+	assert_float(signf(walked)).is_equal(signf(middle - screen_middle))
+	assert_float(absf(walked)).is_less_equal(_tuning.ending_walk_distance)
+	assert_float(_player.global_position.x).is_between(ground.global_position.x,
+			ground.global_position.x + ground.size.x)
+	assert_int(_count(&"charge_started")).is_equal(0)
+	assert_str((_main.get_node("HUD/SectionTitle") as SectionTitle).text()) \
+			.contains("YOU MADE IT OUT")
+	# Then the climb starts over at the bottom of the first section.
+	await _until(func() -> bool: return _main.current_section() == sections[0])
+	await _until(func() -> bool: return _player.state == Player.State.IDLE)
+	assert_int(finished[0]).is_equal(1)
+	assert_bool(gauge.visible).is_true()
+	assert_bool(_status().visible).is_true()
+	assert_that(_player.global_position) \
+			.is_equal(_feet_to_body(_levels_in_play()[0].start.global_position))
+
+
 func test_every_section_keeps_the_shaft_beside_its_start_platform_clear() -> void:
 	var sections: Array[Section] = _main.sections
 	for section in sections:

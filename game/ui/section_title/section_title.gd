@@ -76,12 +76,21 @@ func text() -> String:
 ## `hold` seconds and fades out, each fade `fade` seconds. A new card replaces
 ## one still showing.
 func present(number: int, title: String, hold: float, fade: float) -> void:
-	_number.text = "SECTION %d" % number
-	_name.text = title.to_upper()
+	announce("SECTION %d" % number, title, hold, fade)
+
+
+## Shows a card with `small` over `big` (both upper case), the same way:
+## the section's name, or the ending's words at the surface. `centered`
+## puts it in the middle of the screen instead of the top, clear of a worker
+## standing high in the view.
+func announce(small: String, big: String, hold: float, fade: float, centered := false) -> void:
+	_number.text = small.to_upper()
+	_name.text = big.to_upper()
 	_panel.reset_size()
 	# Whole pixels, centered on the screen.
 	var screen := get_viewport_rect().size
-	_panel.position = Vector2(roundi((screen.x - _panel.size.x) / 2.0), TOP)
+	var top := roundi((screen.y - _panel.size.y) / 2.0) if centered else TOP
+	_panel.position = Vector2(roundi((screen.x - _panel.size.x) / 2.0), top)
 	queue_redraw()
 	if _tween != null:
 		_tween.kill()

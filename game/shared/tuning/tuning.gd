@@ -95,6 +95,13 @@ static var _current: Tuning
 ## while the worker is where it would be).
 @export_range(0.5, 10.0, 0.1, "suffix:s") var crumble_return_time: float
 
+@export_group("Ending")
+## Pixels the worker walks away from the shaft's mouth once he is out.
+@export_range(0.0, 160.0, 1.0, "suffix:px") var ending_walk_distance: float
+## Seconds the ending's card stays, between its fades, before the climb
+## starts over.
+@export_range(1.0, 20.0, 0.5, "suffix:s") var ending_time: float
+
 @export_group("Rules")
 ## Seconds between a fail and the level restart (the fail animation slot).
 ## Short, so failing and trying again stays snappy.

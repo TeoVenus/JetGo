@@ -101,6 +101,6 @@ Every screen shows how close the surface is: a stenciled depth marker on the sha
 | 4 | **Shaft draft** | The ventilation is back | An updraft from the shaft's fan carries the jump from a crumbling ledge up to a ledge out of a normal jump's reach. |
 | 5 | **Crosswind** | Air toward the fence | A wall vent's stream blows toward an electric wall over the jump between two crumbling ledges. |
 | 6 | **The last pour** | The exam | Three small crumbling ledges up the shaft to its top, no solid rest between. |
-| 7 | **Daylight** | Out | From the lip of the shaft, one big jump out of its mouth onto the yard's ground. A wide, clean landing: the reward. |
+| 7 | **Daylight** | Out | From the lip of the shaft, one big jump out of its mouth onto the yard's ground. A wide, clean landing: the reward. The shaft's mouth is the right of the screen, the yard (the exit, `Ground`) the left; one exit per level, so the yard is on one side only. Landing there ends the climb (`docs/GDD.md`, Ending); the ending walks him away from the mouth, so keep the yard wider than the walk. In greybox a flat dawn sky (`Sky`, two bands) sits above the ground, in front of the shaft wall. |
 
 Thrust: screens 1-3 x1.0, screens 4-7 decided in greybox.

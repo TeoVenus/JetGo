@@ -18,6 +18,12 @@ extends Node2D
 ## The look is a PixelLab drawing (art_source/elevator/elevator.md): frame,
 ## doors and floor slab are regions of one sheet, built by
 ## art_source/elevator/elevator.py.
+##
+## Its sounds (docs/AUDIO.md, Elevator) follow its moves: the doors' rattling
+## slide, the hoist motor's drone while it rides (fading in as it sets off and
+## out as it stops) and a thunk as it arrives. It only moves while the worker
+## rides it, so they play at their sound board levels, no fade with distance,
+## and only once audio is allowed (AudioGate).
 
 const SHEET := preload("res://elevator/sprites/elevator.png")
 ## The cabin, its hoist bracket included, from its floor line up.
@@ -42,6 +48,14 @@ const BACK_Z := -2
 const HOLD_Z := 0
 ## The cable's layer, fixed (it does not follow the cabin): behind the cabin.
 const CABLE_Z := -4
+
+const DOORS_SOUND: AudioStream = preload("res://elevator/sounds/elevator_doors.wav")
+const MOTOR_SOUND: AudioStream = preload("res://elevator/sounds/elevator_motor.wav")
+const ARRIVE_SOUND: AudioStream = preload("res://elevator/sounds/elevator_arrive.wav")
+## Seconds the motor's drone takes to swell in as the cabin sets off and to
+## die away once it stops.
+const MOTOR_FADE_IN := 0.15
+const MOTOR_FADE_OUT := 0.25
 
 ## The worker stands on the floor (its slab, level with the platform's top).
 ## Off for the exit cabin, whose floor stands on the top platform: landing
@@ -72,6 +86,12 @@ var _cable := Node2D.new()
 var _floor := Node2D.new()
 var _floor_body := StaticBody2D.new()
 var _floor_shape := CollisionShape2D.new()
+var _doors_sound: AudioStreamPlayer
+var _motor_sound: AudioStreamPlayer
+var _arrive_sound: AudioStreamPlayer
+## The motor's drone fade, 0 (silent) to 1, and whether the cabin is moving.
+var _motor_fade := 0.0
+var _riding := false
 
 
 func _ready() -> void:
@@ -96,6 +116,9 @@ func _ready() -> void:
 	_floor_body.name = "FloorBody"
 	_floor_body.add_child(_floor_shape)
 	add_child(_floor_body)
+	_doors_sound = _add_sound(&"DoorsSound", DOORS_SOUND)
+	_motor_sound = _add_sound(&"MotorSound", MOTOR_SOUND)
+	_arrive_sound = _add_sound(&"ArriveSound", ARRIVE_SOUND)
 
 
 ## Brings the cabin forward so its doors move in front of the worker inside
@@ -114,8 +137,24 @@ func door_x() -> float:
 	return global_position.x
 
 
+## The doors' sound player.
+func doors_player() -> AudioStreamPlayer:
+	return _doors_sound
+
+
+## The hoist motor's sound player.
+func motor_player() -> AudioStreamPlayer:
+	return _motor_sound
+
+
+## The arrival thunk's player.
+func arrive_player() -> AudioStreamPlayer:
+	return _arrive_sound
+
+
 ## Slides the doors shut over `seconds`.
 func close_doors(seconds: float) -> void:
+	_play_doors(seconds)
 	var tween := create_tween()
 	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(self, ^"doors_open", 0.0, seconds)
@@ -124,6 +163,7 @@ func close_doors(seconds: float) -> void:
 
 ## Slides the doors open over `seconds`.
 func open_doors(seconds: float) -> void:
+	_play_doors(seconds)
 	var tween := create_tween()
 	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(self, ^"doors_open", 1.0, seconds)
@@ -140,7 +180,12 @@ func arrive(distance: float, seconds: float) -> void:
 	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(self, ^"position:y", floor_y, seconds) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_set_riding(true)
 	await tween.finished
+	_set_riding(false)
+	if AudioGate.is_open:
+		_arrive_sound.volume_db = Tuning.current().elevator_arrive_volume
+		_arrive_sound.play()
 
 
 ## Pulls the cabin up `distance` pixels over `seconds`, slow at first.
@@ -150,7 +195,44 @@ func rise(distance: float, seconds: float) -> void:
 	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(self, ^"position:y", position.y - distance, seconds) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_set_riding(true)
 	await tween.finished
+	_set_riding(false)
+
+
+func _physics_process(delta: float) -> void:
+	if _motor_fade <= 0.0 and not _riding:
+		return
+	_motor_fade = move_toward(_motor_fade, 1.0 if _riding else 0.0,
+			delta / (MOTOR_FADE_IN if _riding else MOTOR_FADE_OUT))
+	if _motor_fade <= 0.0:
+		_motor_sound.stop()
+		return
+	if not _motor_sound.playing and AudioGate.is_open:
+		_motor_sound.play()
+	_motor_sound.volume_db = Tuning.current().elevator_motor_volume + linear_to_db(_motor_fade)
+
+
+func _set_riding(riding: bool) -> void:
+	_riding = riding and not Engine.is_editor_hint()
+
+
+func _play_doors(seconds: float) -> void:
+	if not AudioGate.is_open or Engine.is_editor_hint():
+		return
+	_doors_sound.volume_db = Tuning.current().elevator_doors_volume
+	# Fitted to the doors' time, so the bump lands as they finish.
+	_doors_sound.pitch_scale = clampf(DOORS_SOUND.get_length() / seconds, 0.5, 2.0)
+	_doors_sound.play()
+
+
+func _add_sound(sound_name: StringName, stream: AudioStream) -> AudioStreamPlayer:
+	var sound := AudioStreamPlayer.new()
+	sound.name = sound_name
+	sound.bus = &"SFX"
+	sound.stream = stream
+	add_child(sound)
+	return sound
 
 
 func _draw() -> void:

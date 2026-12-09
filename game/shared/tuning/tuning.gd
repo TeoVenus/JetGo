@@ -182,6 +182,20 @@ static var _current: Tuning
 ## A rail cart's rumble while it slides, and its clunk at the end stop.
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var cart_roll_volume: float
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var cart_stop_volume: float
+## The worker teetering on an edge after a near miss.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var teeter_volume: float
+## The slam fail's thud and skid (the roar and plunge after it have their own).
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var slam_volume: float
+## A checkpoint post's lamp lighting up.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var checkpoint_volume: float
+## The jingle on reaching a section's top.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var level_complete_volume: float
+## The sting under a section's title card.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var section_title_volume: float
+## The elevator: its doors, the hoist motor while it rides, the arrival thunk.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var elevator_doors_volume: float
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var elevator_motor_volume: float
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var elevator_arrive_volume: float
 
 
 ## The shared tuning instance every gameplay script reads.

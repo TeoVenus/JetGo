@@ -25,6 +25,10 @@ extends Node2D
 
 ## A section was built and the worker is put in it: `index` 0 for the first.
 signal section_entered(index: int)
+## A new checkpoint became the restart point: its post lights up.
+signal checkpoint_reached
+## The worker landed on the section's top platform.
+signal section_completed
 
 const ELEVATOR_SCENE := preload("res://elevator/elevator.tscn")
 
@@ -240,6 +244,7 @@ func _on_player_landed(ground: Node) -> void:
 			_checkpoint = _screens.size() - 1
 			_update_posts()
 			(ground as Platform).checkpoint_post().reached = true
+			section_completed.emit()
 	_reach_checkpoints(mini(index, _screens.size() - 1))
 	if index != _screen:
 		_move_to_screen(index)
@@ -252,6 +257,7 @@ func _reach_checkpoints(index: int) -> void:
 		if _screens[screen - 1].checkpoint:
 			_checkpoint = screen
 			_update_posts()
+			checkpoint_reached.emit()
 			return
 
 

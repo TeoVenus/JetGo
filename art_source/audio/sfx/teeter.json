@@ -1,0 +1,11 @@
+{
+  "brief": "Teeter (a near miss: he stopped within a few pixels of a drop and wobbles over it; only for show). Comic and wobbly, quiet, a second layer like the landing: the loose tank wobbling on his back, a soft low 'wub-wub-wub' warble (a sine around 200 Hz with a fast, wide vibrato) easing off as he steadies, two small boot scuffs on the grate edge and a faint loose-panel rattle. No ring and no thud, so it never reads as a landing or a fail. About 0.8 s; a charge cuts it short.",
+  "output": "player/sounds/teeter.wav",
+  "layers": [
+    { "sfxr": { "wave_type": 2, "p_base_freq": 0.236, "p_freq_ramp": -0.04, "p_vib_strength": 0.5, "p_vib_speed": 0.45, "p_env_attack": 0.12, "p_env_sustain": 0.4, "p_env_decay": 0.45, "sound_vol": 0.45 } },
+    { "gain_db": -6, "sfxr": { "wave_type": 2, "p_base_freq": 0.336, "p_freq_ramp": -0.04, "p_vib_strength": 0.5, "p_vib_speed": 0.45, "p_env_attack": 0.12, "p_env_sustain": 0.35, "p_env_decay": 0.4, "sound_vol": 0.3 } },
+    { "gain_db": -7, "swoosh": { "seconds": 0.09, "swell": 0.3, "from_hz": 900, "to_hz": 550, "q": 0.7, "lowpass_hz": 1800 } },
+    { "delay": 0.32, "gain_db": -10, "swoosh": { "seconds": 0.08, "swell": 0.3, "from_hz": 800, "to_hz": 500, "q": 0.7, "lowpass_hz": 1800 } },
+    { "gain_db": -15, "crackle": { "seconds": 0.6, "rate": [[0, 45], [0.6, 0]], "click_ms": 3, "from_hz": 300, "to_hz": 1200 } }
+  ]
+}

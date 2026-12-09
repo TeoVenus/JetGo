@@ -1,0 +1,10 @@
+{
+  "brief": "Elevator arrival (the cabin stops at the floor). A heavy 'thunk' of the cabin settling on its stops: a deep, soft thud with a short rattle of the cabin and a little creak of the cable going slack; no ring. A bit bigger than the rail cart's clunk.",
+  "output": "elevator/sounds/elevator_arrive.wav",
+  "layers": [
+    { "sfxr": { "wave_type": 3, "p_base_freq": 0.08, "p_env_attack": 0.04, "p_env_sustain": 0.06, "p_env_decay": 0.3, "p_env_punch": 0.5, "p_lpf_freq": 0.22, "sound_vol": 0.6 } },
+    { "sfxr": { "wave_type": 2, "p_base_freq": 0.1208, "p_freq_ramp": -0.15, "p_env_attack": 0.04, "p_env_sustain": 0.08, "p_env_decay": 0.3, "p_env_punch": 0.3, "sound_vol": 0.6 } },
+    { "delay": 0.03, "gain_db": -9, "crackle": { "seconds": 0.25, "rate": [[0, 150], [0.25, 0]], "click_ms": 3, "from_hz": 300, "to_hz": 1100 } },
+    { "delay": 0.12, "gain_db": -12, "sfxr": { "wave_type": 1, "p_base_freq": 0.28, "p_vib_strength": 0.3, "p_vib_speed": 0.5, "p_env_attack": 0.1, "p_env_sustain": 0.08, "p_env_decay": 0.2, "p_lpf_freq": 0.2, "sound_vol": 0.3 } }
+  ]
+}

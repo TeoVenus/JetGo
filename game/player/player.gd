@@ -26,6 +26,9 @@ signal touched_down(speed: float)
 ## (px/s, the part of the velocity into the surface).
 signal bounced(platform: Node, speed: float)
 signal failed(kind: StringName)
+## Came to rest near an edge and teeters over the drop (a near miss, only
+## for show).
+signal teetered
 ## The charge passed the grace window: the jetpack is about to explode.
 signal overcharge_warned
 ## The launch angle changed, in whole degrees (see aim_angle_deg).
@@ -538,6 +541,7 @@ func _start_teeter() -> void:
 		if get_world_2d().direct_space_state.intersect_ray(query).is_empty():
 			_teeter_left = _tuning.teeter_time
 			_teeter_drop_left = side < 0.0
+			teetered.emit()
 			return
 
 

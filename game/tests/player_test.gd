@@ -881,6 +881,41 @@ func test_every_control_room_platform_that_stands_still_is_raised_floor_filling_
 	assert_int(floors).is_greater(0)
 
 
+func test_every_loading_bay_platform_is_a_dock_edge_filling_its_hitbox_lit_along_the_top() -> void:
+	var docks := 0
+	for section: Section in _main.sections:
+		for scene in section.levels:
+			var level := auto_free(scene.instantiate()) as Level
+			for child in level.get_children():
+				var platform := child as Platform
+				if platform == null or platform.deadly:
+					continue
+				var label := "%s/%s" % [level.name, platform.name]
+				assert_bool(platform.style == Platform.Style.DOCK).override_failure_message(
+						"%s: the Loading Bay's platforms are dock edges, no other section's are" % label) \
+						.is_equal(section.title == "Loading Bay")
+				if platform.style != Platform.Style.DOCK:
+					continue
+				docks += 1
+				var size := Vector2i(platform.size)
+				var image := DockArt.render(size, hash(Vector2i(platform.position)))
+				assert_that(image.get_size()).is_equal(size)
+				# Solid everywhere, and the top row, where the worker stands,
+				# the brightest colour from end to end: the safety stripes
+				# under it never outshine it.
+				var top := Color(DockArt.TOP)
+				for x in size.x:
+					assert_that(image.get_pixel(x, 0)).override_failure_message(
+							"%s: the top edge is not lit at x %d" % [label, x]).is_equal(top)
+					for y in size.y:
+						assert_float(image.get_pixel(x, y).a).override_failure_message(
+								"%s: a hole at (%d, %d)" % [label, x, y]).is_equal(1.0)
+						assert_bool(image.get_pixel(x, y).get_luminance() <= top.get_luminance()) \
+								.override_failure_message("%s: brighter than the top edge at (%d, %d)"
+								% [label, x, y]).is_true()
+	assert_int(docks).is_greater(0)
+
+
 func test_the_top_of_the_last_section_is_the_surface_with_no_elevator_or_post() -> void:
 	var sections: Array[Section] = _main.sections
 	_main.enter_section(sections.size() - 1)

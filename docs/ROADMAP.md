@@ -139,32 +139,33 @@ Order inside this milestone is decided after the public MVP feedback.
 
 ### Gameplay
 - [ ] Decide chained jumps (queue-then-go or charge mid-flight) and build it if kept
-- [x] Crumbling platforms: break a set time after the worker lands, come back a few seconds later and after a fail (Main Shaft, `docs/GDD.md` 5.8)
+- [x] Crumbling platforms: break a set time after the worker lands, come back a few seconds later and after a fail (Loading Bay, `docs/GDD.md` 5.8)
 - [ ] Later: rare rising-hazard levels
 - [x] Moving platforms: slide back and forth on a rail with a pause at each end, carry the worker, never add their speed to a jump; the level solver tries every release moment
 - [x] Checkpoints every third screen (a screen's exit can be no checkpoint); the gauge changes only at checkpoints
 - [ ] Hazards: steam vents, conveyors, crushers, mid-level multiplier changes
 - [x] The surface ends the climb (greybox): no exit elevator in the last section; landing on its top walks the worker away from the shaft, shows a card, then the climb starts over
-- [ ] Ending sequence: relief, the headframe collapse, the camera rising into the sky, an end card with the attempts, back to the title screen (`docs/GDD.md`, Ending)
+- [ ] Ending sequence: relief, the loading bay caving in, the camera rising into the sky, an end card with the attempts, back to the title screen (`docs/GDD.md`, Ending)
 
 ### Levels
 - [x] Control Room: 9 greybox levels teaching moving platforms, three floors with a checkpoint after each (plan in `docs/LEVELS.md`)
 - [ ] Playtest checkpoint: play the Control Room, decide what to change
-- [x] Main Shaft: 7 greybox levels teaching crumbling platforms, the last one the jump out onto the surface (plan in `docs/LEVELS.md`)
-- [ ] Playtest checkpoint: play the Main Shaft and the ending, decide what to change
+- [x] Loading Bay (first planned as the Main Shaft): 7 greybox levels teaching crumbling platforms, the last one the jump onto the dock floor at ground level (plan in `docs/LEVELS.md`)
+- [ ] Playtest checkpoint: play the Loading Bay and the ending, decide what to change
 
 ### Art
 - [x] Control Room: three floors of background tiles (Computer Room, Control Room, Offices) with a concrete floor slab at each checkpoint
 - [x] Control Room: platforms, designed against the new walls
 - [x] Control Room: the moving platform's carriage and rail
 - [ ] Control Room: electrified screen walls (sparking busbars)
-- [ ] Main Shaft: the shaft wall, dark at the bottom and lit more by daylight from above on each screen, with a stenciled depth marker per screen counting down to the surface
-- [ ] Main Shaft: crumbling ledges (cracked, chunks missing, the shake and the break) and electrified screen walls
-- [ ] The surface: the golden-hour sky over the factory skyline (in), the headframe over the shaft's mouth and the yard's ground, its own background for screen 7
+- [x] Loading Bay: the freight hall's wall (charcoal cladding; forklift and pallets on rack beams) and the concrete dock edge platforms with safety stripes
+- [ ] Loading Bay: big closed dock doors on the hall wall, a stenciled level number per screen counting down to the dock, daylight from the door above growing each screen
+- [ ] Loading Bay: crumbling ledges (cracked, chunks missing, the shake and the break) and electrified screen walls
+- [x] The surface: the golden-hour sky over the factory skyline, seen through screen 7's open dock door
 - [ ] Relief at the surface: the worker pulls off his mask and sinks to his knees, breathing
-- [ ] Main Shaft: the arrival elevator jams (shudder, sparks, doors stuck part open)
-- [ ] The ending's collapse: the headframe dropping into the shaft, the chimney toppling far off
-- [ ] Collapse details for the Control Room and the Main Shaft (`docs/GDD.md`, The collapsing factory)
+- [ ] Loading Bay: the arrival elevator jams (shudder, sparks, doors stuck part open)
+- [ ] The ending's collapse: the loading bay caving in behind him, the chimney toppling far off
+- [ ] Collapse details for the Control Room and the Loading Bay (`docs/GDD.md`, The collapsing factory)
 - [ ] More fail animation variants
 
 ### Audio
@@ -172,8 +173,8 @@ Order inside this milestone is decided after the public MVP feedback.
 - [ ] Sounds for every new hazard and fail
 - [ ] Music for each section (long silent rests between plays) and the ending
 - [ ] Near the surface: the rumble and sirens fade as wind and birds come in
-- [ ] The Main Shaft's elevator jam, debris falling past, steel groans
-- [ ] The ending: the worker's relief, the headframe collapse, the ending music
+- [ ] The Loading Bay's elevator jam, debris falling past, steel groans
+- [ ] The ending: the worker's relief, the cave-in, the ending music
 
 ### Writing
 - [ ] Ending text

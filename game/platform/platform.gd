@@ -2,7 +2,7 @@
 class_name Platform
 extends StaticBody2D
 ## Platform: a solid rectangle whose top edge the player lands on, drawn as a
-## catwalk 9-slice, a coolant pipe or a section of raised floor (`style`). Its sides and underside bounce
+## catwalk 9-slice, a coolant pipe, a section of raised floor or a dock edge (`style`). Its sides and underside bounce
 ## the player off, unless it is deadly (the screen walls, later electrified
 ## platforms): then any touch is a fail. The node's position is the rectangle's top-left corner. Resize
 ## it with `size` in the inspector; the collision shape follows.
@@ -33,9 +33,9 @@ const POST_X := 24.0
 enum Bracket { NONE, LEFT_WALL, RIGHT_WALL }
 
 ## How the platform is drawn: a Reactor Core catwalk, a Cooling and
-## Ventilation coolant pipe or a Control Room raised floor section (see
-## docs/ART.md, Environment).
-enum Style { CATWALK, PIPE, RAISED_FLOOR }
+## Ventilation coolant pipe, a Control Room raised floor section or a
+## Loading Bay concrete dock edge (see docs/ART.md, Environment).
+enum Style { CATWALK, PIPE, RAISED_FLOOR, DOCK }
 
 ## Where a pipe's wall plates draw: flat on the wall, behind everything in
 ## front of it (the elevator's cabin and cable included), only the wall
@@ -88,7 +88,7 @@ const HAZARD_LAYER := 2
 
 ## The look. A pipe fills the platform exactly and turns into the wall
 ## behind it at both ends, so it needs no bracket. A raised floor section
-## fills it exactly too.
+## and a dock edge fill it exactly too.
 @export var style := Style.CATWALK:
 	set(value):
 		style = value
@@ -99,7 +99,7 @@ const HAZARD_LAYER := 2
 var _bracket_node: Node2D
 ## The exit's checkpoint post, made in code like the bracket.
 var _post: CheckpointPost
-## A pipe's or raised floor's picture, built from its size.
+## A pipe's, raised floor's or dock edge's picture, built from its size.
 var _art_texture: ImageTexture
 ## Draws the wall plates a pipe's ends go into, from their picture.
 var _plates: Node2D
@@ -125,8 +125,8 @@ func _notification(what: int) -> void:
 		return
 	if is_instance_valid(_bracket_node):
 		_bracket_node.queue_redraw()
-	# A raised floor's cables and wear are picked by its place.
-	if style == Style.RAISED_FLOOR:
+	# A raised floor's cables and a dock's wear are picked by its place.
+	if style == Style.RAISED_FLOOR or style == Style.DOCK:
 		_update_art()
 
 
@@ -285,6 +285,9 @@ func _update_art() -> void:
 	if style == Style.RAISED_FLOOR:
 		_art_texture = ImageTexture.create_from_image(
 				RaisedFloorArt.render(Vector2i(size), hash(Vector2i(position))))
+	if style == Style.DOCK:
+		_art_texture = ImageTexture.create_from_image(
+				DockArt.render(Vector2i(size), hash(Vector2i(position))))
 	if pipe:
 		_art_texture = ImageTexture.create_from_image(PipeArt.render(Vector2i(size)))
 		_plates_texture = ImageTexture.create_from_image(PipeArt.plates(Vector2i(size)))

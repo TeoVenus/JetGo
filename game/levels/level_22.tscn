@@ -22,16 +22,20 @@ side = 1
 [node name="StartPlatform" parent="." instance=ExtResource("3_platform")]
 position = Vector2(256, 300)
 size = Vector2(128, 60)
+style = 3
 
 [node name="Ledge" parent="." instance=ExtResource("3_platform")]
 position = Vector2(400, 272)
 size = Vector2(176, 24)
+style = 3
 
 [node name="Loose" parent="." instance=ExtResource("4_crumble")]
 position = Vector2(480, 196)
 size = Vector2(96, 24)
+style = 3
 
 [node name="ExitPlatform" parent="." instance=ExtResource("3_platform")]
 position = Vector2(256, 80)
 size = Vector2(128, 48)
 exit = true
+style = 3

@@ -6,14 +6,24 @@
 [ext_resource type="PackedScene" path="res://crumbling_platform/crumbling_platform.tscn" id="4_crumble"]
 [ext_resource type="Script" path="res://fan/fan.gd" id="5_fan"]
 [ext_resource type="Texture2D" path="res://levels/backgrounds/surface.png" id="6_sky"]
+[ext_resource type="Texture2D" path="res://levels/backgrounds/dock_door.png" id="7_door"]
 
 [node name="Level28" type="Node2D"]
 script = ExtResource("1_level")
 
 [node name="Sky" type="Sprite2D" parent="."]
 z_index = -5
-position = Vector2(0, -256)
+position = Vector2(420, -188)
 texture = ExtResource("6_sky")
+centered = false
+flip_h = true
+region_enabled = true
+region_rect = Rect2(0, 0, 220, 336)
+
+[node name="DockDoor" type="Sprite2D" parent="."]
+z_index = -5
+position = Vector2(400, -188)
+texture = ExtResource("7_door")
 centered = false
 
 [node name="Start" type="Marker2D" parent="."]
@@ -26,10 +36,12 @@ position = Vector2(624, 0)
 side = 1
 
 [node name="Lip" parent="." instance=ExtResource("3_platform")]
-position = Vector2(448, 184)
-size = Vector2(112, 24)
+position = Vector2(144, 230)
+size = Vector2(96, 24)
+style = 3
 
 [node name="Ground" parent="." instance=ExtResource("3_platform")]
-position = Vector2(16, 80)
-size = Vector2(272, 48)
+position = Vector2(320, 148)
+size = Vector2(304, 48)
 exit = true
+style = 3

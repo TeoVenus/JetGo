@@ -13,4 +13,4 @@ Prompt: "16-bit pixel art side-view game background, 640x360, seen exactly from 
 - A stray tilted panel with a ladder at x 459-507, y 310-335 (where the shaft's mouth is) painted out with the sky from 4 px left of it, row by row.
 - The dark ground band (rows 336-359) cropped off: the yard's ground is a platform, and over the shaft's mouth the shaft wall shows.
 
-The headframe and the tall chimney are not in it: both fall in the ending, so they are separate sprites.
+The tall chimney is not in it: it falls in the ending, so it is a separate sprite. In the game the sky is shown mirrored and cut to the yard right of the Loading Bay's open dock door (see `docs/LEVELS.md`, screen 7).

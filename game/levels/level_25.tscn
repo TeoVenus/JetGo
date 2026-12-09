@@ -22,15 +22,18 @@ side = 1
 [node name="FanLedge" parent="." instance=ExtResource("3_platform")]
 position = Vector2(64, 312)
 size = Vector2(112, 48)
+style = 3
 
 [node name="LooseTop" parent="." instance=ExtResource("4_crumble")]
 position = Vector2(32, 104)
 size = Vector2(48, 24)
+style = 3
 
 [node name="ExitPlatform" parent="." instance=ExtResource("3_platform")]
 position = Vector2(256, 80)
 size = Vector2(128, 48)
 exit = true
+style = 3
 
 [node name="Updraft" type="Node2D" parent="."]
 position = Vector2(80, 112)

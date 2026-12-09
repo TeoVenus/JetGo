@@ -87,20 +87,20 @@ The plant's computer and office floors, close to the surface. The new idea is mo
 
 Accepted skips, all no easier than the route: from screen 3's high rail onto screen 4's low rail, past the first checkpoint (2 frames at nearly full charge), from screen 8's high rail straight up onto screen 9's low rail (8 frames at nearly full charge: wider than a skip should be, but harmless, since that rail is the next step of the route and the checkpoint still counts), and from screen 9's start straight onto its ledge or high rail (1 frame at full charge).
 
-## 6. Main Shaft (7 levels, `level_22` to `level_28`)
+## 6. Loading Bay (7 levels, `level_22` to `level_28`)
 
-**Proposed.** The plant's main hoist shaft, the escape to the surface. The new idea is crumbling platforms (see `docs/GDD.md` 5.8): the hold gets a deadline. The arrival elevator jams on the way up and the worker steps out onto a ledge in the shaft. One checkpoint, after screen 3: screens 1-3 teach crumbling, screens 4-7 are one stretch with one number on the gauge. Screen 7 is the surface: its last jump leaves the shaft's mouth for the ground of the plant yard, which ends the climb (no exit elevator).
+**Proposed.** The plant's tall freight hall up to the loading dock, the escape to the surface (`levels/loading_bay.tres`). The new idea is crumbling platforms (see `docs/GDD.md` 5.8): the hold gets a deadline. The arrival freight elevator jams on the way up and the worker steps out onto a dock ledge in the hall. Every platform is a concrete dock edge (`style` Dock, see `docs/ART.md`). One checkpoint, after screen 3: screens 1-3 teach crumbling, screens 4-7 are one stretch with one number on the gauge. Screen 7 is the dock floor at ground level, its great door open on the plant yard: landing on it ends the climb (no exit elevator).
 
-Every screen shows how close the surface is: a stenciled depth marker on the shaft wall ("-60 M" on screen 1 ... "-10 M" on screen 6) and more daylight from above on each (see `docs/ART.md`).
+Every screen shows how close the dock is: a big stenciled level number on the hall wall counting down, and more daylight from the door above on each (see `docs/ART.md`).
 
 | # | Name | Lesson | Layout |
 |---|---|---|---|
 | 1 | **Loose** | A cracked ledge holds only a moment | A crumbling ledge just above the start: if it breaks, he drops back onto the start, safe. From it to a solid ledge, then the exit. |
 | 2 | **Keep moving** | Land and go | Two crumbling ledges in a row on short, comfortable hops, then a solid exit. |
 | 3 | **Long hold** | The charge eats the time | From a crumbling ledge, the jump to the exit needs a near-full charge: plan it before landing. The checkpoint. |
-| 4 | **Shaft draft** | The ventilation is back | An updraft from the shaft's fan carries the jump from a crumbling ledge up to a ledge out of a normal jump's reach. |
+| 4 | **Hall draft** | The ventilation is back | An updraft from the hall's fan carries the jump from a crumbling ledge up to a ledge out of a normal jump's reach. |
 | 5 | **Crosswind** | Air toward the fence | A wall vent's stream blows toward an electric wall over the jump between two crumbling ledges. |
-| 6 | **The last pour** | The exam | Three small crumbling ledges up the shaft to its top, no solid rest between. |
-| 7 | **Daylight** | Out | From the lip of the shaft, one big jump out of its mouth onto the yard's ground. A wide, clean landing: the reward. The shaft's mouth is the right of the screen, the yard (the exit, `Ground`) the left; one exit per level, so the yard is on one side only. Landing there ends the climb (`docs/GDD.md`, Ending); the ending walks him away from the mouth, so keep the yard wider than the walk. The golden-hour sky (`Sky`, `levels/backgrounds/surface.png`) sits above the ground, in front of the shaft wall, its bottom row on the ground's top; in play only its bottom 80 px or so shows (the camera stops at the screen's top), the rest is for the ending. |
+| 6 | **Last racks** | The exam | Three small crumbling ledges up the hall to the dock, no solid rest between. |
+| 7 | **Daylight** | Out | Up onto a ledge at the left (the `Lip`), then one jump right onto the dock floor (the exit, `Ground`, y 148), which runs from over the start's right half through the open dock door to the right wall: a wide, clean landing, the reward. The floor's overhang is on purpose: jumps straight up from the start bonk its underside, so the start never skips the Lip but from its very left end at near-full charge (a hold window of 4 frames; falling short drops him a screen). Landing on the floor ends the climb (`docs/GDD.md`, Ending); the ending walks him away from the screen's middle, right, out through the door, so keep the floor past the door wider than the walk. The door (`DockDoor`, `levels/backgrounds/dock_door.png`) stands on the floor at x 420; right of it the golden-hour sky (`Sky`, `levels/backgrounds/surface.png`, mirrored and cut to the yard) sits on the floor's top, 148 px of it in play, clear of the HUD's gauge on the left; the rest is for the ending's rise. |
 
 Thrust: screens 1-3 x1.0, screens 4-7 decided in greybox.

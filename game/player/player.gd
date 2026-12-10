@@ -333,6 +333,18 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_jet_held = false
 		_jet_press_pending = false
+	# Pausing drops a charge: the release is not seen while paused, so the
+	# hold could not be told from a release on resume. Held through the
+	# pause, the button does nothing until pressed again.
+	elif what == NOTIFICATION_PAUSED:
+		_jet_held = false
+		_jet_press_pending = false
+		if state == State.CHARGING:
+			charge_seconds = 0.0
+			_released_for = 0.0
+			_warning_seconds = 0.0
+			state = State.IDLE
+			queue_redraw()
 
 
 func _physics_process(delta: float) -> void:

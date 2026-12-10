@@ -16,6 +16,7 @@ var _main: Node
 
 func before_test() -> void:
 	_main = auto_free(MAIN_SCENE.instantiate())
+	_main.menus = false
 	add_child(_main)
 	# The game's own worker stands on the start: out of the test workers' way.
 	(_main.get_node("Player") as Player).collision_layer = 0

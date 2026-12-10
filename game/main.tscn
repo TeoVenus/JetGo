@@ -12,6 +12,8 @@
 [ext_resource type="Script" uid="uid://jyxxdmkbwmxh" path="res://camera/climb_camera.gd" id="9_efxa6"]
 [ext_resource type="Script" uid="uid://d0sma8r654gkd" path="res://levels/backgrounds/section_wall.gd" id="9_kek77"]
 [ext_resource type="Script" uid="uid://rqa0pllcpme5" path="res://shared/audio/game_sfx.gd" id="12_dg77c"]
+[ext_resource type="Script" uid="uid://dq8oftpiel1ow" path="res://ui/title/title_screen.gd" id="13_w48qg"]
+[ext_resource type="Script" uid="uid://cdavdiv7olo88" path="res://ui/pause/pause_menu.gd" id="14_vivmo"]
 
 [node name="Main" type="Node2D" unique_id=374799190]
 script = ExtResource("1_h2yge")
@@ -66,3 +68,17 @@ script = ExtResource("9_kek77")
 
 [node name="Sfx" type="Node" parent="." unique_id=926308473]
 script = ExtResource("12_dg77c")
+
+[node name="Menus" type="CanvasLayer" parent="." unique_id=1169814267]
+process_mode = 3
+layer = 2
+
+[node name="TitleScreen" type="Control" parent="Menus" unique_id=663347401]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("13_w48qg")
+
+[node name="PauseMenu" type="Control" parent="Menus" unique_id=760925835]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("14_vivmo")

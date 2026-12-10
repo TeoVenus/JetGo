@@ -15,6 +15,7 @@ func before_test() -> void:
 	AudioGate.is_open = false
 	_clunks = 0
 	_main = auto_free(MAIN_SCENE.instantiate())
+	_main.menus = false
 	add_child(_main)
 
 

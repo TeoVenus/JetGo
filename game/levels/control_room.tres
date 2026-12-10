@@ -1,19 +1,19 @@
-[gd_resource type="Resource" script_class="Section" format=3]
+[gd_resource type="Resource" script_class="Section" format=3 uid="uid://c0u1fkipuoqkl"]
 
-[ext_resource type="Script" path="res://levels/section.gd" id="1_section"]
-[ext_resource type="PackedScene" path="res://levels/level_13.tscn" id="2_l13"]
-[ext_resource type="PackedScene" path="res://levels/level_14.tscn" id="3_l14"]
-[ext_resource type="PackedScene" path="res://levels/level_15.tscn" id="4_l15"]
-[ext_resource type="PackedScene" path="res://levels/level_16.tscn" id="5_l16"]
-[ext_resource type="PackedScene" path="res://levels/level_17.tscn" id="6_l17"]
-[ext_resource type="PackedScene" path="res://levels/level_18.tscn" id="7_l18"]
-[ext_resource type="PackedScene" path="res://levels/level_19.tscn" id="8_l19"]
-[ext_resource type="PackedScene" path="res://levels/level_20.tscn" id="9_l20"]
-[ext_resource type="PackedScene" path="res://levels/level_21.tscn" id="10_l21"]
-[ext_resource type="TileSet" path="res://levels/backgrounds/control_room_wall_tiles.tres" id="11_wall"]
-[ext_resource type="Texture2D" path="res://levels/backgrounds/control_room_floor_slab.png" id="12_slab"]
-
+[ext_resource type="Script" uid="uid://dexnbuki3c8rb" path="res://levels/section.gd" id="1_section"]
+[ext_resource type="PackedScene" uid="uid://cc8vp4grt5s2m" path="res://levels/level_13.tscn" id="2_l13"]
+[ext_resource type="PackedScene" uid="uid://chmnqyjk02lnm" path="res://levels/level_14.tscn" id="3_l14"]
+[ext_resource type="PackedScene" uid="uid://bagvbw18ixdqq" path="res://levels/level_15.tscn" id="4_l15"]
+[ext_resource type="PackedScene" uid="uid://bugu2o64kcpc0" path="res://levels/level_16.tscn" id="5_l16"]
+[ext_resource type="PackedScene" uid="uid://dtxvpp52o52yj" path="res://levels/level_17.tscn" id="6_l17"]
+[ext_resource type="PackedScene" uid="uid://qb58akd7ok3x" path="res://levels/level_18.tscn" id="7_l18"]
+[ext_resource type="PackedScene" uid="uid://63d7uppnextt" path="res://levels/level_19.tscn" id="8_l19"]
+[ext_resource type="PackedScene" uid="uid://bgt6jaq8oje5y" path="res://levels/level_20.tscn" id="9_l20"]
+[ext_resource type="PackedScene" uid="uid://i1vl6524cujt" path="res://levels/level_21.tscn" id="10_l21"]
+[ext_resource type="TileSet" uid="uid://cbf8x18hfq0y3" path="res://levels/backgrounds/control_room_wall_tiles.tres" id="11_wall"]
+[ext_resource type="Texture2D" uid="uid://hoty1b554x70" path="res://levels/backgrounds/control_room_floor_slab.png" id="12_slab"]
 [ext_resource type="AudioStream" uid="uid://cn8nlervg01op" path="res://shared/audio/music/main_bed.ogg" id="20_music"]
+
 [resource]
 script = ExtResource("1_section")
 title = "Control Room"

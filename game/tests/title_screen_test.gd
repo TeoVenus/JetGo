@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## and Carry-over), run on the real game with its menus on: the game starts
 ## on the title over the first screen with the worker held still, Continue
 ## goes on from the saved checkpoint, New climb asks before it loses progress,
-## Esc pauses, the menus click (silent until the first input), a pause drops a charge, and no click on a menu ever charges the
+## Esc pauses, the title theme plays only on the title, the menus click (silent until the first input), a pause drops a charge, and no click on a menu ever charges the
 ## jetpack.
 
 const MAIN_SCENE := preload("res://main.tscn")
@@ -197,6 +197,43 @@ func test_opening_the_pause_menu_throws_the_switch() -> void:
 	assert_bool(_pause.visible).is_true()
 	assert_bool(_pause.sound().playing).is_true()
 	assert_float(_pause.sound().volume_db).is_equal(_tuning.pause_volume)
+
+
+func test_the_title_theme_waits_for_the_first_input_and_fades_in() -> void:
+	await _start()
+	var music := _title.music()
+	assert_str(music.bus).is_equal("Music")
+	await _ticks(10)
+	assert_bool(music.playing).is_false()
+	# The first input opens the gate (AudioGate's own test: tests/fan_sound_test.gd).
+	AudioGate.is_open = true
+	AudioGate.opened.emit()
+	assert_bool(music.playing).is_true()
+	assert_float(music.level()).is_less(0.1)
+	await _ticks(_frames(_tuning.music_fade_time) + 5)
+	assert_float(music.level()).is_equal(1.0)
+	assert_float(music.volume_db).is_equal_approx(_tuning.title_theme_volume, 0.01)
+
+
+func test_the_title_theme_fades_out_when_the_climb_begins_and_comes_back_on_the_title() -> void:
+	AudioGate.is_open = true
+	await _start()
+	var music := _title.music()
+	await _ticks(_frames(_tuning.music_fade_time) + 5)
+	_title.menu().choose(_title.actions().find(&"new_climb"))
+	await _ticks(roundi(_frames(_tuning.music_fade_time) / 2.0))
+	assert_bool(music.playing).is_true()
+	assert_float(music.level()).is_between(0.2, 0.8)
+	await _ticks(_frames(_tuning.music_fade_time))
+	assert_bool(music.playing).is_false()
+	_main.show_title()
+	await _ticks(2)
+	assert_bool(music.playing).is_true()
+	assert_float(music.get_playback_position()).is_less(0.5)
+
+
+func test_the_title_theme_loops() -> void:
+	assert_bool((TitleMusic.THEME as AudioStreamOggVorbis).loop).is_true()
 
 
 func test_esc_pauses_on_the_pause_menu_and_esc_again_resumes() -> void:

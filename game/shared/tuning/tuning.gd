@@ -150,10 +150,11 @@ static var _current: Tuning
 @export_range(0.0, 120.0, 4.0, "suffix:px") var camera_top_margin: float
 
 @export_group("Audio")
-## Each sound's loudest level in dB, on the SFX bus: the sound board for
-## playtesting (docs/AUDIO.md, the mix). Read when a sound plays and every
-## frame for the loops, so a change is heard at once. Sounds that vary
-## (a softer launch, a lighter landing) go quieter from here.
+## Each sound's loudest level in dB, on the SFX bus (music on the Music
+## bus): the sound board for playtesting (docs/AUDIO.md, the mix). Read when
+## a sound plays and every frame for the loops and music, so a change is heard
+## at once. Sounds that vary (a softer launch, a lighter landing) go quieter
+## from here.
 ## The charge loop's rev while `jet` is held.
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var charge_volume: float
 ## The launch at full power.
@@ -202,6 +203,10 @@ static var _current: Tuning
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var menu_select_volume: float
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var menu_back_volume: float
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var pause_volume: float
+## The title theme, on the Music bus.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var title_theme_volume: float
+## How long music takes to fade in or out.
+@export_range(0.0, 5.0, 0.1, "suffix:s") var music_fade_time: float
 
 
 ## The shared tuning instance every gameplay script reads.

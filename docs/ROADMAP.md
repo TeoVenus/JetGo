@@ -112,7 +112,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [x] Section titles: a sting under the card
 - [ ] Final sound effects for everything in `docs/AUDIO.md`
 - [ ] Ambience: rumble, sirens, distant crashes
-- [ ] Music: the title theme, starting after the first input
+- [x] Music: the title theme, starting after the first input
 - [ ] Music and SFX volume settings
 
 ## Milestone 4 - Public release on itch.io

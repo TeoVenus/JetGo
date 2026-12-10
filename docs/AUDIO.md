@@ -74,11 +74,11 @@ List every moment that needs a sound before making any. Mark the ones the player
 
 ## Music
 
-The music is made with Suno (outside the render pipeline below) and cut into seamless loops; it plays on the `Music` bus.
+The music is made with Suno (outside the render pipeline below) and plays on the `Music` bus. Its WAVs go in `art_source/audio/music/` (out of git, they are large); `python make_loop.py <track>.wav <path in the Godot project>.ogg` there turns one into the game's file: the whole track as the loop, with a short fade at both ends so the seam never clicks, normalized like every sound, as Ogg Vorbis (a tenth of the size, for the web build). Set the `.ogg`'s import Loop on. The title theme is played by `ui/title/title_music.gd`, its level on the sound board like every sound.
 
 | Status | Track | Plays when | Character | File |
 |:---:|---|---|---|---|
-| ⬜ | Title theme | the title screen, from its first click (browsers block audio until then); fades in with the title and out when the climb begins | calm and warm, never busy: a slow, mellow 80s synth loop over the factory's distant hum, made to be left on while the player decides. A bouncy, comic chiptune theme was tried and cut: too tiring. Its melody comes back at the ending | |
+| 🟡 | Title theme | the title screen, from its first click (browsers block audio until then); fades in with the title and out when the climb begins | calm and warm, never busy: a slow, mellow 80s synth loop over the factory's distant hum, made to be left on while the player decides. A bouncy, comic chiptune theme was tried and cut: too tiring. Its melody comes back at the ending | `ui/title/sounds/title_theme.ogg` (made with Suno, 2:32, the whole track loops) |
 | ⬜ | Section tracks | during play, one per section | under the ambience: slow bass, pads and a muffled industrial pulse for a couple of minutes, then a long silent rest before it comes back, so retries never wear it out. A little more intense going up; the Main Shaft's thins out toward the surface | |
 | ⬜ | Ending | landing on the surface | the title theme's melody in full, over the wind and birds: the payoff | |
 

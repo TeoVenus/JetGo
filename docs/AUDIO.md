@@ -31,10 +31,10 @@ Shared rules: rounded onsets (peak after 5 ms or more), energy between 60 Hz and
 
 Loudest to quietest: the worker's own sounds and the cues the player acts on, then the machinery, then the room tone, with music under all of it.
 
-- **Cues (they cut through):** sounds that mean something for play: the jetpack, the fails, a checkpoint post lighting up, a crumbling platform's countdown, the section title sting. Never buried.
+- **Cues (they cut through):** sounds that mean something for play: the jetpack, the fails, a checkpoint post lighting up, a crumbling platform's countdown. Never buried.
 - **Machinery (mid level, tied to what is on screen):** things the player can see and time against: fans, rail carts, the elevator. Louder near the worker, quieter further away, like the reactor hum.
 - **Room tone (quiet, constant):** where you are: the reactor's hum, the fans' air, and the collapse events (rumbles, distant sirens and crashes) that come at random, so the bed never reads as a loop. It changes section by section and fades out toward the surface, where wind and birds take over.
-- **Music (under the ambience):** a soft section track with long silent rests. It gets the spotlight only where no one is jumping: the title screen, the section title cards and the ending.
+- **Music (under the ambience):** a quiet bed under each section and, now and then, a short phrase of the title melody (see Music). It gets the spotlight only where no one is jumping: the title screen, the section title cards and the ending.
 
 ## Sound effects
 
@@ -61,7 +61,6 @@ List every moment that needs a sound before making any. Mark the ones the player
 | 🟡 | Rail cart (machinery) | a moving platform rolls and stops, after the first input | a low steel-on-rail rumble loop with a wheel flutter, a faint grind and grit while it slides (fading in as it sets off, out as it stops, a little higher for a faster cart), and a soft, heavy "clunk" with a short rattle and no ring each time it reaches an end of its rail: the "jump now" moment. Louder the closer the worker is (loudest within 24 px, silent past 320 px, like a fan); each has its level on the sound board | `moving_platform/sounds/cart_roll.wav`, `moving_platform/sounds/cart_stop.wav` |
 | 🟡 | Elevator | the section elevator, after the first input | machinery: the doors' rattling slide ending in a soft bump (fitted to the door time), the hoist motor's low strained drone while it rides with the cable creaking (a loop, fading in as it sets off and out as it stops), and a heavy "thunk" as it arrives. It carries the player across the fade between sections, like a scene change in a film. It only moves with the worker inside, so no fade with distance | `elevator/sounds/elevator_doors.wav`, `elevator_motor.wav`, `elevator_arrive.wav` |
 | 🟡 | Checkpoint post | its lamp lights (a new restart point) | cue: a relay's dull "clack" and a short rising hum as the lamp comes on. Relief ("safe"), not a reward jingle | `platform/sounds/checkpoint.wav` |
-| 🟡 | Section title | a section's title card, after the first input (so not the first card at the game's start) | cue, the only musical moment during play: three low pad notes (A2, E3, a held C#4) over one deep rumble, played two semitones higher for each section going up. About 2.3 s | `ui/section_title/sounds/section_title.wav` |
 | 🟡 | Menu move | the lit lamp moves to another button (mouse or keys), only after the first input | UI, the quietest sound, heard many times in a row: a tiny, soft, dry relay tick, about 25 ms, no pitch or ring | `ui/menu/sounds/menu_move.wav` |
 | 🟡 | Menu select | a menu button chosen | UI: the steel panel's push button going in, a soft, solid "thock" (a dull click on a short low knock, then a tiny latch), about 90 ms, never a beep | `ui/menu/sounds/menu_select.wav` |
 | 🟡 | Menu back | Esc in a menu (back a page, or resume from pause) | UI: the select sound's partner, a step lower and softer, the button springing back out, about 70 ms | `ui/menu/sounds/menu_back.wav` |
@@ -80,12 +79,20 @@ List every moment that needs a sound before making any. Mark the ones the player
 
 ## Music
 
-The music is made with Suno (outside the render pipeline below) and cut into seamless loops; it plays on the `Music` bus.
+The music is made with Suno (outside the render pipeline below) and plays on the `Music` bus. Download a track's stems (or the whole track) into a folder in `art_source/audio/music/`, as WAVs (decode MP3 stems to WAV first) (out of git, they are large). A small settings file there says what the game gets from them: which stems go into each output at what level, and which stretch of the song loops; `python make_loop.py <file>.json` renders the outputs as Ogg Vorbis into the Godot project (a tenth of the size, for the web build), and `--find` suggests loop points where the music sounds most alike. The format is at the top of `make_loop.py`; `title_theme.json` and `main.json` (each a loop of a few of a song's stems) are the examples. Set each `.ogg`'s import Loop on.
+
+**The score:** super minimal, so the ambience leads: in a retry game a tune with a hook wears out fast. Everything is in **B♭ minor**, the key of the title and main themes (measured). A section sting under the title cards (a coded pad chord) was tried and cut: it was the one musical sound outside the score and had no purpose; the cards come in silence, and a phrase follows a moment later. Two layers play during the climb (`shared/audio/game_music.gd`), both under the ambience, both on the sound board (`section_music_volume`, `music_phrase_volume`):
+
+- **The bed:** each section's quiet loop (`Section.music`): background support, never the main attraction, no melody, no build-up. It runs the whole climb of its section and crossfades into the next section's; the same bed carries on. Beds of one song are layers cut from the same stems and the same stretch of it: the next starts where the last one is, so going up the song keeps its place and only gains a layer. A fail never touches it: retries keep the music going.
+- **Phrases:** short pieces of the title theme's melody (a few seconds each, `GameMusic.phrases`, cut from the title theme's synth stem), heard rarely: a moment after a checkpoint lights, after a section's title card, or on their own after a random 90-180 s (`music_phrase_min_gap`, `music_phrase_max_gap`), never sooner than the shortest gap after the last, never the same one twice in a row.
+
+For now every section plays the same bed, so the music stays the same through the levels; the system still allows a bed per section, or layers of one song that grow going up. The ending plays the title melody in full. A Suno prompt for a bed: "instrumental, dark ambient drone, slow evolving analog pad, B♭ minor, distant factory hum, no melody, no drums, no build-up, very minimal, same intensity throughout".
 
 | Status | Track | Plays when | Character | File |
 |:---:|---|---|---|---|
-| ⬜ | Title theme | the title screen, from its first click (browsers block audio until then); fades in with the title and out when the climb begins | calm and warm, never busy: a slow, mellow 80s synth loop over the factory's distant hum, made to be left on while the player decides. A bouncy, comic chiptune theme was tried and cut: too tiring. Its melody comes back at the ending | |
-| ⬜ | Section tracks | during play, one per section | under the ambience: slow bass, pads and a muffled industrial pulse for a couple of minutes, then a long silent rest before it comes back, so retries never wear it out. A little more intense going up; the Main Shaft's thins out toward the surface | |
+| 🟡 | Title theme | the title screen, from its first click (browsers block audio until then); fades in with the title and out when the climb begins | calm and warm, never busy: a slow, mellow 80s synth loop over the factory's distant hum, made to be left on while the player decides. A bouncy, comic chiptune theme was tried and cut: too tiring; the whole Suno track was a bit too much, so only its bass plays (no synth or drums), 24 bars looped on the bar. Its melody comes back at the ending | `ui/title/sounds/title_theme.ogg` (made with Suno, 43 s from its stems, `art_source/audio/music/title_theme.json`) |
+| 🟡 | Section beds | during play, one per section (`Section.music`) | the main theme's keyboard and drums stems (Suno, B♭ minor, about 114 BPM), 24 bars (50 s) looped on the bar, the same bed in every section (`art_source/audio/music/main.json`). No synth, bass, percussion, strings, woodwinds or vocals | `shared/audio/music/main_bed.ogg` |
+| ⬜ | Phrases | now and then during play (`GameMusic.phrases`) | three or four few-second pieces of the title theme's melody, cut from its synth stem | |
 | ⬜ | Ending | landing on the surface | the title theme's melody in full, over the wind and birds: the payoff | |
 
 ## Making and changing a sound

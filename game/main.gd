@@ -42,6 +42,8 @@ signal section_completed
 signal climb_finished
 ## The climb began: the title screen closed (or there is none).
 signal play_started
+## The climb stopped: back on the title screen.
+signal play_stopped
 
 const ELEVATOR_SCENE := preload("res://elevator/elevator.tscn")
 ## The rules node's group, for presentation that waits for play to start.
@@ -135,7 +137,9 @@ func _unhandled_input(event: InputEvent) -> void:
 ## under it.
 func show_title() -> void:
 	_run += 1
-	_playing = false
+	if _playing:
+		_playing = false
+		play_stopped.emit()
 	get_tree().paused = false
 	_pause_menu.close()
 	_set_hud_visible(false)

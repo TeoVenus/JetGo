@@ -46,6 +46,7 @@ var _continue_label := ""
 var _logo: TextureRect
 var _menu: MenuPanel
 var _credits: PanelContainer
+var _music: TitleMusic
 
 
 func _ready() -> void:
@@ -70,6 +71,9 @@ func _ready() -> void:
 	add_child(_menu)
 	_menu.chosen.connect(_on_chosen)
 	_menu.cancelled.connect(_on_cancelled)
+	_music = TitleMusic.new()
+	_music.name = "Music"
+	add_child(_music)
 	visible = false
 
 
@@ -79,10 +83,17 @@ func open(continue_label: String) -> void:
 	_continue_label = continue_label
 	visible = true
 	_show_page(Page.MAIN)
+	_music.fade_in()
 
 
 func close() -> void:
 	visible = false
+	_music.fade_out()
+
+
+## The title theme's player (for tests).
+func music() -> TitleMusic:
+	return _music
 
 
 ## The menu (for tests).

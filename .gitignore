@@ -22,3 +22,6 @@ __pycache__/
 
 # GdUnit4 test reports (regenerated on every run)
 /game/reports/
+
+# Music sources (large WAVs from Suno; the game uses the .ogg made from them)
+/art_source/audio/music/**/*.wav

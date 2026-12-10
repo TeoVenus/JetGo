@@ -16,3 +16,6 @@ extends Resource
 ## The concrete slab drawn across the wall where one floor meets the next.
 ## Unused with a single floor.
 @export var floor_slab: Texture2D
+## The section's music bed (docs/AUDIO.md, Music): a slow, quiet loop under
+## the ambience for the whole climb of the section; none for silence.
+@export var music: AudioStream

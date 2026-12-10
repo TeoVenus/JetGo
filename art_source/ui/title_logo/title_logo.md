@@ -2,7 +2,7 @@
 
 "JETGO" over the title menu (`docs/ART.md`, UI: Title logo). Draft, not yet in the game.
 
-Picked: `logo_v3.png` (344x192, the lettering and its exhaust trail inside 2,44 to 332,150), composed with the worker in `logo_worker_c.png` (330x130).
+Picked: `logo_v3.png` (344x192, the lettering and its exhaust trail inside 2,44 to 332,150); the game uses its letters alone (see In the game).
 
 ## Tries
 
@@ -12,10 +12,10 @@ Picked: `logo_v3.png` (344x192, the lettering and its exhaust trail inside 2,44 
 
 Prompt (3): "Title logo for a 16-bit side-view pixel-art platformer about a reactor worker escaping a collapsing 1980s nuclear factory with a faulty jetpack. The word "JETGO" in big chunky blocky 80s arcade capital letters, the letter shapes of the reference block-out, the whole word fully visible and centered with a wide empty transparent margin on every side: nothing touches the canvas edges. The letters are thick riveted industrial steel plates, lit from the top left: a pale chrome highlight band along the top of each letter, mid steel body, darker steel at the bottom, a 2 px dark purple-black outline around every letter and a pale steel rim just inside it. A yellow and black diagonal hazard stripe band across the lower third of every letter, like factory safety paint. A few rivets, dents, scuffs and small rust spots. A short streak of grey jetpack exhaust smoke and a few orange sparks trail in from the left toward the J. Chunky, grimy, warm, 80s industrial, readable, comic. Crisp hard pixel edges, flat shading with 2-3 tones, no anti-aliasing, no dithering, no glow, transparent background, no other text."
 
-Checked (3): Endesga 32 only, alpha 0 or 255, no enclosed holes but the O's counter (and one stray pixel at 31,89 to fill).
+Checked (3): Endesga 32 only, alpha 0 or 255, no enclosed holes but the O's counter (and one pixel in the cloud).
 
-## The worker
+## In the game
 
-Not part of the image: in the game the logo's worker is the real `worker_fly` animation with the `thrust_flame` sprite, so his flame flickers. `logo_worker_c.png` is the still for judging: fly frame 0 at (10, 20) of the 344x192 canvas, the big flame frame 0 at the fly animation's flame spot (+6, +37), left of the J over the exhaust trail. In front of the letters his white suit melted into the steel.
+`build_logo.py` makes `game/ui/title/sprites/title_logo.png` (300x106): the letters of `logo_v3.png` alone, its exhaust cloud and sparks left of the J cleared, cropped. The title dims the screen 60 % toward `181425` (`ui/title/title_screen.gd`, DIM) so the letters' darker steel reads against the back wall at 1x.
 
-In `../title_menu/mockup_v2.png` (a light dim) the letters' darker steel (`3a4466`) melted into the back wall; in the game the title dims the screen 60 % toward `181425` (`ui/title/title_screen.gd`, DIM) and the letters read at 1x. The stray pixel is filled in `game/ui/title/sprites/title_logo.png` (the letters cropped to 330x106).
+Tried and dropped (the owner's call): the cloud, and the worker boosting up out of it beside the J (the game's own fly animation and flame; `logo_worker_c.png` is that still).

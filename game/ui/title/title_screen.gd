@@ -15,7 +15,7 @@ signal new_climb_chosen
 ## The screen dimmed behind the title, so the logo and the menu read.
 const DIM := Color(0.0941, 0.0784, 0.1451, 0.6)
 ## Pixels from the top of the screen to the logo and to the menu.
-const LOGO_TOP := 14
+const LOGO_TOP := 24
 const MENU_TOP := 154
 ## The credits card's look: the section name card's (docs/ART.md, UI).
 const LIT := Color("fee761")
@@ -23,8 +23,13 @@ const GLASS := Color("181425")
 const PANEL := Color("3a4466")
 const FONT := preload("res://shared/fonts/m6x11.ttf")
 const FONT_SIZE := 16
+## The title logo (docs/ART.md, UI): "JETGO" in riveted steel letters
+## (PixelLab, see art_source/ui/title_logo/title_logo.md).
+const LOGO: Texture2D = preload("res://ui/title/sprites/title_logo.png")
 const CREDITS: Array[String] = [
 	"A GAME BY TEO VENUS",
+	"ART MADE WITH PIXELLAB",
+	"CODE MADE WITH CLAUDE CODE",
 	"FONT M6X11 BY DANIEL LINSSEN",
 	"MADE WITH THE GODOT ENGINE",
 ]
@@ -38,7 +43,7 @@ var _page := Page.MAIN
 var _actions: Array[StringName] = []
 ## Where Continue goes on ("4-3"), empty when there is nothing to continue.
 var _continue_label := ""
-var _logo: TitleLogo
+var _logo: TextureRect
 var _menu: MenuPanel
 var _credits: PanelContainer
 
@@ -52,10 +57,12 @@ func _ready() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
-	_logo = TitleLogo.new()
+	_logo = TextureRect.new()
 	_logo.name = "Logo"
+	_logo.texture = LOGO
+	_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_logo)
-	_logo.position = Vector2(roundf((Level.SIZE.x - _logo.size.x) / 2.0), LOGO_TOP)
+	_logo.position = Vector2(roundf((Level.SIZE.x - LOGO.get_width()) / 2.0), LOGO_TOP)
 	_credits = _make_credits()
 	add_child(_credits)
 	_menu = MenuPanel.new()

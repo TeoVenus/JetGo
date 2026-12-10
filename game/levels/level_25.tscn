@@ -5,8 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" path="res://crumbling_platform/crumbling_platform.tscn" id="4_crumble"]
 [ext_resource type="Script" uid="uid://c2nq8yxu06kra" path="res://fan/fan.gd" id="5_fan"]
-[ext_resource type="Texture2D" uid="uid://mdju6ioa7mbu" path="res://levels/backgrounds/crane_hook.png" id="6_oc0c8"]
-[ext_resource type="Script" uid="uid://cw2hc4niavjmk" path="res://wall_piece/wall_piece.gd" id="7_nunn7"]
 
 [node name="Level25" type="Node2D" unique_id=1912475112]
 script = ExtResource("1_level")
@@ -42,9 +40,3 @@ position = Vector2(80, 112)
 script = ExtResource("5_fan")
 size = Vector2(80, 200)
 
-[node name="CraneHook" type="Sprite2D" parent="." unique_id=98366215]
-position = Vector2(511, -574)
-texture = ExtResource("6_oc0c8")
-centered = false
-script = ExtResource("7_nunn7")
-hangs_from_above = true

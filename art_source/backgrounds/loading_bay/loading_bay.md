@@ -16,7 +16,7 @@ Dropped: a forklift and two pallets of boxes (`create_image_pro`, jobs `8e46cdce
 
 ## Crane hook
 
-`game/levels/backgrounds/crane_hook.png` (32x814) is drawn by `crane_hook.py`, no PixelLab: the chain (long enough that its top never shows in any resting view), the hook block, a hook from a pixel map and a crate in two slings. It hangs on the back wall as `CraneHook` (a `WallPiece`) in `level_25`.
+`game/levels/backgrounds/crane_hook.png` (32x1040) is drawn by `crane_hook.py`, no PixelLab: the chain (long enough that its top never shows in any resting view, from the crate low on screen 1 up to screen 7), the hook block, a hook from a pixel map and a crate in two slings. It hangs on the back wall as `CraneHook` (a `WallPiece`) in `level_22`.
 
 ## Dock door
 

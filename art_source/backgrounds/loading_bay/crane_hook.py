@@ -4,10 +4,10 @@ hook block and a hook with a crate slung under it (see docs/ART.md,
 Background (Loading Bay)). Hung on the back wall like the safety signs.
 
 The chain is long enough that its top never shows in any view the camera
-rests on: the wall scrolls slower than the camera, so from the screens above
-the hook the chain's upper end comes down into view unless it is well over a
-screen long. It never ends in mid-air (tests/section_wall_test.gd). Background values only, lit from the top left; the
-crate in the wall's rust.
+rests on: the wall scrolls slower than the camera, so the crate, hung low in
+the first screen, is seen only there, and its chain runs up through every
+screen above, never ending in mid-air (tests/section_wall_test.gd).
+Background values only, lit from the top left; the crate in the wall's rust.
 
 Usage, from the repository root: python art_source/backgrounds/loading_bay/crane_hook.py
 """
@@ -15,7 +15,7 @@ from PIL import Image
 
 OUT = "game/levels/backgrounds/crane_hook.png"
 W = 32
-CHAIN = 764
+CHAIN = 990
 H = CHAIN + 50
 CX = W // 2
 

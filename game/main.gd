@@ -211,8 +211,6 @@ func enter_section(index: int) -> void:
 	_screen = 0
 	_checkpoint = 0
 	_attempt = 1
-	_gauge.visible = true
-	_status.visible = true
 	var section := current_section()
 	_wall.tile_set = section.wall_tiles
 	_wall.slab = section.floor_slab

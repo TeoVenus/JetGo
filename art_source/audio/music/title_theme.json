@@ -1,6 +1,10 @@
 {
-  "brief": "The title theme (Suno), the whole track looping under the title screen.",
+  "brief": "The title theme (Suno, 'JetGo Menu', about 133.6 BPM) made minimal: the synth line with the bass far under it, no drums, percussion, guitar or keyboard. 24 bars (1.797 s each) looped on the bar, from just before the first drum bar.",
+  "stems": "title",
+  "loop": [8.25, 51.373],
+  "crossfade": 2.0,
+  "search": [4, 30, 28, 64],
   "outputs": {
-    "ui/title/sounds/title_theme.ogg": {"title_theme.wav": 0}
+    "ui/title/sounds/title_theme.ogg": {"synth": 0, "bass": -10}
   }
 }

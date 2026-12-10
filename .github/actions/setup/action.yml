@@ -1,0 +1,83 @@
+name: Set up the project
+description: >
+  Checks out the repository with its Git LFS files (cached, so runs do not use
+  up the LFS bandwidth), installs Godot and, when asked, its web export
+  templates (both cached), and imports the project.
+
+inputs:
+  godot-version:
+    description: Godot version, as in its release tag without "-stable".
+    required: true
+  web-templates:
+    description: Also install the web export templates.
+    default: "false"
+
+outputs:
+  godot:
+    description: Path to the Godot binary.
+    value: ${{ steps.godot.outputs.path }}
+
+runs:
+  using: composite
+  steps:
+    - name: List the LFS files
+      shell: bash
+      run: git lfs ls-files --long | cut -d ' ' -f1 | sort > .lfs-ids
+
+    - name: Restore the LFS files
+      uses: actions/cache@v4
+      with:
+        path: .git/lfs/objects
+        key: lfs-${{ hashFiles('.lfs-ids') }}
+        restore-keys: lfs-
+
+    - name: Check out the LFS files
+      shell: bash
+      run: git lfs pull
+
+    - name: Restore Godot
+      id: godot-cache
+      uses: actions/cache@v4
+      with:
+        path: ~/godot
+        key: godot-${{ inputs.godot-version }}-linux
+
+    - name: Download Godot
+      if: steps.godot-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        mkdir -p ~/godot
+        curl -sSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${{ inputs.godot-version }}-stable/Godot_v${{ inputs.godot-version }}-stable_linux.x86_64.zip"
+        unzip -q godot.zip -d ~/godot
+        rm godot.zip
+
+    - name: Find Godot
+      id: godot
+      shell: bash
+      run: echo "path=$(ls ~/godot/Godot_v*_linux.x86_64)" >> "$GITHUB_OUTPUT"
+
+    - name: Restore the web export templates
+      if: inputs.web-templates == 'true'
+      id: templates-cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.local/share/godot/export_templates
+        key: godot-${{ inputs.godot-version }}-web-templates
+
+    - name: Download the web export templates
+      if: inputs.web-templates == 'true' && steps.templates-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        dir=~/.local/share/godot/export_templates/${{ inputs.godot-version }}.stable
+        mkdir -p "$dir"
+        curl -sSL -o templates.tpz "https://github.com/godotengine/godot-builds/releases/download/${{ inputs.godot-version }}-stable/Godot_v${{ inputs.godot-version }}-stable_export_templates.tpz"
+        # Only the web templates: the full set is about a gigabyte.
+        unzip -q -j templates.tpz 'templates/web_*' 'templates/version.txt' -d "$dir"
+        rm templates.tpz
+        ls "$dir"
+
+    - name: Import the project
+      shell: bash
+      run: |
+        # The first open writes .godot/ (imports, class names); no window.
+        "${{ steps.godot.outputs.path }}" --headless --path game --import || true

@@ -43,6 +43,7 @@ The mechanics are in the GDD and pinned by the tests in `game/tests/`. These sha
 - Next task: `docs/ROADMAP.md`, the first open box in the requested track (Gameplay, Levels, Art, Audio, Writing, Release) of the current milestone.
 - `main` is always playable. No work directly on `main`.
 - One branch per playable step (usually one roadmap item; small related changes such as setup or docs ride along): `feature/<name>`, `fix/<name>` or `docs/<name>`, branched from up-to-date `main`.
+- CI (`.github/workflows/ci.yml`) runs the tests and builds the web version on every PR and push to `main`; the build is a download on the run's page (Artifacts), for playtesting without Godot. A PR is ready only when its checks are green.
 - Commit often on the branch. Push and open a PR with `gh` only when the step is playable or the user asks. The user playtests; squash-merge only when the user approves.
 - A PR keeps the docs true: it ticks its roadmap box, updates the status in `docs/ART.md` / `docs/AUDIO.md`, `docs/LEVELS.md` if a level changed, and `docs/GDD.md` if the design changed.
 

@@ -172,17 +172,18 @@ func test_the_menu_ticks_as_the_lamp_moves_thocks_on_a_choice_and_springs_back_o
 	await _start(Progress.new(1, 2))
 	var menu := _title.menu()
 	# Keys open the gate themselves (AudioGate reads input before the menu).
+	# Each sound is checked right after its input, which the menu handles at
+	# once: the sounds last 25-91 ms, which a frame on a busy machine can
+	# outlast.
 	_key(KEY_DOWN)
-	await _ticks(1)
 	assert_bool(menu.sound(&"move").playing).is_true()
 	assert_float(menu.sound(&"move").volume_db).is_equal(_tuning.menu_move_volume)
 	assert_bool(menu.sound(&"select").playing).is_false()
 	menu.choose(_title.actions().find(&"credits"))
-	await _ticks(1)
 	assert_bool(menu.sound(&"select").playing).is_true()
 	assert_float(menu.sound(&"select").volume_db).is_equal(_tuning.menu_select_volume)
-	_key(KEY_ESCAPE)
 	await _ticks(1)
+	_key(KEY_ESCAPE)
 	assert_bool(menu.sound(&"back").playing).is_true()
 	assert_float(menu.sound(&"back").volume_db).is_equal(_tuning.menu_back_volume)
 	assert_array(_title.actions()).contains([&"new_climb"])

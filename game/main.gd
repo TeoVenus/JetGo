@@ -20,8 +20,11 @@ extends Node2D
 ## section before the first. Landing on the last screen's exit
 ## walks him into the section's exit elevator, which rises out of view, then
 ## fades out and starts the next section at its bottom, where another cabin
-## comes up and he walks out onto the start (after the last section, the
-## first again, until there is an end screen).
+## comes up and he walks out onto the start. The last section has no exit
+## elevator: its top is the surface, and landing there ends the climb
+## (climb_finished): he walks a few steps away from the shaft, the ending
+## plays, then it is back to the title, the saved climb cleared (without
+## `menus`, the climb starts over at the first section).
 ##
 ## Run as the game (`menus`), it starts on the title screen over the first
 ## screen of the climb, the worker held still under it; Esc during the climb
@@ -34,6 +37,9 @@ signal section_entered(index: int)
 signal checkpoint_reached
 ## The worker landed on the section's top platform.
 signal section_completed
+## The worker reached the surface: the top of the last section. The ending
+## plays (presentation listens to this).
+signal climb_finished
 ## The climb began: the title screen closed (or there is none).
 signal play_started
 ## The climb stopped: back on the title screen.
@@ -189,6 +195,11 @@ func current_section() -> Section:
 	return sections[_section]
 
 
+## Whether the section being climbed is the last: its top is the surface.
+func on_last_section() -> bool:
+	return _section == sections.size() - 1
+
+
 ## Builds section `index` in place of the one before and puts the worker on
 ## its bottom (also for tests and debug tools).
 func enter_section(index: int) -> void:
@@ -214,9 +225,14 @@ func enter_section(index: int) -> void:
 
 
 ## Stands the exit elevator in the middle of the top platform, in place of
-## its checkpoint post.
+## its checkpoint post. The last section's top is the surface: no elevator
+## and no post there.
 func _place_elevator() -> void:
 	var top := _screens[-1].exit_platform()
+	_elevator = null
+	if on_last_section():
+		top.checkpoint_post().visible = false
+		return
 	_elevator = ELEVATOR_SCENE.instantiate() as Elevator
 	_elevator.position = Vector2(top.size.x / 2.0, 0.0)
 	top.add_child(_elevator)
@@ -244,6 +260,8 @@ func _spawn_screens(levels: Array[PackedScene]) -> void:
 ## Puts the worker back on the last checkpoint reached (the Start of the
 ## screen above it), or on the bottom of the section before the first.
 func _restart() -> void:
+	# Every crumbling platform is whole again after a fail.
+	get_tree().call_group(CrumblingPlatform.GROUP, &"restore")
 	var start := _screens[_checkpoint].start.global_position
 	_show_screen(_checkpoint)
 	_frame_standing(start.y, true)
@@ -351,6 +369,8 @@ func _on_player_failed(kind: StringName) -> void:
 ## exit. Every checkpoint up to that screen counts as reached, also one
 ## jumped past.
 func _on_player_landed(ground: Node) -> void:
+	if ground is CrumblingPlatform:
+		(ground as CrumblingPlatform).step_on()
 	_frame_standing(_player.global_position.y + Player.SIZE.y / 2.0)
 	_apply_gauge()
 	var level := ground.get_parent() as Level if ground != null else null
@@ -396,6 +416,9 @@ func _move_to_screen(index: int) -> void:
 	await get_tree().create_timer(_tuning.level_clear_delay, false, true).timeout
 	if run != _run:
 		return
+	if index >= _screens.size() and on_last_section():
+		await _finish_climb()
+		return
 	if index >= _screens.size():
 		await _ride_elevator()
 		if run != _run:
@@ -410,6 +433,43 @@ func _move_to_screen(index: int) -> void:
 	_apply_gauge()
 	# The worker never moved: he goes on from where he stands.
 	_player.reset(_player.global_position + Vector2(0, Player.SIZE.y / 2))
+
+
+## The worker stands on the surface: the gauge and status go, he walks a few
+## steps away from the shaft's mouth (toward the far end of the ground from
+## the screen's middle, where the shaft is) and the ending plays
+## (climb_finished). Then it is back to the title, with nothing left to
+## continue (without `menus`, the climb starts over at the first section).
+func _finish_climb() -> void:
+	var run := _run
+	_set_hud_visible(false)
+	climb_finished.emit()
+	var ground := _screens[-1].exit_platform()
+	var middle := ground.global_position.x + ground.size.x / 2.0
+	var away := signf(middle - _screens[-1].global_position.x - Level.SIZE.x / 2.0)
+	var target := _player.global_position.x + away * _tuning.ending_walk_distance
+	# Never past the ground's ends.
+	target = clampf(target, ground.global_position.x + Player.SIZE.x,
+			ground.global_position.x + ground.size.x - Player.SIZE.x)
+	await _player.walk_to(target, _tuning.elevator_walk_speed)
+	if run != _run:
+		return
+	_title.announce("THE SURFACE", "YOU MADE IT OUT", _tuning.ending_time,
+			_tuning.section_title_fade_time, true)
+	await get_tree().create_timer(_tuning.ending_time + 2.0 * _tuning.section_title_fade_time,
+			false, true).timeout
+	if run != _run:
+		return
+	await _fade_to(1.0)
+	if run != _run:
+		return
+	if menus:
+		Progress.new(0, 0).save_to(save_path)
+		show_title()
+	else:
+		play_from(0, 0)
+	_fade.color.a = 1.0
+	_fade_to(0.0)
 
 
 ## Walks the worker into the exit elevator, shuts its doors and sends it up

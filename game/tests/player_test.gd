@@ -882,6 +882,91 @@ func test_every_control_room_platform_that_stands_still_is_raised_floor_filling_
 	assert_int(floors).is_greater(0)
 
 
+func test_every_loading_bay_platform_is_a_dock_edge_filling_its_hitbox_lit_along_the_top() -> void:
+	var docks := 0
+	for section: Section in _main.sections:
+		for scene in section.levels:
+			var level := auto_free(scene.instantiate()) as Level
+			for child in level.get_children():
+				var platform := child as Platform
+				if platform == null or platform.deadly:
+					continue
+				var label := "%s/%s" % [level.name, platform.name]
+				assert_bool(platform.style == Platform.Style.DOCK).override_failure_message(
+						"%s: the Loading Bay's platforms are dock edges, no other section's are" % label) \
+						.is_equal(section.title == "Loading Bay")
+				if platform.style != Platform.Style.DOCK:
+					continue
+				docks += 1
+				var size := Vector2i(platform.size)
+				var image := DockArt.render(size, hash(Vector2i(platform.position)))
+				assert_that(image.get_size()).is_equal(size)
+				# Solid everywhere, and the top row, where the worker stands,
+				# the brightest colour from end to end: the safety stripes
+				# under it never outshine it.
+				var top := Color(DockArt.TOP)
+				for x in size.x:
+					assert_that(image.get_pixel(x, 0)).override_failure_message(
+							"%s: the top edge is not lit at x %d" % [label, x]).is_equal(top)
+					for y in size.y:
+						assert_float(image.get_pixel(x, y).a).override_failure_message(
+								"%s: a hole at (%d, %d)" % [label, x, y]).is_equal(1.0)
+						assert_bool(image.get_pixel(x, y).get_luminance() <= top.get_luminance()) \
+								.override_failure_message("%s: brighter than the top edge at (%d, %d)"
+								% [label, x, y]).is_true()
+	assert_int(docks).is_greater(0)
+
+
+func test_the_top_of_the_last_section_is_the_surface_with_no_elevator_or_post() -> void:
+	var sections: Array[Section] = _main.sections
+	_main.enter_section(sections.size() - 1)
+	var top := _levels_in_play()[-1].exit_platform()
+	assert_int(top.find_children("*", "Elevator", true, false).size()).is_equal(0)
+	assert_bool(top.checkpoint_post().visible).is_false()
+	# Every other section still leaves by elevator.
+	_main.enter_section(sections.size() - 2)
+	top = _levels_in_play()[-1].exit_platform()
+	assert_int(top.find_children("*", "Elevator", true, false).size()).is_equal(1)
+
+
+func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom() -> void:
+	var sections: Array[Section] = _main.sections
+	_main.enter_section(sections.size() - 1)
+	var finished := [0]
+	_main.climb_finished.connect(func() -> void: finished[0] += 1)
+	var gauge: Node2D = _main.get_node("HUD/Gauge")
+	var ground := _levels_in_play()[-1].exit_platform()
+	await _drop_onto(ground)
+	var landed_x := _player.global_position.x
+	await _until(func() -> bool: return finished[0] == 1)
+	assert_bool(gauge.visible).is_false()
+	assert_bool(_status().visible).is_false()
+	# He walks a few steps away from the shaft in the middle of the screen,
+	# staying on the ground, and a press meanwhile never charges the jetpack.
+	_jet(true)
+	await _until(func() -> bool: return _player.state == Player.State.WALKING)
+	await _until(func() -> bool: return _player.state == Player.State.WAITING)
+	_jet(false)
+	var middle := ground.global_position.x + ground.size.x / 2.0
+	var screen_middle := _levels_in_play()[-1].global_position.x + Level.SIZE.x / 2.0
+	var walked := _player.global_position.x - landed_x
+	assert_float(signf(walked)).is_equal(signf(middle - screen_middle))
+	assert_float(absf(walked)).is_less_equal(_tuning.ending_walk_distance)
+	assert_float(_player.global_position.x).is_between(ground.global_position.x,
+			ground.global_position.x + ground.size.x)
+	assert_int(_count(&"charge_started")).is_equal(0)
+	assert_str((_main.get_node("HUD/SectionTitle") as SectionTitle).text()) \
+			.contains("YOU MADE IT OUT")
+	# Then the climb starts over at the bottom of the first section.
+	await _until(func() -> bool: return _main.current_section() == sections[0])
+	await _until(func() -> bool: return _player.state == Player.State.IDLE)
+	assert_int(finished[0]).is_equal(1)
+	assert_bool(gauge.visible).is_true()
+	assert_bool(_status().visible).is_true()
+	assert_that(_player.global_position) \
+			.is_equal(_feet_to_body(_levels_in_play()[0].start.global_position))
+
+
 func test_every_section_keeps_the_shaft_beside_its_start_platform_clear() -> void:
 	var sections: Array[Section] = _main.sections
 	for section in sections:

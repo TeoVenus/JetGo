@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://wall/wall.tscn" id="2_wall"]
+[ext_resource type="PackedScene" path="res://platform/platform.tscn" id="3_platform"]
+[ext_resource type="PackedScene" path="res://crumbling_platform/crumbling_platform.tscn" id="4_crumble"]
+[ext_resource type="Script" path="res://fan/fan.gd" id="5_fan"]
+
+[node name="Level22" type="Node2D"]
+script = ExtResource("1_level")
+checkpoint = false
+
+[node name="Start" type="Marker2D" parent="."]
+position = Vector2(320, 300)
+
+[node name="WallLeft" parent="." instance=ExtResource("2_wall")]
+
+[node name="WallRight" parent="." instance=ExtResource("2_wall")]
+position = Vector2(624, 0)
+side = 1
+
+[node name="StartPlatform" parent="." instance=ExtResource("3_platform")]
+position = Vector2(256, 300)
+size = Vector2(128, 60)
+style = 3
+
+[node name="Ledge" parent="." instance=ExtResource("3_platform")]
+position = Vector2(400, 272)
+size = Vector2(176, 24)
+style = 3
+
+[node name="Loose" parent="." instance=ExtResource("4_crumble")]
+position = Vector2(480, 196)
+size = Vector2(96, 24)
+style = 3
+
+[node name="ExitPlatform" parent="." instance=ExtResource("3_platform")]
+position = Vector2(256, 80)
+size = Vector2(128, 48)
+exit = true
+style = 3

@@ -85,6 +85,23 @@ static var _current: Tuning
 ## Seconds he teeters before he steadies into idle. A charge cuts it short.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var teeter_time: float
 
+@export_group("Crumbling platforms")
+## Seconds a crumbling platform holds after the worker lands on it, then it
+## breaks and he drops (see docs/GDD.md, Crumbling platforms). Longer than a
+## full charge plus the release debounce and the settle time, so every jump
+## can still be made from it (a test checks it).
+@export_range(0.5, 4.0, 0.05, "suffix:s") var crumble_time: float
+## Seconds a broken crumbling platform stays gone before it is back (later
+## while the worker is where it would be).
+@export_range(0.5, 10.0, 0.1, "suffix:s") var crumble_return_time: float
+
+@export_group("Ending")
+## Pixels the worker walks away from the shaft's mouth once he is out.
+@export_range(0.0, 160.0, 1.0, "suffix:px") var ending_walk_distance: float
+## Seconds the ending's card stays, between its fades, before the climb
+## starts over.
+@export_range(1.0, 20.0, 0.5, "suffix:s") var ending_time: float
+
 @export_group("Rules")
 ## Seconds between a fail and the level restart (the fail animation slot).
 ## Short, so failing and trying again stays snappy.

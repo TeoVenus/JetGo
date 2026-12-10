@@ -89,7 +89,7 @@ Introduced one at a time, each with a few levels that teach it:
 - Steam vents that push the player mid-flight in bursts (constant fans come first, see 5.5).
 - Crushers and sparking machinery as hazards.
 - Deadly platforms (e.g. electrified or red-hot) that kill on any touch instead of bouncing the worker off. They use the hazard warning color, like the screen walls.
-- Crumbling platforms that fall a few seconds after you land, a gameplay form of the collapsing factory (see 7). This is a timer per platform, not per level, so the rest of the level can still be planned calmly.
+- Crumbling platforms that fall a moment after you land, a gameplay form of the collapsing factory (see 7): in the Loading Bay, see 5.8.
 - Rare "escape" levels with a hazard rising from below. A level-wide timer stays out, since it clashes with pillar 2.
 
 ### 5.5 Fans (Cooling and Ventilation)
@@ -118,6 +118,17 @@ The first platforms that move, and the first time the release has a *when* as we
 
 Later levels may need several jumps in a row with one plan. Whether the player queues all charges before going or charges again mid-flight is undecided until the single-jump core is proven fun.
 
+### 5.8 Crumbling platforms (Proposed)
+
+The collapse finally reaches the route: in the Loading Bay some ledges are cracked and break away a moment after the worker lands on them. The new pressure is on the hold: land, aim, charge and release before the floor goes.
+
+- **A timer per platform, never per level:** landing on a crumbling platform starts its own timer (`crumble_time` in the tuning, about 1.5 s). It shakes harder as the timer runs out, then breaks and drops out of view. The rest of the screen can still be planned calmly from solid ground.
+- **Always time for any shot:** the timer is longer than a full charge plus the release debounce, so every jump that is possible from a solid platform is possible from a crumbling one. It asks for a quick plan, never for a jump that cannot be made.
+- **Only a landing starts it:** a bounce off its side or underside does not. Charging on it is fine; if it breaks during the hold, the worker drops with it and the charge is lost (no launch), a fall like any other.
+- **It comes back:** a broken platform is back in place a few seconds after it fell (`crumble_return_time`), never while the worker is where it would be, and every one is back after a fail. A miss that falls back onto a lower platform never leaves the climb without a way up.
+- **Deterministic:** the timer counts physics frames from the landing, so the same landing always gives the same time to jump.
+- **Looks unlike solid ground at a glance:** cracked, with chunks missing (see `docs/ART.md`). Never red: it does not kill, it drops you.
+
 ## 6. Progression and goals
 
 - **Win (Proposed, in playtest):** A section is one climb of its screens (five in Reactor Core, seven in Cooling and Ventilation, nine in the Control Room), all in place from the start. Land on the exit platform at the top of the last screen to finish it. Each screen's highest platform is the start of the screen above. In the first two sections each of them is a checkpoint; from the Control Room on, only some are (after screens 3, 6 and 8 of 9), so a fail can cost up to three screens. The gauge changes only at checkpoints: the screens between two checkpoints share one number. The gauge is the screen's the worker stands in: landing on a checkpoint or on any platform of another screen holds him still a moment (about 0.4 s, tunable) so the landing reads, then the gauge changes to that screen's number. The camera frames him after every landing (see 4). No platform has to be reached to pass; only the top counts.
@@ -131,13 +142,28 @@ Later levels may need several jumps in a row with one plan. Whether the player q
 - **Story:** The player is a reactor worker, a stocky middle-aged man, in the nuclear core at the very bottom of the factory. An earthquake hits, the factory starts crumbling, and the only way out is up, using a faulty company jetpack. The goal is to reach the surface.
 - **Tone:** Comic. The factory is falling apart around the worker, and every fail should get a laugh.
 - **Levels:** Single-screen levels, 30-60 s each when played well. Levels are connected into one continuous climb, all in place from the start: each level starts on the platform where the previous one ended (see 6). The camera follows the worker up the climb, landing by landing (see 4).
-- **Sections:** Four sections, bottom to top, 32 levels in all. Each section is longer than the one before it. The first teaches the basics, and each of the others adds new hazards. Section names are **Proposed**:
+- **Sections:** Four sections, bottom to top, 28 levels in all. The first three get longer one after another; the last is a short final sprint. The first teaches the basics, and each of the others adds new hazards. Section names are **Proposed**:
   1. **Reactor Core** (5 levels): the tutorial. No hazards on the route: charge, launch, landing spot, the gauge changing, bouncing off platforms, and over-charging. Only the reactor beside the start, off the route (see 5.3).
   2. **Cooling and Ventilation** (7 levels): the reactor's cooling plant. Fans that push the worker mid-flight (see 5.5); the platforms are big water cooling pipes.
   3. **Control Room** (9 levels): the plant's computer and office floors, close to the surface. Moving platforms (see 5.6), and a checkpoint only at the top of each floor and before the last screen. Three floors of three screens, each with its own number on the gauge and its own room: the Computer Room (mainframes, tape drives), the Control Room (a wall of monitors, the plant diagram, alarm beacons) and the Offices (filing cabinets, water coolers, the first windows with daylight). The platforms look the same on every floor; a concrete floor slab across the background marks each change of floor, at the checkpoint where the gauge changes.
-  4. **Smokestacks** (11 levels): the final climb up the chimneys into open sky, the escape.
+  4. **Loading Bay** (7 levels): the plant's tall freight hall, where goods were lifted from the underground floors up to the loading dock at ground level. The freight elevator jams on the way up and he climbs the rest: concrete dock ledges painted with black and yellow safety stripes, against a dark charcoal wall of cladding with pallet racks, cardboard on pallets and parked forklifts. Crumbling platforms (see 5.8), with fans from the hall's ventilation, and one checkpoint, after screen 3. It has to be obvious he is nearly out: daylight spills down from the open dock door at the top and grows screen by screen, big stenciled level numbers on the hall wall count down to the dock, and the rumble and sirens fade as wind and birds come in. Screen 7 is the dock floor at ground level: its great roll-up door stands open on the plant yard in the golden hour after dawn, the low sun lighting the dust of the collapse.
+- **Ending (Proposed):** the last section has no exit elevator: landing on the dock floor, its top, ends the climb. All of it is scripted, with no input (the one button stays the only control):
+  1. He lands and the HUD goes. The rumble and sirens die away under the wind and birds.
+  2. He walks out through the open dock door into the yard, pulls off his mask, sinks to his knees and breathes.
+  3. Behind him the loading bay's roof caves in and a cloud of dust bursts out of the door, shutting the way back; far off, the factory's chimney topples. The last laugh of the collapse.
+  4. The camera rises slowly into the golden-hour sky while the title theme's melody plays.
+  5. An end card ("THE SURFACE / YOU MADE IT OUT" for now, `docs/ROADMAP.md` Writing) with the attempts, then back to the title screen.
+
+  **In greybox:** steps 1 and 2 up to the walk, the card in the middle of the screen for `ending_time`, then the climb starts over at the bottom of the first section (there is no title screen yet). The yard's sky shows through the open dock door (`docs/ART.md`). Every sprite and sound the full ending needs is listed in `docs/ART.md` and `docs/AUDIO.md`.
 - **Level design:** each level teaches one idea, no exit is reachable in one jump from the start, and the jump length sets the difficulty. The rules and every level's plan are in `docs/LEVELS.md`.
-- **The collapsing factory:** Background and atmosphere first, with no effect on gameplay in the MVP. Periodic rumbles with light screen shake, dust falling from above, flickering lights, debris and machinery falling in a parallax background layer, sirens and warning lights. Damage gets worse section by section, and the reactor glow below brightens as you climb. Gameplay forms come later (see 5.4).
+- **The collapsing factory (Proposed):** the story is told in small background details, never in text, and it turns as he climbs. At the bottom the earthquake is only the reason to leave: an accident in a plant that still stands. By the top it is plain that the whole factory is coming down behind him. Each section shows a little more damage than the one below, and its collapse events (a rumble with a light shake and dust from the top of the screen) come more often and feel closer:
+  1. **Reactor Core: the quake just hit.** The game opens on it: one hard jolt, the lights cut out and come back as dim amber emergency lights (never red: red only kills), a klaxon blasts once (the intro). After that it is quiet, damaged but holding: a slow drip of dust, a few loose cables swaying, a rare faint aftershock. No sirens.
+  2. **Cooling and Ventilation: aftershocks.** Every so often a short rumble and a trickle of dust. A background pipe springs a leak and hisses a thin jet of steam; the wall's pressure gauges read higher screen by screen, the last ones pinned at the top; water drips; a fallen pipe section leans against the wall. A siren far away.
+  3. **Control Room: the plant knows.** The plant diagram on the Control Room floor shows the sections below going dark one by one, the ones he has climbed; its monitors flash "STRUCTURAL FAILURE"; ceiling tiles drop behind the platforms; a mug rattles along a desk at every aftershock; in the Offices' windows a smokestack leans a little more on each screen. Cracks in the wall panels widen floor by floor. Sirens nearer, several at once, and steel groaning.
+  4. **Loading Bay: it is coming down.** The arrival freight elevator jams: it shudders, sparks and stops short, and its doors jerk open. Rumbles come from below, louder and more often; dust and pebbles rain past behind the platforms; now and then a pallet slides off a rack or a crate falls past the screen, and a moment later it crashes far below; looking down the hall, a dust cloud rises screen by screen. Against it, the hope: daylight from the dock door above, the level numbers counting down, the wind and birds taking over.
+  5. **The yard:** the loading bay caves in behind him and the chimney topples (the ending).
+
+  The reactor glow below brightens as he climbs. All of it is presentation: it never moves a platform or touches a flight, nothing random reaches the rules, and it never hides a platform top, the gauge or the worker. Frequent events stay short and quiet (room tone); the big moments are rare. The collapse as gameplay is the crumbling platforms (5.8).
 - **Between sections:** each section is its own climb, loaded on its own. Landing on a section's top platform moves the worker to the bottom of the next section; a fail never sends him back into the previous one. **Proposed, in greybox:** the top platform has an elevator. On landing he walks into it, the doors shut and it rides up out of view, then a quick fade to the next section. There a cabin comes up from below the view beside the start platform as the screen fades in, its floor level with the platform, the doors open and he walks out onto the Start: the ride is one climb, always up. The cabin stays there, its floor a solid ledge beside the start platform he can land on again. The walk is a scripted moment, never player control: the one button stays the only input.
 - **MVP content:** The Reactor Core tutorial plus Cooling and Ventilation, 12 levels: static platforms and fans (see section 11).
 
@@ -173,4 +199,4 @@ Retro synthesized effects, all from one worn diesel jetpack, so they read as one
 
 - Chained jumps: queue-then-go or charge mid-flight (5.7)?
 - Section names (7).
-- When the collapse becomes gameplay: crumbling platforms, rising hazard, or both (5.4)? Decide after the core mechanic is proven.
+- Rising-hazard levels (5.4): kept for later, after the Loading Bay's crumbling platforms are playtested.

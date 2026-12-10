@@ -152,21 +152,38 @@ func test_credits_show_and_go_back() -> void:
 	assert_array(_title.actions()).is_equal([&"new_climb", &"credits"])
 
 
+func test_reaching_the_surface_ends_on_the_title_with_nothing_to_continue() -> void:
+	await _start(Progress.new(1, 2))
+	var last: int = _main.sections.size() - 1
+	_main.play_from(last, 0)
+	await _until(func() -> bool: return _player.state == Player.State.IDLE)
+	var ground: Platform = _main._screens[-1].exit_platform()
+	_player.reset(ground.global_position + Vector2(ground.size.x / 2, -8))
+	_player.state = Player.State.FLYING
+	await _until(func() -> bool: return _title.visible)
+	assert_bool(_main.is_playing()).is_false()
+	assert_int(_main._section).is_equal(0)
+	assert_bool(_main.get_node("HUD/Gauge").visible).is_false()
+	assert_array(_title.actions()).is_equal([&"new_climb", &"credits"])
+	assert_bool(Progress.load_from(SAVE_PATH).is_past_start()).is_false()
+
+
 func test_the_menu_ticks_as_the_lamp_moves_thocks_on_a_choice_and_springs_back_on_esc() -> void:
 	await _start(Progress.new(1, 2))
 	var menu := _title.menu()
 	# Keys open the gate themselves (AudioGate reads input before the menu).
+	# Each sound is checked right after its input, which the menu handles at
+	# once: the sounds last 25-91 ms, which a frame on a busy machine can
+	# outlast.
 	_key(KEY_DOWN)
-	await _ticks(1)
 	assert_bool(menu.sound(&"move").playing).is_true()
 	assert_float(menu.sound(&"move").volume_db).is_equal(_tuning.menu_move_volume)
 	assert_bool(menu.sound(&"select").playing).is_false()
 	menu.choose(_title.actions().find(&"credits"))
-	await _ticks(1)
 	assert_bool(menu.sound(&"select").playing).is_true()
 	assert_float(menu.sound(&"select").volume_db).is_equal(_tuning.menu_select_volume)
-	_key(KEY_ESCAPE)
 	await _ticks(1)
+	_key(KEY_ESCAPE)
 	assert_bool(menu.sound(&"back").playing).is_true()
 	assert_float(menu.sound(&"back").volume_db).is_equal(_tuning.menu_back_volume)
 	assert_array(_title.actions()).contains([&"new_climb"])
@@ -342,6 +359,15 @@ func _jet(pressed: bool) -> void:
 	event.pressed = pressed
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
+
+
+## Waits until `done` is true, failing after a minute of game time.
+func _until(done: Callable) -> void:
+	for i in Engine.physics_ticks_per_second * 60:
+		if done.call():
+			return
+		await get_tree().physics_frame
+	fail("timed out")
 
 
 func _ticks(count: int) -> void:

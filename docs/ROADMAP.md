@@ -94,7 +94,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [ ] Cooling and Ventilation: big water cooling pipes as platforms, running into the background so they need no supports; fans; background tiles
 - [ ] Electrified screen walls for Reactor Core and Cooling and Ventilation: each section's own danger look (fence, live cables), with warning signs that vary per level
 - [ ] Fail animations: jetpack explosion, wall splat, fall into the reactor
-- [ ] Factory collapse in the background: falling debris, dust, flickering lights
+- [ ] Factory collapse in the background, worse each section up (`docs/GDD.md`, The collapsing factory): Reactor Core emergency lights and loose cables, Cooling and Ventilation steam leak, rising gauges and a fallen pipe, dust at every aftershock
 - [ ] HUD, title screen and menus with m5x7 / m6x11 fonts
 - [ ] Set review: look at all textures together in the game (worker, tilesets, backgrounds, walls, effects, HUD) and fix anything that does not fit the set: palette use, shading and outline style, light direction, detail density, contrast between foreground and background
 
@@ -102,7 +102,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [x] Launch and landing feel (greybox): crouch while charging and before launch, stretch on launch and in fast flight, landing squash, thrust flame, dust puffs on the platform top at launch and landing (sized by landing speed)
 - [ ] Game feel: screen shake on hard fails, hit pause before fail animations, spark and steam particles
 - [x] Near-miss teeter when landing close to an edge
-- [ ] Background collapse events: periodic rumble with light shake
+- [ ] Collapse events: an aftershock (rumble, light shake, dust from the top edge) at random, more often and stronger each section up (a setting per section, presentation only)
 
 ### Audio
 - [x] Fans: a wind loop
@@ -111,7 +111,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [x] Checkpoint posts lighting up
 - [x] Section titles: a sting under the card (cut after playtest: it did not belong with the music)
 - [ ] Final sound effects for everything in `docs/AUDIO.md`
-- [ ] Ambience: rumble, sirens, distant crashes
+- [ ] Ambience: the quake, aftershock rumbles, sirens and distant crashes, growing section by section; the steam leak
 - [x] Music: the title theme, starting after the first input
 - [ ] Music and SFX volume settings
 
@@ -140,29 +140,42 @@ Order inside this milestone is decided after the public MVP feedback.
 
 ### Gameplay
 - [ ] Decide chained jumps (queue-then-go or charge mid-flight) and build it if kept
-- [ ] Collapse as gameplay: crumbling platforms, then rare rising-hazard levels
+- [x] Crumbling platforms: break a set time after the worker lands, come back a few seconds later and after a fail (Loading Bay, `docs/GDD.md` 5.8)
+- [ ] Later: rare rising-hazard levels
 - [x] Moving platforms: slide back and forth on a rail with a pause at each end, carry the worker, never add their speed to a jump; the level solver tries every release moment
 - [x] Checkpoints every third screen (a screen's exit can be no checkpoint); the gauge changes only at checkpoints
 - [ ] Hazards: steam vents, conveyors, crushers, mid-level multiplier changes
-- [ ] Ending sequence: reaching the surface
+- [x] The surface ends the climb (greybox): no exit elevator in the last section; landing on its top walks the worker away from the shaft, shows a card, then the climb starts over
+- [ ] Ending sequence: relief, the loading bay caving in, the camera rising into the sky, an end card with the attempts, back to the title screen (`docs/GDD.md`, Ending)
 
 ### Levels
 - [x] Control Room: 9 greybox levels teaching moving platforms, three floors with a checkpoint after each (plan in `docs/LEVELS.md`)
 - [ ] Playtest checkpoint: play the Control Room, decide what to change
-- [ ] Smokestacks (11 levels)
+- [x] Loading Bay (first planned as the Main Shaft): 7 greybox levels teaching crumbling platforms, the last one the jump onto the dock floor at ground level (plan in `docs/LEVELS.md`)
+- [ ] Playtest checkpoint: play the Loading Bay and the ending, decide what to change
 
 ### Art
 - [x] Control Room: three floors of background tiles (Computer Room, Control Room, Offices) with a concrete floor slab at each checkpoint
 - [x] Control Room: platforms, designed against the new walls
 - [x] Control Room: the moving platform's carriage and rail
 - [ ] Control Room: electrified screen walls (sparking busbars)
-- [ ] Smokestacks tilesets and backgrounds, hazard sprites, electrified screen walls
+- [x] Loading Bay: the freight hall's wall (charcoal cladding; forklift and pallets on rack beams) and the concrete dock edge platforms with safety stripes
+- [ ] Loading Bay: big closed dock doors on the hall wall, a stenciled level number per screen counting down to the dock, daylight from the door above growing each screen
+- [ ] Loading Bay: crumbling ledges (cracked, chunks missing, the shake and the break) and electrified screen walls
+- [x] The surface: the golden-hour sky over the factory skyline, seen through screen 7's open dock door
+- [ ] Relief at the surface: the worker pulls off his mask and sinks to his knees, breathing
+- [ ] Loading Bay: the arrival elevator jams (shudder, sparks, doors stuck part open)
+- [ ] The ending's collapse: the loading bay caving in behind him, the chimney toppling far off
+- [ ] Collapse details for the Control Room and the Loading Bay (`docs/GDD.md`, The collapsing factory)
 - [ ] More fail animation variants
 
 ### Audio
 - [ ] Crumbling platforms: a crack on landing, grit rising as the time runs out, then the break
 - [ ] Sounds for every new hazard and fail
 - [ ] Music for each section (long silent rests between plays) and the ending
+- [ ] Near the surface: the rumble and sirens fade as wind and birds come in
+- [ ] The Loading Bay's elevator jam, debris falling past, steel groans
+- [ ] The ending: the worker's relief, the cave-in, the ending music
 
 ### Writing
 - [ ] Ending text

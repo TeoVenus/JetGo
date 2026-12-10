@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://2dq4shl1w716"]
+
+[ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
+[ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
+[ext_resource type="PackedScene" path="res://crumbling_platform/crumbling_platform.tscn" id="4_crumble"]
+[ext_resource type="Script" uid="uid://c2nq8yxu06kra" path="res://fan/fan.gd" id="5_fan"]
+
+[node name="Level26" type="Node2D" unique_id=1401806552]
+script = ExtResource("1_level")
+checkpoint = false
+
+[node name="Start" type="Marker2D" parent="." unique_id=1603164866]
+position = Vector2(320, 300)
+
+[node name="WallLeft" parent="." unique_id=397672258 instance=ExtResource("2_wall")]
+
+[node name="WallRight" parent="." unique_id=1507407448 instance=ExtResource("2_wall")]
+position = Vector2(624, 0)
+side = 1
+
+[node name="LooseRight" parent="." unique_id=1978446135 instance=ExtResource("4_crumble")]
+position = Vector2(384, 236)
+size = Vector2(80, 24)
+style = 3
+
+[node name="LooseLeft" parent="." unique_id=1956387543 instance=ExtResource("4_crumble")]
+position = Vector2(208, 130)
+size = Vector2(80, 24)
+style = 3
+
+[node name="ExitPlatform" parent="." unique_id=1672240553 instance=ExtResource("3_platform")]
+position = Vector2(32, 80)
+size = Vector2(128, 48)
+exit = true
+style = 3
+
+[node name="Crosswind" type="Node2D" parent="." unique_id=2048753517]
+position = Vector2(240, 124)
+script = ExtResource("5_fan")
+size = Vector2(352, 112)
+blow = 1
+wall_vent = true

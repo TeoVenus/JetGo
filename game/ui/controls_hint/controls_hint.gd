@@ -49,9 +49,13 @@ var _gone := false
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	var tuning := Tuning.current()
 	modulate.a = 0.0
-	_fade(1.0, tuning.controls_hint_fade_time)
+	# Under the title screen it waits for the climb to begin.
+	var main := get_tree().get_first_node_in_group(&"main")
+	if main != null and not main.is_playing():
+		main.play_started.connect(_show, CONNECT_ONE_SHOT)
+	else:
+		_show()
 	var player := get_tree().get_first_node_in_group(Player.GROUP) as Player
 	if player != null:
 		player.launched.connect(_on_launched.unbind(1), CONNECT_ONE_SHOT)
@@ -70,6 +74,11 @@ func rect() -> Rect2:
 ## Whether the hint has gone for good (after the first launch).
 func gone() -> bool:
 	return _gone
+
+
+func _show() -> void:
+	if not _gone:
+		_fade(1.0, Tuning.current().controls_hint_fade_time)
 
 
 func _on_launched() -> void:

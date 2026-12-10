@@ -18,6 +18,7 @@ var _tuning := Tuning.current()
 
 func before_test() -> void:
 	_main = auto_free(MAIN_SCENE.instantiate())
+	_main.menus = false
 	add_child(_main)
 	_player = _main.get_node("Player")
 

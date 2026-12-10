@@ -19,6 +19,7 @@ func before_test() -> void:
 	AudioGate.is_open = false
 	_moments.clear()
 	_main = auto_free(MAIN_SCENE.instantiate())
+	_main.menus = false
 	add_child(_main)
 	_player = _main.get_node("Player")
 	_sfx = _main.get_node("Sfx")

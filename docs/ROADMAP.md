@@ -51,9 +51,10 @@ Still mostly greybox. Goal: a complete short game from title screen to the end o
 
 ### Gameplay
 - [ ] Gauge glitch-in at level start (flicker, then settle on the number)
-- [ ] Pause menu (resume, quit to title)
-- [ ] Title screen and level select (per section, unlocked levels only)
-- [ ] Save progress in the browser (unlocked levels)
+- [x] Pause menu (resume, quit to title)
+- [x] Title screen over the live first screen: Continue, New climb, Credits
+- [ ] Level select (per section, by checkpoint, reached checkpoints only)
+- [x] Save progress in the browser (the restart point, for Continue)
 - [ ] End-of-MVP screen ("to be continued")
 
 ### Levels

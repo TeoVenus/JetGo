@@ -10,8 +10,10 @@
 [ext_resource type="PackedScene" uid="uid://rm2h22a836g5" path="res://levels/level_12.tscn" id="8_l12"]
 [ext_resource type="TileSet" uid="uid://di4j265jrww4j" path="res://levels/backgrounds/cooling_ventilation_wall_tiles.tres" id="9_wall"]
 
+[ext_resource type="AudioStream" uid="uid://cl6jc45imvygf" path="res://shared/audio/music/main_bed_2.ogg" id="20_music"]
 [resource]
 script = ExtResource("1_section")
 title = "Cooling and Ventilation"
 levels = Array[PackedScene]([ExtResource("2_l06"), ExtResource("3_l07"), ExtResource("4_l08"), ExtResource("5_l09"), ExtResource("6_l10"), ExtResource("7_l11"), ExtResource("8_l12")])
 wall_tiles = ExtResource("9_wall")
+music = ExtResource("20_music")

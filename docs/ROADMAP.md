@@ -109,7 +109,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [x] Rail carts: a rolling rumble
 - [x] Elevator: doors, motor, arrival
 - [x] Checkpoint posts lighting up
-- [x] Section titles: a sting under the card
+- [x] Section titles: a sting under the card (cut after playtest: it did not belong with the music)
 - [ ] Final sound effects for everything in `docs/AUDIO.md`
 - [ ] Ambience: rumble, sirens, distant crashes
 - [x] Music: the title theme, starting after the first input

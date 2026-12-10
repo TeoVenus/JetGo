@@ -1,0 +1,6 @@
+{
+  "brief": "The title theme (Suno), the whole track looping under the title screen.",
+  "outputs": {
+    "ui/title/sounds/title_theme.ogg": {"title_theme.wav": 0}
+  }
+}

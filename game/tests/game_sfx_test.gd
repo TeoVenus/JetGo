@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## The climb's moment sounds (docs/AUDIO.md) on the real game: the checkpoint
-## clack, the level complete whistle, the section sting, the elevator's doors, motor and arrival, and the worker's teeter
-## and slam. Each plays at its moment and only there; the ones that come
+## clack, the level complete whistle, the elevator's doors, motor and
+## arrival, and the worker's teeter and slam. Each plays at its moment and only there; the ones that come
 ## without an input of their own wait for the first input (AudioGate).
 
 const MAIN_SCENE := preload("res://main.tscn")
@@ -64,12 +64,8 @@ func test_the_top_of_a_section_plays_the_jingle_then_the_elevator_rides_to_the_s
 	assert_bool(exit.motor_player().playing).is_false()
 	await _until(func() -> bool: return exit.motor_player().playing)
 	assert_float(exit.doors_open).is_equal(0.0)
-	# The next section: its sting, a step higher, and the arrival's motor,
-	# thunk and doors.
+	# The next section: the arrival's motor, thunk and doors.
 	await _until(func() -> bool: return _main.current_section() == _main.sections[1])
-	assert_bool(_sfx.section_title_player().playing).is_true()
-	assert_float(_sfx.section_title_player().pitch_scale) \
-			.is_equal_approx(pow(2.0, GameSfx.SECTION_TITLE_SEMITONES[1] / 12.0), 0.0001)
 	var arrival := _levels_in_play()[0].find_children("*", "Elevator", true, false)[0] as Elevator
 	await _until(func() -> bool: return arrival.motor_player().playing)
 	await _until(func() -> bool: return arrival.arrive_player().playing)
@@ -80,7 +76,7 @@ func test_the_top_of_a_section_plays_the_jingle_then_the_elevator_rides_to_the_s
 	assert_bool(arrival.motor_player().playing).is_false()
 
 
-func test_the_elevator_and_the_sting_stay_silent_before_the_first_input() -> void:
+func test_the_elevator_stays_silent_before_the_first_input() -> void:
 	var top := _levels_in_play()[-1].exit_platform()
 	var exit := top.find_children("*", "Elevator", false, false)[0] as Elevator
 	await _drop_onto(top)
@@ -89,11 +85,6 @@ func test_the_elevator_and_the_sting_stay_silent_before_the_first_input() -> voi
 		assert_bool(exit.doors_player().playing or exit.motor_player().playing).is_false()
 		await get_tree().physics_frame
 	await _until(func() -> bool: return _main.current_section() == _main.sections[1])
-	assert_bool(_sfx.section_title_player().playing).is_false()
-
-
-func test_the_game_starts_with_no_sting_before_any_input() -> void:
-	assert_bool(_sfx.section_title_player().playing).is_false()
 
 
 func test_a_near_miss_plays_the_teeter_and_a_charge_cuts_it_short() -> void:

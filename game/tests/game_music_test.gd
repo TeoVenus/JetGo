@@ -8,7 +8,8 @@ extends GdUnitTestSuite
 
 const MAIN_SCENE := preload("res://main.tscn")
 const BED_A: AudioStream = preload("res://fan/sounds/fan_weak.wav")
-const BED_B: AudioStream = preload("res://fan/sounds/fan_strong.wav")
+## Another song: a different length (beds of one length are layers of one song).
+const BED_B: AudioStream = preload("res://elevator/sounds/elevator_motor.wav")
 const PHRASE_A: AudioStream = preload("res://platform/sounds/checkpoint.wav")
 const PHRASE_B: AudioStream = preload("res://shared/audio/sounds/level_complete.wav")
 
@@ -89,6 +90,30 @@ func test_another_section_crossfades_to_its_bed() -> void:
 	await _ticks(_frames(_tuning.music_fade_time))
 	assert_bool(old.playing).is_false()
 	assert_float(_music.bed_player().volume_db).is_equal_approx(_tuning.section_music_volume, 0.01)
+
+
+func test_a_bed_of_the_same_song_takes_over_where_the_last_one_is() -> void:
+	AudioGate.is_open = true
+	var layer_a: AudioStream = load("res://shared/audio/music/main_bed_1.ogg")
+	var layer_b: AudioStream = load("res://shared/audio/music/main_bed_2.ogg")
+	assert_float(layer_a.get_length()).is_equal_approx(layer_b.get_length(), 0.001)
+	await _start([layer_a, layer_b])
+	await _ticks(90)
+	var was_at := _music.bed_player().get_playback_position()
+	_main.enter_section(1)
+	await _ticks(1)
+	assert_object(_music.bed_player().stream).is_same(layer_b)
+	assert_float(_music.bed_player().get_playback_position()).is_greater_equal(was_at)
+
+
+func test_a_bed_of_another_song_starts_from_its_beginning() -> void:
+	AudioGate.is_open = true
+	await _start([BED_A, BED_B])
+	await _ticks(90)
+	_main.enter_section(1)
+	await _ticks(1)
+	assert_object(_music.bed_player().stream).is_same(BED_B)
+	assert_float(_music.bed_player().get_playback_position()).is_less(0.5)
 
 
 func test_the_same_bed_carries_on_into_the_next_section() -> void:

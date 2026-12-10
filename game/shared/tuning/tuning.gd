@@ -191,8 +191,6 @@ static var _current: Tuning
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var checkpoint_volume: float
 ## The jingle on reaching a section's top.
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var level_complete_volume: float
-## The sting under a section's title card.
-@export_range(-40.0, 0.0, 0.5, "suffix:dB") var section_title_volume: float
 ## The elevator: its doors, the hoist motor while it rides, the arrival thunk.
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var elevator_doors_volume: float
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var elevator_motor_volume: float

@@ -5,7 +5,11 @@ extends Node
 ## never decides anything. Two layers, both under the ambience:
 ## - The bed: each section's slow, quiet loop (Section.music) for its whole
 ##   climb. Moving to another section crossfades to its bed; the same bed
-##   carries on. A fail never touches it: retries keep the music going.
+##   carries on. Beds of the same length are layers of one song (cut from
+##   the same stems, see art_source/audio/music/make_loop.py): the next one
+##   starts where the last one is, so the song keeps its place and only
+##   gains or loses a layer. A fail never touches the bed: retries keep the
+##   music going.
 ## - Phrases: short pieces of the title theme's melody (`phrases`), heard
 ##   rarely: a moment after a checkpoint lights, after a section's title card,
 ##   or when none has played for a while (a random gap from the tuning). Never
@@ -119,21 +123,25 @@ func _on_play_stopped() -> void:
 	_wanted_bed = null
 
 
-## Starts the wanted bed if it is not on: from its start, rising from silence
-## while the other one fades out.
+## Starts the wanted bed if it is not on, rising from silence while the
+## other one fades out: where the other one is if they are layers of one song
+## (the same length), else from its start.
 func _apply() -> void:
 	if not AudioGate.is_open or _wanted_bed == null:
 		return
 	var bed := _beds[_current]
 	if bed.playing and bed.stream == _wanted_bed:
 		return
+	var from := 0.0
 	if bed.playing:
+		if is_equal_approx(bed.stream.get_length(), _wanted_bed.get_length()):
+			from = bed.get_playback_position()
 		_current = 1 - _current
 		bed = _beds[_current]
 	bed.stream = _wanted_bed
 	_bed_levels[_current] = 0.0
 	bed.volume_db = _tuning.section_music_volume + linear_to_db(SILENT)
-	bed.play()
+	bed.play(from)
 
 
 ## Brings the next phrase forward to `seconds` from now, if the last one was

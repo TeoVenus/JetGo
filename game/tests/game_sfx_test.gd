@@ -43,8 +43,10 @@ func test_landing_on_a_checkpoint_clacks_once_and_plays_no_jingle() -> void:
 	assert_bool(_sfx.checkpoint_player().playing).is_true()
 	assert_float(_sfx.checkpoint_player().volume_db).is_equal(_tuning.checkpoint_volume)
 	assert_bool(_sfx.level_complete_player().playing).is_false()
-	# Landing on it again is no new checkpoint.
-	await _ticks(_frames(_sfx.checkpoint_player().stream.get_length()) + 2)
+	# Landing on it again is no new checkpoint. The clack plays on the real
+	# clock (the suite runs faster than real time), so it is stopped here
+	# rather than waited out.
+	_sfx.checkpoint_player().stop()
 	await _drop_onto(screens[0].exit_platform())
 	assert_int(_moments[&"checkpoint_reached"]).is_equal(1)
 	assert_bool(_sfx.checkpoint_player().playing).is_false()

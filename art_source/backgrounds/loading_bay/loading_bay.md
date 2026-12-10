@@ -2,7 +2,7 @@
 
 The freight hall's back wall as 128x128 tiles in `game/levels/backgrounds/loading_bay_wall.png` (one row: the plain tile, then the features), held by `loading_bay_wall_tiles.tres` and laid out by `game/levels/backgrounds/section_wall.gd` (see `docs/ART.md`, Backgrounds). Reference: the user's loading dock photo, `art_source/reference/backgrounds/loading_bay_photo.png`.
 
-Rebuild the sheet after changing a feature: `python art_source/backgrounds/loading_bay/build_sheet.py` from the repository root. Redraw screen 7's door: `python art_source/backgrounds/loading_bay/dock_door.py`.
+Rebuild the sheet after changing a feature: `python art_source/backgrounds/loading_bay/build_sheet.py` from the repository root. Redraw the crane hook: `python art_source/backgrounds/loading_bay/crane_hook.py`. Redraw screen 7's door: `python art_source/backgrounds/loading_bay/dock_door.py`.
 
 ## Plain tile
 
@@ -10,14 +10,13 @@ Rebuild the sheet after changing a feature: `python art_source/backgrounds/loadi
 
 ## Features
 
-Inpainting them into the tile's middle (`inpaint_image_pro_flash`, jobs `e35ae468`, `3e292c9d`, `a9aa46bf`, as for the other walls) came back weak: a forklift of a few lines, flat bright box blocks, a stray pallet jack. So each object is drawn on its own and set on the tile by `build_sheet.py`: centered in the feature area (x and y 36-91), standing on a dark pallet-rack beam it draws under it, and shaded one step down its ramp so it stays background.
+Wall lamps and small stenciled plates, drawn pixel by pixel on the plain tile by `build_sheet.py` inside the feature area (x and y 36-91), no PixelLab: the lamp hangs on the girt line (y 64) and lights a fan of the cladding below it; the plates are lettered in a 3x5 stencil font defined in the script. See `docs/ART.md`, Background (Loading Bay).
 
-`create_image_pro`, 56x56, transparent, 10 generations each for 16 candidates, no style image. Prompts end "Lit from the top left, flat shading with 2-3 tones per surface, chunky, grimy, readable, no dithering, no outline, transparent background, nothing else."
+Dropped: a forklift and two pallets of boxes (`create_image_pro`, jobs `8e46cdce` and `af6a6a16`), set on short pallet-rack beams. Things that stand on a floor read as furniture floating on the wall. Inpainting them into the tile (`inpaint_image_pro_flash`) had come back weak too.
 
-| Feature | Job, candidate | Palette | Prompt |
-|---|---|---|---|
-| `cand/forklift_4` | `8e46cdce-bc5c-4d5b-9c2a-2a157557ac75`, 4 | `181425 262b44 3a4466 5a6988 3e2731 733e39 b86f50` | A small old 1980s warehouse forklift truck parked, seen exactly from the side facing right, filling the canvas: a boxy body in faded worn orange-brown paint, a dark steel overhead guard cage over the empty seat, the tall dark steel mast at the front with its two forks lowered flat at the bottom, two chunky black tyres (a big front one and a smaller back one), a heavy counterweight at the back. |
-| `cand/pallet_1`, `cand/pallet_8` | `af6a6a16-3b96-4ce9-8294-490bf5815098`, 1 and 8 | `181425 262b44 3a4466 3e2731 733e39 b86f50` | A shipping pallet loaded with a stack of cardboard boxes, seen straight on from the side, filling the canvas: a low slatted wooden pallet at the bottom with dark gaps between its blocks, on it three rows of brown cardboard boxes of two sizes, stacked a little unevenly, darker taped seams and flaps, a strap of plastic film around them. |
+## Crane hook
+
+`game/levels/backgrounds/crane_hook.png` (32x814) is drawn by `crane_hook.py`, no PixelLab: the chain (long enough that its top never shows in any resting view), the hook block, a hook from a pixel map and a crate in two slings. It hangs on the back wall as `CraneHook` (a `WallPiece`) in `level_25`.
 
 ## Dock door
 

@@ -7,6 +7,10 @@ on:
   push:
     branches: [main]
 
+# Read-only: CI only reads the code and uploads artifacts.
+permissions:
+  contents: read
+
 # A newer push to the same branch cancels the run still going.
 concurrency:
   group: ci-${{ github.ref }}
@@ -21,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - id: setup
         uses: ./.github/actions/setup
@@ -36,7 +40,7 @@ jobs:
 
       - name: Keep the test report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-report
           path: game/reports/
@@ -47,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - id: setup
         uses: ./.github/actions/setup
@@ -63,7 +67,7 @@ jobs:
           ls -la builds/web
 
       - name: Upload the build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jetgo-web-${{ github.event.pull_request.number && format('pr{0}', github.event.pull_request.number) || 'main' }}-${{ github.sha }}
           path: builds/web/

@@ -12,6 +12,7 @@ var _main: Node
 
 func before_test() -> void:
 	_main = auto_free(MAIN_SCENE.instantiate())
+	_main.menus = false
 	add_child(_main)
 
 

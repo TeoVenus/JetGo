@@ -1,0 +1,292 @@
+extends GdUnitTestSuite
+## The title screen, the pause menu and the saved progress (docs/GDD.md, UI
+## and Carry-over), run on the real game with its menus on: the game starts
+## on the title over the first screen with the worker held still, Continue
+## goes on from the saved checkpoint, New climb asks before it loses progress,
+## Esc pauses, a pause drops a charge, and no click on a menu ever charges the
+## jetpack.
+
+const MAIN_SCENE := preload("res://main.tscn")
+const SAVE_PATH := "user://title_screen_test_progress.cfg"
+
+var _main: Node
+var _player: Player
+var _title: TitleScreen
+var _pause: PauseMenu
+var _tuning := Tuning.current()
+var _charges := 0
+var _launches := 0
+
+
+func before_test() -> void:
+	DirAccess.remove_absolute(SAVE_PATH)
+
+
+func after_test() -> void:
+	get_tree().paused = false
+	_jet(false)
+	DirAccess.remove_absolute(SAVE_PATH)
+
+
+## Starts the game with `saved` as the progress on disk (null: none).
+func _start(saved: Progress = null) -> void:
+	if saved != null:
+		saved.save_to(SAVE_PATH)
+	_charges = 0
+	_launches = 0
+	_main = auto_free(MAIN_SCENE.instantiate())
+	_main.save_path = SAVE_PATH
+	add_child(_main)
+	_player = _main.get_node("Player")
+	_title = _main.get_node("Menus/TitleScreen")
+	_pause = _main.get_node("Menus/PauseMenu")
+	_player.charge_started.connect(func() -> void: _charges += 1)
+	_player.launched.connect(func(_speed: float) -> void: _launches += 1)
+	await _ticks(2)
+
+
+func test_the_game_starts_on_the_title_over_the_first_screen_with_the_worker_held() -> void:
+	await _start()
+	assert_bool(_title.visible).is_true()
+	assert_bool(_main.is_playing()).is_false()
+	assert_int(_main._section).is_equal(0)
+	assert_bool(_main.get_node("HUD/Gauge").visible).is_false()
+	assert_bool(_main.get_node("HUD/Status").visible).is_false()
+	assert_int(_player.state).is_equal(Player.State.WAITING)
+	var hint := _main.find_child("ControlsHint", true, false) as ControlsHint
+	await _ticks(_frames(_tuning.controls_hint_fade_time) + 2)
+	assert_float(hint.modulate.a).is_equal(0.0)
+	_jet(true)
+	await _ticks(_frames(_tuning.land_settle_time) + 5)
+	_jet(false)
+	assert_int(_charges).is_equal(0)
+
+
+func test_without_saved_progress_there_is_no_continue() -> void:
+	await _start()
+	assert_array(_title.actions()).is_equal([&"new_climb", &"credits"])
+
+
+func test_progress_at_the_start_offers_no_continue() -> void:
+	await _start(Progress.new(0, 0))
+	assert_array(_title.actions()).is_equal([&"new_climb", &"credits"])
+
+
+func test_new_climb_starts_play_at_the_bottom_with_the_hud_and_the_hint() -> void:
+	await _start()
+	_title.menu().choose(_title.actions().find(&"new_climb"))
+	await _ticks(2)
+	assert_bool(_title.visible).is_false()
+	assert_bool(_main.is_playing()).is_true()
+	assert_bool(_main.get_node("HUD/Gauge").visible).is_true()
+	var hint := _main.find_child("ControlsHint", true, false) as ControlsHint
+	await _ticks(_frames(_tuning.controls_hint_fade_time) + 2)
+	assert_float(hint.modulate.a).is_equal(1.0)
+	await _ticks(_frames(_tuning.land_settle_time) + 2)
+	_jet(true)
+	await _ticks(2)
+	assert_int(_charges).is_equal(1)
+
+
+func test_continue_shows_where_it_goes_on_and_restarts_at_that_checkpoint() -> void:
+	await _start(Progress.new(1, 2))
+	assert_array(_title.actions()).is_equal([&"continue", &"new_climb", &"credits"])
+	assert_str(_title.menu().items[0]).is_equal("CONTINUE  2-3")
+	_title.menu().choose(0)
+	await _ticks(2)
+	assert_bool(_main.is_playing()).is_true()
+	assert_int(_main._section).is_equal(1)
+	assert_int(_main._checkpoint).is_equal(2)
+	var start: Vector2 = _main._screens[2].start.global_position
+	assert_vector(_player.global_position + Vector2(0, Player.SIZE.y / 2.0)).is_equal(start)
+
+
+func test_new_climb_with_progress_asks_first_and_starting_over_saves_the_bottom() -> void:
+	await _start(Progress.new(1, 2))
+	_title.menu().choose(_title.actions().find(&"new_climb"))
+	await _ticks(1)
+	assert_bool(_main.is_playing()).is_false()
+	assert_array(_title.actions()).is_equal([&"", &"start_over", &"back"])
+	assert_str(_title.menu().items[0]).is_equal("LOSE 2-3?")
+	assert_bool(_title.menu().is_button(0)).is_false()
+	_title.menu().choose(_title.actions().find(&"back"))
+	assert_array(_title.actions()).is_equal([&"continue", &"new_climb", &"credits"])
+	_title.menu().choose(_title.actions().find(&"new_climb"))
+	_title.menu().choose(_title.actions().find(&"start_over"))
+	await _ticks(2)
+	assert_bool(_main.is_playing()).is_true()
+	assert_int(_main._section).is_equal(0)
+	var saved := Progress.load_from(SAVE_PATH)
+	assert_int(saved.section).is_equal(0)
+	assert_int(saved.checkpoint).is_equal(0)
+
+
+func test_reaching_a_checkpoint_or_a_section_saves_the_restart_point() -> void:
+	await _start()
+	_main.play_from(0, 0)
+	_main._reach_checkpoints(2)
+	var saved := Progress.load_from(SAVE_PATH)
+	assert_int(saved.section).is_equal(0)
+	assert_int(saved.checkpoint).is_equal(_main._checkpoint)
+	assert_int(saved.checkpoint).is_greater(0)
+	_main.enter_section(2)
+	saved = Progress.load_from(SAVE_PATH)
+	assert_int(saved.section).is_equal(2)
+	assert_int(saved.checkpoint).is_equal(0)
+
+
+func test_the_title_saves_nothing() -> void:
+	await _start()
+	assert_object(Progress.load_from(SAVE_PATH)).is_null()
+
+
+func test_credits_show_and_go_back() -> void:
+	await _start()
+	_title.menu().choose(_title.actions().find(&"credits"))
+	assert_bool(_title.get_node("Credits").visible).is_true()
+	assert_array(_title.actions()).is_equal([&"back"])
+	_title.menu().cancelled.emit()
+	assert_bool(_title.get_node("Credits").visible).is_false()
+	assert_array(_title.actions()).is_equal([&"new_climb", &"credits"])
+
+
+func test_reaching_the_surface_ends_on_the_title_with_nothing_to_continue() -> void:
+	await _start(Progress.new(1, 2))
+	var last: int = _main.sections.size() - 1
+	_main.play_from(last, 0)
+	await _until(func() -> bool: return _player.state == Player.State.IDLE)
+	var ground: Platform = _main._screens[-1].exit_platform()
+	_player.reset(ground.global_position + Vector2(ground.size.x / 2, -8))
+	_player.state = Player.State.FLYING
+	await _until(func() -> bool: return _title.visible)
+	assert_bool(_main.is_playing()).is_false()
+	assert_int(_main._section).is_equal(0)
+	assert_bool(_main.get_node("HUD/Gauge").visible).is_false()
+	assert_array(_title.actions()).is_equal([&"new_climb", &"credits"])
+	assert_bool(Progress.load_from(SAVE_PATH).is_past_start()).is_false()
+
+
+func test_esc_pauses_on_the_pause_menu_and_esc_again_resumes() -> void:
+	await _start()
+	_main.play_from(0, 0)
+	await _ticks(2)
+	_key(KEY_ESCAPE)
+	assert_bool(get_tree().paused).is_true()
+	assert_bool(_pause.visible).is_true()
+	_pause.menu().grab_focus()
+	_key(KEY_ESCAPE)
+	assert_bool(get_tree().paused).is_false()
+	assert_bool(_pause.visible).is_false()
+
+
+func test_esc_on_the_title_does_not_pause() -> void:
+	await _start()
+	_key(KEY_ESCAPE)
+	assert_bool(get_tree().paused).is_false()
+	assert_bool(_pause.visible).is_false()
+
+
+func test_quit_to_title_goes_back_to_the_first_screen_unpaused() -> void:
+	await _start()
+	_main.play_from(1, 0)
+	await _ticks(2)
+	_main.pause()
+	_pause.menu().choose(PauseMenu.ACTIONS.find(&"quit"))
+	await _ticks(2)
+	assert_bool(get_tree().paused).is_false()
+	assert_bool(_title.visible).is_true()
+	assert_bool(_main.is_playing()).is_false()
+	assert_int(_main._section).is_equal(0)
+	assert_int(_player.state).is_equal(Player.State.WAITING)
+	# The cabin coming up into section 2 was freed: its walk out never puts
+	# him back in play under the title.
+	await _ticks(_frames(_tuning.elevator_rise_time + 2 * _tuning.elevator_door_time) + 60)
+	assert_int(_player.state).is_equal(Player.State.WAITING)
+
+
+func test_a_pause_drops_a_charge_and_the_held_button_does_not_launch_on_resume() -> void:
+	await _start()
+	_main.play_from(0, 0)
+	await _ticks(_frames(_tuning.land_settle_time) + 2)
+	_jet(true)
+	await _ticks(10)
+	assert_int(_player.state).is_equal(Player.State.CHARGING)
+	_main.pause()
+	await _ticks(2)
+	_main.resume()
+	await _ticks(2)
+	assert_int(_player.state).is_equal(Player.State.IDLE)
+	_jet(false)
+	await _ticks(_frames(_tuning.debounce_time) + 5)
+	assert_int(_launches).is_equal(0)
+	assert_int(_player.state).is_equal(Player.State.IDLE)
+
+
+func test_clicking_a_menu_button_never_charges_the_jetpack() -> void:
+	await _start()
+	var menu := _title.menu()
+	var index := _title.actions().find(&"new_climb")
+	var center := menu.get_global_transform_with_canvas() * menu.glass_rect(index).get_center()
+	_click(center, true)
+	await _ticks(1)
+	_click(center, false)
+	await _ticks(1)
+	assert_bool(_main.is_playing()).is_true()
+	await _ticks(_frames(_tuning.land_settle_time) + 5)
+	assert_int(_charges).is_equal(0)
+	# The same spot charges once the menu is gone: the click that chose New
+	# climb was the menu's alone.
+	_click(center, true)
+	await _ticks(2)
+	assert_int(_charges).is_equal(1)
+	_click(center, false)
+
+
+func _click(at: Vector2, pressed: bool) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = at
+	motion.global_position = at
+	Input.parse_input_event(motion)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = pressed
+	click.position = at
+	click.global_position = at
+	Input.parse_input_event(click)
+	Input.flush_buffered_events()
+
+
+func _key(keycode: Key) -> void:
+	for pressed in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = keycode
+		key.physical_keycode = keycode
+		key.pressed = pressed
+		Input.parse_input_event(key)
+		Input.flush_buffered_events()
+
+
+func _jet(pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = &"jet"
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+## Waits until `done` is true, failing after a minute of game time.
+func _until(done: Callable) -> void:
+	for i in Engine.physics_ticks_per_second * 60:
+		if done.call():
+			return
+		await get_tree().physics_frame
+	fail("timed out")
+
+
+func _ticks(count: int) -> void:
+	for i in count:
+		await get_tree().physics_frame
+
+
+func _frames(seconds: float) -> int:
+	return ceili(seconds * Engine.physics_ticks_per_second)

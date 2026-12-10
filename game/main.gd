@@ -23,8 +23,13 @@ extends Node2D
 ## comes up and he walks out onto the start. The last section has no exit
 ## elevator: its top is the surface, and landing there ends the climb
 ## (climb_finished): he walks a few steps away from the shaft, the ending
-## plays, then the climb starts over at the first section (until there is a
-## title screen).
+## plays, then it is back to the title, the saved climb cleared (without
+## `menus`, the climb starts over at the first section).
+##
+## Run as the game (`menus`), it starts on the title screen over the first
+## screen of the climb, the worker held still under it; Esc during the climb
+## pauses on the pause menu; and the climb's restart point (the section and
+## its checkpoint) is saved for the title's Continue.
 
 ## A section was built and the worker is put in it: `index` 0 for the first.
 signal section_entered(index: int)
@@ -35,8 +40,12 @@ signal section_completed
 ## The worker reached the surface: the top of the last section. The ending
 ## plays (presentation listens to this).
 signal climb_finished
+## The climb began: the title screen closed (or there is none).
+signal play_started
 
 const ELEVATOR_SCENE := preload("res://elevator/elevator.tscn")
+## The rules node's group, for presentation that waits for play to start.
+const GROUP := &"main"
 
 ## The sections in climb order, bottom of the factory first.
 @export var sections: Array[Section] = []
@@ -48,6 +57,12 @@ const ELEVATOR_SCENE := preload("res://elevator/elevator.tscn")
 ## for its bottom (later screens start on the checkpoint below them). Keep it
 ## at 1 in commits.
 @export_range(1, 20) var start_screen := 1
+## Runs as the game: the title screen first, the pause menu on Esc, the
+## progress saved. Tests and tools turn it off before adding the scene, to
+## drive the climb from its bottom at once.
+@export var menus := true
+## Where the progress is saved (on the web, in the browser).
+@export var save_path := "user://progress.cfg"
 
 ## The section being climbed.
 var _section := 0
@@ -65,6 +80,11 @@ var _attempt := 1
 var _screens: Array[Level] = []
 ## The exit elevator on the section's top platform.
 var _elevator: Elevator = null
+## The climb is on: not on the title screen.
+var _playing := false
+## Counts every start of play and return to the title, so a wait begun before
+## one (a restart after a fail, a landing's pause) never acts after it.
+var _run := 0
 
 @onready var _player: Player = $Player
 @onready var _camera: ClimbCamera = $Camera
@@ -73,7 +93,13 @@ var _elevator: Elevator = null
 @onready var _fade: ColorRect = $HUD/Fade
 @onready var _title: SectionTitle = $HUD/SectionTitle
 @onready var _wall: SectionWall = $Background/Wall
+@onready var _title_screen: TitleScreen = $Menus/TitleScreen
+@onready var _pause_menu: PauseMenu = $Menus/PauseMenu
 @onready var _tuning := Tuning.current()
+
+
+func _init() -> void:
+	add_to_group(GROUP)
 
 
 func _ready() -> void:
@@ -82,18 +108,82 @@ func _ready() -> void:
 	_player.aim_changed.connect(_update_hud.unbind(1))
 	_camera.target = _player
 	section_entered.connect(_on_section_entered)
-	if not OS.is_debug_build():
-		enter_section(0)
+	section_entered.connect(_save_progress.unbind(1))
+	checkpoint_reached.connect(_save_progress)
+	_title_screen.continue_chosen.connect(_on_continue_chosen)
+	_title_screen.new_climb_chosen.connect(_on_new_climb_chosen)
+	_pause_menu.resume_chosen.connect(resume)
+	_pause_menu.quit_chosen.connect(show_title)
+	var debug_start := OS.is_debug_build() and (start_section > 1 or start_screen > 1)
+	if menus and not debug_start:
+		show_title()
 		return
-	enter_section(clampi(start_section - 1, 0, sections.size() - 1))
-	var screen := clampi(start_screen - 1, 0, _screens.size() - 1)
-	if screen > 0:
-		_checkpoint = screen
+	if not debug_start:
+		play_from(0, 0)
+		return
+	var section := clampi(start_section - 1, 0, sections.size() - 1)
+	play_from(section, clampi(start_screen - 1, 0, sections[section].levels.size() - 1))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"pause") and _playing and menus and not get_tree().paused:
+		get_viewport().set_input_as_handled()
+		pause()
+
+
+## The title screen over the first screen of the climb, the worker held still
+## under it.
+func show_title() -> void:
+	_run += 1
+	_playing = false
+	get_tree().paused = false
+	_pause_menu.close()
+	_set_hud_visible(false)
+	enter_section(0)
+	_player.wait()
+	_fade.color.a = 0.0
+	var progress := Progress.load_from(save_path)
+	_title_screen.open(progress.label() if progress != null and progress.is_past_start() else "")
+
+
+## Starts the climb in section `section` (0 for the first) at the checkpoint
+## that starts screen `checkpoint` (0: the bottom of the section, coming up
+## by elevator above the first section).
+func play_from(section: int, checkpoint: int) -> void:
+	_run += 1
+	_playing = true
+	get_tree().paused = false
+	_title_screen.close()
+	_pause_menu.close()
+	_set_hud_visible(true)
+	_fade.color.a = 0.0
+	enter_section(section)
+	if checkpoint > 0:
+		_checkpoint = clampi(checkpoint, 0, _screens.size() - 1)
 		_update_posts()
 		_restart()
+		_save_progress()
 	elif _section > 0:
 		# As if he had just come up from the section below.
 		_arrive_by_elevator()
+	play_started.emit()
+
+
+## Whether the climb is on (not on the title screen).
+func is_playing() -> bool:
+	return _playing
+
+
+## Pauses the climb on the pause menu.
+func pause() -> void:
+	get_tree().paused = true
+	_pause_menu.open()
+
+
+## Closes the pause menu and goes on.
+func resume() -> void:
+	_pause_menu.close()
+	get_tree().paused = false
 
 
 ## The section being climbed.
@@ -128,7 +218,8 @@ func enter_section(index: int) -> void:
 	_camera.lowest_top = _screens[0].position.y
 	_camera.highest_top = _screens[-1].position.y
 	_restart()
-	section_entered.emit(index)
+	if _playing:
+		section_entered.emit(index)
 
 
 ## Stands the exit elevator in the middle of the top platform, in place of
@@ -221,6 +312,29 @@ func _update_hud() -> void:
 			_screens.size(), _attempt]
 
 
+func _set_hud_visible(shown: bool) -> void:
+	_gauge.visible = shown
+	_status.visible = shown
+
+
+## Saves where a restart would put the worker, for the title's Continue.
+func _save_progress() -> void:
+	if menus and _playing:
+		Progress.new(_section, _checkpoint).save_to(save_path)
+
+
+func _on_continue_chosen() -> void:
+	var progress := Progress.load_from(save_path)
+	if progress == null:
+		play_from(0, 0)
+		return
+	play_from(clampi(progress.section, 0, sections.size() - 1), progress.checkpoint)
+
+
+func _on_new_climb_chosen() -> void:
+	play_from(0, 0)
+
+
 func _on_section_entered(index: int) -> void:
 	_title.present(index + 1, sections[index].title, _tuning.section_title_time,
 			_tuning.section_title_fade_time)
@@ -242,8 +356,10 @@ func _on_player_failed(kind: StringName) -> void:
 			delay = _tuning.reactor_restart_delay
 	# Counted in physics frames like every rule, so a hitch never cuts a
 	# fail's animation short.
+	var run := _run
 	await get_tree().create_timer(delay, false, true).timeout
-	_restart()
+	if run == _run:
+		_restart()
 
 
 ## Frames the worker where he landed, and moves the rules to the screen he
@@ -294,13 +410,20 @@ func _move_to_screen(index: int) -> void:
 		_apply_gauge()
 		return
 	_player.wait()
+	var run := _run
 	await get_tree().create_timer(_tuning.level_clear_delay, false, true).timeout
+	if run != _run:
+		return
 	if index >= _screens.size() and on_last_section():
 		await _finish_climb()
 		return
 	if index >= _screens.size():
 		await _ride_elevator()
+		if run != _run:
+			return
 		await _fade_to(1.0)
+		if run != _run:
+			return
 		enter_section((_section + 1) % sections.size())
 		await _arrive_by_elevator()
 		return
@@ -313,10 +436,11 @@ func _move_to_screen(index: int) -> void:
 ## The worker stands on the surface: the gauge and status go, he walks a few
 ## steps away from the shaft's mouth (toward the far end of the ground from
 ## the screen's middle, where the shaft is) and the ending plays
-## (climb_finished). Then the climb starts over at the first section.
+## (climb_finished). Then it is back to the title, with nothing left to
+## continue (without `menus`, the climb starts over at the first section).
 func _finish_climb() -> void:
-	_gauge.visible = false
-	_status.visible = false
+	var run := _run
+	_set_hud_visible(false)
 	climb_finished.emit()
 	var ground := _screens[-1].exit_platform()
 	var middle := ground.global_position.x + ground.size.x / 2.0
@@ -326,19 +450,33 @@ func _finish_climb() -> void:
 	target = clampf(target, ground.global_position.x + Player.SIZE.x,
 			ground.global_position.x + ground.size.x - Player.SIZE.x)
 	await _player.walk_to(target, _tuning.elevator_walk_speed)
+	if run != _run:
+		return
 	_title.announce("THE SURFACE", "YOU MADE IT OUT", _tuning.ending_time,
 			_tuning.section_title_fade_time, true)
 	await get_tree().create_timer(_tuning.ending_time + 2.0 * _tuning.section_title_fade_time,
 			false, true).timeout
+	if run != _run:
+		return
 	await _fade_to(1.0)
-	enter_section(0)
+	if run != _run:
+		return
+	if menus:
+		Progress.new(0, 0).save_to(save_path)
+		show_title()
+	else:
+		play_from(0, 0)
+	_fade.color.a = 1.0
 	_fade_to(0.0)
 
 
 ## Walks the worker into the exit elevator, shuts its doors and sends it up
 ## out of the view.
 func _ride_elevator() -> void:
+	var run := _run
 	await _player.walk_to(_elevator.door_x(), _tuning.elevator_walk_speed)
+	if run != _run:
+		return
 	_elevator.hold_worker(true)
 	await _elevator.close_doors(_tuning.elevator_door_time)
 	_player.visible = false
@@ -365,14 +503,23 @@ func _arrive_by_elevator() -> void:
 	_player.visible = false
 	_player.global_position = Vector2(arrival.door_x(), start.y - Player.SIZE.y / 2.0)
 	_fade_to(0.0)
+	# Quitting to the title on the way frees the cabin; the run check stops
+	# the walk out from putting him back in play under the title.
+	var run := _run
 	await arrival.arrive(_view.end.y - start.y + Elevator.SIZE.y, _tuning.elevator_rise_time)
+	if run != _run:
+		return
 	# It stays: a floor beside the start platform he can land on again.
 	arrival.solid = true
 	arrival.hold_worker(true)
 	_player.visible = true
 	await arrival.open_doors(_tuning.elevator_door_time)
+	if run != _run:
+		return
 	arrival.hold_worker(false)
 	await _player.walk_to(start.x, _tuning.elevator_walk_speed)
+	if run != _run:
+		return
 	_player.reset(start)
 
 

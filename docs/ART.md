@@ -178,7 +178,8 @@ Reactor Core uses two styles and an exit marker: the catwalk for every thin plat
 | Charge meter       | 40x12                                 | Above the worker's head: a steel panel housing with a dark `262b44` window, filled by the game pixel by pixel: yellow `fee761` while charging, red `e43b44` at full, flashing `ff0044` with the jetpack lamp past full. |
 | Controls hint      | 150x55 with its frame                 | On the first screen over the start: "HOLD [mouse] TO CHARGE / RELEASE TO LAUNCH / AIM WITH THE CURSOR", m6x11 at 16 px, lit `fee761` on black `181425` glass in a 2 px `3a4466` frame with a 1 px `181425` outline, like the name card. The mouse icon is drawn in the font's 2 px strokes, as tall as a capital, its left button filled. Fades out at the first launch. |
 | Section name card  | sized to the name, about 190-350x54   | At the top middle of the screen when a section starts: "SECTION n" over the section name, both upper case in m6x11 (16 and 32 px), lit `fee761` on black `181425` glass in a 2 px `3a4466` frame, like the gauge. Fades in and out. |
-| Title logo         | about 320x96                          | "JetGo" in chunky 80s chrome-and-hazard-stripe lettering, with a little jetpack flame.                                                                     |
+| Title logo         | 300x106                               | "JETGO" in chunky riveted steel plates with a yellow and black hazard stripe band, the letters alone. Over the dimmed first screen. |
+| Menu panel         | 175 wide, 21 + 40 per button + 19     | Every menu (title, pause, later settings and sections): a battered riveted steel control panel, one push button per item (a lamp and a black glass window in a bezel), stacked from three pieces so it fits any number of buttons. Words drawn in code, m6x11 16 px, lit `fee761` when selected with the lamp lit, steel `8b9bb4` otherwise. |
 
 ## 8. Asset list
 
@@ -236,8 +237,8 @@ Reactor Core uses two styles and an exit marker: the catwalk for every thin plat
 | ⬜ | Attempt counter | text | m5x7 | | |
 | 🟡 | Controls hint | 150x55 | First screen only, gone at the first launch; glass, frame and text drawn in code, the mouse icon pixel by pixel. Not yet approved | `game/ui/controls_hint/controls_hint.gd` | Drawn in code |
 | 🟡 | Section name card | about 190-350x54 | Number and name of the section at the top middle when it starts; plain glass, frame and 1 px `181425` outline, drawn in code; text 10 px from the sides, 6 px from top and bottom | `game/ui/section_title/section_title.gd` | Drawn in code |
-| ⬜ | Title logo | about 320x96 | JetGo | | |
-| ⬜ | Menu buttons and panels | various | m5x7 text, m6x11 headings | | |
+| 🟡 | Title logo | 300x106 | "JETGO" in riveted steel plates with a hazard stripe band, the letters only (the exhaust cloud and the boosting worker were tried and dropped) | `game/ui/title/sprites/title_logo.png` | PixelLab `create_image_pro`, built by `art_source/ui/title_logo/build_logo.py`: `art_source/ui/title_logo/title_logo.md` |
+| 🟡 | Menu panel | 175 wide, 21 + 40 per button + 19 tall | A riveted steel control panel stacked from its top, one row per button (lamp, bezel, black glass) and its bottom, so every menu has as many buttons as it needs; words in m6x11 16 px drawn in code, lit `fee761` when selected, `8b9bb4` otherwise, a lit lamp sprite. The title's credits sit on a name card. Not yet approved | `game/ui/menu/sprites/menu_panel_*.png`, `menu_lamp_lit.png`, `game/ui/menu/menu_panel.gd` | PixelLab `create_ui_asset`, cut by `art_source/ui/title_menu/build_panel.py`: `art_source/ui/title_menu/title_menu.md` |
 | ⬜ | Particles: sparks, steam, dust | 4-8 px | launch, landing, collapse. Greybox dust puffs (2-4 px squares) at launch and landing, sized by landing speed, in `player/player_fx.gd` | | |
 | ⬜ | itch.io cover image | 630x500 | plus screenshots and a short GIF | | |
 

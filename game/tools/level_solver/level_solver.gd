@@ -44,6 +44,13 @@ extends Node
 ## then also gives the share of release moments that can reach it and the
 ## longest stretch of them in a row: the timing window.
 ##
+## After its routes, each screen gets a verdict: its easiest route to the
+## exit (the one whose narrowest step has the widest hold window) and
+## warnings marked "!!": no route leaves the screen, that easiest route has a
+## step under ROUTE_MIN_WINDOW frames, or a platform of the screen is never
+## landed on. A screen can be solvable only past its intended route (a skip
+## around a step that cannot be made): read the easiest route too.
+##
 ## The next screen of the climb is in place above, as in the game: a landing
 ## on one of its platforms skips this screen's exit (its checkpoint still
 ## counts), and one on its exit skips that whole screen (both marked in the
@@ -57,6 +64,9 @@ const ELEVATOR_SCENE := preload("res://elevator/elevator.tscn")
 const MAX_FLIGHT_FRAMES := 900
 ## Physics frames per second the hold windows are counted in.
 const FPS := 60.0
+## The narrowest hold window a step of a screen's easiest route to its exit
+## should have (docs/LEVELS.md): a narrower one is reported as a warning.
+const ROUTE_MIN_WINDOW := 6
 const ReachSim := preload("res://addons/level_reach/reach_sim.gd")
 ## Release moments a timed search tries, physics frames apart (0.1 s).
 const TIMED_STEP_FRAMES := 6
@@ -167,36 +177,24 @@ func _solve_level(levels: Array[PackedScene], index: int, arrival: bool) -> void
 		if not _overlaps_platform([level], body):
 			spots.append({"name": "Arrival elevator @x%d" % x, "feet": Vector2(x, cabin.global_position.y)})
 	var expanded := {}
-	var edges: Array[String] = []
+	var edges := {}
 	while not spots.is_empty():
 		var spot: Dictionary = spots.pop_front()
 		var results := await _fire_all(world, level, spot.feet)
 		var by_dest := _group(results)
 		print("\nFrom %s, feet at (%d, %d):" % [spot.name, spot.feet.x - level.position.x, spot.feet.y - level.position.y])
-		_print_destinations(by_dest)
+		var windows := _print_destinations(by_dest)
 		for dest: String in by_dest:
 			if dest.begins_with("fail") or dest == "stuck":
 				continue
-			edges.append("%s -> %s" % [spot.name.get_slice(" @", 0), dest])
+			_add_edge(edges, spot.name.get_slice(" @", 0), dest, windows[dest])
 			# Only the level's own platforms lead on; the exit ends the level.
 			if dest == exit_name or not dest.begins_with(String(level.name) + "/") or expanded.has(dest):
 				continue
 			expanded[dest] = true
 			for x in _landing_spots(by_dest[dest]):
 				spots.append({"name": "%s @x%d" % [dest, x - level.position.x], "feet": Vector2(x, _top_of(level, dest))})
-	print("\nRoutes found (from -> to):")
-	var unique := {}
-	for edge in edges:
-		unique[edge] = true
-	for edge: String in unique:
-		var mark := ""
-		if edge.begins_with("Start") and edge.ends_with(exit_name) and _platform_count(level) > 1:
-			mark = "   <- skips every platform between"
-		elif next and edge.ends_with(_platform_name(next.exit_platform())):
-			mark = "   <- skips the whole next screen"
-		elif next and edge.get_slice(" -> ", 1).begins_with(String(next.name) + "/"):
-			mark = "   <- skips this screen's exit"
-		print("  %s%s" % [edge, mark])
+	_print_routes(edges, level, next, exit_name)
 	world.queue_free()
 	await get_tree().physics_frame
 
@@ -287,7 +285,10 @@ func _group(results: Array[Dictionary]) -> Dictionary:
 	return by_dest
 
 
-func _print_destinations(by_dest: Dictionary) -> void:
+## Prints what each destination took. Returns each platform's widest hold
+## window in frames (1 when only a full charge reaches it).
+func _print_destinations(by_dest: Dictionary) -> Dictionary:
+	var windows := {}
 	var fails: Array[String] = []
 	var names := by_dest.keys()
 	names.sort()
@@ -298,15 +299,18 @@ func _print_destinations(by_dest: Dictionary) -> void:
 			continue
 		var bounced := hits.filter(func(hit: Dictionary) -> bool: return hit.bounced).size()
 		print("  %-26s %5d shots (%d after a bounce)  angles %s" % [dest, hits.size(), bounced, _angle_ranges(hits)])
+		windows[dest] = 1
 		var measured := hits.filter(func(hit: Dictionary) -> bool: return hit.frames < _full_frames())
 		if not measured.is_empty():
 			var window := _widest_hold_window(measured)
+			windows[dest] = maxi(window.size, 1)
 			print("  %-26s below full: widest hold window %d frames (%d ms) at %d deg, holds %d-%d frames" % [
 					"", window.size, roundi(window.size / FPS * 1000.0), window.angle, window.from, window.to])
 		var full := hits.filter(func(hit: Dictionary) -> bool: return hit.frames == _full_frames())
 		if not full.is_empty():
 			print("  %-26s full charge (one frame at the peak): angles %s" % ["", _angle_ranges(full)])
 	print("  fails and other: %s" % ", ".join(fails))
+	return windows
 
 
 ## The longest run of consecutive hold frames at one angle that all reach the
@@ -380,6 +384,79 @@ func _top_of(level: Level, dest: String) -> float:
 	return (level.get_node(dest.get_slice("/", 1)) as Node2D).global_position.y
 
 
+## Records the step `from` -> `dest` with its widest hold window, keeping the
+## widest of the spots on one platform.
+func _add_edge(edges: Dictionary, from: String, dest: String, window: int) -> void:
+	var edge := "%s -> %s" % [from, dest]
+	edges[edge] = maxi(edges.get(edge, 0), window)
+
+
+## Prints every step found, then the screen's verdict: its easiest route to
+## the exit (the one whose narrowest step is widest), a warning when that
+## step is narrower than ROUTE_MIN_WINDOW or when no route leaves the screen,
+## and the screen's platforms nothing ever landed on. Landing on the next
+## screen's platforms also leaves it (its checkpoint still counts).
+func _print_routes(edges: Dictionary, level: Level, next: Level, exit_name: String) -> void:
+	print("\nRoutes found (from -> to, widest hold window):")
+	for edge: String in edges:
+		var mark := ""
+		if edge.begins_with("Start") and edge.ends_with(exit_name) and _platform_count(level) > 1:
+			mark = "   <- skips every platform between"
+		elif next and edge.ends_with(_platform_name(next.exit_platform())):
+			mark = "   <- skips the whole next screen"
+		elif next and edge.get_slice(" -> ", 1).begins_with(String(next.name) + "/"):
+			mark = "   <- skips this screen's exit"
+		print("  %s  %d%s" % [edge, edges[edge], mark])
+	# Widest-narrowest-step search from the standing spots of the start.
+	var best := {}
+	var via := {}
+	for edge: String in edges:
+		var from := edge.get_slice(" -> ", 0)
+		if not from.contains("/"):
+			best[from] = 1000
+	var changed := true
+	while changed:
+		changed = false
+		for edge: String in edges:
+			var from := edge.get_slice(" -> ", 0)
+			var dest := edge.get_slice(" -> ", 1)
+			if not best.has(from):
+				continue
+			var width := mini(best[from], edges[edge])
+			if width > best.get(dest, 0):
+				best[dest] = width
+				via[dest] = from
+				changed = true
+	var goal := ""
+	for dest: String in best:
+		var leaves: bool = dest == exit_name or (next != null and dest.begins_with(String(next.name) + "/"))
+		if leaves and best[dest] < 1000 and (goal.is_empty() or best[dest] > best[goal]):
+			goal = dest
+	print("\nVerdict:")
+	if goal.is_empty():
+		print("  !! EXIT NOT REACHED: no route found leaves this screen")
+	else:
+		var route: Array[String] = [goal]
+		while via.has(route[0]) and not route.has(via[route[0]]):
+			route.push_front(via[route[0]])
+		var narrowest := ""
+		for i in range(1, route.size()):
+			var edge := "%s -> %s" % [route[i - 1], route[i]]
+			if narrowest.is_empty() or edges[edge] < edges[narrowest]:
+				narrowest = edge
+		print("  easiest route to the exit: %s" % " -> ".join(route))
+		print("  its narrowest step: %s, %d frames" % [narrowest, edges[narrowest]])
+		if edges[narrowest] < ROUTE_MIN_WINDOW:
+			print("  !! NARROW ROUTE: the easiest way out needs a hold window under %d frames" % ROUTE_MIN_WINDOW)
+	var missed: Array[String] = []
+	for child in level.get_children():
+		var platform := child as Platform
+		if platform != null and not platform.deadly and not best.has(_platform_name(platform)):
+			missed.append(String(platform.name))
+	if not missed.is_empty():
+		print("  !! NEVER LANDED ON: %s" % ", ".join(missed))
+
+
 func _platform_count(level: Level) -> int:
 	return level.get_children().filter(func(child: Node) -> bool:
 		return child is Platform and not child.deadly).size()
@@ -442,7 +519,7 @@ func _solve_timed(world: Node2D, level: Level, previous: Level, next: Level, cab
 			spots.append({"name": "Start platform @x%d" % x, "box": -1, "x": x, "y": top.position.y,
 					"own": _box_under(boxes, Vector2(top.get_center().x, top.position.y))})
 	var expanded := {}
-	var edges: Array[String] = []
+	var edges := {}
 	while not spots.is_empty():
 		var spot: Dictionary = spots.pop_front()
 		var fired := _fire_timed(sim, level, spot, ticks)
@@ -454,9 +531,9 @@ func _solve_timed(world: Node2D, level: Level, previous: Level, next: Level, cab
 			by_dest[dest].append(result)
 		var where := "x %d" % (spot.x - level.position.x) if spot.box < 0 else "%d px from its left end" % spot.x
 		print("\nFrom %s, feet at %s, y %d:" % [spot.name, where, spot.y - level.position.y])
-		_print_timed(by_dest, fired.fails, ticks)
+		var windows := _print_timed(by_dest, fired.fails, ticks)
 		for dest: String in by_dest:
-			edges.append("%s -> %s" % [spot.name.get_slice(" @", 0), dest])
+			_add_edge(edges, spot.name.get_slice(" @", 0), dest, windows[dest])
 			if dest == exit_name or not dest.begins_with(String(level.name) + "/") or expanded.has(dest):
 				continue
 			expanded[dest] = true
@@ -475,19 +552,7 @@ func _solve_timed(world: Node2D, level: Level, previous: Level, next: Level, cab
 				var label := "%s @%d" % [dest, x if moving else x - level.position.x]
 				spots.append({"name": label, "box": box if moving else -1, "x": x,
 						"y": boxes[box].rect.position.y, "own": box})
-	print("\nRoutes found (from -> to):")
-	var unique := {}
-	for edge in edges:
-		unique[edge] = true
-	for edge: String in unique:
-		var mark := ""
-		if edge.begins_with("Start") and edge.ends_with(exit_name) and _platform_count(level) > 1:
-			mark = "   <- skips every platform between"
-		elif next and edge.ends_with(_platform_name(next.exit_platform())):
-			mark = "   <- skips the whole next screen"
-		elif next and edge.get_slice(" -> ", 1).begins_with(String(next.name) + "/"):
-			mark = "   <- skips this screen's exit"
-		print("  %s%s" % [edge, mark])
+	_print_routes(edges, level, next, exit_name)
 
 
 ## Every upward shot from `spot` at every release moment in `ticks`, flown on
@@ -539,7 +604,10 @@ func _fire_timed(sim: ReachSim, level: Level, spot: Dictionary, ticks: Array[int
 ## Prints each destination with its timing: the release moments that reach
 ## it at all, the longest stretch of them in a row (the timing window) and
 ## the widest hold window at any one moment.
-func _print_timed(by_dest: Dictionary, fail_counts: Dictionary, ticks: Array[int]) -> void:
+## Like _print_destinations, for the timed search: returns each platform's
+## widest hold window at its best release moment.
+func _print_timed(by_dest: Dictionary, fail_counts: Dictionary, ticks: Array[int]) -> Dictionary:
+	var windows := {}
 	var fails: Array[String] = []
 	for kind: String in fail_counts:
 		if kind != "skid":
@@ -573,10 +641,12 @@ func _print_timed(by_dest: Dictionary, fail_counts: Dictionary, ticks: Array[int
 		var good_run := _longest_run(good.keys(), ticks)
 		print("  %-26s %6d shots, at %d of %d release moments; timing window %d ms (%d ms with a hold window of 4+ frames)" % [
 				dest, hits.size(), by_tick.size(), ticks.size(), run * step_ms, good_run * step_ms])
+		windows[dest] = maxi(best.size, 1)
 		if best.size > 0:
 			print("  %-26s widest hold window %d frames (%d ms) at %d deg, holds %d-%d, released at %.1f s" % [
 					"", best.size, roundi(best.size / FPS * 1000.0), best.angle, best.from, best.to, best_tick / FPS])
 	print("  fails and other: %s" % ", ".join(fails))
+	return windows
 
 
 ## The most release moments in a row (of `ticks`, which wrap around) that

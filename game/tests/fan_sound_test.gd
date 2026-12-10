@@ -13,6 +13,7 @@ var _main: Node
 func before_test() -> void:
 	AudioGate.is_open = false
 	_main = auto_free(MAIN_SCENE.instantiate())
+	_main.menus = false
 	add_child(_main)
 
 

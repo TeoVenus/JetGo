@@ -43,8 +43,11 @@ func test_the_walls_arcs_crackle_in_the_running_game() -> void:
 		assert_bool(wall.is_processing()).override_failure_message(
 				"%s does not process" % wall.get_path()).is_true()
 	var seen := {}
+	# The arcs step on the wall clock (all walls in phase), and the suite runs
+	# faster than real time: wait real time between looks.
 	for step in 10:
-		await await_millis(50)
+		OS.delay_msec(50)
+		await get_tree().process_frame
 		seen[walls[0]._arc_frame] = true
 	# Half a second spans several arc frames.
 	assert_int(seen.size()).is_greater(1)

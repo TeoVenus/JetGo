@@ -14,6 +14,11 @@ extends Control
 ## Space. It takes every click and key it handles, so none reaches the
 ## jetpack. Presentation of a choice only: whoever owns the menu acts on
 ## `chosen`.
+##
+## Its sounds are the panel's (docs/AUDIO.md): a soft relay tick as the lit
+## lamp moves (only once audio is allowed, see AudioGate: the mouse can
+## wander over it before the first input), a push button's thock on a
+## choice, and the button springing back on Esc.
 
 ## The player chose item `index`.
 signal chosen(index: int)
@@ -24,6 +29,9 @@ const TOP_TEXTURE: Texture2D = preload("res://ui/menu/sprites/menu_panel_top.png
 const ROW_TEXTURE: Texture2D = preload("res://ui/menu/sprites/menu_panel_row.png")
 const BOTTOM_TEXTURE: Texture2D = preload("res://ui/menu/sprites/menu_panel_bottom.png")
 const LAMP_LIT_TEXTURE: Texture2D = preload("res://ui/menu/sprites/menu_lamp_lit.png")
+const MOVE_SOUND: AudioStream = preload("res://ui/menu/sounds/menu_move.wav")
+const SELECT_SOUND: AudioStream = preload("res://ui/menu/sounds/menu_select.wav")
+const BACK_SOUND: AudioStream = preload("res://ui/menu/sounds/menu_back.wav")
 ## The pieces' heights and the panel's width, pixels.
 const TOP := 21
 const ROW := 40
@@ -62,12 +70,19 @@ var selected := 0:
 		queue_redraw()
 ## The button held down by the mouse, drawn pressed; -1 for none.
 var _pressed := -1
+## The sounds' players by name (&"move", &"select", &"back"); none in the
+## editor.
+var _sounds: Dictionary[StringName, AudioStreamPlayer] = {}
 
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_fit()
+	if not Engine.is_editor_hint():
+		_add_sound(&"move", MOVE_SOUND)
+		_add_sound(&"select", SELECT_SOUND)
+		_add_sound(&"back", BACK_SOUND)
 
 
 ## Shows `new_items` (those in `new_inactive` as plain lines) with the first
@@ -95,7 +110,13 @@ func glass_rect(index: int) -> Rect2:
 func choose(index: int) -> void:
 	if is_button(index):
 		selected = index
+		_play(&"select", Tuning.current().menu_select_volume)
 		chosen.emit(index)
+
+
+## The player of sound `sound_name` (&"move", &"select" or &"back"), for tests.
+func sound(sound_name: StringName) -> AudioStreamPlayer:
+	return _sounds[sound_name]
 
 
 func _fit() -> void:
@@ -104,6 +125,13 @@ func _fit() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	var before := selected
+	_handle(event)
+	if selected != before and AudioGate.is_open:
+		_play(&"move", Tuning.current().menu_move_volume)
+
+
+func _handle(event: InputEvent) -> void:
 	var mouse := event as InputEventMouse
 	if mouse != null:
 		var row := _row_at(mouse.position)
@@ -128,6 +156,7 @@ func _gui_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"ui_accept"):
 		choose(selected)
 	elif event.is_action_pressed(&"ui_cancel"):
+		_play(&"back", Tuning.current().menu_back_volume)
 		cancelled.emit()
 	elif not (event.is_action(&"ui_accept") or event.is_action(&"ui_up") or event.is_action(&"ui_down")
 			or event.is_action(&"ui_cancel")):
@@ -143,6 +172,21 @@ func _next_button(from: int, step: int) -> int:
 		if is_button(index):
 			return index
 	return from
+
+
+func _add_sound(sound_name: StringName, stream: AudioStream) -> void:
+	var audio := AudioStreamPlayer.new()
+	audio.name = "%sSound" % String(sound_name).capitalize()
+	audio.bus = &"SFX"
+	audio.stream = stream
+	add_child(audio)
+	_sounds[sound_name] = audio
+
+
+func _play(sound_name: StringName, volume_db: float) -> void:
+	if _sounds.has(sound_name):
+		_sounds[sound_name].volume_db = volume_db
+		_sounds[sound_name].play()
 
 
 ## The row under `point`, or -1.

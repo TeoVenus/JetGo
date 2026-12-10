@@ -196,6 +196,12 @@ static var _current: Tuning
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var elevator_doors_volume: float
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var elevator_motor_volume: float
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var elevator_arrive_volume: float
+## The menus: the lit lamp moving, a button pushed (a choice), a button let
+## go (Esc, back), and the big switch as the pause menu opens.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var menu_move_volume: float
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var menu_select_volume: float
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var menu_back_volume: float
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var pause_volume: float
 
 
 ## The shared tuning instance every gameplay script reads.

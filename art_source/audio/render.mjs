@@ -33,8 +33,10 @@
 // lines between them, holding the end values outside them.
 // A note is [name, seconds until the next note starts, optional seconds it sounds,
 // optional param overrides]. Each note's sustain is set from how long it sounds (default:
-// until the next note). sfxr params are the same 0..1 slider values as on sfxr.me, so any
-// "sfxr" block can be pasted there to audition and tweak by ear.
+// until the next note); a step of 0 starts the next note with it (a chord), and the name
+// "rest" is a silence. A note sounds at most about 2.3 s (sfxr's longest sustain), so hold
+// long chords by playing them again. sfxr params are the same 0..1 slider values as on
+// sfxr.me, so any "sfxr" block can be pasted there to audition and tweak by ear.
 
 import { createRequire } from "node:module";
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";

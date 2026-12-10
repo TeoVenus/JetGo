@@ -1,0 +1,8 @@
+{
+  "brief": "Menu back (Esc, Back or Resume by Esc: the panel's button let go). The select sound's partner, a step lower and softer: a dull 'thup' of a button springing back out, a muffled click on a short low knock, no latch. About 70 ms, warm, low and quiet.",
+  "output": "ui/menu/sounds/menu_back.wav",
+  "layers": [
+    { "gain_db": -3, "sfxr": { "wave_type": 3, "p_base_freq": 0.24, "p_env_attack": 0.01, "p_env_sustain": 0.01, "p_env_decay": 0.148, "p_lpf_freq": 0.3, "sound_vol": 0.5 } },
+    { "sfxr": { "wave_type": 2, "p_base_freq": 0.16, "p_freq_ramp": -0.2, "p_env_attack": 0.01, "p_env_sustain": 0.02, "p_env_decay": 0.176, "sound_vol": 0.5 } }
+  ]
+}

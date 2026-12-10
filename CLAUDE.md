@@ -56,3 +56,5 @@ The mechanics are in the GDD and pinned by the tests in `game/tests/`. These sha
 - See art and layouts with section shots (`game/tools/section_shots/section_shots.gd`, usage at its top): a screenshot of every resting view (the worker on each platform) of the chosen sections or levels, plus one sheet per section. Use it to check any visual change across a section instead of playing up to it.
 - Before any PixelLab tool call (`mcp__pixellab__*`), load the `pixellab-art` skill.
 - After creating a script with a new `class_name`, run a filesystem scan before anything else uses it.
+- The open editor keeps loaded resources (`.tres`, scenes) in memory and saves them with the next scene save: a change written to such a file on disk is silently reverted. Change loaded resources through the editor-side MCP tools, and `git diff` the file after saving.
+- Never switch branches in the folder the editor has open: the editor loses classes the other branch lacks and writes stale files back. Work on another branch in a git worktree.

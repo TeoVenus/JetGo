@@ -1,0 +1,70 @@
+name: CI
+
+# Every pull request and every push to main: run the tests and build the web
+# version, downloadable from the run's page (Artifacts) for playtesting.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A newer push to the same branch cancels the run still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: setup
+        uses: ./.github/actions/setup
+        with:
+          godot-version: ${{ env.GODOT_VERSION }}
+
+      - name: Run the tests
+        working-directory: game
+        env:
+          GODOT_BIN: ${{ steps.setup.outputs.godot }}
+        run: bash addons/gdUnit4/runtest.sh --headless -a res://tests --ignoreHeadlessMode --fixed-fps 60
+
+      - name: Keep the test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: game/reports/
+          retention-days: 7
+
+  web:
+    name: Web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: setup
+        uses: ./.github/actions/setup
+        with:
+          godot-version: ${{ env.GODOT_VERSION }}
+          web-templates: "true"
+
+      - name: Export
+        run: |
+          mkdir -p builds/web
+          "${{ steps.setup.outputs.godot }}" --headless --path game --export-release "Web" ../builds/web/index.html
+          test -f builds/web/index.html
+          ls -la builds/web
+
+      - name: Upload the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: jetgo-web-${{ github.event.pull_request.number && format('pr{0}', github.event.pull_request.number) || 'main' }}-${{ github.sha }}
+          path: builds/web/
+          retention-days: 30

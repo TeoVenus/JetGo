@@ -69,7 +69,7 @@ func test_the_top_of_a_section_plays_the_jingle_then_the_elevator_rides_to_the_s
 	await _until(func() -> bool: return _main.current_section() == _main.sections[1])
 	assert_bool(_sfx.section_title_player().playing).is_true()
 	assert_float(_sfx.section_title_player().pitch_scale) \
-			.is_equal_approx(pow(2.0, GameSfx.SECTION_TITLE_STEP_SEMITONES / 12.0), 0.0001)
+			.is_equal_approx(pow(2.0, GameSfx.SECTION_TITLE_SEMITONES[1] / 12.0), 0.0001)
 	var arrival := _levels_in_play()[0].find_children("*", "Elevator", true, false)[0] as Elevator
 	await _until(func() -> bool: return arrival.motor_player().playing)
 	await _until(func() -> bool: return arrival.arrive_player().playing)

@@ -7,16 +7,19 @@ extends Node
 ##   post lights up.
 ## - Level complete: the diesel revs and a shift whistle ("clocking out")
 ##   on landing on the section's top.
-## - Section title: the sting under the title card, two semitones higher
-##   for each section going up. Like the card it comes with every arrival,
+## - Section title: the sting under the title card, a step higher for each
+##   section going up, through chords of the score's key (docs/AUDIO.md,
+##   Music). Like the card it comes with every arrival,
 ##   but only once audio is allowed (AudioGate): the first section's card at
 ##   the game's start shows before any input, so it has no sting.
 
 const CHECKPOINT: AudioStream = preload("res://platform/sounds/checkpoint.wav")
 const LEVEL_COMPLETE: AudioStream = preload("res://shared/audio/sounds/level_complete.wav")
 const SECTION_TITLE: AudioStream = preload("res://ui/section_title/sounds/section_title.wav")
-## How much higher the section sting plays for each section going up.
-const SECTION_TITLE_STEP_SEMITONES := 2.0
+## How much higher the section sting plays in each section, bottom first
+## (semitones): its D♭ major chord becomes E♭, F and G♭, all in the score's
+## key, B♭ minor. Sections past the list keep its last step.
+const SECTION_TITLE_SEMITONES: Array[float] = [0.0, 2.0, 4.0, 5.0]
 
 var _tuning := Tuning.current()
 var _checkpoint: AudioStreamPlayer
@@ -63,7 +66,8 @@ func _on_section_entered(index: int) -> void:
 	if not AudioGate.is_open:
 		return
 	_section_title.volume_db = _tuning.section_title_volume
-	_section_title.pitch_scale = pow(2.0, index * SECTION_TITLE_STEP_SEMITONES / 12.0)
+	var step := SECTION_TITLE_SEMITONES[mini(index, SECTION_TITLE_SEMITONES.size() - 1)]
+	_section_title.pitch_scale = pow(2.0, step / 12.0)
 	_section_title.play()
 
 

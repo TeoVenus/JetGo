@@ -1,14 +1,14 @@
 {
-  "brief": "Section title sting (under a section's name card). The only musical moment during play, and still part of the factory: one deep rumble (the building settling, a slow swell of low air around 70-140 Hz with a little falling grit) under three low, soft synth notes on a muffled pad with a slow attack and a gentle fade: A2, E3, then a held C#4, a quiet open major chord, hopeful without cheering. About 2.3 s, inside the card's 3 s. The game plays it two semitones higher for each section going up, so it gets a little brighter the closer the surface is.",
+  "brief": "Section title sting (under a section's name card). The only musical moment during play, and still part of the factory: one deep rumble (the building settling, a slow swell of low air around 70-140 Hz with a little falling grit) under three low, soft synth notes on a muffled pad with a slow attack and a gentle fade: D♭3, A♭3, then a held F4, a quiet open major chord, hopeful without cheering, in the score's key (B♭ minor, docs/AUDIO.md, Music: D♭ major is its relative major). About 2.3 s, inside the card's 3 s. The game plays it a step higher for each section going up, through chords of the key (D♭, E♭, F, G♭), so it gets a little brighter the closer the surface is.",
   "output": "ui/section_title/sounds/section_title.wav",
   "layers": [
     { "swoosh": { "seconds": 2.4, "swell": 0.3, "from_hz": 140, "to_hz": 70, "q": 0.5, "lowpass_hz": 300 } },
     { "gain_db": -16, "crackle": { "seconds": 1.6, "rate": [[0, 3], [0.8, 10], [1.6, 0]], "click_ms": 4, "from_hz": 200, "to_hz": 900 } },
     { "delay": 0.1, "tremolo": { "hz": 5, "depth": 0.15 },
       "instrument": { "wave_type": 0, "p_duty": 0.5, "p_env_attack": 0.35, "p_env_decay": 0.6, "p_lpf_freq": 0.2, "p_lpf_resonance": 0.1, "sound_vol": 0.4 },
-      "notes": [["A2", 0.45, 0.5], ["E3", 0.45, 0.5], ["C#4", 1.0, 0.8]] },
+      "notes": [["Db3", 0.45, 0.5], ["Ab3", 0.45, 0.5], ["F4", 1.0, 0.8]] },
     { "delay": 0.1, "gain_db": -3,
       "instrument": { "wave_type": 2, "p_env_attack": 0.35, "p_env_decay": 0.6, "sound_vol": 0.4 },
-      "notes": [["A2", 0.45, 0.5], ["E3", 0.45, 0.5], ["C#4", 1.0, 0.8]] }
+      "notes": [["Db3", 0.45, 0.5], ["Ab3", 0.45, 0.5], ["F4", 1.0, 0.8]] }
   ]
 }

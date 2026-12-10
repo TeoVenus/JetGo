@@ -207,6 +207,14 @@ static var _current: Tuning
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var title_theme_volume: float
 ## How long music takes to fade in or out.
 @export_range(0.0, 5.0, 0.1, "suffix:s") var music_fade_time: float
+## A section's music bed, under the ambience, and the title theme's phrases
+## heard now and then over it, on the Music bus.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var section_music_volume: float
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var music_phrase_volume: float
+## The shortest and longest wait between two phrases; a checkpoint or a new
+## section brings the next one sooner, but never sooner than the shortest.
+@export_range(10.0, 600.0, 5.0, "suffix:s") var music_phrase_min_gap: float
+@export_range(10.0, 600.0, 5.0, "suffix:s") var music_phrase_max_gap: float
 
 
 ## The shared tuning instance every gameplay script reads.

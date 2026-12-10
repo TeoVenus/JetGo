@@ -13,7 +13,7 @@
 [ext_resource type="TileSet" path="res://levels/backgrounds/control_room_wall_tiles.tres" id="11_wall"]
 [ext_resource type="Texture2D" path="res://levels/backgrounds/control_room_floor_slab.png" id="12_slab"]
 
-[ext_resource type="AudioStream" uid="uid://dmllkmlgp7l1r" path="res://shared/audio/music/main_bed_3.ogg" id="20_music"]
+[ext_resource type="AudioStream" uid="uid://cn8nlervg01op" path="res://shared/audio/music/main_bed.ogg" id="20_music"]
 [resource]
 script = ExtResource("1_section")
 title = "Control Room"

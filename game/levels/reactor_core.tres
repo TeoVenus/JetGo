@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://c58ew7rg36ekm" path="res://levels/level_05.tscn" id="6_l05"]
 [ext_resource type="TileSet" uid="uid://cnnnkinn8e0im" path="res://levels/backgrounds/reactor_core_wall_tiles.tres" id="7_wall"]
 
-[ext_resource type="AudioStream" uid="uid://cuv1pbbj75v41" path="res://shared/audio/music/main_bed_1.ogg" id="20_music"]
+[ext_resource type="AudioStream" uid="uid://cn8nlervg01op" path="res://shared/audio/music/main_bed.ogg" id="20_music"]
 [resource]
 script = ExtResource("1_section")
 title = "Reactor Core"

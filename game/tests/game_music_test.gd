@@ -94,8 +94,9 @@ func test_another_section_crossfades_to_its_bed() -> void:
 
 func test_a_bed_of_the_same_song_takes_over_where_the_last_one_is() -> void:
 	AudioGate.is_open = true
-	var layer_a: AudioStream = load("res://shared/audio/music/main_bed_1.ogg")
-	var layer_b: AudioStream = load("res://shared/audio/music/main_bed_2.ogg")
+	# Two layers of one song: different sounds of the same length.
+	var layer_a := BED_A
+	var layer_b: AudioStream = load("res://fan/sounds/fan_strong.wav")
 	assert_float(layer_a.get_length()).is_equal_approx(layer_b.get_length(), 0.001)
 	await _start([layer_a, layer_b])
 	await _ticks(90)

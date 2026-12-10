@@ -1,12 +1,21 @@
 {
-  "brief": "The section beds, from the main theme's Suno stems (B♭ minor). Under the ambience for a section's whole climb, the same stretch of the song in every bed so the game crossfades between them in time: each section going up adds a layer (synth, then bass, then keyboard). The drums, percussion, FX, strings, woodwinds and vocals stay out: the beds have no beat and no melody.",
+  "brief": "The music bed under the whole climb, from the main theme's Suno stems (B♭ minor): the keyboard and the drums, the same in every section, background support under the ambience, never the main attraction. The synth, bass, percussion, FX, strings, woodwinds and vocals stay out. The loop is 24 bars (a drum hit opens each bar, 2.098 s, about 114 BPM), from just before a hit, so the seam falls on the grid.",
   "stems": "main",
-  "loop": [71.25, 138.65],
+  "loop": [
+    70.76,
+    121.104
+  ],
   "crossfade": 2.0,
-  "search": [70, 95, 40, 80],
+  "search": [
+    72,
+    80,
+    40,
+    54
+  ],
   "outputs": {
-    "shared/audio/music/main_bed_1.ogg": {"synth": 0},
-    "shared/audio/music/main_bed_2.ogg": {"synth": 0, "bass": 0},
-    "shared/audio/music/main_bed_3.ogg": {"synth": 0, "bass": 0, "keyboard": 0}
+    "shared/audio/music/main_bed.ogg": {
+      "keyboard": 0,
+      "drums": 0
+    }
   }
 }

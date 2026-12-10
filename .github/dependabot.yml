@@ -1,0 +1,14 @@
+# Keeps the GitHub Actions the CI uses up to date: one grouped pull request a
+# month, which runs the CI like any other.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    # The workflows and the local setup action.
+    directories: ["/", "/.github/actions/*"]
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "CI"

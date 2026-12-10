@@ -68,12 +68,16 @@ func test_a_fail_never_touches_the_bed() -> void:
 	await _start([BED_A])
 	var bed := _music.bed_player()
 	await _ticks(30)
+	# Audio plays on the real clock, not the game's (the suite runs with
+	# --fixed-fps, faster than real time): let the bed get well under way,
+	# so a restart from its start would show.
+	OS.delay_msec(100)
 	var was_at := bed.get_playback_position()
 	_player.failed.emit(&"fall")
 	await _ticks(_frames(_tuning.restart_delay) + 30)
 	assert_object(_music.bed_player()).is_same(bed)
 	assert_bool(bed.playing).is_true()
-	assert_float(bed.get_playback_position()).is_greater(was_at)
+	assert_float(bed.get_playback_position()).is_greater_equal(was_at)
 
 
 func test_another_section_crossfades_to_its_bed() -> void:
@@ -163,7 +167,9 @@ func test_a_phrase_comes_after_a_new_section_and_a_checkpoint_but_never_too_soon
 	await _ticks(7)
 	assert_bool(_music.phrase_player().playing).is_true()
 	# A checkpoint right after brings none: the last phrase was too recent.
-	await _ticks(_frames(PHRASE_A.get_length()) + 2)
+	# The phrase plays on the real clock (the suite runs faster than real
+	# time), so it is stopped here rather than waited out.
+	_music.phrase_player().stop()
 	_main.checkpoint_reached.emit()
 	await _ticks(_frames(GameMusic.CHECKPOINT_PHRASE_DELAY) + 2)
 	assert_bool(_music.phrase_player().playing).is_false()
@@ -185,7 +191,9 @@ func test_phrases_come_on_their_own_and_never_the_same_twice_in_a_row() -> void:
 	for i in 4:
 		await _until(_phrase_starting)
 		heard.append(_music.phrase_player().stream)
-		await _until(func() -> bool: return not _music.phrase_player().playing)
+		# Phrases play on the real clock (the suite runs faster than real
+		# time): end each one here rather than wait it out.
+		_music.phrase_player().stop()
 	for i in range(1, heard.size()):
 		assert_object(heard[i]).is_not_same(heard[i - 1])
 

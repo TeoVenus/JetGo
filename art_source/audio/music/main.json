@@ -1,0 +1,21 @@
+{
+  "brief": "The music bed under the whole climb, from the main theme's Suno stems (B♭ minor): the keyboard and the drums, the same in every section, background support under the ambience, never the main attraction. The synth, bass, percussion, FX, strings, woodwinds and vocals stay out. The loop is 24 bars (a drum hit opens each bar, 2.098 s, about 114 BPM), from just before a hit, so the seam falls on the grid.",
+  "stems": "main",
+  "loop": [
+    70.76,
+    121.104
+  ],
+  "crossfade": 2.0,
+  "search": [
+    72,
+    80,
+    40,
+    54
+  ],
+  "outputs": {
+    "shared/audio/music/main_bed.ogg": {
+      "keyboard": 0,
+      "drums": 0
+    }
+  }
+}

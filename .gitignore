@@ -24,4 +24,4 @@ __pycache__/
 /game/reports/
 
 # Music sources (large WAVs from Suno; the game uses the .ogg made from them)
-/art_source/audio/music/*.wav
+/art_source/audio/music/**/*.wav

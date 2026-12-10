@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## and Carry-over), run on the real game with its menus on: the game starts
 ## on the title over the first screen with the worker held still, Continue
 ## goes on from the saved checkpoint, New climb asks before it loses progress,
-## Esc pauses, a pause drops a charge, and no click on a menu ever charges the
+## Esc pauses, the menus click (silent until the first input), a pause drops a charge, and no click on a menu ever charges the
 ## jetpack.
 
 const MAIN_SCENE := preload("res://main.tscn")
@@ -20,9 +20,11 @@ var _launches := 0
 
 func before_test() -> void:
 	DirAccess.remove_absolute(SAVE_PATH)
+	AudioGate.is_open = false
 
 
 func after_test() -> void:
+	AudioGate.is_open = false
 	get_tree().paused = false
 	_jet(false)
 	DirAccess.remove_absolute(SAVE_PATH)
@@ -164,6 +166,53 @@ func test_reaching_the_surface_ends_on_the_title_with_nothing_to_continue() -> v
 	assert_bool(_main.get_node("HUD/Gauge").visible).is_false()
 	assert_array(_title.actions()).is_equal([&"new_climb", &"credits"])
 	assert_bool(Progress.load_from(SAVE_PATH).is_past_start()).is_false()
+
+
+func test_the_menu_ticks_as_the_lamp_moves_thocks_on_a_choice_and_springs_back_on_esc() -> void:
+	await _start(Progress.new(1, 2))
+	var menu := _title.menu()
+	# Keys open the gate themselves (AudioGate reads input before the menu).
+	_key(KEY_DOWN)
+	await _ticks(1)
+	assert_bool(menu.sound(&"move").playing).is_true()
+	assert_float(menu.sound(&"move").volume_db).is_equal(_tuning.menu_move_volume)
+	assert_bool(menu.sound(&"select").playing).is_false()
+	menu.choose(_title.actions().find(&"credits"))
+	await _ticks(1)
+	assert_bool(menu.sound(&"select").playing).is_true()
+	assert_float(menu.sound(&"select").volume_db).is_equal(_tuning.menu_select_volume)
+	_key(KEY_ESCAPE)
+	await _ticks(1)
+	assert_bool(menu.sound(&"back").playing).is_true()
+	assert_float(menu.sound(&"back").volume_db).is_equal(_tuning.menu_back_volume)
+	assert_array(_title.actions()).contains([&"new_climb"])
+
+
+func test_the_mouse_moving_over_the_menu_before_any_input_is_silent() -> void:
+	await _start(Progress.new(1, 2))
+	var menu := _title.menu()
+	var index := _title.actions().find(&"new_climb")
+	assert_int(menu.selected).is_not_equal(index)
+	var motion := InputEventMouseMotion.new()
+	motion.position = menu.get_global_transform_with_canvas() * menu.glass_rect(index).get_center()
+	motion.global_position = motion.position
+	Input.parse_input_event(motion)
+	Input.flush_buffered_events()
+	await _ticks(1)
+	assert_int(menu.selected).is_equal(index)
+	assert_bool(menu.sound(&"move").playing).is_false()
+
+
+func test_opening_the_pause_menu_throws_the_switch() -> void:
+	await _start()
+	_title.menu().choose(_title.actions().find(&"new_climb"))
+	await _ticks(2)
+	assert_bool(_pause.sound().playing).is_false()
+	_key(KEY_ESCAPE)
+	await _ticks(1)
+	assert_bool(_pause.visible).is_true()
+	assert_bool(_pause.sound().playing).is_true()
+	assert_float(_pause.sound().volume_db).is_equal(_tuning.pause_volume)
 
 
 func test_esc_pauses_on_the_pause_menu_and_esc_again_resumes() -> void:

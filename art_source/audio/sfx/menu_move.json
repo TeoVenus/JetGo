@@ -1,0 +1,8 @@
+{
+  "brief": "Menu move (the lit lamp moves to another button, by mouse or keys). The quietest UI sound, heard many times in a row, so it must never tire: a tiny, soft, dry tick, like a small relay clicking in the panel or a light switch in the next room. About 30 ms, muted and low, no pitch, no ring, nothing sharp on top.",
+  "output": "ui/menu/sounds/menu_move.wav",
+  "layers": [
+    { "sfxr": { "wave_type": 3, "p_base_freq": 0.35, "p_env_attack": 0.01, "p_env_sustain": 0.01, "p_env_decay": 0.105, "p_lpf_freq": 0.32, "sound_vol": 0.5 } },
+    { "gain_db": -6, "sfxr": { "wave_type": 2, "p_base_freq": 0.3, "p_freq_ramp": -0.3, "p_env_attack": 0.01, "p_env_sustain": 0.01, "p_env_decay": 0.094, "sound_vol": 0.5 } }
+  ]
+}

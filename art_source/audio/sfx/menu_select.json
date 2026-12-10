@@ -1,0 +1,9 @@
+{
+  "brief": "Menu select (a button of the steel control panel pushed in: a choice made). A soft, solid 'thock': a dull click of the switch on top of a short low knock of the heavy button bottoming out, then a tiny second click as it latches. About 90 ms, warm and low, satisfying but quiet, never a beep or a chime.",
+  "output": "ui/menu/sounds/menu_select.wav",
+  "layers": [
+    { "sfxr": { "wave_type": 3, "p_base_freq": 0.3, "p_env_attack": 0.01, "p_env_sustain": 0.01, "p_env_decay": 0.163, "p_lpf_freq": 0.38, "sound_vol": 0.5 } },
+    { "sfxr": { "wave_type": 2, "p_base_freq": 0.2, "p_freq_ramp": -0.25, "p_env_attack": 0.01, "p_env_sustain": 0.02, "p_env_decay": 0.199, "sound_vol": 0.5 } },
+    { "delay": 0.045, "gain_db": -9, "sfxr": { "wave_type": 3, "p_base_freq": 0.34, "p_env_attack": 0.01, "p_env_sustain": 0.01, "p_env_decay": 0.124, "p_lpf_freq": 0.38, "sound_vol": 0.5 } }
+  ]
+}

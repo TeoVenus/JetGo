@@ -1,0 +1,10 @@
+{
+  "brief": "Pause (Esc during the climb: the game stops under the pause menu). A big, heavy knife switch thrown: a low, dull 'ka-chunk', two contacts about 60 ms apart, the second heavier, then the factory's power sinking away: a soft low tone falling from about 110 Hz to 55 Hz and fading over about 0.3 s. Warm and low, a full stop, never a beep.",
+  "output": "ui/pause/sounds/pause.wav",
+  "layers": [
+    { "gain_db": -4, "sfxr": { "wave_type": 3, "p_base_freq": 0.28, "p_env_attack": 0.01, "p_env_sustain": 0.01, "p_env_decay": 0.148, "p_lpf_freq": 0.34, "sound_vol": 0.5 } },
+    { "delay": 0.06, "sfxr": { "wave_type": 3, "p_base_freq": 0.22, "p_env_attack": 0.01, "p_env_sustain": 0.02, "p_env_decay": 0.199, "p_lpf_freq": 0.3, "sound_vol": 0.5 } },
+    { "delay": 0.06, "sfxr": { "wave_type": 2, "p_base_freq": 0.18, "p_freq_ramp": -0.2, "p_env_attack": 0.01, "p_env_sustain": 0.03, "p_env_decay": 0.23, "sound_vol": 0.5 } },
+    { "delay": 0.07, "gain_db": -6, "sfxr": { "wave_type": 2, "p_base_freq": 0.1767, "p_freq_ramp": -0.08, "p_env_attack": 0.03, "p_env_sustain": 0.08, "p_env_decay": 0.376, "sound_vol": 0.5 } }
+  ]
+}

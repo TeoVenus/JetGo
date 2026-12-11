@@ -162,10 +162,42 @@ func test_credits_show_and_go_back() -> void:
 	await _start()
 	_title.menu().choose(_title.actions().find(&"credits"))
 	assert_bool(_title.get_node("Credits").visible).is_true()
-	assert_array(_title.actions()).is_equal([&"back"])
+	assert_array(_title.actions()).is_equal([&"licenses", &"back"])
 	_title.menu().cancelled.emit()
 	assert_bool(_title.get_node("Credits").visible).is_false()
 	assert_array(_title.actions()).is_equal([&"new_climb", &"settings", &"credits"])
+
+
+func test_the_licenses_show_godot_and_its_components_scroll_and_go_back() -> void:
+	await _start()
+	_title.menu().choose(_title.actions().find(&"credits"))
+	_title.menu().choose(_title.actions().find(&"licenses"))
+	var licenses := _title.licenses()
+	assert_bool(licenses.visible).is_true()
+	assert_bool(_title.get_node("Credits").visible).is_false()
+	assert_bool(_title.get_node("Logo").visible).is_false()
+	assert_array(_title.actions()).is_equal([&"back"])
+	# docs.godotengine.org, "Complying with licenses": the notice, then the
+	# engine's license, then its components' copyrights and licenses.
+	var text := LicensesCard.text()
+	assert_str(text).starts_with(LicensesCard.GODOT_NOTICE)
+	assert_str(text).contains(Engine.get_license_text().strip_edges())
+	assert_str(text).contains("FreeType").contains("License FTL:")
+	assert_str((licenses.get_node("Text") as RichTextLabel).text).is_equal(text)
+	# The card and the menu fit on the screen.
+	assert_float(_title.menu().position.y + _title.menu().size.y).is_less_equal(Level.SIZE.y)
+	assert_float(licenses.position.y).is_greater_equal(0.0)
+	await _ticks(2)
+	_key(KEY_DOWN)
+	await _ticks(1)
+	assert_float(licenses.scroll_position()).is_greater(0.0)
+	_key(KEY_UP)
+	await _ticks(1)
+	assert_float(licenses.scroll_position()).is_equal(0.0)
+	_key(KEY_ESCAPE)
+	assert_bool(licenses.visible).is_false()
+	assert_bool(_title.get_node("Credits").visible).is_true()
+	assert_int(_title.menu().selected).is_equal(_title.actions().find(&"licenses"))
 
 
 func test_reaching_the_surface_ends_on_the_title_with_nothing_to_continue() -> void:

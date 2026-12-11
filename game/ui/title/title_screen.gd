@@ -3,7 +3,8 @@ extends Control
 ## The title screen (docs/GDD.md, UI): over the live first screen of the
 ## climb, the logo and the menu: Continue (only with saved progress past the
 ## start, showing where it goes on: "4-3" is section 4, screen 3), New climb
-## (asking first when it would lose that progress), Settings and Credits. It covers the
+## (asking first when it would lose that progress), Settings and Credits
+## (with a Licenses page: Godot Engine's and its components'). It covers the
 ## whole screen and takes every click, so none reaches the jetpack. The rules
 ## node (main.gd) opens it, acts on the choices and closes it.
 
@@ -36,8 +37,12 @@ const CREDITS: Array[String] = [
 ]
 const CREDITS_MARGIN := Vector2i(12, 8)
 const CREDITS_LINE := 14
+## The gap between a card and the menu below it.
+const CARD_GAP := 6
+## Lines the arrow keys scroll the licenses by.
+const SCROLL_LINES := 3
 
-enum Page { MAIN, CONFIRM, CREDITS }
+enum Page { MAIN, CONFIRM, CREDITS, LICENSES }
 
 var _page := Page.MAIN
 ## What each item of the menu does, one per item.
@@ -47,6 +52,7 @@ var _continue_label := ""
 var _logo: TextureRect
 var _menu: MenuPanel
 var _credits: PanelContainer
+var _licenses: LicensesCard
 var _settings: SettingsMenu
 var _music: TitleMusic
 
@@ -68,6 +74,10 @@ func _ready() -> void:
 	_logo.position = Vector2(roundf((Level.SIZE.x - LOGO.get_width()) / 2.0), LOGO_TOP)
 	_credits = _make_credits()
 	add_child(_credits)
+	_licenses = LicensesCard.new()
+	_licenses.name = "Licenses"
+	_licenses.visible = false
+	add_child(_licenses)
 	_menu = MenuPanel.new()
 	_menu.name = "Menu"
 	add_child(_menu)
@@ -113,8 +123,14 @@ func settings() -> SettingsMenu:
 	return _settings
 
 
+## The licenses card (for tests).
+func licenses() -> LicensesCard:
+	return _licenses
+
+
 ## What each menu item does on the page shown: &"continue", &"new_climb",
-## &"settings", &"credits", &"start_over", &"back" or &"" for a plain line.
+## &"settings", &"credits", &"licenses", &"start_over", &"back" or &"" for a
+## plain line.
 func actions() -> Array[StringName]:
 	return _actions
 
@@ -137,16 +153,26 @@ func _show_page(page: Page) -> void:
 			_add(items, "START OVER", &"start_over")
 			_add(items, "BACK", &"back")
 		Page.CREDITS:
+			_add(items, "LICENSES", &"licenses")
+			_add(items, "BACK", &"back")
+		Page.LICENSES:
 			_add(items, "BACK", &"back")
 	_credits.visible = page == Page.CREDITS
+	_licenses.visible = page == Page.LICENSES
 	_menu.show_items(items, inactive)
-	# Never closer to the bottom of the screen than to the logo.
-	var logo_bottom := LOGO_TOP + LOGO.get_height()
-	var top := mini(MENU_TOP, logo_bottom + roundi((Level.SIZE.y - logo_bottom - _menu.size.y) / 2.0))
-	if _credits.visible:
-		_credits.reset_size()
-		_credits.position = Vector2(roundf((Level.SIZE.x - _credits.size.x) / 2.0), MENU_TOP)
-		top += int(_credits.size.y) + 6
+	var card: Control = _credits if _credits.visible else (_licenses if _licenses.visible else null)
+	_logo.visible = card == null
+	var top: int
+	if card == null:
+		# Never closer to the bottom of the screen than to the logo.
+		var logo_bottom := LOGO_TOP + LOGO.get_height()
+		top = mini(MENU_TOP, logo_bottom + roundi((Level.SIZE.y - logo_bottom - _menu.size.y) / 2.0))
+	else:
+		# The card over the menu, the two in the middle of the screen.
+		card.reset_size()
+		var card_top := roundi((Level.SIZE.y - card.size.y - CARD_GAP - _menu.size.y) / 2.0)
+		card.position = Vector2(roundf((Level.SIZE.x - card.size.x) / 2.0), card_top)
+		top = card_top + int(card.size.y) + CARD_GAP
 	_menu.position = Vector2(roundf((Level.SIZE.x - _menu.size.x) / 2.0), top)
 	if is_visible_in_tree():
 		_menu.grab_focus()
@@ -174,20 +200,40 @@ func _on_chosen(index: int) -> void:
 			_settings.open()
 		&"credits":
 			_show_page(Page.CREDITS)
+		&"licenses":
+			_licenses.fill()
+			_show_page(Page.LICENSES)
 		&"back":
-			_show_page(Page.MAIN)
+			_on_cancelled()
 
 
 func _on_settings_closed() -> void:
-	_logo.visible = true
 	_menu.visible = true
 	_show_page(Page.MAIN)
 	_menu.selected = _actions.find(&"settings")
 
 
+## Back a page: from the licenses to the credits, from any other to the main
+## page.
 func _on_cancelled() -> void:
-	if _page != Page.MAIN:
+	if _page == Page.LICENSES:
+		_show_page(Page.CREDITS)
+		_menu.selected = _actions.find(&"licenses")
+	elif _page != Page.MAIN:
 		_show_page(Page.MAIN)
+
+
+## Up and down scroll the licenses (the menu below has only Back).
+func _input(event: InputEvent) -> void:
+	if not visible or _page != Page.LICENSES:
+		return
+	if event.is_action_pressed(&"ui_down", true):
+		_licenses.scroll_by(SCROLL_LINES)
+	elif event.is_action_pressed(&"ui_up", true):
+		_licenses.scroll_by(-SCROLL_LINES)
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 ## The credits on black glass in a steel frame, like the section name card.

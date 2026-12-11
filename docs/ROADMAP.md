@@ -124,7 +124,7 @@ Goal: the MVP live as a public itch.io page.
 - [ ] Web polish: custom loading screen, audio unlock on first input, works after the browser tab loses focus
 
 ### Writing
-- [ ] Credits screen, including font and plugin licenses
+- [x] Credits screen, including font and engine licenses (the editor plugins are not exported, so they need none)
 - [ ] itch.io page text: description, controls, tags
 
 ### Art

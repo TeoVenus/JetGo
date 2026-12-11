@@ -13,7 +13,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from build_relief import PALETTE, snap
+from build_relief import PALETTE, remap, snap
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "art_source" / "ending" / "raw" / "cave_in_pixellab.png"
@@ -30,23 +30,12 @@ DARKEN = {
 }
 
 
-def rgb(hex_color: str) -> tuple[int, int, int]:
-    return tuple(int(hex_color[i:i + 2], 16) for i in (0, 2, 4))
-
-
 def main() -> None:
     sheet = Image.open(RAW).convert("RGBA")
     count = sheet.width // FRAME[0]
-    darken = {rgb(k): rgb(v) for k, v in DARKEN.items()}
     out = Image.new("RGBA", (FRAME[0] * (count - 1), FRAME[1]))
     for i in range(1, count):
-        frame = snap(sheet.crop((FRAME[0] * i, 0, FRAME[0] * (i + 1), FRAME[1])))
-        pixels = frame.load()
-        for y in range(frame.height):
-            for x in range(frame.width):
-                r, g, b, a = pixels[x, y]
-                if a and (r, g, b) in darken:
-                    pixels[x, y] = (*darken[(r, g, b)], 255)
+        frame = remap(snap(sheet.crop((FRAME[0] * i, 0, FRAME[0] * (i + 1), FRAME[1]))), DARKEN)
         out.paste(frame, (FRAME[0] * (i - 1), 0))
     out.save(OUT)
     assert all(p[:3] in PALETTE for p in out.get_flattened_data() if p[3])

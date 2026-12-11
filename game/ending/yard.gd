@@ -17,7 +17,8 @@ extends Node2D
 ## the ground as GroundJetpack and GroundMask),
 ## the loading bay caves in behind him (the quake's shake and rumble, the
 ## wall over the door crumbling into a heap of rubble that blocks it, dust
-## bursting out of the door), a silence, then the music comes in and the camera rises slowly
+## bursting out of the door), far off the factory's chimney topples
+## (`Chimney`), a silence, then the music comes in and the camera rises slowly
 ## into the sky. `finished` comes at the top: the end card's moment.
 
 signal finished
@@ -28,6 +29,7 @@ const JETPACK_OFF_AT := 1.8
 const UNMASK_AT := 3.6
 const KNEEL_AT := 5.4
 const CAVE_IN_AT := 7.2
+const CHIMNEY_AT := 8.8
 const MUSIC_AT := 11.2
 const RISE_AT := 11.7
 ## The cave-in's shake (px at its start) and how long it rolls on, s.
@@ -39,6 +41,8 @@ const CAVE_IN_FPS := 8.0
 const DOOR_KEPT_ROWS := 80
 ## Where the door's art sits in a cave-in frame, from the frame's left.
 const CAVE_IN_DOOR_X := 16
+## The chimney's fall, frames a second (`Chimney`, frame 0 standing).
+const CHIMNEY_FPS := 6.0
 ## How far the camera rises into the sky, px, and over how long, s.
 const RISE := 128
 const RISE_SECONDS := 9.0
@@ -83,6 +87,7 @@ var _door_dust: CPUParticles2D
 @onready var _worker: AnimatedSprite2D = $Worker
 @onready var _quake: Quake = $Quake
 @onready var _cave_in_art: Sprite2D = $CaveIn
+@onready var _chimney: Sprite2D = $Chimney
 
 
 func _ready() -> void:
@@ -127,6 +132,7 @@ func play() -> void:
 	_tween.tween_callback(_worker.play.bind(&"unmask")).set_delay(UNMASK_AT)
 	_tween.tween_callback(_worker.play.bind(&"kneel")).set_delay(KNEEL_AT)
 	_tween.tween_callback(_cave_in).set_delay(CAVE_IN_AT)
+	_tween.tween_callback(_topple_chimney).set_delay(CHIMNEY_AT)
 	_tween.tween_callback(_start_music).set_delay(MUSIC_AT)
 	_tween.tween_callback(_rise).set_delay(RISE_AT)
 	_tween.tween_callback(_finish).set_delay(END_AT)
@@ -186,6 +192,12 @@ func _cave_in() -> void:
 			.from(0)
 	_play_sound(_cave_in_sound, _tuning.quake_volume)
 	_door_dust.restart()
+
+
+## Far off, the factory's chimney leans, topples and breaks on the horizon.
+func _topple_chimney() -> void:
+	var frames := _chimney.hframes
+	create_tween().tween_property(_chimney, ^"frame", frames - 1, (frames - 1) / CHIMNEY_FPS)
 
 
 func _start_music() -> void:

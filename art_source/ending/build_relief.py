@@ -1,17 +1,23 @@
-"""Builds the worker's relief clips for the ending (art_source/ending/relief.md).
+"""Builds the worker's relief in the ending (art_source/ending/relief.md).
 
 Usage, from the repository root:
     python art_source/ending/build_relief.py
 
-Reads the PixelLab sheets in art_source/ending/raw/ (3x3 grids of 64x92
-frames, frame 0 the start frame given, the 48x64 idle sprite sitting at
-(8, 14) in each) and writes to game/ending/sprites/:
-- worker_unmask.png: frames 1-8 of the unmask clip, 48x64 each in a row.
+Reads the PixelLab sheets in art_source/ending/raw/ (grids of frames, frame 0
+the start frame given) and the player's own sprites, and writes to
+game/ending/sprites/, every frame 64x64 with the feet on (32, 64), colours
+snapped to Endesga 32 and alpha fully on or off:
+- worker_jetpack_off.png: frames 1-8 of the jetpack clip; the last is the
+  worker without his pack and the pack standing on the ground behind him.
+- worker_unmask.png: frames 1-8 of the mask clip; the dropped mask lifted
+  onto the ground, the last frame the inpainted face (raw/face_pixellab.png)
+  with the mask on the ground.
 - worker_kneel.png: frames 1-8 of the kneel clip.
-- worker_kneel_breathe.png: the kneel's last frame, then the same with his
-  upper body (above BREATH_CUT) raised 1 px: the breath while kneeling.
-Every frame is cropped so the feet stay on the player's pixel (bottom row,
-x 24), its colours snapped to Endesga 32 and its alpha set fully on or off.
+- worker_kneel_breathe.png: the kneel's last frame, then the same with the
+  body above BREATH_CUT raised 1 px.
+- ground_jetpack.png, ground_mask.png: the jetpack and the mask on the
+  ground, left there once dropped (where GROUND_JETPACK and GROUND_MASK put
+  them in a frame), so the later clips need not draw them.
 """
 
 from pathlib import Path
@@ -19,14 +25,29 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-RAW = ROOT / "art_source" / "ending" / "raw"
+HERE = ROOT / "art_source" / "ending"
+RAW = HERE / "raw"
 OUT = ROOT / "game" / "ending" / "sprites"
 
-FRAME = (64, 92)
-CROP = (8, 14, 56, 78)
-# Rows from here down stay put in the breath: the knees, the boots and the
-# mask on the ground. Above it (the belt up) the body rises.
-BREATH_CUT = 54
+SIZE = 64
+# The 48x64 sprites (no pack, face) sit this far right in a 64x64 frame.
+PAD_X = 8
+# Each clip: its sheet, the size of a frame in it, and where the 64x64
+# start frame sits in each frame.
+CLIPS = {
+    "jetpack_off": ("packoff_pixellab.png", (84, 92), (10, 14)),
+    "unmask": ("unmask2_pixellab.png", (72, 96), (4, 16)),
+    "kneel": ("kneel2_pixellab.png", (64, 92), (0, 14)),
+}
+# The dropped mask in the unmask clip's frame 7: the box it lies in, and how
+# far it fell through the floor.
+MASK_BOX = (43, 52, 58, 66)
+MASK_SINK = 2
+# Where the things left on the ground sit in a frame (top-left).
+GROUND_JETPACK = (3, 35)
+GROUND_MASK = (43, 50)
+# Rows from here down stay put in the kneeling breath (the belt down).
+BREATH_CUT = 52
 
 ENDESGA_32 = [
     "181425", "262b44", "3a4466", "5a6988", "8b9bb4", "c0cbdc", "ffffff", "3e2731",
@@ -49,44 +70,66 @@ def snap(image: Image.Image) -> Image.Image:
     return out
 
 
-def frames(sheet_name: str) -> list[Image.Image]:
+def widen(image: Image.Image) -> Image.Image:
+    frame = Image.new("RGBA", (SIZE, SIZE))
+    frame.paste(image, (PAD_X, 0))
+    return frame
+
+
+def clip(name: str) -> list[Image.Image]:
+    sheet_name, (width, height), (ox, oy) = CLIPS[name]
     sheet = Image.open(RAW / sheet_name).convert("RGBA")
-    columns = sheet.width // FRAME[0]
-    count = columns * (sheet.height // FRAME[1])
+    columns = sheet.width // width
     result = []
-    for i in range(count):
-        x, y = (i % columns) * FRAME[0], (i // columns) * FRAME[1]
-        frame = sheet.crop((x, y, x + FRAME[0], y + FRAME[1]))
-        box = frame.getbbox()
-        assert box is None or (box[0] >= CROP[0] and box[2] <= CROP[2] and box[3] <= CROP[3]), \
-            f"{sheet_name} frame {i} leaves the 48x64 crop: {box}"
-        result.append(snap(frame.crop(CROP)))
+    for i in range(columns * (sheet.height // height)):
+        x, y = (i % columns) * width, (i // columns) * height
+        result.append(snap(sheet.crop((x + ox, y + oy, x + ox + SIZE, y + oy + SIZE + MASK_SINK))))
     return result
 
 
 def row(images: list[Image.Image]) -> Image.Image:
-    strip = Image.new("RGBA", (48 * len(images), 64))
+    strip = Image.new("RGBA", (SIZE * len(images), SIZE))
     for i, image in enumerate(images):
-        strip.paste(image, (48 * i, 0))
+        strip.paste(image.crop((0, 0, SIZE, SIZE)), (SIZE * i, 0))
     return strip
 
 
 def inhale(base: Image.Image) -> Image.Image:
     raised = base.copy()
-    upper = base.crop((0, 1, 48, BREATH_CUT))
-    raised.paste(Image.new("RGBA", (48, BREATH_CUT)), (0, 0))
-    raised.paste(upper, (0, 0))
+    raised.paste(Image.new("RGBA", (SIZE, BREATH_CUT)), (0, 0))
+    raised.paste(base.crop((0, 1, SIZE, BREATH_CUT)), (0, 0))
     # The row left open just above the cut keeps the body joined to the knees.
-    raised.paste(base.crop((0, BREATH_CUT - 1, 48, BREATH_CUT)), (0, BREATH_CUT - 1))
+    raised.paste(base.crop((0, BREATH_CUT - 1, SIZE, BREATH_CUT)), (0, BREATH_CUT - 1))
     return raised
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    unmask = frames("unmask_pixellab.png")
-    kneel = frames("kneel_pixellab.png")
-    row(unmask[1:]).save(OUT / "worker_unmask.png")
-    row(kneel[1:]).save(OUT / "worker_kneel.png")
+    nopack = widen(Image.open(ROOT / "art_source" / "intro" / "worker_nopack.png").convert("RGBA"))
+    face = widen(snap(Image.open(RAW / "face_pixellab.png").convert("RGBA")))
+    hung = Image.open(ROOT / "game" / "intro" / "sprites" / "jetpack_hung.png").convert("RGBA")
+    jetpack = hung.crop(hung.getbbox())
+    jetpack.save(OUT / "ground_jetpack.png")
+
+    off = clip("jetpack_off")[1:]
+    off[-1] = nopack.copy()
+    off[-1].alpha_composite(jetpack, GROUND_JETPACK)
+    row(off).save(OUT / "worker_jetpack_off.png")
+
+    unmask = clip("unmask")[1:]
+    dropped = unmask[6]
+    mask = dropped.crop(MASK_BOX)
+    mask = mask.crop(mask.getbbox())
+    mask.save(OUT / "ground_mask.png")
+    box_size = (MASK_BOX[2] - MASK_BOX[0], MASK_BOX[3] - MASK_BOX[1])
+    dropped.paste(Image.new("RGBA", box_size), MASK_BOX[:2])
+    dropped.alpha_composite(mask, GROUND_MASK)
+    unmask[-1] = face
+    unmask[-1].alpha_composite(mask, GROUND_MASK)
+    row(unmask).save(OUT / "worker_unmask.png")
+
+    kneel = clip("kneel")[1:]
+    row(kneel).save(OUT / "worker_kneel.png")
     row([kneel[-1], inhale(kneel[-1])]).save(OUT / "worker_kneel_breathe.png")
 
 

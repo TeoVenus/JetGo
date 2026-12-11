@@ -12,8 +12,10 @@ extends Node2D
 ##
 ## The ending's scene (play(), docs/GDD.md, Ending), once the worker stands
 ## here: the player is hidden and this stage's own Worker takes his place.
-## His jetpack sputters out with a puff of smoke, he pulls off his mask and
-## sinks to his knees, breathing hard (ending/sprites/ending_worker_frames.tres),
+## His jetpack sputters out with a puff of smoke, he takes it off and sets it
+## down, pulls off his mask and drops it, and sinks to his knees, breathing
+## hard (ending/sprites/ending_worker_frames.tres; what he sets down stays on
+## the ground as GroundJetpack and GroundMask),
 ## the loading bay caves in behind him (the quake's shake and rumble, dust bursting out of the
 ## door), a silence, then the music comes in and the camera rises slowly
 ## into the sky. `finished` comes at the top: the end card's moment.
@@ -22,11 +24,12 @@ signal finished
 
 ## When each moment comes, in seconds from the start of play().
 const SPUTTER_AT := 0.8
-const UNMASK_AT := 1.8
-const KNEEL_AT := 3.2
-const CAVE_IN_AT := 5.0
-const MUSIC_AT := 9.0
-const RISE_AT := 9.5
+const JETPACK_OFF_AT := 1.8
+const UNMASK_AT := 3.6
+const KNEEL_AT := 5.4
+const CAVE_IN_AT := 7.2
+const MUSIC_AT := 11.2
+const RISE_AT := 11.7
 ## The cave-in's shake (px at its start) and how long it rolls on, s.
 const CAVE_IN_SHAKE := 3.0
 const CAVE_IN_SECONDS := 3.0
@@ -41,6 +44,9 @@ const MUSIC_FADE := 3.0
 const DOOR_DUST := Vector2(-176, -24)
 ## The jetpack's nozzle on the Worker, facing right.
 const NOZZLE := Vector2(-14, -16)
+## What he drops stays on the ground once his clip ends: the clip, and the
+## sprite left in its place.
+const DROPS := {&"jetpack_off": ^"GroundJetpack", &"unmask": ^"GroundMask"}
 ## The colors of the sky above the picture (its top row) and of the dust
 ## and smoke (docs/ART.md, Color roles).
 const SKY_TOP := Color("3a4466")
@@ -85,6 +91,8 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	_worker.visible = false
+	for drop: NodePath in DROPS.values():
+		(get_node(drop) as Sprite2D).visible = false
 	_worker.position = ($Stand as Marker2D).position
 	_worker.animation_finished.connect(_on_worker_finished)
 	# Stand-ins until the ending's own sounds and music are made (docs/AUDIO.md).
@@ -113,6 +121,7 @@ func play() -> void:
 	_worker.play(&"idle")
 	_tween = create_tween().set_parallel(true)
 	_tween.tween_callback(_sputter).set_delay(SPUTTER_AT)
+	_tween.tween_callback(_worker.play.bind(&"jetpack_off")).set_delay(JETPACK_OFF_AT)
 	_tween.tween_callback(_worker.play.bind(&"unmask")).set_delay(UNMASK_AT)
 	_tween.tween_callback(_worker.play.bind(&"kneel")).set_delay(KNEEL_AT)
 	_tween.tween_callback(_cave_in).set_delay(CAVE_IN_AT)
@@ -147,8 +156,11 @@ func door_x() -> float:
 	return ($Door as Marker2D).global_position.x
 
 
-## On his knees he goes on breathing hard.
+## What he dropped stays on the ground; on his knees he goes on breathing
+## hard.
 func _on_worker_finished() -> void:
+	if DROPS.has(_worker.animation):
+		(get_node(DROPS[_worker.animation]) as Sprite2D).visible = true
 	if _worker.animation == &"kneel":
 		_worker.play(&"kneel_breathe")
 

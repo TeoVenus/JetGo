@@ -1,18 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://duioywclkd0uv"]
 
-[ext_resource type="Script" path="res://levels/level.gd" id="1_level"]
-[ext_resource type="PackedScene" path="res://wall/wall.tscn" id="2_wall"]
-[ext_resource type="PackedScene" path="res://platform/platform.tscn" id="3_platform"]
-[ext_resource type="PackedScene" path="res://crumbling_platform/crumbling_platform.tscn" id="4_crumble"]
-[ext_resource type="Script" path="res://fan/fan.gd" id="5_fan"]
-[ext_resource type="Texture2D" path="res://levels/backgrounds/surface.png" id="6_sky"]
-[ext_resource type="Texture2D" path="res://levels/backgrounds/dock_door.png" id="7_door"]
-[ext_resource type="PackedScene" path="res://ending/yard.tscn" id="8_yard"]
+[ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
+[ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
+[ext_resource type="Texture2D" uid="uid://bwe1cerryu1ub" path="res://levels/backgrounds/surface.png" id="6_sky"]
+[ext_resource type="Texture2D" uid="uid://clcvvjsycjf5b" path="res://levels/backgrounds/dock_door.png" id="7_door"]
+[ext_resource type="PackedScene" uid="uid://d1dg3fqerufkt" path="res://ending/yard.tscn" id="8_yard"]
 
-[node name="Level28" type="Node2D"]
+[node name="Level28" type="Node2D" unique_id=1858701799]
 script = ExtResource("1_level")
 
-[node name="Sky" type="Sprite2D" parent="."]
+[node name="Sky" type="Sprite2D" parent="." unique_id=1831249539]
 z_index = -5
 position = Vector2(420, -188)
 texture = ExtResource("6_sky")
@@ -20,31 +18,32 @@ centered = false
 region_enabled = true
 region_rect = Rect2(0, 0, 640, 336)
 
-[node name="DockDoor" type="Sprite2D" parent="."]
+[node name="DockDoor" type="Sprite2D" parent="." unique_id=875269743]
 z_index = -5
 position = Vector2(400, -188)
 texture = ExtResource("7_door")
 centered = false
 
-[node name="Start" type="Marker2D" parent="."]
+[node name="Start" type="Marker2D" parent="." unique_id=659579828]
 position = Vector2(320, 300)
 
-[node name="WallLeft" parent="." instance=ExtResource("2_wall")]
+[node name="WallLeft" parent="." unique_id=795738143 instance=ExtResource("2_wall")]
 
-[node name="WallRight" parent="." instance=ExtResource("2_wall")]
+[node name="WallRight" parent="." unique_id=1138037720 instance=ExtResource("2_wall")]
 position = Vector2(624, 0)
 side = 1
 
-[node name="Lip" parent="." instance=ExtResource("3_platform")]
+[node name="Lip" parent="." unique_id=354362712 instance=ExtResource("3_platform")]
 position = Vector2(144, 230)
 size = Vector2(96, 24)
 style = 3
 
-[node name="Ground" parent="." instance=ExtResource("3_platform")]
+[node name="Ground" parent="." unique_id=1771714391 instance=ExtResource("3_platform")]
 position = Vector2(320, 148)
 size = Vector2(304, 48)
 exit = true
 style = 3
 
-[node name="Yard" parent="." instance=ExtResource("8_yard")]
+[node name="Yard" parent="." unique_id=1531996268 node_paths=PackedStringArray("dock_door") instance=ExtResource("8_yard")]
 position = Vector2(624, 148)
+dock_door = NodePath("../DockDoor")

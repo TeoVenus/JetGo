@@ -1014,6 +1014,15 @@ func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom()
 	assert_str((yard.get_node("Worker") as AnimatedSprite2D).animation).is_equal("kneel_breathe")
 	assert_bool((yard.get_node("GroundJetpack") as Sprite2D).visible).is_true()
 	assert_bool((yard.get_node("GroundMask") as Sprite2D).visible).is_true()
+	# Behind him the wall over the dock door has caved in: its rubble blocks
+	# the door, and the door's own art is cut to the stump above it.
+	var cave_in := yard.get_node("CaveIn") as Sprite2D
+	assert_bool(cave_in.visible).is_true()
+	assert_int(cave_in.frame).is_equal(cave_in.hframes - 1)
+	assert_that(yard.dock_door.region_rect.size.y).is_equal(float(Yard.DOOR_KEPT_ROWS))
+	# Far off, the chimney has toppled.
+	var chimney := yard.get_node("Chimney") as Sprite2D
+	assert_int(chimney.frame).is_equal(chimney.hframes - 1)
 	assert_int(_count(&"charge_started")).is_equal(0)
 	assert_str((_main.get_node("HUD/SectionTitle") as SectionTitle).text()) \
 			.contains("YOU MADE IT OUT")

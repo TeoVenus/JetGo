@@ -1,10 +1,13 @@
 [gd_scene format=3 uid="uid://d1dg3fqerufkt"]
 
 [ext_resource type="Script" uid="uid://c33ffvil5ysnj" path="res://ending/yard.gd" id="1_yard"]
+[ext_resource type="Texture2D" uid="uid://2x7rtlkv556s" path="res://ending/sprites/yard_ground.png" id="2_4qyk6"]
+[ext_resource type="Texture2D" uid="uid://df8v7n1xbv42e" path="res://ending/sprites/chimney.png" id="2_6gu7b"]
 [ext_resource type="Texture2D" uid="uid://ccv74lwsnjw70" path="res://ending/sprites/ground_jetpack.png" id="2_24w1j"]
 [ext_resource type="SpriteFrames" uid="uid://ccy0uvlkdgf4t" path="res://ending/sprites/ending_worker_frames.tres" id="2_w1iqw"]
 [ext_resource type="Texture2D" uid="uid://c6boemc34aj11" path="res://ending/sprites/ground_mask.png" id="3_4qyk6"]
 [ext_resource type="Script" uid="uid://crml4urqg0p2w" path="res://shared/quake/quake.gd" id="3_mbqck"]
+[ext_resource type="Texture2D" uid="uid://bplc2pccl40op" path="res://ending/sprites/cave_in.png" id="3_wueks"]
 
 [node name="Yard" type="Node2D" unique_id=1013827457]
 script = ExtResource("1_yard")
@@ -16,6 +19,23 @@ offset_right = 416.0
 offset_bottom = 48.0
 mouse_filter = 2
 border_color = Color(0.996, 0.682, 0.204, 1)
+
+[node name="Chimney" type="Sprite2D" parent="." unique_id=2002746983]
+z_index = -4
+position = Vector2(228, -200)
+texture = ExtResource("2_6gu7b")
+centered = false
+hframes = 9
+
+[node name="Ground" type="Sprite2D" parent="." unique_id=649463724]
+texture = ExtResource("2_4qyk6")
+centered = false
+
+[node name="CaveIn" type="Sprite2D" parent="." unique_id=72164664]
+position = Vector2(-240, -256)
+texture = ExtResource("3_wueks")
+centered = false
+hframes = 12
 
 [node name="Door" type="Marker2D" parent="." unique_id=1661885311]
 position = Vector2(-176, 0)

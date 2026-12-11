@@ -69,6 +69,20 @@ def snap(image: Image.Image) -> Image.Image:
     return out
 
 
+def remap(image: Image.Image, colors: dict[str, str]) -> Image.Image:
+    """The image with each colour in `colors` (hex) replaced by its value."""
+    rgb = {tuple(int(k[i:i + 2], 16) for i in (0, 2, 4)): tuple(int(v[i:i + 2], 16) for i in (0, 2, 4))
+           for k, v in colors.items()}
+    out = image.copy()
+    pixels = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = pixels[x, y]
+            if a and (r, g, b) in rgb:
+                pixels[x, y] = (*rgb[(r, g, b)], 255)
+    return out
+
+
 def widen(image: Image.Image) -> Image.Image:
     frame = Image.new("RGBA", (SIZE, SIZE))
     frame.paste(image, (PAD_X, 0))

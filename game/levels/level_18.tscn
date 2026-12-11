@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_level"]
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
-[ext_resource type="PackedScene" path="res://moving_platform/moving_platform.tscn" id="4_mover"]
+[ext_resource type="PackedScene" uid="uid://gwuprmyog7qh" path="res://moving_platform/moving_platform.tscn" id="4_mover"]
 
 [node name="Level18" type="Node2D" unique_id=439373527]
 script = ExtResource("1_level")
@@ -29,13 +29,12 @@ bracket = 2
 style = 2
 
 [node name="ExitPlatform" parent="." unique_id=1919978183 instance=ExtResource("3_platform")]
-position = Vector2(432, 80)
+position = Vector2(416, 80)
 size = Vector2(96, 48)
 exit = true
 style = 2
 
 [node name="Rail" parent="." unique_id=869279822 instance=ExtResource("4_mover")]
-process_physics_priority = -10
 position = Vector2(464, 236)
 travel = 96.0
 speed = 80.0

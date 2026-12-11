@@ -82,6 +82,7 @@ var _rng := RandomNumberGenerator.new()
 @onready var _sparks: Sprite2D = $CableSparks
 @onready var _steam: Sprite2D = $SteamLeak
 @onready var _chunk_dust: Sprite2D = $ChunkDust
+@onready var _panel: ControlPanel = $ControlPanel
 
 
 func _ready() -> void:
@@ -104,6 +105,7 @@ func prepare() -> void:
 	_shade.color.a = 0.0
 	_chunk.visible = false
 	_chunk_dust.visible = false
+	_panel.mood = ControlPanel.Mood.CALM
 	_mend()
 
 
@@ -150,12 +152,14 @@ func _hit() -> void:
 	_quake.rumble(QUAKE_SHAKE, QUAKE_SECONDS)
 	_play_sound(_quake_sound, _tuning.quake_volume)
 	_worker.play(&"startled")
+	_panel.mood = ControlPanel.Mood.HAYWIRE
 	_start_steam()
 
 
 ## The power cuts out: the lights flicker and go dark.
 func _lights_off() -> void:
 	_play_sound(_lights_off_sound, _tuning.intro_lights_volume)
+	_panel.mood = ControlPanel.Mood.DARK
 	var flicker := create_tween()
 	flicker.tween_property(_shade, ^"color:a", DARK, 0.03)
 	flicker.tween_property(_shade, ^"color:a", 0.35, 0.03).set_delay(0.05)
@@ -166,6 +170,7 @@ func _lights_off() -> void:
 func _lights_on() -> void:
 	_play_sound(_lights_on_sound, _tuning.intro_lights_volume)
 	_beacon.on = true
+	_panel.mood = ControlPanel.Mood.ALARM
 	_spark_soon()
 	var flicker := create_tween()
 	flicker.tween_property(_shade, ^"color:a", 0.4, 0.03)
@@ -188,6 +193,8 @@ func _show_after() -> void:
 	_beacon.on = true
 	_shade.color.a = 0.0
 	_chunk.visible = false
+	if _panel.mood != ControlPanel.Mood.ALARM:
+		_panel.mood = ControlPanel.Mood.ALARM
 	_start_steam()
 	if _spark_tween == null:
 		_spark_soon()

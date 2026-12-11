@@ -1,32 +1,22 @@
-"""Builds the Control Room wall sheets in game/levels/backgrounds/ from the
-plain tiles and the features here: row 0 the plain tile then the features,
-then (Offices only) one row per window view, each from blinds shut to open,
-which the wall lays bottom to top (see section_wall.gd).
+"""Builds the Control Room wall sheet, game/levels/backgrounds/control_room_wall.png,
+from the Computer Room plain tile and features here: the plain tile, then
+the features, in one row (see section_wall.gd).
 
-A floor in WALL_COLORS has its wall repainted: every pixel of the wall in
-those colors, but not the machines drawn on it (the box around the big
-groups of pixels in a feature that differ from the plain tile), so the machines keep their steel. Its plain tile is read from
-<floor>_plain.png here, in the colors the features were drawn on.
+The wall is repainted from WALL_COLORS: every pixel of the wall in those
+colors, but not the machines drawn on it (the box around the big groups of
+pixels in a feature that differ from the plain tile), so the machines keep
+their steel. The plain tile is read from computer_room_plain.png here, in the
+colors the features were drawn on.
 
 Usage, from the repository root: python art_source/backgrounds/control_room/build_sheets.py
 """
-import os
 from PIL import Image
 
 HERE = "art_source/backgrounds/control_room/"
 OUT = "game/levels/backgrounds/"
-FLOORS = {
-    "computer_room": (["computer_room_mainframe", "computer_room_tape", "computer_room_terminal"], []),
-    "control_room": (["control_room_monitors", "control_room_diagram", "control_room_alarm"], []),
-    "offices": ([], [
-        ["offices_window_0", "offices_window_1", "offices_window_2"],
-        ["offices_window_b_0", "offices_window_b_1", "offices_window_b_2"],
-    ]),
-}
-# The Computer Room's steel blue wall was the platforms' color: dark teal.
-WALL_COLORS = {
-    "computer_room": {"262b44": "193c3e", "3a4466": "265c42"},
-}
+FEATURES = ["computer_room_mainframe", "computer_room_tape", "computer_room_terminal"]
+# The steel blue wall was the platforms' color: dark teal.
+WALL_COLORS = {"262b44": "193c3e", "3a4466": "265c42"}
 
 
 # Fewer changed pixels in one group than this are wall, not machine.
@@ -76,21 +66,12 @@ def repaint(tile, plain, colors):
     return tile
 
 
-for floor, (features, ramps) in FLOORS.items():
-    source = HERE + floor + "_plain.png"
-    if os.path.exists(source):
-        plain = Image.open(source).convert("RGBA")
-    else:
-        plain = Image.open(OUT + floor + "_wall.png").convert("RGBA").crop((0, 0, 128, 128))
-    colors = {rgba(a): rgba(b) for a, b in WALL_COLORS.get(floor, {}).items()}
-    paint = (lambda tile: repaint(tile, plain, colors)) if colors else (lambda tile: tile)
-    columns = max([1 + len(features)] + [len(ramp) for ramp in ramps])
-    sheet = Image.new("RGBA", (columns * 128, (1 + len(ramps)) * 128))
-    sheet.paste(paint(plain), (0, 0))
-    for i, name in enumerate(features):
-        sheet.paste(paint(Image.open(HERE + name + ".png").convert("RGBA")), ((i + 1) * 128, 0))
-    for row, ramp in enumerate(ramps):
-        for i, name in enumerate(ramp):
-            sheet.paste(paint(Image.open(HERE + name + ".png").convert("RGBA")), (i * 128, (row + 1) * 128))
-    sheet.save(OUT + floor + "_wall.png")
-    print(floor, sheet.size)
+plain = Image.open(HERE + "computer_room_plain.png").convert("RGBA")
+colors = {rgba(a): rgba(b) for a, b in WALL_COLORS.items()}
+sheet = Image.new("RGBA", ((1 + len(FEATURES)) * 128, 128))
+sheet.paste(repaint(plain, plain, colors), (0, 0))
+for i, name in enumerate(FEATURES):
+    tile = Image.open(HERE + name + ".png").convert("RGBA")
+    sheet.paste(repaint(tile, plain, colors), ((i + 1) * 128, 0))
+sheet.save(OUT + "control_room_wall.png")
+print("control_room_wall", sheet.size)

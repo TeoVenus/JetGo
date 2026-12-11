@@ -1,11 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d1dg3fqerufkt"]
 
-[ext_resource type="Script" path="res://ending/yard.gd" id="1_yard"]
+[ext_resource type="Script" uid="uid://c33ffvil5ysnj" path="res://ending/yard.gd" id="1_yard"]
+[ext_resource type="SpriteFrames" uid="uid://c0m5566y64iav" path="res://player/sprites/worker_frames.tres" id="2_w1iqw"]
+[ext_resource type="Script" uid="uid://crml4urqg0p2w" path="res://shared/quake/quake.gd" id="3_mbqck"]
 
-[node name="Yard" type="Node2D"]
+[node name="Yard" type="Node2D" unique_id=1013827457]
 script = ExtResource("1_yard")
 
-[node name="View" type="ReferenceRect" parent="."]
+[node name="View" type="ReferenceRect" parent="." unique_id=1499002169]
 offset_left = -224.0
 offset_top = -312.0
 offset_right = 416.0
@@ -13,8 +15,19 @@ offset_bottom = 48.0
 mouse_filter = 2
 border_color = Color(0.996, 0.682, 0.204, 1)
 
-[node name="Door" type="Marker2D" parent="."]
+[node name="Door" type="Marker2D" parent="." unique_id=1661885311]
 position = Vector2(-176, 0)
 
-[node name="Stand" type="Marker2D" parent="."]
+[node name="Stand" type="Marker2D" parent="." unique_id=1702087327]
 position = Vector2(56, 0)
+
+[node name="Worker" type="AnimatedSprite2D" parent="." unique_id=561985056]
+position = Vector2(56, 0)
+sprite_frames = ExtResource("2_w1iqw")
+animation = &"idle"
+centered = false
+offset = Vector2(-24, -64)
+
+[node name="Quake" type="Node2D" parent="." unique_id=1264550142]
+script = ExtResource("3_mbqck")
+falls_dust = false

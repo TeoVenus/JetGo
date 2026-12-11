@@ -44,7 +44,7 @@ The mechanics are in the GDD and pinned by the tests in `game/tests/`. These sha
 - `main` is always playable. No work directly on `main`.
 - One branch per playable step (usually one roadmap item; small related changes such as setup or docs ride along): `feature/<name>`, `fix/<name>` or `docs/<name>`, branched from up-to-date `main`.
 - CI (`.github/workflows/ci.yml`) runs the tests and builds the web version on every PR and push to `main`; the build is a download on the run's page (Artifacts), for playtesting without Godot. A PR is ready only when its checks are green.
-- Commit often on the branch. Push and open a PR with `gh` only when the step is playable or the user asks. The user playtests; squash-merge only when the user approves.
+- Commit often on the branch. Push and open a PR with `gh` only when the step is playable or the user asks. The user playtests the branch in the editor (F5); squash-merge on GitHub only when the user approves. The repository folder stays on the branch: local `main` is never needed.
 - A PR keeps the docs true: it ticks its roadmap box, updates the status in `docs/ART.md` / `docs/AUDIO.md`, `docs/LEVELS.md` if a level changed, and `docs/GDD.md` if the design changed.
 
 ## Godot
@@ -57,4 +57,4 @@ The mechanics are in the GDD and pinned by the tests in `game/tests/`. These sha
 - Before any PixelLab tool call (`mcp__pixellab__*`), load the `pixellab-art` skill.
 - After creating a script with a new `class_name`, run a filesystem scan before anything else uses it.
 - The open editor keeps loaded resources (`.tres`, scenes) in memory and saves them with the next scene save: a change written to such a file on disk is silently reverted. Change loaded resources through the editor-side MCP tools, and `git diff` the file after saving.
-- Never switch branches in the folder the editor has open: the editor loses classes the other branch lacks and writes stale files back. Work on another branch in a git worktree.
+- Work in the repository folder, the one the editor has open, so the user can playtest the branch. Switch its branch only while the editor is closed (it loses classes the other branch lacks and writes stale files back): ask the user to close it (never kill it), `git fetch` and `git switch -c <branch> origin/main`, then reopen it with `godot -e --path game`.

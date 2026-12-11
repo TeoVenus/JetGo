@@ -996,6 +996,13 @@ func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom()
 	assert_float(_player.global_position.x).is_equal(yard.stand_x())
 	assert_float(_player.global_position.y).is_equal(ground.global_position.y - Player.SIZE.y / 2)
 	assert_that(camera.position).is_equal(yard.view().position)
+	# There the yard's own worker takes his place and plays the ending's
+	# scene, which ends with the camera risen into the sky.
+	await _ticks(1)
+	assert_bool(_player.visible).is_false()
+	assert_bool(yard.is_playing()).is_true()
+	await _until(func() -> bool: return not yard.is_playing(), _frames(Yard.END_AT) + 10)
+	assert_that(camera.position).is_equal(yard.sky_view().position)
 	assert_int(_count(&"charge_started")).is_equal(0)
 	assert_str((_main.get_node("HUD/SectionTitle") as SectionTitle).text()) \
 			.contains("YOU MADE IT OUT")
@@ -1145,12 +1152,12 @@ func _settle() -> void:
 
 
 ## Runs physics frames until `done` returns true (fails the test after 10 s).
-func _until(done: Callable) -> void:
-	for i in 600:
+func _until(done: Callable, frames := 600) -> void:
+	for i in frames:
 		if done.call():
 			return
 		await get_tree().physics_frame
-	fail("Still waiting after 600 physics frames")
+	fail("Still waiting after %d physics frames" % frames)
 
 
 func _frames(seconds: float) -> int:

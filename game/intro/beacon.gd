@@ -11,11 +11,11 @@ extends Node2D
 ## edge; it is 14 px wide and 12 tall above it.
 
 ## Turns a second.
-const TURN_SPEED := 0.8
+const TURN_SPEED := 0.35
 ## Length and half width (at the far end) of a light fan, px, facing the
 ## viewer; it narrows as it turns edge on and is gone under MIN_FACING.
-const BEAM_LENGTH := 140.0
-const BEAM_HALF_WIDTH := 22.0
+const BEAM_LENGTH := 80.0
+const BEAM_HALF_WIDTH := 12.0
 const MIN_FACING := 0.25
 ## What the amber light turns each Endesga 32 color into: one step warmer and
 ## lighter (steel to rust, grey to tan, amber to yellow). The hazard reds, the

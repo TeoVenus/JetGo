@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://fan/fan.gd" id="5_fan"]
 [ext_resource type="Texture2D" path="res://levels/backgrounds/surface.png" id="6_sky"]
 [ext_resource type="Texture2D" path="res://levels/backgrounds/dock_door.png" id="7_door"]
+[ext_resource type="PackedScene" path="res://ending/yard.tscn" id="8_yard"]
 
 [node name="Level28" type="Node2D"]
 script = ExtResource("1_level")
@@ -16,9 +17,8 @@ z_index = -5
 position = Vector2(420, -188)
 texture = ExtResource("6_sky")
 centered = false
-flip_h = true
 region_enabled = true
-region_rect = Rect2(0, 0, 220, 336)
+region_rect = Rect2(0, 0, 640, 336)
 
 [node name="DockDoor" type="Sprite2D" parent="."]
 z_index = -5
@@ -45,3 +45,6 @@ position = Vector2(320, 148)
 size = Vector2(304, 48)
 exit = true
 style = 3
+
+[node name="Yard" parent="." instance=ExtResource("8_yard")]
+position = Vector2(624, 148)

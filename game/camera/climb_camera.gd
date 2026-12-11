@@ -6,6 +6,7 @@ extends Camera2D
 ## flight it rises with him when his head nears the top of the view, so
 ## whatever he hits is on screen, and comes back down with him, never below
 ## the view he took off from. After a fail it holds still until the restart.
+## For the ending, a scripted shot (pan_to) takes it off the climb.
 ##
 ## The standing view is also a rule: its bottom edge is the fall line of the
 ## next jump. main.gd reads it from view_for(), the same function the camera
@@ -21,6 +22,8 @@ var highest_top := -INF
 ## Top of the standing view, eased from one landing to the next.
 var _rest_top := 0.0
 var _pan: Tween
+## On a scripted shot (pan_to): the climb no longer moves the camera.
+var _shot := false
 var _tuning := Tuning.current()
 
 
@@ -40,6 +43,7 @@ func _ready() -> void:
 func frame(top: float, at_once := false) -> void:
 	if _pan != null:
 		_pan.kill()
+	_shot = false
 	if at_once:
 		_rest_top = top
 		position = Vector2(0.0, top)
@@ -51,7 +55,27 @@ func frame(top: float, at_once := false) -> void:
 	_pan.tween_property(self, ^"_rest_top", top, _tuning.camera_pan_time)
 
 
+## A scripted shot, for the ending: pans to show `view` over `seconds`, eased,
+## on whole pixels, and holds it, off the climb, until the next frame(). The
+## rules' view (view_for) never changes for it.
+func pan_to(view: Rect2, seconds: float) -> void:
+	if _pan != null:
+		_pan.kill()
+	_shot = true
+	_pan = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_pan.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_pan.tween_method(func(at: Vector2) -> void: position = at.round(), position,
+			view.position, seconds)
+
+
+## Whether a scripted shot (pan_to) holds the camera.
+func on_shot() -> bool:
+	return _shot
+
+
 func _physics_process(_delta: float) -> void:
+	if _shot:
+		return
 	if target != null and target.state == Player.State.DEAD:
 		return
 	var top := _rest_top

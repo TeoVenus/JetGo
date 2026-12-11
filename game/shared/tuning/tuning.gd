@@ -96,8 +96,9 @@ static var _current: Tuning
 @export_range(0.5, 10.0, 0.1, "suffix:s") var crumble_return_time: float
 
 @export_group("Ending")
-## Pixels the worker walks away from the shaft's mouth once he is out.
-@export_range(0.0, 160.0, 1.0, "suffix:px") var ending_walk_distance: float
+## Seconds the camera takes to pan from the shaft to the yard (ending/yard.gd)
+## as the worker walks out through the dock door.
+@export_range(0.5, 10.0, 0.1, "suffix:s") var ending_pan_time: float
 ## Seconds the ending's card stays, between its fades, before the climb
 ## starts over.
 @export_range(1.0, 20.0, 0.5, "suffix:s") var ending_time: float

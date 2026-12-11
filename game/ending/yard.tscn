@@ -8,6 +8,8 @@
 [ext_resource type="Texture2D" uid="uid://c6boemc34aj11" path="res://ending/sprites/ground_mask.png" id="3_4qyk6"]
 [ext_resource type="Script" uid="uid://crml4urqg0p2w" path="res://shared/quake/quake.gd" id="3_mbqck"]
 [ext_resource type="Texture2D" uid="uid://bplc2pccl40op" path="res://ending/sprites/cave_in.png" id="3_wueks"]
+[ext_resource type="Texture2D" uid="uid://b85biv30t048f" path="res://ending/sprites/door_dust.png" id="6_8vd3g"]
+[ext_resource type="Texture2D" uid="uid://c0kg55k14augf" path="res://ending/sprites/jetpack_puff.png" id="8_rjx1j"]
 
 [node name="Yard" type="Node2D" unique_id=1013827457]
 script = ExtResource("1_yard")
@@ -37,6 +39,12 @@ texture = ExtResource("3_wueks")
 centered = false
 hframes = 12
 
+[node name="DoorDust" type="Sprite2D" parent="." unique_id=1223871625]
+position = Vector2(-204, -59)
+texture = ExtResource("6_8vd3g")
+centered = false
+hframes = 28
+
 [node name="Door" type="Marker2D" parent="." unique_id=1661885311]
 position = Vector2(-176, 0)
 
@@ -44,14 +52,21 @@ position = Vector2(-176, 0)
 position = Vector2(168, 0)
 
 [node name="GroundJetpack" type="Sprite2D" parent="." unique_id=1366367383]
-position = Vector2(139, -29)
+position = Vector2(106, -32)
 texture = ExtResource("2_24w1j")
 centered = false
+hframes = 9
 
 [node name="GroundMask" type="Sprite2D" parent="." unique_id=378019659]
 position = Vector2(177, -14)
 texture = ExtResource("3_4qyk6")
 centered = false
+
+[node name="JetpackPuff" type="Sprite2D" parent="." unique_id=2097341606]
+position = Vector2(118, -65)
+texture = ExtResource("8_rjx1j")
+centered = false
+hframes = 18
 
 [node name="Worker" type="AnimatedSprite2D" parent="." unique_id=561985056]
 position = Vector2(168, 0)

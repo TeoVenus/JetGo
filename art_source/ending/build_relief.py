@@ -8,16 +8,22 @@ the start frame given) and the player's own sprites, and writes to
 game/ending/sprites/, every frame 64x64 with the feet on (32, 64), colours
 snapped to Endesga 32 and alpha fully on or off:
 - worker_jetpack_off.png: frames 1-8 of the jetpack clip; the last is the
-  worker without his pack and the pack standing on the ground behind him.
+  worker without his pack and the pack standing on the ground behind him
+  (the charging rack's jetpack, its hook and strap ends cleaned off).
 - worker_unmask.png: frames 1-8 of the mask clip; the dropped mask lifted
   onto the ground, the last frame the inpainted face (raw/face2_pixellab.png)
   with the mask on the ground.
 - worker_kneel.png: frames 1-8 of the kneel clip.
 - worker_kneel_breathe.png: the kneel's last frame, then the same with the
   body above BREATH_CUT raised 1 px.
-- ground_jetpack.png, ground_mask.png: the jetpack and the mask on the
-  ground, left there once dropped (GROUND_JETPACK, and the mask where it
-  lands, both printed: the yard puts the sprites there), so the later clips need not draw them.
+- ground_jetpack.png: the jetpack left behind him toppling over onto its
+  side, TOPPLE_FRAMES frames of TOPPLE_SIZE: the first is the pack as the
+  jetpack clip leaves it, the last the lying pack (raw/jetpack_lying_pixellab.png,
+  mirrored), the ones between raw/jetpack_topple_pixellab.png.
+- ground_mask.png: the mask on the ground (raw/mask_dropped_pixellab.png),
+  also put into the mask clip's last two frames where the dropped mask lands.
+Both are left there once dropped (their top-left in a frame printed: the yard
+puts the sprites there), so the later clips need not draw them.
 """
 
 from pathlib import Path
@@ -43,8 +49,12 @@ CLIPS = {
 # far it fell through the floor.
 MASK_BOX = (41, 51, 57, 66)
 MASK_SINK = 1
-# Where the things left on the ground sit in a frame (top-left).
-GROUND_JETPACK = (3, 35)
+# Where the jetpack left on the ground sits in a frame (top-left).
+GROUND_JETPACK = (3, 36)
+# The topple's frames, and where the standing pack sits in one (top-left).
+TOPPLE_SIZE = (48, 32)
+TOPPLE_FRAMES = 9
+TOPPLE_UPRIGHT = (33, 4)
 # Rows from here down stay put in the kneeling breath (the belt down).
 BREATH_CUT = 52
 
@@ -116,25 +126,52 @@ def inhale(base: Image.Image) -> Image.Image:
     return raised
 
 
+def standing_jetpack() -> Image.Image:
+    """The jetpack off the opening's charging rack, standing on the ground:
+    without the rack's hook over it, its strap ends steel, not skin."""
+    hung = Image.open(ROOT / "game" / "intro" / "sprites" / "jetpack_hung.png").convert("RGBA")
+    jetpack = hung.crop(hung.getbbox())
+    jetpack.paste(Image.new("RGBA", (jetpack.width, 1)), (0, 0))
+    jetpack = remap(jetpack, {"ead4aa": "8b9bb4"})
+    return jetpack.crop(jetpack.getbbox())
+
+
+def topple(jetpack: Image.Image) -> Image.Image:
+    """The standing jetpack tipping over onto its side, frames left to right."""
+    w, h = TOPPLE_SIZE
+    raw = snap(Image.open(RAW / "jetpack_topple_pixellab.png").convert("RGBA"))
+    lying = snap(Image.open(RAW / "jetpack_lying_pixellab.png").convert("RGBA"))
+    lying = lying.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    lying = lying.crop(lying.getbbox())
+    sheet = raw.copy()
+    first = Image.new("RGBA", TOPPLE_SIZE)
+    first.alpha_composite(jetpack, TOPPLE_UPRIGHT)
+    last = Image.new("RGBA", TOPPLE_SIZE)
+    last.alpha_composite(lying, (w - 3 - lying.width, h - lying.height))
+    sheet.paste(first, (0, 0))
+    sheet.paste(last, ((TOPPLE_FRAMES - 1) * w, 0))
+    return sheet
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     nopack = widen(Image.open(ROOT / "art_source" / "intro" / "worker_nopack.png").convert("RGBA"))
     face = widen(snap(Image.open(RAW / "face2_pixellab.png").convert("RGBA")))
-    hung = Image.open(ROOT / "game" / "intro" / "sprites" / "jetpack_hung.png").convert("RGBA")
-    jetpack = hung.crop(hung.getbbox())
-    jetpack.save(OUT / "ground_jetpack.png")
-
+    jetpack = standing_jetpack()
     off = clip("jetpack_off")[1:]
     off[-1] = nopack.copy()
     off[-1].alpha_composite(jetpack, GROUND_JETPACK)
     row(off).save(OUT / "worker_jetpack_off.png")
+    topple(jetpack).save(OUT / "ground_jetpack.png")
 
     unmask = clip("unmask")[1:]
     dropped = unmask[6]
-    mask = dropped.crop(MASK_BOX)
-    box = mask.getbbox()
-    mask = mask.crop(box)
-    ground_mask = (MASK_BOX[0] + box[0], MASK_BOX[1] + box[1] - MASK_SINK)
+    old = dropped.crop(MASK_BOX)
+    box = old.getbbox()
+    mask = snap(Image.open(RAW / "mask_dropped_pixellab.png").convert("RGBA"))
+    mask = mask.crop(mask.getbbox())
+    # On the ground where the clip's own mask lands, its bottom row on the floor.
+    ground_mask = (MASK_BOX[0] + box[0], SIZE - mask.height)
     mask.save(OUT / "ground_mask.png")
     box_size = (MASK_BOX[2] - MASK_BOX[0], MASK_BOX[3] - MASK_BOX[1])
     dropped.paste(Image.new("RGBA", box_size), MASK_BOX[:2])
@@ -142,7 +179,8 @@ def main() -> None:
     unmask[-1] = face
     unmask[-1].alpha_composite(mask, ground_mask)
     row(unmask).save(OUT / "worker_unmask.png")
-    print("in a frame: ground_jetpack at", GROUND_JETPACK, "ground_mask at", ground_mask)
+    topple_at = (GROUND_JETPACK[0] - TOPPLE_UPRIGHT[0], GROUND_JETPACK[1] - TOPPLE_UPRIGHT[1])
+    print("in a frame: ground_jetpack at", topple_at, "ground_mask at", ground_mask)
 
     kneel = clip("kneel")[1:]
     row(kneel).save(OUT / "worker_kneel.png")

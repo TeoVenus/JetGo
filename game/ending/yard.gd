@@ -50,24 +50,26 @@ const RISE_SECONDS := 9.0
 const END_AT := RISE_AT + RISE_SECONDS
 ## Seconds the music takes to fade in.
 const MUSIC_FADE := 3.0
-## Where the dust bursts out, from the origin: the door's opening.
-const DOOR_DUST := Vector2(-176, -24)
-## The jetpack's nozzle on the Worker, facing right.
+## The jetpack's nozzle on the Worker, facing right, and where its puff of
+## smoke starts in a frame of `JetpackPuff` (its frames in a row).
 const NOZZLE := Vector2(-14, -16)
+const PUFF_START := Vector2(36, 49)
+## The drawn effects' frames a second (`JetpackPuff`, `DoorDust`).
+const EFFECT_FPS := 12.0
 ## What he drops stays on the ground once his clip ends: the clip, and the
 ## sprite left in its place.
 const DROPS := {&"jetpack_off": ^"GroundJetpack", &"unmask": ^"GroundMask"}
 ## Where each dropped thing lands, from his feet (its top left): where his
 ## clips leave them (art_source/ending/relief.md).
-const DROP_AT := {^"GroundJetpack": Vector2(-29, -29), ^"GroundMask": Vector2(9, -14)}
-## The colors of the sky above the picture (its top row) and of the dust
-## and smoke (docs/ART.md, Color roles).
+const DROP_AT := {^"GroundJetpack": Vector2(-62, -32), ^"GroundMask": Vector2(9, -14)}
+## A dropped thing with frames plays them through once it is down at this
+## rate: the jetpack topples over onto its side.
+const DROP_FPS := 12.0
+## The color of the sky above the picture: its top row.
 const SKY_TOP := Color("3a4466")
 ## The sky's picture (levels/backgrounds/surface.png) stands on the ground's
 ## top: its top edge is this far up.
 const SKY_HEIGHT := 336
-const DUST: Array[Color] = [Color("733e39"), Color("b86f50"), Color("c28569"), Color("e8b796")]
-const SMOKE: Array[Color] = [Color("3a4466"), Color("5a6988"), Color("8b9bb4")]
 
 ## Below the ground's picture (`Ground`, its top on the origin) the earth goes
 ## on dark this far, px, so the pan from the shaft never shows past it.
@@ -84,10 +86,10 @@ var _tuning := Tuning.current()
 var _sputter_sound: AudioStreamPlayer
 var _cave_in_sound: AudioStreamPlayer
 var _music: AudioStreamPlayer
-var _puff: CPUParticles2D
-var _door_dust: CPUParticles2D
 
 @onready var _worker: AnimatedSprite2D = $Worker
+@onready var _door_dust: Sprite2D = $DoorDust
+@onready var _puff: Sprite2D = $JetpackPuff
 @onready var _quake: Quake = $Quake
 @onready var _cave_in_art: Sprite2D = $CaveIn
 @onready var _chimney: Sprite2D = $Chimney
@@ -112,17 +114,9 @@ func _ready() -> void:
 	_cave_in_sound = _add_sound(&"CaveIn", preload("res://intro/sounds/quake.wav"))
 	_music = _add_sound(&"Music", preload("res://ui/title/sounds/title_theme.ogg"))
 	_music.bus = &"Music"
-	_puff = _add_burst(&"Puff", _worker.position + NOZZLE, 16, Vector2(-1, -0.6), 30.0, SMOKE)
-	_puff.lifetime = 1.8
-	_puff.gravity = Vector2(0, -12)
-	_door_dust = _add_burst(&"DoorDust", DOOR_DUST, 220, Vector2(1, -0.15), 220.0, DUST)
-	_door_dust.lifetime = 4.0
-	_door_dust.explosiveness = 0.5
-	_door_dust.spread = 35.0
-	_door_dust.scale_amount_max = 7.0
-	_door_dust.gravity = Vector2(0, -5)
-	_door_dust.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	_door_dust.emission_rect_extents = Vector2(4, 24)
+	_puff.position = _worker.position + NOZZLE - PUFF_START
+	_puff.visible = false
+	_door_dust.visible = false
 
 
 ## Plays the ending with the worker at the stand; `finished` comes at the top
@@ -169,11 +163,15 @@ func door_x() -> float:
 	return ($Door as Marker2D).global_position.x
 
 
-## What he dropped stays on the ground; on his knees he goes on breathing
-## hard.
+## What he dropped stays on the ground (the jetpack tipping over); on his
+## knees he goes on breathing hard.
 func _on_worker_finished() -> void:
 	if DROPS.has(_worker.animation):
-		(get_node(DROPS[_worker.animation]) as Sprite2D).visible = true
+		var dropped := get_node(DROPS[_worker.animation]) as Sprite2D
+		dropped.visible = true
+		var last := dropped.hframes - 1
+		if last > 0:
+			create_tween().tween_property(dropped, ^"frame", last, last / DROP_FPS).from(0)
 	if _worker.animation == &"kneel":
 		_worker.play(&"kneel_breathe")
 
@@ -181,7 +179,7 @@ func _on_worker_finished() -> void:
 ## The jetpack gives out: a last sputter and a puff of smoke.
 func _sputter() -> void:
 	_play_sound(_sputter_sound, _tuning.launch_volume)
-	_puff.restart()
+	_play_once(_puff)
 
 
 ## The loading bay caves in behind him: the shake, the rumble, the dust out
@@ -196,7 +194,7 @@ func _cave_in() -> void:
 	create_tween().tween_property(_cave_in_art, ^"frame", frames - 1, (frames - 1) / CAVE_IN_FPS) \
 			.from(0)
 	_play_sound(_cave_in_sound, _tuning.quake_volume)
-	_door_dust.restart()
+	_play_once(_door_dust)
 
 
 ## Far off, the factory's chimney leans, topples and breaks on the horizon.
@@ -240,37 +238,14 @@ func _add_sound(sound_name: StringName, stream: AudioStream) -> AudioStreamPlaye
 	return sound
 
 
-## A one-shot burst of square specks drifting along `direction` and settling,
-## each one of `colors` (picked, never blended).
-func _add_burst(burst_name: StringName, at: Vector2, amount: int, direction: Vector2,
-		speed: float, colors: Array[Color]) -> CPUParticles2D:
-	var burst := CPUParticles2D.new()
-	burst.name = burst_name
-	burst.position = at
-	burst.emitting = false
-	burst.one_shot = true
-	burst.explosiveness = 0.8
-	burst.amount = amount
-	burst.lifetime = 2.5
-	burst.direction = direction
-	burst.spread = 25.0
-	burst.initial_velocity_min = speed * 0.3
-	burst.initial_velocity_max = speed
-	burst.damping_min = speed * 0.3
-	burst.damping_max = speed * 0.5
-	burst.gravity = Vector2(0, 6)
-	burst.scale_amount_min = 2.0
-	burst.scale_amount_max = 4.0
-	var pick := Gradient.new()
-	pick.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
-	pick.offsets = PackedFloat32Array()
-	pick.colors = PackedColorArray()
-	for i in colors.size():
-		pick.add_point(float(i) / colors.size(), colors[i])
-	burst.color_initial_ramp = pick
-	burst.local_coords = false
-	add_child(burst)
-	return burst
+## Shows a drawn effect (its frames in a row), plays it through once and
+## hides it.
+func _play_once(effect: Sprite2D) -> void:
+	effect.visible = true
+	var last := effect.hframes - 1
+	var tween := create_tween()
+	tween.tween_property(effect, ^"frame", last, last / EFFECT_FPS).from(0)
+	tween.tween_callback(effect.hide)
 
 
 func _draw() -> void:

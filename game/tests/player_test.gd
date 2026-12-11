@@ -1021,8 +1021,13 @@ func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom()
 	# He has taken off his jetpack and his mask, left on the ground, and
 	# kneels, catching his breath.
 	assert_str((yard.get_node("Worker") as AnimatedSprite2D).animation).is_equal("kneel_breathe")
-	assert_bool((yard.get_node("GroundJetpack") as Sprite2D).visible).is_true()
+	# The jetpack has toppled over onto its side; the smoke and dust are gone.
+	var jetpack := yard.get_node("GroundJetpack") as Sprite2D
+	assert_bool(jetpack.visible).is_true()
+	assert_int(jetpack.frame).is_equal(jetpack.hframes - 1)
 	assert_bool((yard.get_node("GroundMask") as Sprite2D).visible).is_true()
+	assert_bool((yard.get_node("JetpackPuff") as Sprite2D).visible).is_false()
+	assert_bool((yard.get_node("DoorDust") as Sprite2D).visible).is_false()
 	# Behind him the wall over the dock door has caved in: its rubble blocks
 	# the door, and the door's own art is cut to the stump above it.
 	var cave_in := yard.get_node("CaveIn") as Sprite2D

@@ -1009,6 +1009,8 @@ func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom()
 	assert_bool(yard.is_playing()).is_true()
 	await _until(func() -> bool: return not yard.is_playing(), _frames(Yard.END_AT) + 10)
 	assert_that(camera.position).is_equal(yard.sky_view().position)
+	# He has taken his mask off and kneels, catching his breath.
+	assert_str((yard.get_node("Worker") as AnimatedSprite2D).animation).is_equal("kneel_breathe")
 	assert_int(_count(&"charge_started")).is_equal(0)
 	assert_str((_main.get_node("HUD/SectionTitle") as SectionTitle).text()) \
 			.contains("YOU MADE IT OUT")

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://d1dg3fqerufkt"]
 
 [ext_resource type="Script" uid="uid://c33ffvil5ysnj" path="res://ending/yard.gd" id="1_yard"]
-[ext_resource type="SpriteFrames" uid="uid://c0m5566y64iav" path="res://player/sprites/worker_frames.tres" id="2_w1iqw"]
+[ext_resource type="SpriteFrames" path="res://ending/sprites/ending_worker_frames.tres" id="2_w1iqw"]
 [ext_resource type="Script" uid="uid://crml4urqg0p2w" path="res://shared/quake/quake.gd" id="3_mbqck"]
 
 [node name="Yard" type="Node2D" unique_id=1013827457]

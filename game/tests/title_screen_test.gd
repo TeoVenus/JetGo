@@ -91,7 +91,7 @@ func test_new_climb_starts_play_at_the_bottom_with_the_hud_and_the_hint() -> voi
 
 
 func test_continue_shows_where_it_goes_on_and_restarts_at_that_checkpoint() -> void:
-	await _start(Progress.new(1, 2))
+	await _start(Progress.new(1, 2, 7))
 	assert_array(_title.actions()).is_equal([&"continue", &"new_climb", &"credits"])
 	assert_str(_title.menu().items[0]).is_equal("CONTINUE  2-3")
 	_title.menu().choose(0)
@@ -101,6 +101,9 @@ func test_continue_shows_where_it_goes_on_and_restarts_at_that_checkpoint() -> v
 	assert_int(_main._checkpoint).is_equal(2)
 	var start: Vector2 = _main._screens[2].start.global_position
 	assert_vector(_player.global_position + Vector2(0, Player.SIZE.y / 2.0)).is_equal(start)
+	# The tries go on counting from where they were.
+	assert_int(_main.tries()).is_equal(7)
+	assert_str((_main.get_node("HUD/Status") as Label).text).is_equal("TRY 7")
 
 
 func test_new_climb_with_progress_asks_first_and_starting_over_saves_the_bottom() -> void:
@@ -118,9 +121,22 @@ func test_new_climb_with_progress_asks_first_and_starting_over_saves_the_bottom(
 	await _ticks(2)
 	assert_bool(_main.is_playing()).is_true()
 	assert_int(_main._section).is_equal(0)
+	assert_int(_main.tries()).is_equal(1)
 	var saved := Progress.load_from(SAVE_PATH)
 	assert_int(saved.section).is_equal(0)
 	assert_int(saved.checkpoint).is_equal(0)
+	assert_int(saved.tries).is_equal(1)
+
+
+func test_a_fail_saves_its_try_at_once() -> void:
+	await _start()
+	_main.play_from(0, 0)
+	await _ticks(_frames(_tuning.land_settle_time) + 5)
+	# A full-power burst straight down: a slam.
+	_player.launch_now(_tuning.charge_time, -90.0)
+	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
+	assert_int(_main.tries()).is_equal(2)
+	assert_int(Progress.load_from(SAVE_PATH).tries).is_equal(2)
 
 
 func test_reaching_a_checkpoint_or_a_section_saves_the_restart_point() -> void:

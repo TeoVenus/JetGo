@@ -85,7 +85,7 @@ The plant's computer and office floors, close to the surface. The new idea is mo
 | 8 | **Fast pair** | Fast rails out of step | Low and high rail at 100 px/s, one second apart. | low to high rail: 8-15 frames |
 | 9 | **The top floor** | The exam | A 32 px rail, a 32 px ledge by the right wall, a 32 px high rail, and a headwind from the left wall over the last jump to the top, where the exit elevator waits. | low to high rail: 8 frames |
 
-Accepted skips, all no easier than the route: from screen 3's high rail onto screen 4's low rail, past the first checkpoint (2 frames at nearly full charge), from screen 8's high rail straight up onto screen 9's low rail (8 frames at nearly full charge: wider than a skip should be, but harmless, since that rail is the next step of the route and the checkpoint still counts), and from screen 9's start straight onto its ledge or high rail (1 frame at full charge).
+Accepted skips, all no easier than the route: from screen 3's high rail onto screen 4's low rail, past the first checkpoint (2 frames at nearly full charge), from screen 8's high rail straight up onto screen 9's low rail (8 frames at nearly full charge: wider than a skip should be, but harmless, since that rail is the next step of the route and the checkpoint still counts), from screen 7's rail straight up onto its exit, past the ledge (4 frames at nearly full charge), and from screen 9's start straight onto its ledge or high rail (1 frame at full charge).
 
 ## 6. Loading Bay (7 levels, `level_22` to `level_28`)
 

@@ -76,7 +76,8 @@ var _view := Rect2(Vector2.ZERO, Level.SIZE)
 ## The screen whose Start a fail restarts on: the one above the last
 ## checkpoint landed on, 0 before the first.
 var _checkpoint := 0
-## Attempt at the section, starting at 1, one more after every fail.
+## Try of the whole climb, from 1 at a new climb, one more after every fail;
+## saved with the progress, so Continue keeps counting.
 var _attempt := 1
 ## Every screen of the section, in climb order.
 var _screens: Array[Level] = []
@@ -152,10 +153,11 @@ func show_title() -> void:
 
 ## Starts the climb in section `section` (0 for the first) at the checkpoint
 ## that starts screen `checkpoint` (0: the bottom of the section, coming up
-## by elevator above the first section).
-func play_from(section: int, checkpoint: int) -> void:
+## by elevator above the first section), on try `try_number` of the climb.
+func play_from(section: int, checkpoint: int, try_number := 1) -> void:
 	_run += 1
 	_playing = true
+	_attempt = maxi(1, try_number)
 	get_tree().paused = false
 	_title_screen.close()
 	_pause_menu.close()
@@ -190,6 +192,16 @@ func resume() -> void:
 	get_tree().paused = false
 
 
+## The screen being climbed, 0 for the section's first.
+func current_screen() -> int:
+	return _screen
+
+
+## The try of the whole climb the worker is on, from 1.
+func tries() -> int:
+	return _attempt
+
+
 ## The section being climbed.
 func current_section() -> Section:
 	return sections[_section]
@@ -210,7 +222,6 @@ func enter_section(index: int) -> void:
 	_section = index
 	_screen = 0
 	_checkpoint = 0
-	_attempt = 1
 	var section := current_section()
 	_wall.tile_set = section.wall_tiles
 	_wall.slab = section.floor_slab
@@ -310,8 +321,7 @@ func _update_hud() -> void:
 	var level := _screens[_screen]
 	_gauge.multiplier = level.thrust_multiplier
 	_gauge.angle_deg = roundi(_player.aim_angle_deg)
-	_status.text = "%s   SCREEN %d/%d   TRY %d" % [current_section().title.to_upper(), _screen + 1,
-			_screens.size(), _attempt]
+	_status.text = "TRY %d" % _attempt
 
 
 func _set_hud_visible(shown: bool) -> void:
@@ -322,7 +332,7 @@ func _set_hud_visible(shown: bool) -> void:
 ## Saves where a restart would put the worker, for the title's Continue.
 func _save_progress() -> void:
 	if menus and _playing:
-		Progress.new(_section, _checkpoint).save_to(save_path)
+		Progress.new(_section, _checkpoint, _attempt).save_to(save_path)
 
 
 func _on_continue_chosen() -> void:
@@ -330,7 +340,8 @@ func _on_continue_chosen() -> void:
 	if progress == null:
 		play_from(0, 0)
 		return
-	play_from(clampi(progress.section, 0, sections.size() - 1), progress.checkpoint)
+	play_from(clampi(progress.section, 0, sections.size() - 1), progress.checkpoint,
+			progress.tries)
 
 
 func _on_new_climb_chosen() -> void:
@@ -344,6 +355,8 @@ func _on_section_entered(index: int) -> void:
 
 func _on_player_failed(kind: StringName) -> void:
 	_attempt += 1
+	# Kept at once, so quitting before the next checkpoint never loses a try.
+	_save_progress()
 	var delay := _tuning.restart_delay
 	match kind:
 		&"explode":
@@ -454,7 +467,8 @@ func _finish_climb() -> void:
 	await _player.walk_to(target, _tuning.elevator_walk_speed)
 	if run != _run:
 		return
-	_title.announce("THE SURFACE", "YOU MADE IT OUT", _tuning.ending_time,
+	_title.announce("THE SURFACE - %d %s" % [_attempt, "TRY" if _attempt == 1 else "TRIES"],
+			"YOU MADE IT OUT", _tuning.ending_time,
 			_tuning.section_title_fade_time, true)
 	await get_tree().create_timer(_tuning.ending_time + 2.0 * _tuning.section_title_fade_time,
 			false, true).timeout

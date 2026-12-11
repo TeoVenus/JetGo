@@ -134,7 +134,7 @@ The collapse finally reaches the route: in the Loading Bay some ledges are crack
 - **Win (Proposed, in playtest):** A section is one climb of its screens (five in Reactor Core, seven in Cooling and Ventilation, nine in the Control Room), all in place from the start. Land on the exit platform at the top of the last screen to finish it. Each screen's highest platform is the start of the screen above. In the first two sections each of them is a checkpoint; from the Control Room on, only some are (after screens 3, 6 and 8 of 9), so a fail can cost up to three screens. The gauge changes only at checkpoints: the screens between two checkpoints share one number. The gauge is the screen's the worker stands in: landing on a checkpoint or on any platform of another screen holds him still a moment (about 0.4 s, tunable) so the landing reads, then the gauge changes to that screen's number. The camera frames him after every landing (see 4). No platform has to be reached to pass; only the top counts.
 - **Fail (Proposed, in playtest):** Any fail sends the worker back to the last checkpoint he landed on (the bottom of the climb before the first); a checkpoint jumped past counts too, so a skip saves time but never progress. Every checkpoint carries a signal post with a small copy of the gauge (see `docs/ART.md`): its display shows the number of the screen it starts and its lamp lights green once reached, so a fail never costs more than one stretch of the climb. There are no lives and no game over.
 - **Carry-over:** The climb's restart point (the section and its last checkpoint reached) is saved in the browser as it changes; the title's Continue goes on from there, New climb starts over from the bottom (asking first when that loses progress). Later, a level select by checkpoint (see UI).
-- **Score:** An attempt counter for the current level, shown in the HUD. It starts at 1 and goes up with every fail.
+- **Score:** A try counter for the whole climb, shown in the HUD ("TRY 12") and on the end card, so the player knows how many tries the game took. It starts at 1 at a new climb, goes up with every fail, never starts over at a new section, and is saved with the progress (Continue keeps counting).
 
 ## 7. World and content
 
@@ -152,7 +152,7 @@ The collapse finally reaches the route: in the Loading Bay some ledges are crack
   2. He walks out through the open dock door into the yard, pulls off his mask, sinks to his knees and breathes.
   3. Behind him the loading bay's roof caves in and a cloud of dust bursts out of the door, shutting the way back; far off, the factory's chimney topples. The last laugh of the collapse.
   4. The camera rises slowly into the golden-hour sky while the title theme's melody plays.
-  5. An end card ("THE SURFACE / YOU MADE IT OUT" for now, `docs/ROADMAP.md` Writing) with the attempts, then back to the title screen.
+  5. An end card ("THE SURFACE / YOU MADE IT OUT" for now, `docs/ROADMAP.md` Writing) with the tries the whole climb took, then back to the title screen.
 
   **In greybox:** steps 1 and 2 up to the walk, the card in the middle of the screen for `ending_time`, then the climb starts over at the bottom of the first section (there is no title screen yet). The yard's sky shows through the open dock door (`docs/ART.md`). Every sprite and sound the full ending needs is listed in `docs/ART.md` and `docs/AUDIO.md`.
 - **Level design:** each level teaches one idea, no exit is reachable in one jump from the start, and the jump length sets the difficulty. The rules and every level's plan are in `docs/LEVELS.md`.
@@ -177,7 +177,7 @@ Retro synthesized effects, all from one worn diesel jetpack, so they read as one
 
 ## 10. UI and feel
 
-- **HUD:** Thrust gauge (multiplier and aimed angle), charge meter, level number, attempt counter. Kept small and at the edges, apart from the gauge.
+- **HUD:** Thrust gauge (multiplier and aimed angle), charge meter and the try counter. No section name or screen number: the section title cards say where the worker is. Kept small and at the edges, apart from the gauge.
 - **Section name card:** when a section starts (the game's start, and each arrival by elevator), its number and name ("SECTION 2 / COOLING AND VENTILATION") fade in at the top middle of the screen, stay about 2.5 s (tunable) and fade out, so the player knows where in the factory he is. Not on restarts after a fail. Play goes on under it: clicks reach the jetpack.
 - **Controls hint:** on the first screen, a small card in the name card's style above the start says "HOLD [mouse] TO CHARGE / RELEASE TO LAUNCH / AIM WITH THE CURSOR". It fades out at the first launch and does not come back, not even after a fail; a fail without a launch (holding until the jetpack explodes) keeps it. Clicks go through it to the jetpack.
 - **Safety signs:** the tutorial's lessons are backed up by 80s factory safety signs on the back wall, never by text on screen: the layout teaches, the signs only help. Each sign appears once in the game (one warning is enough), and never two in one view. Reactor Core: "NOTICE: CHECK THRUST EVERY JUMP" where the gauge first changes (screen 2) and "CAUTION: DO NOT OVERCHARGE" before the full-power jumps (screen 5). The live walls get no sign: the first wall splat teaches them.

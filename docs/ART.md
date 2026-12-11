@@ -225,7 +225,7 @@ Reactor Core uses two styles and an exit marker: the catwalk for every thin plat
 | ⬜ | Worker relief | 48x64 frames | In the yard, after the walk clip out through the dock door: `unmask` (pulls the mask off and lets it drop, about 6 frames), `kneel` (sinks to his knees, about 4), `breathe` (kneeling, shoulders heaving, a loop of about 6). Faces away from the door (Milestone 5) | | |
 | ⬜ | Loading bay cave-in | the dock door's opening and the facade above it | The ending's last laugh: behind the kneeling worker the hall's roof caves in, the facade over the door sags and a cloud of dust bursts out of the opening, shutting the way back. About 12 frames, then the blocked door (Milestone 5) | | |
 | ⬜ | Chimney topple | about 48x160, far background | Far off behind the yard, the factory's tall chimney leans and falls in silhouette, after the cave-in. About 8 frames (Milestone 5) | | |
-| ⬜ | End card | sized to the text | The section name card's look, in the middle of the screen; for now "THE SURFACE / YOU MADE IT OUT" (`ui/section_title/section_title.gd`, `announce`). Final: the attempts too | | |
+| ⬜ | End card | sized to the text | The section name card's look, in the middle of the screen; for now "THE SURFACE - 37 TRIES / YOU MADE IT OUT" (`ui/section_title/section_title.gd`, `announce`) | | |
 
 ### UI and effects
 
@@ -235,7 +235,7 @@ Reactor Core uses two styles and an exit marker: the catwalk for every thin plat
 | 🟡 | 7-segment digits | 12x21, angle 6x11 | "x", 0-9 and the point for the multiplier, three places with a minus for the angle, the dial's needle; every segment its own rect, so the glitch can flicker single segments (glitch still to do) | `game/ui/thrust_gauge/thrust_gauge.gd` | Drawn in code |
 | 🟡 | Aim arrow | about 50 px long | Dotted arrow toward the cursor at the exact aim, drawn in code pixel by pixel (never rotated), always steel | `game/player/aim_arrow.gd` | PixelLab head design, `art_source/player/aim_arrow.md` |
 | 🟡 | Charge meter | 40x12 | 80s panel gauge above the head while charging. The fill is drawn in code and shows launch power: yellow while charging, red at full, flashing brighter red with the jetpack lamp in the over-charge warning | `game/player/sprites/charge_meter.png`, `game/player/charge_meter.gd` | PixelLab housing, `art_source/player/charge_meter.md` |
-| ⬜ | Attempt counter | text | m5x7 | | |
+| ⬜ | Try counter | text | "TRY 12" in the HUD's top-right corner, the whole climb's tries; m5x7 | | |
 | 🟡 | Controls hint | 150x55 | First screen only, gone at the first launch; glass, frame and text drawn in code, the mouse icon pixel by pixel. Not yet approved | `game/ui/controls_hint/controls_hint.gd` | Drawn in code |
 | 🟡 | Section name card | about 190-350x54 | Number and name of the section at the top middle when it starts; plain glass, frame and 1 px `181425` outline, drawn in code; text 10 px from the sides, 6 px from top and bottom | `game/ui/section_title/section_title.gd` | Drawn in code |
 | 🟡 | Title logo | 300x106 | "JETGO" in riveted steel plates with a hazard stripe band, the letters only (the exhaust cloud and the boosting worker were tried and dropped) | `game/ui/title/sprites/title_logo.png` | PixelLab `create_image_pro`, built by `art_source/ui/title_logo/build_logo.py`: `art_source/ui/title_logo/title_logo.md` |

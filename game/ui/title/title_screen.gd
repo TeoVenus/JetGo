@@ -29,6 +29,7 @@ const LOGO: Texture2D = preload("res://ui/title/sprites/title_logo.png")
 const CREDITS: Array[String] = [
 	"A GAME BY TEO VENUS",
 	"ART MADE WITH PIXELLAB",
+	"MUSIC MADE WITH SUNO",
 	"CODE MADE WITH CLAUDE CODE",
 	"FONT M6X11 BY DANIEL LINSSEN",
 	"MADE WITH THE GODOT ENGINE",

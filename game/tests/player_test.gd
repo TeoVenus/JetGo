@@ -434,12 +434,12 @@ func test_a_fall_off_the_bottom_keeps_falling_out_of_the_screen() -> void:
 
 
 func test_a_fail_restarts_the_level_at_its_start_and_counts_the_attempt() -> void:
-	var status: Label = _main.get_node("HUD/Status")
-	assert_str(status.text).contains("TRY 1")
+	# The HUD's right corner shows the try and nothing else.
+	assert_str(_status().text).is_equal("TRY 1")
 	await _settle()
 	_player.launch_now(_tuning.charge_time, -60.0)
 	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
-	assert_str(status.text).contains("TRY 2")
+	assert_str(_status().text).is_equal("TRY 2")
 	assert_that(_player.state).is_equal(Player.State.IDLE)
 	assert_that(_player.global_position).is_equal(_feet_to_body(_level().start.global_position))
 
@@ -451,7 +451,7 @@ func test_the_game_starts_at_the_bottom_of_the_first_section() -> void:
 	assert_int(_main.start_screen).is_equal(1)
 	var sections: Array[Section] = _main.sections
 	assert_that(_main.current_section()).is_same(sections[0])
-	assert_str(_status().text).contains(sections[0].title.to_upper()).contains("SCREEN 1/")
+	assert_int(_main.current_screen()).is_equal(0)
 
 
 func test_every_screen_of_the_climb_is_in_place_from_the_start() -> void:
@@ -469,7 +469,8 @@ func test_landing_on_a_checkpoint_moves_up_to_the_screen_above() -> void:
 	var screens := _levels_in_play()
 	await _drop_onto(screens[0].exit_platform())
 	await _until_screen_shown()
-	assert_str(_status().text).contains("SCREEN 2/").contains("TRY 1")
+	assert_int(_main.current_screen()).is_equal(1)
+	assert_int(_main.tries()).is_equal(1)
 	assert_that(_level()).is_same(screens[1])
 	# He goes on from where he stands.
 	assert_that(_player.state).is_equal(Player.State.IDLE)
@@ -479,7 +480,7 @@ func test_landing_on_a_platform_of_a_higher_screen_moves_up_to_it() -> void:
 	var screens := _levels_in_play()
 	await _drop_onto(_route_platform(screens[2]))
 	await _until_screen_shown()
-	assert_str(_status().text).contains("SCREEN 3/")
+	assert_int(_main.current_screen()).is_equal(2)
 	assert_that(_level()).is_same(screens[2])
 
 
@@ -491,7 +492,8 @@ func test_a_fail_restarts_at_the_last_checkpoint_reached() -> void:
 	# A full-power burst straight down: a slam.
 	_player.launch_now(_tuning.charge_time, -90.0)
 	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
-	assert_str(_status().text).contains("SCREEN 2/").contains("TRY 2")
+	assert_int(_main.current_screen()).is_equal(1)
+	assert_int(_main.tries()).is_equal(2)
 	assert_that(_level()).is_same(screens[1])
 	assert_that(_player.global_position).is_equal(_feet_to_body(screens[1].start.global_position))
 	var view := ClimbCamera.view_for(screens[1].start.global_position.y, screens[0].position.y,
@@ -508,7 +510,8 @@ func test_a_checkpoint_jumped_past_still_counts() -> void:
 	await _settle()
 	_player.launch_now(_tuning.charge_time, -90.0)
 	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
-	assert_str(_status().text).contains("SCREEN 3/").contains("TRY 2")
+	assert_int(_main.current_screen()).is_equal(2)
+	assert_int(_main.tries()).is_equal(2)
 	assert_that(_player.global_position).is_equal(_feet_to_body(screens[2].start.global_position))
 	var view := ClimbCamera.view_for(screens[2].start.global_position.y, screens[0].position.y,
 			screens[-1].position.y)
@@ -561,12 +564,13 @@ func test_an_exit_that_is_no_checkpoint_moves_up_but_is_no_restart_point() -> vo
 	# The number stays, so there is nothing to hold still for.
 	await _ticks(2)
 	assert_that(_player.state).is_equal(Player.State.IDLE)
-	assert_str(_status().text).contains("SCREEN 2/")
+	assert_int(_main.current_screen()).is_equal(1)
 	await _settle()
 	_player.launch_now(_tuning.charge_time, -90.0)
 	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
 	# Back to the bottom of the section: no checkpoint was reached.
-	assert_str(_status().text).contains("SCREEN 1/").contains("TRY 2")
+	assert_int(_main.current_screen()).is_equal(0)
+	assert_int(_main.tries()).is_equal(2)
 	assert_that(_player.global_position).is_equal(_feet_to_body(screens[0].start.global_position))
 
 
@@ -591,7 +595,7 @@ func test_a_fail_returns_to_the_last_checkpoint_of_a_stretch() -> void:
 	await _settle()
 	_player.launch_now(_tuning.charge_time, -90.0)
 	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
-	assert_str(_status().text).contains("SCREEN %d/" % (checkpoint + 2))
+	assert_int(_main.current_screen()).is_equal(checkpoint + 1)
 	assert_that(_player.global_position).is_equal(
 			_feet_to_body(screens[checkpoint + 1].start.global_position))
 
@@ -612,7 +616,7 @@ func test_a_checkpoint_jumped_past_counts_within_a_stretch() -> void:
 	await _settle()
 	_player.launch_now(_tuning.charge_time, -90.0)
 	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
-	assert_str(_status().text).contains("SCREEN %d/" % (checkpoint + 2))
+	assert_int(_main.current_screen()).is_equal(checkpoint + 1)
 	assert_that(_player.global_position).is_equal(
 			_feet_to_body(screens[checkpoint + 1].start.global_position))
 	assert_bool(screens[checkpoint].exit_platform().checkpoint_post().reached).is_true()
@@ -755,11 +759,24 @@ func test_landing_on_the_top_of_a_section_moves_on_to_the_bottom_of_the_next() -
 	assert_that(next[0].scene_file_path).is_equal(sections[1].levels[0].resource_path)
 	assert_that(_level()).is_same(next[0])
 	assert_that(_player.global_position).is_equal(_feet_to_body(next[0].start.global_position))
-	assert_str(_status().text).contains(sections[1].title.to_upper()).contains("SCREEN 1/") \
-			.contains("TRY 1")
+	assert_int(_main.current_screen()).is_equal(0)
 	# The screen fades back in.
 	var fade: ColorRect = _main.get_node("HUD/Fade")
 	await _until(func() -> bool: return is_zero_approx(fade.color.a))
+
+
+func test_the_tries_count_over_the_whole_climb() -> void:
+	var sections: Array[Section] = _main.sections
+	await _settle()
+	_player.launch_now(_tuning.charge_time, -90.0)
+	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
+	assert_int(_main.tries()).is_equal(2)
+	await _drop_onto(_levels_in_play()[-1].exit_platform())
+	await _until(func() -> bool: return _main.current_section() == sections[1] \
+			and _player.state == Player.State.IDLE)
+	# A new section never starts the count over.
+	assert_int(_main.tries()).is_equal(2)
+	assert_str(_status().text).is_equal("TRY 2")
 
 
 func test_the_next_section_starts_with_the_worker_stepping_out_of_an_elevator() -> void:

@@ -224,7 +224,6 @@ func enter_section(index: int) -> void:
 	_checkpoint = 0
 	var section := current_section()
 	_wall.tile_set = section.wall_tiles
-	_wall.slab = section.floor_slab
 	_wall.lay_out(section.levels)
 	_spawn_screens(section.levels)
 	_place_elevator()

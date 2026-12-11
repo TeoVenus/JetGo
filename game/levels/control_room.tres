@@ -11,7 +11,6 @@
 [ext_resource type="PackedScene" uid="uid://bgt6jaq8oje5y" path="res://levels/level_20.tscn" id="9_l20"]
 [ext_resource type="PackedScene" uid="uid://i1vl6524cujt" path="res://levels/level_21.tscn" id="10_l21"]
 [ext_resource type="TileSet" uid="uid://cbf8x18hfq0y3" path="res://levels/backgrounds/control_room_wall_tiles.tres" id="11_wall"]
-[ext_resource type="Texture2D" uid="uid://hoty1b554x70" path="res://levels/backgrounds/control_room_floor_slab.png" id="12_slab"]
 [ext_resource type="AudioStream" uid="uid://cn8nlervg01op" path="res://shared/audio/music/main_bed.ogg" id="20_music"]
 
 [resource]
@@ -19,5 +18,4 @@ script = ExtResource("1_section")
 title = "Control Room"
 levels = Array[PackedScene]([ExtResource("2_l13"), ExtResource("3_l14"), ExtResource("4_l15"), ExtResource("5_l16"), ExtResource("6_l17"), ExtResource("7_l18"), ExtResource("8_l19"), ExtResource("9_l20"), ExtResource("10_l21")])
 wall_tiles = ExtResource("11_wall")
-floor_slab = ExtResource("12_slab")
 music = ExtResource("20_music")

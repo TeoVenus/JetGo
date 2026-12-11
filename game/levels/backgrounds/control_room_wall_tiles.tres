@@ -1,38 +1,15 @@
 [gd_resource type="TileSet" format=3 uid="uid://cbf8x18hfq0y3"]
 
-[ext_resource type="Texture2D" uid="uid://cfrw1p3ghil5f" path="res://levels/backgrounds/computer_room_wall.png" id="1_computer"]
-[ext_resource type="Texture2D" uid="uid://7vmf7rqymtnq" path="res://levels/backgrounds/control_room_wall.png" id="2_control"]
-[ext_resource type="Texture2D" uid="uid://bn0v2qnx0iqh6" path="res://levels/backgrounds/offices_wall.png" id="3_offices"]
+[ext_resource type="Texture2D" uid="uid://cfrw1p3ghil5f" path="res://levels/backgrounds/control_room_wall.png" id="1_wall"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_computer"]
-texture = ExtResource("1_computer")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wall"]
+texture = ExtResource("1_wall")
 texture_region_size = Vector2i(128, 128)
 0:0/0 = 0
 1:0/0 = 0
 2:0/0 = 0
 3:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_control"]
-texture = ExtResource("2_control")
-texture_region_size = Vector2i(128, 128)
-0:0/0 = 0
-1:0/0 = 0
-2:0/0 = 0
-3:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_offices"]
-texture = ExtResource("3_offices")
-texture_region_size = Vector2i(128, 128)
-0:0/0 = 0
-0:1/0 = 0
-1:1/0 = 0
-2:1/0 = 0
-0:2/0 = 0
-1:2/0 = 0
-2:2/0 = 0
 
 [resource]
 tile_size = Vector2i(128, 128)
-sources/0 = SubResource("TileSetAtlasSource_computer")
-sources/1 = SubResource("TileSetAtlasSource_control")
-sources/2 = SubResource("TileSetAtlasSource_offices")
+sources/0 = SubResource("TileSetAtlasSource_wall")

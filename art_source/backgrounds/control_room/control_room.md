@@ -1,8 +1,10 @@
 # Control Room background
 
-Three floors' back walls as 128x128 tiles, one sheet each in `game/levels/backgrounds/`: `computer_room_wall.png`, `control_room_wall.png`, `offices_wall.png` (row 0: the plain tile, then the features; the Offices' rows 1 and 2: its window's two views, each in three steps). `control_room_wall_tiles.tres` holds them as atlas sources 0-2, bottom floor first, and `control_room_floor_slab.png` is the slab drawn where they meet. `game/levels/backgrounds/section_wall.gd` lays them out (see `docs/ART.md`, Backgrounds).
+The Control Room's back wall as 128x128 tiles: `game/levels/backgrounds/control_room_wall.png` (the Computer Room plain tile, then its three features, in one row), the only atlas of `control_room_wall_tiles.tres`. `game/levels/backgrounds/section_wall.gd` lays it out (see `docs/ART.md`, Backgrounds).
 
-Rebuild the sheets after changing a feature: `python art_source/backgrounds/control_room/build_sheets.py` from the repository root (it keeps each sheet's plain tile).
+Rebuild the sheet after changing a feature: `python art_source/backgrounds/control_room/build_sheets.py` from the repository root.
+
+The section first had three floors, each its own wall (Computer Room, Control Room, Offices), with a concrete floor slab at each checkpoint between them. The Control Room and Offices walls and the slab were dropped (one wall is enough for now); their sources and notes stay below.
 
 ## Plain tiles
 

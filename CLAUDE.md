@@ -32,7 +32,7 @@ The mechanics are in the GDD and pinned by the tests in `game/tests/`. These sha
 
 ## Layout and project structure
 
-- `game/` - the Godot project. `game/addons/` - editor plugins: `godot_ai` (Godot AI MCP bridge) and `gdUnit4` are third-party, do not edit; `level_reach` (shot preview in the level editor) is ours. `game/tools/` - command-line debug tools and `game/tests/` - GdUnit4 suites (`*_test.gd`), both never part of the game (exclude from exports).
+- `game/` - the Godot project. `game/addons/` - editor plugins, all excluded from the export: `godot_ai` (Godot AI MCP bridge) and `gdUnit4` are third-party, do not edit; `level_reach` (shot preview in the level editor) is ours. `game/tools/` - command-line debug tools and `game/tests/` - GdUnit4 suites (`*_test.gd`), both never part of the game (exclude from exports).
 - `art_source/` - working files (.aseprite, PixelLab notes, art scripts) and sound settings, outside the Godot project so they are never imported or exported.
 - Organize by feature: each game object gets a folder with its scene, scripts, `sprites/` and `sounds/` (e.g. `player/player.tscn`, `player/sprites/worker_idle.png`). Shared assets in `shared/`, autoloads in `autoload/`, levels in `levels/`, menus and HUD in `ui/`.
 - Files and folders in `snake_case`; node names in `PascalCase`.

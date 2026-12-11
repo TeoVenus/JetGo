@@ -165,7 +165,7 @@ Order inside this milestone is decided after the public MVP feedback.
 - [ ] Loading Bay: big closed dock doors on the hall wall, a stenciled level number per screen counting down to the dock, daylight from the door above growing each screen
 - [ ] Loading Bay: crumbling ledges (cracked, chunks missing, the shake and the break) and electrified screen walls
 - [x] The surface: the golden-hour sky over the factory skyline, seen through screen 7's open dock door
-- [ ] Relief at the surface: the worker pulls off his mask and sinks to his knees, breathing
+- [x] Relief at the surface: the worker takes off his jetpack, pulls off his mask and sinks to his knees, breathing
 - [ ] Loading Bay: the arrival elevator jams (shudder, sparks, doors stuck part open)
 - [ ] The ending's collapse: the loading bay caving in behind him, the chimney toppling far off
 - [ ] Collapse details for the Control Room and the Loading Bay (`docs/GDD.md`, The collapsing factory)

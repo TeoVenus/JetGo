@@ -3,7 +3,7 @@ extends Control
 ## The title screen (docs/GDD.md, UI): over the live first screen of the
 ## climb, the logo and the menu: Continue (only with saved progress past the
 ## start, showing where it goes on: "4-3" is section 4, screen 3), New climb
-## (asking first when it would lose that progress) and Credits. It covers the
+## (asking first when it would lose that progress), Settings and Credits. It covers the
 ## whole screen and takes every click, so none reaches the jetpack. The rules
 ## node (main.gd) opens it, acts on the choices and closes it.
 
@@ -47,6 +47,7 @@ var _continue_label := ""
 var _logo: TextureRect
 var _menu: MenuPanel
 var _credits: PanelContainer
+var _settings: SettingsMenu
 var _music: TitleMusic
 
 
@@ -72,6 +73,10 @@ func _ready() -> void:
 	add_child(_menu)
 	_menu.chosen.connect(_on_chosen)
 	_menu.cancelled.connect(_on_cancelled)
+	_settings = SettingsMenu.new()
+	_settings.name = "Settings"
+	add_child(_settings)
+	_settings.closed.connect(_on_settings_closed)
 	_music = TitleMusic.new()
 	_music.name = "Music"
 	add_child(_music)
@@ -89,6 +94,7 @@ func open(continue_label: String) -> void:
 
 func close() -> void:
 	visible = false
+	_settings.visible = false
 	_music.fade_out()
 
 
@@ -102,8 +108,13 @@ func menu() -> MenuPanel:
 	return _menu
 
 
+## The settings page (for tests).
+func settings() -> SettingsMenu:
+	return _settings
+
+
 ## What each menu item does on the page shown: &"continue", &"new_climb",
-## &"credits", &"start_over", &"back" or &"" for a plain line.
+## &"settings", &"credits", &"start_over", &"back" or &"" for a plain line.
 func actions() -> Array[StringName]:
 	return _actions
 
@@ -118,6 +129,7 @@ func _show_page(page: Page) -> void:
 			if not _continue_label.is_empty():
 				_add(items, "CONTINUE  " + _continue_label, &"continue")
 			_add(items, "NEW CLIMB", &"new_climb")
+			_add(items, "SETTINGS", &"settings")
 			_add(items, "CREDITS", &"credits")
 		Page.CONFIRM:
 			inactive.append(items.size())
@@ -154,10 +166,21 @@ func _on_chosen(index: int) -> void:
 				_show_page(Page.CONFIRM)
 		&"start_over":
 			new_climb_chosen.emit()
+		&"settings":
+			_logo.visible = false
+			_menu.visible = false
+			_settings.open()
 		&"credits":
 			_show_page(Page.CREDITS)
 		&"back":
 			_show_page(Page.MAIN)
+
+
+func _on_settings_closed() -> void:
+	_logo.visible = true
+	_menu.visible = true
+	_show_page(Page.MAIN)
+	_menu.selected = _actions.find(&"settings")
 
 
 func _on_cancelled() -> void:

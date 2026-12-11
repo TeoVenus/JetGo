@@ -3,7 +3,11 @@ extends GdUnitTestSuite
 ## under the title the worker works at the valve with his jetpack on its rack;
 ## New climb plays the quake (the view shakes and dust falls, the lights cut
 ## out and come back with the beacon turning, he straps the jetpack on) and
-## then the climb begins on the first screen; a click or Esc skips it and
+## then the climb begins on the first screen; the quake breaks things (a
+## chunk of ceiling crashes down, steam hisses, a cable sparks from then on;
+## the panel's lamps chase calmly, go haywire, die with the power and blink
+## the alarm on the emergency power);
+## a click or Esc skips it and
 ## never charges or pauses; Continue goes straight on; the shake never moves
 ## the view the rules use.
 
@@ -46,6 +50,11 @@ func test_under_the_title_he_works_at_the_valve_with_his_jetpack_on_the_rack() -
 	assert_bool(_worker(intro).is_playing()).is_true()
 	assert_bool(_hung_jetpack(intro).visible).is_true()
 	assert_bool(_beacon(intro).on).is_false()
+	# Nothing is broken yet.
+	for broken in [&"CeilingChunk", &"ChunkDust", &"SteamLeak", &"CableSparks"]:
+		assert_bool((intro.get_node(NodePath(broken)) as Sprite2D).visible) \
+				.override_failure_message("%s before the quake" % broken).is_false()
+	assert_int(_panel(intro).mood).is_equal(ControlPanel.Mood.CALM)
 
 
 func test_new_climb_plays_the_quake_then_the_climb_begins_at_the_bottom() -> void:
@@ -63,6 +72,10 @@ func test_new_climb_plays_the_quake_then_the_climb_begins_at_the_bottom() -> voi
 	var dust := false
 	var dark := false
 	var beacon_lit_while_playing := false
+	var chunk_fell := false
+	var chunk_dust := false
+	var steam := false
+	var moods: Array[ControlPanel.Mood] = []
 	var frames := 0
 	while intro.is_playing():
 		await get_tree().process_frame
@@ -74,6 +87,11 @@ func test_new_climb_plays_the_quake_then_the_climb_begins_at_the_bottom() -> voi
 		dust = dust or (intro.get_node("Quake/Sprinkle") as CPUParticles2D).emitting
 		dark = dark or _shade(intro).color.a > 0.8
 		beacon_lit_while_playing = beacon_lit_while_playing or _beacon(intro).on
+		chunk_fell = chunk_fell or (intro.get_node("CeilingChunk") as Sprite2D).visible
+		chunk_dust = chunk_dust or (intro.get_node("ChunkDust") as Sprite2D).visible
+		steam = steam or (intro.get_node("SteamLeak") as Sprite2D).visible
+		if moods.is_empty() or moods.back() != _panel(intro).mood:
+			moods.append(_panel(intro).mood)
 		# Only the drawing shakes: the view and the fall line stay put.
 		assert_vector(_camera.position).is_equal(camera_at)
 		assert_bool(_main._view == view).is_true()
@@ -82,6 +100,11 @@ func test_new_climb_plays_the_quake_then_the_climb_begins_at_the_bottom() -> voi
 	assert_bool(dust).is_true()
 	assert_bool(dark).is_true()
 	assert_bool(beacon_lit_while_playing).is_true()
+	assert_bool(chunk_fell).is_true()
+	assert_bool(chunk_dust).is_true()
+	assert_bool(steam).is_true()
+	assert_array(moods).is_equal([ControlPanel.Mood.CALM, ControlPanel.Mood.HAYWIRE,
+			ControlPanel.Mood.DARK, ControlPanel.Mood.ALARM])
 	# It lasts about Intro.END_AT.
 	assert_float(frames / 60.0).is_between(Intro.END_AT - 0.2, Intro.END_AT + 0.3)
 	await _ticks(2)
@@ -98,6 +121,12 @@ func test_new_climb_plays_the_quake_then_the_climb_begins_at_the_bottom() -> voi
 	assert_bool(_main.get_node("HUD/Gauge").visible).is_true()
 	# The section's card comes now, as the climb begins.
 	assert_bool((_main.get_node("HUD/SectionTitle") as Control).visible).is_true()
+	# From now on the steam hisses and the cable spits sparks now and then;
+	# the chunk is gone.
+	assert_bool((intro.get_node("SteamLeak") as Sprite2D).visible).is_true()
+	assert_bool((intro.get_node("CeilingChunk") as Sprite2D).visible).is_false()
+	assert_int(_panel(intro).mood).is_equal(ControlPanel.Mood.ALARM)
+	await _until_sparks(intro)
 	# The rumble rolls off and the view settles back exactly.
 	var quake := intro.get_node("Quake") as Quake
 	while quake.is_rumbling():
@@ -149,6 +178,9 @@ func test_continue_goes_straight_on_without_the_opening() -> void:
 	assert_bool(_worker(intro).visible).is_false()
 	assert_bool(_hung_jetpack(intro).visible).is_false()
 	assert_bool(_player.visible).is_true()
+	assert_bool((intro.get_node("SteamLeak") as Sprite2D).visible).is_true()
+	assert_int(_panel(intro).mood).is_equal(ControlPanel.Mood.ALARM)
+	await _until_sparks(intro)
 
 
 func test_a_fail_after_the_opening_restarts_without_it() -> void:
@@ -166,6 +198,12 @@ func test_a_fail_after_the_opening_restarts_without_it() -> void:
 	assert_bool(intro.is_playing()).is_false()
 	assert_bool(_worker(intro).visible).is_false()
 	assert_bool(_player.visible).is_true()
+
+
+func test_the_panel_lamps_keep_to_the_palette_and_never_mean_danger() -> void:
+	for lamp: Color in [ControlPanel.AMBER, ControlPanel.YELLOW]:
+		assert_array(ENDESGA_32).contains([lamp.to_html(false)])
+		assert_array(MEANINGFUL).not_contains([lamp.to_html(false)])
 
 
 func test_the_beacon_light_keeps_every_color_in_the_palette_and_its_meaning() -> void:
@@ -214,6 +252,10 @@ func _beacon(intro: Intro) -> Beacon:
 	return intro.get_node("Beacon")
 
 
+func _panel(intro: Intro) -> ControlPanel:
+	return intro.get_node("ControlPanel") as ControlPanel
+
+
 func _shade(intro: Intro) -> ColorRect:
 	return intro.get_node("Dark/Shade")
 
@@ -243,3 +285,14 @@ func _ticks(count: float) -> void:
 
 func _frames(seconds: float) -> int:
 	return ceili(seconds * Engine.physics_ticks_per_second)
+
+
+## Waits until the cable spits sparks: within its longest rest and the spit.
+func _until_sparks(intro: Intro) -> void:
+	var sparks := intro.get_node("CableSparks") as Sprite2D
+	var limit := _frames(Intro.SPARK_REST_MAX + 1.0)
+	for i in limit:
+		if sparks.visible:
+			return
+		await get_tree().physics_frame
+	fail("the cable never sparked")

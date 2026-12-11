@@ -30,8 +30,9 @@ EFFECTS = {
 }
 
 
-def strip(raw: str, frame: tuple[int, int], columns: int, frames: int) -> Image.Image:
-    grid = snap(Image.open(HERE / "raw" / raw).convert("RGBA"))
+def strip(export: Path, frame: tuple[int, int], columns: int, frames: int) -> Image.Image:
+    """The export's first `frames` frames (a grid, `columns` wide) in a row."""
+    grid = snap(Image.open(export).convert("RGBA"))
     w, h = frame
     sheet = Image.new("RGBA", (w * frames, h))
     for i in range(frames):
@@ -42,7 +43,7 @@ def strip(raw: str, frame: tuple[int, int], columns: int, frames: int) -> Image.
 
 def main() -> None:
     for name, (raw, frame, columns, frames) in EFFECTS.items():
-        strip(raw, frame, columns, frames).save(OUT / f"{name}.png")
+        strip(HERE / "raw" / raw, frame, columns, frames).save(OUT / f"{name}.png")
         print(OUT / f"{name}.png")
 
 

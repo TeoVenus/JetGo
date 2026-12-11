@@ -57,6 +57,9 @@ const NOZZLE := Vector2(-14, -16)
 ## What he drops stays on the ground once his clip ends: the clip, and the
 ## sprite left in its place.
 const DROPS := {&"jetpack_off": ^"GroundJetpack", &"unmask": ^"GroundMask"}
+## Where each dropped thing lands, from his feet (its top left): where his
+## clips leave them (art_source/ending/relief.md).
+const DROP_AT := {^"GroundJetpack": Vector2(-29, -29), ^"GroundMask": Vector2(9, -14)}
 ## The colors of the sky above the picture (its top row) and of the dust
 ## and smoke (docs/ART.md, Color roles).
 const SKY_TOP := Color("3a4466")
@@ -99,7 +102,9 @@ func _ready() -> void:
 		_cave_in_art.global_position = dock_door.global_position \
 				+ Vector2(-CAVE_IN_DOOR_X, DOOR_KEPT_ROWS)
 	for drop: NodePath in DROPS.values():
-		(get_node(drop) as Sprite2D).visible = false
+		var dropped := get_node(drop) as Sprite2D
+		dropped.visible = false
+		dropped.position = _worker.position + DROP_AT[drop]
 	_worker.position = ($Stand as Marker2D).position
 	_worker.animation_finished.connect(_on_worker_finished)
 	# Stand-ins until the ending's own sounds and music are made (docs/AUDIO.md).

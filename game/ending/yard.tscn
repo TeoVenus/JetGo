@@ -41,20 +41,20 @@ hframes = 12
 position = Vector2(-176, 0)
 
 [node name="Stand" type="Marker2D" parent="." unique_id=1702087327]
-position = Vector2(56, 0)
+position = Vector2(168, 0)
 
 [node name="GroundJetpack" type="Sprite2D" parent="." unique_id=1366367383]
-position = Vector2(27, -29)
+position = Vector2(139, -29)
 texture = ExtResource("2_24w1j")
 centered = false
 
 [node name="GroundMask" type="Sprite2D" parent="." unique_id=378019659]
-position = Vector2(65, -14)
+position = Vector2(177, -14)
 texture = ExtResource("3_4qyk6")
 centered = false
 
 [node name="Worker" type="AnimatedSprite2D" parent="." unique_id=561985056]
-position = Vector2(56, 0)
+position = Vector2(168, 0)
 sprite_frames = ExtResource("2_w1iqw")
 animation = &"idle"
 centered = false

@@ -114,14 +114,18 @@ func _draw_sign(texture: Texture2D, top: int) -> void:
 
 
 ## Repeats a TILE_HEIGHT tall column of `texture` (from `source_x`, `width`
-## wide) down the whole wall at `x`, cut at its top and bottom. The pattern is
-## anchored to the world, not to the wall, so the walls of two stacked levels
-## line up while the camera pans between them.
-func _draw_tiled(texture: Texture2D, source_x: int, x: float, width: float) -> void:
+## wide) down the wall at `x`, from `from_y` (px down from the wall's top) to
+## its bottom, cut at both ends. The pattern is anchored to the world, not to
+## the wall, so the walls of two stacked levels line up while the camera pans
+## between them.
+func _draw_tiled(texture: Texture2D, source_x: int, x: float, width: float,
+		from_y := 0) -> void:
 	var height := int(size.y)
 	var phase := posmod(roundi(global_position.y), TILE_HEIGHT)
 	for top in range(-phase, height, TILE_HEIGHT):
-		var skip := maxi(0, -top)
+		var skip := maxi(0, from_y - top)
 		var rows := mini(TILE_HEIGHT - skip, height - (top + skip))
+		if rows <= 0:
+			continue
 		draw_texture_rect_region(texture, Rect2(x, top + skip, width, rows),
 				Rect2(source_x, skip, width, rows))

@@ -18,8 +18,8 @@ boot_splash/bg_color=Color(0.09411765, 0.078431375, 0.14509805, 1)
 [autoload]
 
 TuningPanel="*res://autoload/tuning_panel.gd"
-_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 AudioGate="*res://autoload/audio_gate.gd"
+_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]
 

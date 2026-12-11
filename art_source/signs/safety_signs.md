@@ -1,6 +1,6 @@
 # Reactor Core safety signs
 
-The factory safety signs on the Reactor Core back wall (docs/ART.md, Safety signs): `check_thrust.png` (screen 2) and `overcharge.png` (screen 5), 100x96, in `game/safety_sign/sprites/`. `safety_signs.py` (this folder) builds both from the PixelLab plate and pictograms below: run `python art_source/signs/safety_signs.py` from the repository root.
+The factory safety signs on the Reactor Core back wall (docs/ART.md, Safety signs): `check_thrust.png` (screen 2), 100x96, in `game/safety_sign/sprites/`. `safety_signs.py` (this folder) builds it from the PixelLab plate and pictograms below: run `python art_source/signs/safety_signs.py` from the repository root.
 
 ## Plate (PixelLab)
 
@@ -14,7 +14,7 @@ Prompt: "A blank 1980s industrial safety sign plate bolted flat onto a dark stee
 
 - Gauge (`pictogram_gauge_pixellab.png`): job `210da111-dfad-46df-a0b8-4389061c5afe`, candidate 1. "a big round pressure gauge dial with tick marks and a needle, and a simple eye shape looking at it from above, meaning 'check the gauge'".
 - Shock: job `452075a2-53b9-4185-8de2-029bf81d4c52`, candidate 16, "a simple stick figure worker wearing a hard hat being thrown back by a bold zigzag lightning bolt that jumps out of a tall wall on the left side". Used on a screen 3 DANGER sign, since dropped (see below); not kept here.
-- Blast (`pictogram_blast_pixellab.png`): job `ea505d5d-0bfd-4106-8f32-f882ba53a4ad`, candidate 9. "a simple stick figure worker wearing a hard hat with a small tank jetpack on his back, and the jetpack bursting in a jagged starburst explosion behind him, the figure flung forward".
+- Blast (`pictogram_blast_pixellab.png`, kept but unused): job `ea505d5d-0bfd-4106-8f32-f882ba53a4ad`, candidate 9. "a simple stick figure worker wearing a hard hat with a small tank jetpack on his back, and the jetpack bursting in a jagged starburst explosion behind him, the figure flung forward". Used on the screen 5 CAUTION sign, since dropped (see below).
 
 ## Build
 
@@ -26,3 +26,4 @@ Prompt: "A blank 1980s industrial safety sign plate bolted flat onto a dark stee
 - 144x64 landscape signs, the pictogram beside the words: the signs hang on the back wall, which scrolls at half the camera's speed, so each sweeps across the screens around its own, and on screens 2 and 3 no spot that size stayed clear of the platforms in every resting view. Portrait 100x96 fits.
 - A third poster on screen 3 (DANGER, KEEP OFF, 72x80): it showed together with screen 2's in the same views, which read as spam. Dropped.
 - A small road-style SHOCK HAZARD warning on screen 3 instead (a red-bordered triangle with a lightning bolt over a plate, drawn by a script in the fence plates' red and white): dropped as noise, since one wall splat teaches the walls.
+- A CAUTION sign on screen 5, "DO NOT OVERCHARGE" (the blast pictogram): dropped as noise, since one jetpack blast teaches it.

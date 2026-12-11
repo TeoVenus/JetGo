@@ -62,13 +62,6 @@ SIGNS = {
         "pictogram": "pictogram_gauge_pixellab.png",
         "size": (100, 96),
     },
-    # Screen 5, full power.
-    "overcharge": {
-        "header": "CAUTION",
-        "lines": ["DO NOT", "OVERCHARGE"],
-        "pictogram": "pictogram_blast_pixellab.png",
-        "size": (100, 96),
-    },
 }
 
 

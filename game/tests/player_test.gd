@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 ## every result here is exact. Numbers come from the tuning, so retuning never
 ## breaks a test, only a changed rule does.
 
+const MAIN_SCRIPT := preload("res://main.gd")
 const MAIN_SCENE := preload("res://main.tscn")
 
 var _main: Node
@@ -444,11 +445,16 @@ func test_a_fail_restarts_the_level_at_its_start_and_counts_the_attempt() -> voi
 	assert_that(_player.global_position).is_equal(_feet_to_body(_level().start.global_position))
 
 
+func test_the_debug_start_comes_only_from_the_command_line() -> void:
+	assert_that(MAIN_SCRIPT.debug_start(PackedStringArray())).is_equal(Vector2i(-1, -1))
+	assert_that(MAIN_SCRIPT.debug_start(PackedStringArray(["--start=4.7"]))).is_equal(Vector2i(3, 6))
+	assert_that(MAIN_SCRIPT.debug_start(PackedStringArray(["--other", "--start=2"]))) \
+			.is_equal(Vector2i(1, 0))
+	assert_that(MAIN_SCRIPT.debug_start(PackedStringArray(["--start=0", "--start=x"]))) \
+			.is_equal(Vector2i(-1, -1))
+
+
 func test_the_game_starts_at_the_bottom_of_the_first_section() -> void:
-	# The debug start section and screen are for testing only: never left set
-	# in main.tscn.
-	assert_int(_main.start_section).is_equal(1)
-	assert_int(_main.start_screen).is_equal(1)
 	var sections: Array[Section] = _main.sections
 	assert_that(_main.current_section()).is_same(sections[0])
 	assert_int(_main.current_screen()).is_equal(0)

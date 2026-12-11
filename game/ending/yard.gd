@@ -26,13 +26,14 @@ const KNEEL_AT := 2.4
 const CAVE_IN_AT := 4.0
 const MUSIC_AT := 8.0
 const RISE_AT := 8.5
-const END_AT := 14.5
 ## The cave-in's shake (px at its start) and how long it rolls on, s.
 const CAVE_IN_SHAKE := 3.0
 const CAVE_IN_SECONDS := 3.0
 ## How far the camera rises into the sky, px, and over how long, s.
-const RISE := 192
-const RISE_SECONDS := 6.0
+const RISE := 128
+const RISE_SECONDS := 9.0
+## The end comes at the top of the rise.
+const END_AT := RISE_AT + RISE_SECONDS
 ## Seconds the music takes to fade in.
 const MUSIC_FADE := 3.0
 ## The kneel's stand-in: the deepest crouch frame.

@@ -1,0 +1,10 @@
+{
+  "brief": "Try counter (the HUD's odometer wheels roll to the next number after every fail). Heard after every death, so it must stay slight and never mock: a small, dry mechanical ratchet, like a hand tally counter or an old car's trip meter clicking over. Two quick soft detent ticks as the wheel turns, then a muted little 'tk' as it settles, about 0.3 s in all, muffled and low, no pitch, no ring, nothing bright.",
+  "output": "ui/try_counter/sounds/try_counter_roll.wav",
+  "layers": [
+    { "sfxr": { "wave_type": 3, "p_base_freq": 0.42, "p_env_attack": 0.0, "p_env_sustain": 0.01, "p_env_decay": 0.07, "p_lpf_freq": 0.38, "sound_vol": 0.5 } },
+    { "delay": 0.09, "gain_db": -2, "sfxr": { "wave_type": 3, "p_base_freq": 0.4, "p_env_attack": 0.0, "p_env_sustain": 0.01, "p_env_decay": 0.07, "p_lpf_freq": 0.36, "sound_vol": 0.5 } },
+    { "delay": 0.24, "gain_db": -3, "sfxr": { "wave_type": 3, "p_base_freq": 0.3, "p_env_attack": 0.0, "p_env_sustain": 0.01, "p_env_decay": 0.1, "p_lpf_freq": 0.3, "sound_vol": 0.5 } },
+    { "delay": 0.24, "gain_db": -9, "sfxr": { "wave_type": 2, "p_base_freq": 0.22, "p_freq_ramp": -0.3, "p_env_attack": 0.0, "p_env_sustain": 0.01, "p_env_decay": 0.08, "sound_vol": 0.5 } }
+  ]
+}

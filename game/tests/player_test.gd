@@ -434,12 +434,12 @@ func test_a_fall_off_the_bottom_keeps_falling_out_of_the_screen() -> void:
 
 
 func test_a_fail_restarts_the_level_at_its_start_and_counts_the_attempt() -> void:
-	# The HUD's right corner shows the try and nothing else.
-	assert_str(_status().text).is_equal("TRY 1")
+	# The HUD's right corner shows the try on the counter's wheels.
+	assert_str(_tries().digits()).is_equal("0001")
 	await _settle()
 	_player.launch_now(_tuning.charge_time, -60.0)
 	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
-	assert_str(_status().text).is_equal("TRY 2")
+	assert_str(_tries().digits()).is_equal("0002")
 	assert_that(_player.state).is_equal(Player.State.IDLE)
 	assert_that(_player.global_position).is_equal(_feet_to_body(_level().start.global_position))
 
@@ -776,7 +776,7 @@ func test_the_tries_count_over_the_whole_climb() -> void:
 			and _player.state == Player.State.IDLE)
 	# A new section never starts the count over.
 	assert_int(_main.tries()).is_equal(2)
-	assert_str(_status().text).is_equal("TRY 2")
+	assert_str(_tries().digits()).is_equal("0002")
 
 
 func test_the_next_section_starts_with_the_worker_stepping_out_of_an_elevator() -> void:
@@ -957,7 +957,7 @@ func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom()
 	var landed_x := _player.global_position.x
 	await _until(func() -> bool: return finished[0] == 1)
 	assert_bool(gauge.visible).is_false()
-	assert_bool(_status().visible).is_false()
+	assert_bool(_tries().visible).is_false()
 	# He walks a few steps away from the shaft in the middle of the screen,
 	# staying on the ground, and a press meanwhile never charges the jetpack.
 	_jet(true)
@@ -979,7 +979,7 @@ func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom()
 	await _until(func() -> bool: return _player.state == Player.State.IDLE)
 	assert_int(finished[0]).is_equal(1)
 	assert_bool(gauge.visible).is_true()
-	assert_bool(_status().visible).is_true()
+	assert_bool(_tries().visible).is_true()
 	assert_that(_player.global_position) \
 			.is_equal(_feet_to_body(_levels_in_play()[0].start.global_position))
 
@@ -1161,8 +1161,8 @@ func _level() -> Level:
 	return get_tree().get_first_node_in_group(Level.GROUP)
 
 
-func _status() -> Label:
-	return _main.get_node("HUD/Status")
+func _tries() -> TryCounter:
+	return _main.get_node("HUD/Tries")
 
 
 func _camera() -> Camera2D:

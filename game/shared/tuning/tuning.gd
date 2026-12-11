@@ -145,6 +145,9 @@ static var _current: Tuning
 ## Seconds the controls hint on the first screen takes to fade in when the
 ## game starts, and again to fade out after the first launch.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var controls_hint_fade_time: float
+## Seconds the try counter's wheels take to roll to the next number after a
+## fail (they overshoot a little and settle, like a real drum).
+@export_range(0.05, 1.0, 0.05, "suffix:s") var try_counter_roll_time: float
 ## How fast the worker walks into and out of the section elevator. 40 keeps
 ## his boots planted: the walk animation moves them 2.5 px a frame at 16 FPS.
 @export_range(10.0, 200.0, 5.0, "suffix:px/s") var elevator_walk_speed: float
@@ -218,6 +221,8 @@ static var _current: Tuning
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var menu_select_volume: float
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var menu_back_volume: float
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var pause_volume: float
+## The try counter's wheels ratcheting to the next number after a fail.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var try_counter_volume: float
 ## The title theme, on the Music bus.
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var title_theme_volume: float
 ## How long music takes to fade in or out.

@@ -1,47 +1,69 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d1nh8j8omna28"]
 
-[ext_resource type="Script" path="res://intro/intro.gd" id="1_intro"]
-[ext_resource type="Texture2D" path="res://intro/sprites/rack.png" id="2_rack"]
-[ext_resource type="Texture2D" path="res://intro/sprites/jetpack_hung.png" id="3_jetpack"]
-[ext_resource type="Texture2D" path="res://intro/sprites/valve.png" id="4_valve"]
-[ext_resource type="SpriteFrames" path="res://intro/sprites/intro_worker_frames.tres" id="5_frames"]
-[ext_resource type="Script" path="res://intro/beacon.gd" id="6_beacon"]
-[ext_resource type="Script" path="res://shared/quake/quake.gd" id="7_quake"]
+[ext_resource type="Script" uid="uid://b7udnjsdrcyj3" path="res://intro/intro.gd" id="1_intro"]
+[ext_resource type="Texture2D" uid="uid://dsk7alw350jq3" path="res://intro/sprites/cable.png" id="2_8c3ee"]
+[ext_resource type="Texture2D" uid="uid://18tfxnahb6hi" path="res://intro/sprites/rack.png" id="2_rack"]
+[ext_resource type="Texture2D" uid="uid://dy5gwnghadnwv" path="res://intro/sprites/cable_sparks.png" id="3_2i53d"]
+[ext_resource type="Texture2D" uid="uid://dboy7bowitu2q" path="res://intro/sprites/jetpack_hung.png" id="3_jetpack"]
+[ext_resource type="Texture2D" uid="uid://ckfwips8psqja" path="res://intro/sprites/steam_leak.png" id="4_axcp6"]
+[ext_resource type="Texture2D" uid="uid://cbw1cl388aokj" path="res://intro/sprites/valve.png" id="4_valve"]
+[ext_resource type="SpriteFrames" uid="uid://dy6t0bou4nkk6" path="res://intro/sprites/intro_worker_frames.tres" id="5_frames"]
+[ext_resource type="Script" uid="uid://bskiigc12xc0v" path="res://intro/beacon.gd" id="6_beacon"]
+[ext_resource type="Script" uid="uid://crml4urqg0p2w" path="res://shared/quake/quake.gd" id="7_quake"]
+[ext_resource type="Texture2D" uid="uid://bkhiy21foss80" path="res://intro/sprites/ceiling_chunk.png" id="11_sg2fo"]
+[ext_resource type="Texture2D" uid="uid://pywcim8oql5t" path="res://intro/sprites/chunk_dust.png" id="12_2i53d"]
 
-[node name="Intro" type="Node2D"]
+[node name="Intro" type="Node2D" unique_id=1530906961]
 script = ExtResource("1_intro")
 
-[node name="Rack" type="Sprite2D" parent="."]
+[node name="Cable" type="Sprite2D" parent="." unique_id=1294589098]
+position = Vector2(-222, -244)
+texture = ExtResource("2_8c3ee")
+centered = false
+
+[node name="CableSparks" type="Sprite2D" parent="." unique_id=1715968802]
+position = Vector2(-219, -161)
+texture = ExtResource("3_2i53d")
+centered = false
+hframes = 7
+
+[node name="SteamLeak" type="Sprite2D" parent="." unique_id=1898542164]
+position = Vector2(-119, -25)
+texture = ExtResource("4_axcp6")
+centered = false
+hframes = 12
+
+[node name="Rack" type="Sprite2D" parent="." unique_id=1850483799]
 position = Vector2(-48, -50)
 texture = ExtResource("2_rack")
 centered = false
 
-[node name="HungJetpack" type="Sprite2D" parent="."]
+[node name="HungJetpack" type="Sprite2D" parent="." unique_id=1853955219]
 position = Vector2(-30, -42)
 texture = ExtResource("3_jetpack")
 centered = false
 
-[node name="Valve" type="Sprite2D" parent="."]
+[node name="Valve" type="Sprite2D" parent="." unique_id=1486249419]
 position = Vector2(20, -32)
 texture = ExtResource("4_valve")
 centered = false
 
-[node name="Worker" type="AnimatedSprite2D" parent="."]
+[node name="Worker" type="AnimatedSprite2D" parent="." unique_id=1476108002]
 sprite_frames = ExtResource("5_frames")
 animation = &"wrench"
 centered = false
 offset = Vector2(-24, -64)
 
-[node name="Beacon" type="Node2D" parent="."]
+[node name="Beacon" type="Node2D" parent="." unique_id=1720085464]
 position = Vector2(-35, -47)
 script = ExtResource("6_beacon")
 
-[node name="Quake" type="Node2D" parent="."]
+[node name="Quake" type="Node2D" parent="." unique_id=730446527]
 script = ExtResource("7_quake")
 
-[node name="Dark" type="CanvasLayer" parent="."]
+[node name="Dark" type="CanvasLayer" parent="." unique_id=1138517200]
 
-[node name="Shade" type="ColorRect" parent="Dark"]
+[node name="Shade" type="ColorRect" parent="Dark" unique_id=114189170]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -49,3 +71,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.09411765, 0.078431375, 0.14509805, 0)
+
+[node name="CeilingChunk" type="Sprite2D" parent="." unique_id=1377913305]
+visible = false
+position = Vector2(46, -23)
+texture = ExtResource("11_sg2fo")
+centered = false
+
+[node name="ChunkDust" type="Sprite2D" parent="." unique_id=1726978760]
+visible = false
+position = Vector2(38, -21)
+texture = ExtResource("12_2i53d")
+centered = false
+hframes = 9

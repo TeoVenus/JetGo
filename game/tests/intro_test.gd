@@ -9,6 +9,15 @@ extends GdUnitTestSuite
 
 const MAIN_SCENE := preload("res://main.tscn")
 const SAVE_PATH := "user://intro_test_progress.cfg"
+## docs/ART.md, Palette.
+const ENDESGA_32: Array[String] = ["181425", "262b44", "3a4466", "5a6988", "8b9bb4",
+		"c0cbdc", "ffffff", "3e2731", "733e39", "be4a2f", "d77643", "e4a672", "ead4aa",
+		"b86f50", "a22633", "e43b44", "ff0044", "f77622", "feae34", "fee761", "63c74d",
+		"3e8948", "265c42", "193c3e", "124e89", "0099db", "2ce8f5", "68386c", "b55088",
+		"f6757a", "e8b796", "c28569"]
+## The hazard reds, the exit's greens and the reactor's blues.
+const MEANINGFUL: Array[String] = ["a22633", "e43b44", "ff0044", "63c74d", "3e8948",
+		"265c42", "193c3e", "124e89", "0099db", "2ce8f5"]
 
 var _main: Node
 var _player: Player
@@ -157,6 +166,18 @@ func test_a_fail_after_the_opening_restarts_without_it() -> void:
 	assert_bool(intro.is_playing()).is_false()
 	assert_bool(_worker(intro).visible).is_false()
 	assert_bool(_player.visible).is_true()
+
+
+func test_the_beacon_light_keeps_every_color_in_the_palette_and_its_meaning() -> void:
+	var lit: Dictionary = Beacon.LIGHT_MAP
+	assert_array(lit.keys()).contains_exactly_in_any_order(ENDESGA_32)
+	for color: String in lit:
+		assert_array(ENDESGA_32).contains([lit[color]])
+		# Only red means kills, green the exit, blue the reactor: they stay,
+		# and nothing else turns into them.
+		assert_bool(MEANINGFUL.has(lit[color])).is_equal(MEANINGFUL.has(color))
+	for kept: String in MEANINGFUL:
+		assert_str(lit[kept]).is_equal(kept)
 
 
 func _start(saved: Progress = null) -> void:

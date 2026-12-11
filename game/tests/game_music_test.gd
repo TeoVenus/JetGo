@@ -156,6 +156,20 @@ func test_the_title_fades_the_music_out() -> void:
 	assert_bool(_music.phrase_player().playing).is_false()
 
 
+func test_the_end_of_the_climb_fades_the_music_out() -> void:
+	AudioGate.is_open = true
+	_tuning.music_phrase_min_gap = 5.0
+	_tuning.music_phrase_max_gap = 600.0
+	await _start([BED_A], [PHRASE_A])
+	await _ticks(_frames(GameMusic.SECTION_PHRASE_DELAY) + 2)
+	assert_bool(_music.phrase_player().playing).is_true()
+	# The ending brings its own music, after a silence.
+	_main.climb_finished.emit()
+	await _ticks(_frames(_tuning.music_fade_time) + 5)
+	assert_bool(_music.bed_player().playing).is_false()
+	assert_bool(_music.phrase_player().playing).is_false()
+
+
 func test_a_phrase_comes_after_a_new_section_and_a_checkpoint_but_never_too_soon() -> void:
 	AudioGate.is_open = true
 	_tuning.music_phrase_min_gap = 5.0

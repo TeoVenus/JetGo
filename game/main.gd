@@ -487,8 +487,9 @@ func _move_to_screen(index: int) -> void:
 ## The worker stands on the surface: the gauge, the tries and the screen
 ## walls go (play is over: nothing kills now), and the ending plays
 ## (climb_finished). He walks out through the dock door to the yard's stand,
-## and as he passes the door the camera pans to the yard (ending/yard.gd).
-## Then it is back to the title, with nothing left to continue (without
+## and as he passes the door the camera pans to the yard (ending/yard.gd);
+## there the yard plays the ending's scene, and at the top of its rise into
+## the sky the end card comes up. Then it is back to the title, with nothing left to continue (without
 ## `menus`, the climb starts over at the first section).
 func _finish_climb() -> void:
 	var run := _run
@@ -507,6 +508,12 @@ func _finish_climb() -> void:
 	_camera.pan_to(yard.view(), _tuning.ending_pan_time)
 	if _player.state == Player.State.WALKING:
 		await _player.walked
+	if run != _run:
+		return
+	# The yard's own worker takes his place for the ending's scene.
+	_player.visible = false
+	yard.play()
+	await yard.finished
 	if run != _run:
 		return
 	_title.announce("THE SURFACE - %d %s" % [_attempt, "TRY" if _attempt == 1 else "TRIES"],

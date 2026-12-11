@@ -15,7 +15,7 @@ extends Node
 ##   or when none has played for a while (a random gap from the tuning). Never
 ##   the same one twice in a row, never two at once, never sooner than the
 ##   tuning's shortest gap after the last.
-## Back on the title everything fades out. Nothing plays before the first
+## When the climb ends (the ending) and back on the title everything fades out. Nothing plays before the first
 ## input (AudioGate).
 
 ## How long after a checkpoint lights a phrase comes (its clack and hum first).
@@ -54,6 +54,8 @@ func _ready() -> void:
 	main.section_entered.connect(_on_section_entered)
 	main.checkpoint_reached.connect(_on_checkpoint_reached)
 	main.play_stopped.connect(_on_play_stopped)
+	# The climb is over: the ending brings its own music after a silence.
+	main.climb_finished.connect(_on_play_stopped)
 	AudioGate.opened.connect(_apply)
 	_phrase_in = _random_gap()
 

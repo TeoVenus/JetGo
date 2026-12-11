@@ -147,7 +147,7 @@ Order inside this milestone is decided after the public MVP feedback.
 - [ ] Hazards: steam vents, conveyors, crushers, mid-level multiplier changes
 - [x] The surface ends the climb (greybox): no exit elevator in the last section; landing on its top walks the worker away from the shaft, shows a card, then the climb starts over
 - [x] The yard: a whole screen outside the dock door, the ending's stage; landing on the surface walks the worker out through the door and the camera pans to it
-- [ ] Ending sequence: relief, the loading bay caving in, the camera rising into the sky, an end card with the attempts, back to the title screen (`docs/GDD.md`, Ending)
+- [x] Ending sequence: relief, the loading bay caving in, the camera rising into the sky, an end card with the attempts, back to the title screen (`docs/GDD.md`, Ending); with stand-ins until the art and sounds below are made
 
 ### Levels
 - [x] Control Room: 9 greybox levels teaching moving platforms, three floors with a checkpoint after each (plan in `docs/LEVELS.md`)

@@ -27,6 +27,10 @@ const DUST_Z := -5
 const STREAMS := 5
 const STREAM_MARGIN := 40.0
 
+## Whether dust comes down in a rumble: off outdoors, with no ceiling (the
+## ending's yard), where only the view shakes.
+@export var falls_dust := true
+
 var _strength := 0.0
 var _seconds := 0.0
 var _left := 0.0
@@ -76,6 +80,8 @@ func rumble(strength: float, seconds: float) -> void:
 	_seconds = seconds
 	_left = seconds
 	_next_step = 0.0
+	if not falls_dust:
+		return
 	_sprinkle.emitting = true
 	_pebbles.emitting = true
 	for stream in _streams:

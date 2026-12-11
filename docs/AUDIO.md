@@ -78,8 +78,9 @@ List every moment that needs a sound before making any. Mark the ones the player
 | ⬜ | Distant crash | debris falling in the background | muffled metal crash. In the Loading Bay a pallet or crate falls past: a short whoosh as it passes, then the crash far below a beat later, fainter | |
 | ⬜ | Steam leak | Cooling and Ventilation, near the leaking pipe | machinery: a thin steady hiss, louder near it, like a fan | |
 | ⬜ | Elevator jam | the Loading Bay's arrival | machinery: the hoist motor straining and slowing, a grinding screech and a jolt as the cabin stops short, a crackle of sparks, then the doors jerking open with a rattle and a clunk. Comic, not scary | |
+| ⬜ | Jetpack dies | the ending, as he stands in the yard | the worn diesel's last breath: a few slowing putts, a cough and a clunk as it gives out for good. Stand-in: the small launch (`player/sounds/launch_small.wav`) | |
 | ⬜ | Relief | the ending, as he kneels | the worker's voice, the same man as the wall zap: a long tired exhale through the removed mask, then a small breathless laugh | |
-| ⬜ | Loading bay cave-in | the ending, behind the kneeling worker | a deep groan of steel, the roof giving way with a long rumbling crash inside the hall, a whoomph of dust out of the door. The chimney's fall follows, distant and muffled | |
+| ⬜ | Loading bay cave-in | the ending, behind the kneeling worker | a deep groan of steel, the roof giving way with a long rumbling crash inside the hall, a whoomph of dust out of the door. The chimney's fall follows, distant and muffled. Stand-in: the opening's quake (`intro/sounds/quake.wav`) | |
 | ⬜ | Near the surface | the Loading Bay's upper screens and the yard | room tone: the rumble and sirens fade as wind and birds come in, the clearest sign that the climb is nearly over | |
 
 ## Music
@@ -98,7 +99,7 @@ For now every section plays the same bed, so the music stays the same through th
 | 🟡 | Title theme | the title screen, from its first click (browsers block audio until then); fades in with the title and out when the climb begins | calm and warm, never busy: a slow, mellow 80s synth loop over the factory's distant hum, made to be left on while the player decides. A bouncy, comic chiptune theme was tried and cut: too tiring; the whole Suno track was a bit too much, so only its bass plays (no synth or drums), 24 bars looped on the bar. Its melody comes back at the ending | `ui/title/sounds/title_theme.ogg` (made with Suno, 43 s from its stems, `art_source/audio/music/title_theme.json`) |
 | 🟡 | Section beds | during play, one per section (`Section.music`) | the main theme's keyboard and drums stems (Suno, B♭ minor, about 114 BPM), 24 bars (50 s) looped on the bar, the same bed in every section (`art_source/audio/music/main.json`). No synth, bass, percussion, strings, woodwinds or vocals | `shared/audio/music/main_bed.ogg` |
 | ⬜ | Phrases | now and then during play (`GameMusic.phrases`) | three or four few-second pieces of the title theme's melody, cut from its synth stem | |
-| ⬜ | Ending | landing on the surface | the title theme's melody in full, over the wind and birds: the payoff | |
+| ⬜ | Ending | the yard, after the cave-in and a silence, as the camera rises | the title theme's melody in full as a slow solo piano, over the wind and birds, ending on a major chord (the only time the score leaves B♭ minor): the payoff. Stand-in: the title theme (`ending/yard.gd`) | |
 
 ## Making and changing a sound
 

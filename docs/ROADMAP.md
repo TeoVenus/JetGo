@@ -146,6 +146,7 @@ Order inside this milestone is decided after the public MVP feedback.
 - [x] Checkpoints every third screen (a screen's exit can be no checkpoint); the gauge changes only at checkpoints
 - [ ] Hazards: steam vents, conveyors, crushers, mid-level multiplier changes
 - [x] The surface ends the climb (greybox): no exit elevator in the last section; landing on its top walks the worker away from the shaft, shows a card, then the climb starts over
+- [x] The yard: a whole screen outside the dock door, the ending's stage; landing on the surface walks the worker out through the door and the camera pans to it
 - [ ] Ending sequence: relief, the loading bay caving in, the camera rising into the sky, an end card with the attempts, back to the title screen (`docs/GDD.md`, Ending)
 
 ### Levels

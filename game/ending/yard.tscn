@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ending/yard.gd" id="1_yard"]
+
+[node name="Yard" type="Node2D"]
+script = ExtResource("1_yard")
+
+[node name="View" type="ReferenceRect" parent="."]
+offset_left = -224.0
+offset_top = -312.0
+offset_right = 416.0
+offset_bottom = 48.0
+mouse_filter = 2
+border_color = Color(0.996, 0.682, 0.204, 1)
+
+[node name="Door" type="Marker2D" parent="."]
+position = Vector2(-176, 0)
+
+[node name="Stand" type="Marker2D" parent="."]
+position = Vector2(56, 0)

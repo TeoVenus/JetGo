@@ -946,6 +946,27 @@ func test_the_top_of_the_last_section_is_the_surface_with_no_elevator_or_post() 
 	assert_int(top.find_children("*", "Elevator", true, false).size()).is_equal(1)
 
 
+func test_the_yard_frames_a_whole_screen_beside_the_shaft_with_the_stand_in_it() -> void:
+	var sections: Array[Section] = _main.sections
+	_main.enter_section(sections.size() - 1)
+	var top := _levels_in_play()[-1]
+	var yard := top.get_node("Yard") as Yard
+	var ground := top.exit_platform()
+	var view := yard.view()
+	assert_that(view.size).is_equal(Level.SIZE)
+	assert_that(view.position).is_equal(view.position.round())
+	# The door's outer face is on the dock floor, the stand out past its end,
+	# and the shot keeps the door and the worker's whole body in view.
+	assert_float(yard.door_x()).is_between(ground.global_position.x,
+			ground.global_position.x + ground.size.x)
+	assert_float(yard.stand_x()).is_greater(ground.global_position.x + ground.size.x)
+	assert_bool(view.has_point(Vector2(yard.door_x(), ground.global_position.y - 1))).is_true()
+	assert_bool(view.encloses(Rect2(yard.stand_x() - Player.SIZE.x, ground.global_position.y
+			- Player.SIZE.y, 2.0 * Player.SIZE.x, Player.SIZE.y))).is_true()
+	# The yard's ground is the dock floor's height.
+	assert_float(yard.global_position.y).is_equal(ground.global_position.y)
+
+
 func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom() -> void:
 	var sections: Array[Section] = _main.sections
 	_main.enter_section(sections.size() - 1)
@@ -954,23 +975,27 @@ func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom()
 	var gauge: Node2D = _main.get_node("HUD/Gauge")
 	var ground := _levels_in_play()[-1].exit_platform()
 	await _drop_onto(ground)
-	var landed_x := _player.global_position.x
 	await _until(func() -> bool: return finished[0] == 1)
 	assert_bool(gauge.visible).is_false()
 	assert_bool(_tries().visible).is_false()
-	# He walks a few steps away from the shaft in the middle of the screen,
-	# staying on the ground, and a press meanwhile never charges the jetpack.
+	# Play is over: the screen walls go, every screen's (the pan shows them).
+	await _ticks(1)
+	for level in _levels_in_play():
+		assert_int(level.find_children("*", "Wall", false, false).size()).is_equal(0)
+	# He walks out through the dock door to the yard's stand, the camera
+	# panning to the yard as he passes the door, and a press meanwhile never
+	# charges the jetpack.
+	var yard := _levels_in_play()[-1].get_node("Yard") as Yard
+	var camera := _main.get_node("Camera") as ClimbCamera
 	_jet(true)
-	await _until(func() -> bool: return _player.state == Player.State.WALKING)
+	await _until(func() -> bool: return _player.global_position.x >= yard.door_x())
+	await _ticks(2)
+	assert_bool(camera.on_shot()).is_true()
 	await _until(func() -> bool: return _player.state == Player.State.WAITING)
 	_jet(false)
-	var middle := ground.global_position.x + ground.size.x / 2.0
-	var screen_middle := _levels_in_play()[-1].global_position.x + Level.SIZE.x / 2.0
-	var walked := _player.global_position.x - landed_x
-	assert_float(signf(walked)).is_equal(signf(middle - screen_middle))
-	assert_float(absf(walked)).is_less_equal(_tuning.ending_walk_distance)
-	assert_float(_player.global_position.x).is_between(ground.global_position.x,
-			ground.global_position.x + ground.size.x)
+	assert_float(_player.global_position.x).is_equal(yard.stand_x())
+	assert_float(_player.global_position.y).is_equal(ground.global_position.y - Player.SIZE.y / 2)
+	assert_that(camera.position).is_equal(yard.view().position)
 	assert_int(_count(&"charge_started")).is_equal(0)
 	assert_str((_main.get_node("HUD/SectionTitle") as SectionTitle).text()) \
 			.contains("YOU MADE IT OUT")
@@ -982,6 +1007,9 @@ func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom()
 	assert_bool(_tries().visible).is_true()
 	assert_that(_player.global_position) \
 			.is_equal(_feet_to_body(_levels_in_play()[0].start.global_position))
+	# The camera is back on the climb.
+	assert_bool(camera.on_shot()).is_false()
+	assert_float(camera.position.x).is_equal(0.0)
 
 
 func test_every_section_keeps_the_shaft_beside_its_start_platform_clear() -> void:

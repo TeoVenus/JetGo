@@ -22,8 +22,9 @@ extends Node2D
 ## fades out and starts the next section at its bottom, where another cabin
 ## comes up and he walks out onto the start. The last section has no exit
 ## elevator: its top is the surface, and landing there ends the climb
-## (climb_finished): he walks a few steps away from the shaft, the ending
-## plays, then it is back to the title, the saved climb cleared (without
+## (climb_finished): the screen walls go dead, he walks out through the dock
+## door into the yard (ending/yard.gd) as the camera pans after him, the
+## ending plays, then it is back to the title, the saved climb cleared (without
 ## `menus`, the climb starts over at the first section).
 ##
 ## Run as the game (`menus`), it starts on the title screen over the first
@@ -483,23 +484,29 @@ func _move_to_screen(index: int) -> void:
 	_player.reset(_player.global_position + Vector2(0, Player.SIZE.y / 2))
 
 
-## The worker stands on the surface: the gauge and status go, he walks a few
-## steps away from the shaft's mouth (toward the far end of the ground from
-## the screen's middle, where the shaft is) and the ending plays
-## (climb_finished). Then it is back to the title, with nothing left to
-## continue (without `menus`, the climb starts over at the first section).
+## The worker stands on the surface: the gauge, the tries and the screen
+## walls go (play is over: nothing kills now), and the ending plays
+## (climb_finished). He walks out through the dock door to the yard's stand,
+## and as he passes the door the camera pans to the yard (ending/yard.gd).
+## Then it is back to the title, with nothing left to continue (without
+## `menus`, the climb starts over at the first section).
 func _finish_climb() -> void:
 	var run := _run
 	_set_hud_visible(false)
+	# Every screen's: the ones below overlap the last, and the pan shows them.
+	for level in _screens:
+		for wall in level.find_children("*", "Wall", false, false):
+			wall.queue_free()
 	climb_finished.emit()
-	var ground := _screens[-1].exit_platform()
-	var middle := ground.global_position.x + ground.size.x / 2.0
-	var away := signf(middle - _screens[-1].global_position.x - Level.SIZE.x / 2.0)
-	var target := _player.global_position.x + away * _tuning.ending_walk_distance
-	# Never past the ground's ends.
-	target = clampf(target, ground.global_position.x + Player.SIZE.x,
-			ground.global_position.x + ground.size.x - Player.SIZE.x)
-	await _player.walk_to(target, _tuning.elevator_walk_speed)
+	var yard := _screens[-1].get_node("Yard") as Yard
+	_player.walk_to(yard.stand_x(), _tuning.elevator_walk_speed)
+	while _player.state == Player.State.WALKING and _player.global_position.x < yard.door_x():
+		await get_tree().physics_frame
+	if run != _run:
+		return
+	_camera.pan_to(yard.view(), _tuning.ending_pan_time)
+	if _player.state == Player.State.WALKING:
+		await _player.walked
 	if run != _run:
 		return
 	_title.announce("THE SURFACE - %d %s" % [_attempt, "TRY" if _attempt == 1 else "TRIES"],

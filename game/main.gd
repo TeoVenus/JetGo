@@ -27,7 +27,9 @@ extends Node2D
 ## `menus`, the climb starts over at the first section).
 ##
 ## Run as the game (`menus`), it starts on the title screen over the first
-## screen of the climb, the worker held still under it; Esc during the climb
+## screen of the climb, the worker at work there (the first screen's Intro);
+## New climb plays the opening (the quake) before the climb begins, and
+## Continue goes straight on. Esc during the climb
 ## pauses on the pause menu; and the climb's restart point (the section and
 ## its checkpoint) is saved for the title's Continue.
 
@@ -134,8 +136,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		pause()
 
 
-## The title screen over the first screen of the climb, the worker held still
-## under it.
+## The title screen over the first screen of the climb, the worker at work
+## under it (the opening's first scene; the player is hidden and held).
 func show_title() -> void:
 	_run += 1
 	if _playing:
@@ -146,6 +148,10 @@ func show_title() -> void:
 	_set_hud_visible(false)
 	enter_section(0)
 	_player.wait()
+	var intro := _intro()
+	if intro != null:
+		intro.prepare()
+		_player.visible = false
 	_fade.color.a = 0.0
 	var progress := Progress.load_from(save_path)
 	_title_screen.open(progress.label() if progress != null and progress.is_past_start() else "")
@@ -154,7 +160,9 @@ func show_title() -> void:
 ## Starts the climb in section `section` (0 for the first) at the checkpoint
 ## that starts screen `checkpoint` (0: the bottom of the section, coming up
 ## by elevator above the first section), on try `try_number` of the climb.
-func play_from(section: int, checkpoint: int, try_number := 1) -> void:
+## `built`: the section is already built as it should be (the first, after
+## the opening), so it is entered without building it again.
+func play_from(section: int, checkpoint: int, try_number := 1, built := false) -> void:
 	_run += 1
 	_playing = true
 	_attempt = maxi(1, try_number)
@@ -163,7 +171,11 @@ func play_from(section: int, checkpoint: int, try_number := 1) -> void:
 	_pause_menu.close()
 	_set_hud_visible(true)
 	_fade.color.a = 0.0
-	enter_section(section)
+	if built:
+		_restart()
+		section_entered.emit(_section)
+	else:
+		enter_section(section)
 	if checkpoint > 0:
 		_checkpoint = clampi(checkpoint, 0, _screens.size() - 1)
 		_update_posts()
@@ -343,8 +355,30 @@ func _on_continue_chosen() -> void:
 			progress.tries)
 
 
+## The opening plays over the first screen the title showed, then the climb
+## begins there.
 func _on_new_climb_chosen() -> void:
-	play_from(0, 0)
+	var intro := _intro()
+	if intro == null or _section != 0:
+		play_from(0, 0)
+		return
+	var run := _run
+	_title_screen.close()
+	intro.play()
+	await intro.finished
+	if run != _run:
+		return
+	play_from(0, 0, 1, true)
+
+
+## The opening on the first screen of the section, if it has one.
+func _intro() -> Intro:
+	if _screens.is_empty():
+		return null
+	for child in _screens[0].get_children():
+		if child is Intro:
+			return child
+	return null
 
 
 func _on_section_entered(index: int) -> void:

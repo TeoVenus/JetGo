@@ -69,7 +69,7 @@ Still mostly greybox. Goal: a complete short game from title screen to the end o
 - [ ] Playtest checkpoint: someone new plays the MVP without help; fix where they get stuck
 
 ### Writing
-- [ ] Short intro: the earthquake and the climb out of the reactor (one or two screens, skippable)
+- [x] Short intro: the earthquake and the climb out of the reactor (one or two screens, skippable): the opening on the first screen (`game/intro/`)
 - [x] Tutorial hints in the Reactor Core levels: a controls hint on the first screen that goes at the first launch, and a safety sign on the back wall for the gauge
 - [ ] Section and level names
 

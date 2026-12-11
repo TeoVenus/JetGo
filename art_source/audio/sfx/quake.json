@@ -1,0 +1,16 @@
+{
+  "brief": "Quake (the intro, the one big scary moment). The earthquake hitting the reactor hall: a deep, round jolt (a thump falling from about 70 Hz with a soft crunch of concrete over it), then a long rolling rumble of the whole building, low and heavy, surging in slow waves like the ground rolling, with loose steel rattling and small rubble pattering; a second, smaller jolt at 1.5 s, then it rolls off over about 4.5 s. Warm and low, never hissy: energy 40 Hz - 1.5 kHz, nothing above 6 kHz. Rounded onset.",
+  "output": "intro/sounds/quake.wav",
+  "layers": [
+    { "sfxr": { "wave_type": 2, "p_base_freq": 0.13, "p_freq_ramp": -0.2, "p_env_attack": 0.06, "p_env_sustain": 0.2, "p_env_decay": 0.6, "p_env_punch": 0.4, "sound_vol": 0.7 } },
+    { "sfxr": { "wave_type": 3, "p_base_freq": 0.06, "p_freq_ramp": -0.03, "p_env_attack": 0.06, "p_env_sustain": 0.25, "p_env_decay": 0.55, "p_env_punch": 0.4, "p_lpf_freq": 0.25, "sound_vol": 0.6 } },
+    { "gain_db": -6, "sfxr": { "wave_type": 3, "p_base_freq": 0.2, "p_env_attack": 0.04, "p_env_sustain": 0.05, "p_env_decay": 0.3, "p_lpf_freq": 0.38, "sound_vol": 0.5 } },
+    { "gain_db": 3, "tremolo": { "hz": 2.2, "depth": 0.45 }, "swoosh": { "seconds": 4.6, "swell": 0.08, "from_hz": 80, "to_hz": 55, "q": 0.7, "lowpass_hz": 260 } },
+    { "gain_db": -3, "tremolo": { "hz": 3.1, "depth": 0.5 }, "swoosh": { "seconds": 4.2, "swell": 0.1, "from_hz": 160, "to_hz": 100, "q": 0.8, "lowpass_hz": 500 } },
+    { "gain_db": -10, "crackle": { "seconds": 4.2, "rate": [[0, 20], [0.3, 90], [2.0, 50], [4.2, 0]], "click_ms": 4, "from_hz": 250, "to_hz": 1100 } },
+    { "delay": 1.5, "gain_db": -4, "sfxr": { "wave_type": 2, "p_base_freq": 0.12, "p_freq_ramp": -0.2, "p_env_attack": 0.06, "p_env_sustain": 0.12, "p_env_decay": 0.45, "p_env_punch": 0.3, "sound_vol": 0.6 } },
+    { "delay": 1.5, "gain_db": -8, "sfxr": { "wave_type": 3, "p_base_freq": 0.07, "p_env_attack": 0.05, "p_env_sustain": 0.12, "p_env_decay": 0.4, "p_lpf_freq": 0.25, "sound_vol": 0.5 } },
+    { "delay": 0.7, "gain_db": -16, "sfxr": { "wave_type": 2, "p_base_freq": 0.5512, "p_env_attack": 0.02, "p_env_sustain": 0.01, "p_env_decay": 0.12, "sound_vol": 0.3 } },
+    { "delay": 1.9, "gain_db": -18, "sfxr": { "wave_type": 2, "p_base_freq": 0.6292, "p_env_attack": 0.02, "p_env_sustain": 0.01, "p_env_decay": 0.1, "sound_vol": 0.3 } }
+  ]
+}

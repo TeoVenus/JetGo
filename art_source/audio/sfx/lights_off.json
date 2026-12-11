@@ -1,0 +1,12 @@
+{
+  "brief": "Lights out (the intro, as the quake cuts the power). The hall's big relays dropping out: two dull heavy clacks of contacts opening close together (a dry low click, no ring), then the lights' mains hum winding down, a soft tone sliding from about 120 Hz down to nothing over about 0.6 s. Warm and low, energy 60 Hz - 2 kHz.",
+  "output": "intro/sounds/lights_off.wav",
+  "layers": [
+    { "sfxr": { "wave_type": 3, "p_base_freq": 0.28, "p_env_attack": 0.02, "p_env_sustain": 0.01, "p_env_decay": 0.08, "p_lpf_freq": 0.42, "sound_vol": 0.5 } },
+    { "sfxr": { "wave_type": 0, "p_duty": 0.4, "p_base_freq": 0.19, "p_env_attack": 0.02, "p_env_sustain": 0.01, "p_env_decay": 0.06, "p_lpf_freq": 0.3, "sound_vol": 0.3 } },
+    { "delay": 0.07, "sfxr": { "wave_type": 3, "p_base_freq": 0.26, "p_env_attack": 0.02, "p_env_sustain": 0.01, "p_env_decay": 0.09, "p_lpf_freq": 0.4, "sound_vol": 0.55 } },
+    { "delay": 0.07, "gain_db": -3, "sfxr": { "wave_type": 0, "p_duty": 0.4, "p_base_freq": 0.17, "p_env_attack": 0.02, "p_env_sustain": 0.01, "p_env_decay": 0.07, "p_lpf_freq": 0.3, "sound_vol": 0.3 } },
+    { "delay": 0.02, "gain_db": -4, "sfxr": { "wave_type": 2, "p_base_freq": 0.185, "p_freq_ramp": -0.18, "p_env_attack": 0.02, "p_env_sustain": 0.15, "p_env_decay": 0.4, "sound_vol": 0.5 } },
+    { "delay": 0.02, "gain_db": -16, "sfxr": { "wave_type": 0, "p_duty": 0.5, "p_base_freq": 0.185, "p_freq_ramp": -0.18, "p_env_attack": 0.02, "p_env_sustain": 0.12, "p_env_decay": 0.35, "p_lpf_freq": 0.22, "sound_vol": 0.4 } }
+  ]
+}

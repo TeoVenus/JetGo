@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://intro/intro.gd" id="1_intro"]
+[ext_resource type="Texture2D" path="res://intro/sprites/rack.png" id="2_rack"]
+[ext_resource type="Texture2D" path="res://intro/sprites/jetpack_hung.png" id="3_jetpack"]
+[ext_resource type="Texture2D" path="res://intro/sprites/valve.png" id="4_valve"]
+[ext_resource type="SpriteFrames" path="res://intro/sprites/intro_worker_frames.tres" id="5_frames"]
+[ext_resource type="Script" path="res://intro/beacon.gd" id="6_beacon"]
+[ext_resource type="Script" path="res://shared/quake/quake.gd" id="7_quake"]
+
+[node name="Intro" type="Node2D"]
+script = ExtResource("1_intro")
+
+[node name="Rack" type="Sprite2D" parent="."]
+position = Vector2(-48, -50)
+texture = ExtResource("2_rack")
+centered = false
+
+[node name="HungJetpack" type="Sprite2D" parent="."]
+position = Vector2(-30, -42)
+texture = ExtResource("3_jetpack")
+centered = false
+
+[node name="Valve" type="Sprite2D" parent="."]
+position = Vector2(20, -32)
+texture = ExtResource("4_valve")
+centered = false
+
+[node name="Worker" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("5_frames")
+animation = &"wrench"
+centered = false
+offset = Vector2(-24, -64)
+
+[node name="Beacon" type="Node2D" parent="."]
+position = Vector2(-35, -47)
+script = ExtResource("6_beacon")
+
+[node name="Quake" type="Node2D" parent="."]
+script = ExtResource("7_quake")
+
+[node name="Dark" type="CanvasLayer" parent="."]
+
+[node name="Shade" type="ColorRect" parent="Dark"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.09411765, 0.078431375, 0.14509805, 0)

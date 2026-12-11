@@ -76,7 +76,7 @@ The plant's computer and office floors, close to the surface. The new idea is mo
 | # | Name | Lesson | Layout | Hardest jump (solver) |
 |---|---|---|---|---|
 | 1 | **On the rails** | Jump onto a moving target | A rail slides beside the start; from it up to a ledge by the right wall, then over to the exit. A miss falls back onto the start. | rail to ledge: 8-14 frames |
-| 2 | **Ride it** | Riding is the way across | A rail ferries the worker from beside the start to the far left; only from its far end does the small ledge by the left wall come in reach (jump during the pause there), then up to the exit. | rail to ledge: 7 frames, during the 1.4 s pause |
+| 2 | **Ride it** | Riding is the way across | A rail ferries the worker from beside the start to the far left; only from its far half does the small ledge by the left wall come in reach (best during the pause at its far end), then up to the exit. The exit stands 48 px right of the ledge so the jump up past it has room. | rail to ledge: 7 frames, 2.6-4 s per 10.2 s |
 | 3 | **Rail to rail** | Two moving platforms | Low rail, high rail moving toward each other, exit: the first checkpoint. Wait until they come close. | low to high rail: 10-16 frames |
 | 4 | **Weak jets** | Low thrust makes the rails the only way up | A low rail out right to a ledge by the right wall, then a high rail back left to the exit. | ledge to high rail: 5-10 frames |
 | 5 | **Out of step** | Rails half a cycle apart | The high rail waits at its far end while the low one arrives: jump on its schedule, not yours. | low to high rail: 6-10 frames, 2-3.3 s per 4.8 s |

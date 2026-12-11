@@ -984,10 +984,19 @@ func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom()
 	await _until(func() -> bool: return finished[0] == 1)
 	assert_bool(gauge.visible).is_false()
 	assert_bool(_tries().visible).is_false()
-	# Play is over: the screen walls go, every screen's (the pan shows them).
+	# Play is over: the screen walls go, every screen's (the pan shows them),
+	# but the yard's fence, which goes dead and swings its gate open.
 	await _ticks(1)
+	var fence := _levels_in_play()[-1].get_node("WallRight") as YardFence
 	for level in _levels_in_play():
-		assert_int(level.find_children("*", "Wall", false, false).size()).is_equal(0)
+		assert_array(level.find_children("*", "Wall", false, false)) \
+				.is_equal([fence] if level == _levels_in_play()[-1] else [])
+	assert_bool(fence.is_open()).is_true()
+	assert_bool(fence.deadly).is_false()
+	var gate := fence.get_node("Gate") as Sprite2D
+	await _until(func() -> bool: return gate.frame == gate.hframes - 1)
+	assert_bool((fence.get_node("CollisionShape2D") as CollisionShape2D).disabled).is_true()
+	await _until(func() -> bool: return _player.state == Player.State.WALKING)
 	# He walks out through the dock door to the yard's stand, the camera
 	# panning to the yard as he passes the door, and a press meanwhile never
 	# charges the jetpack.
@@ -1012,8 +1021,13 @@ func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom()
 	# He has taken off his jetpack and his mask, left on the ground, and
 	# kneels, catching his breath.
 	assert_str((yard.get_node("Worker") as AnimatedSprite2D).animation).is_equal("kneel_breathe")
-	assert_bool((yard.get_node("GroundJetpack") as Sprite2D).visible).is_true()
+	# The jetpack has toppled over onto its side; the smoke and dust are gone.
+	var jetpack := yard.get_node("GroundJetpack") as Sprite2D
+	assert_bool(jetpack.visible).is_true()
+	assert_int(jetpack.frame).is_equal(jetpack.hframes - 1)
 	assert_bool((yard.get_node("GroundMask") as Sprite2D).visible).is_true()
+	assert_bool((yard.get_node("JetpackPuff") as Sprite2D).visible).is_false()
+	assert_bool((yard.get_node("DoorDust") as Sprite2D).visible).is_false()
 	# Behind him the wall over the dock door has caved in: its rubble blocks
 	# the door, and the door's own art is cut to the stump above it.
 	var cave_in := yard.get_node("CaveIn") as Sprite2D

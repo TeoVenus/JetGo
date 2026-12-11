@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_level"]
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
+[ext_resource type="Script" uid="uid://wpcmqur5h64j" path="res://wall/yard_fence.gd" id="5_tj8o5"]
 [ext_resource type="Texture2D" uid="uid://bwe1cerryu1ub" path="res://levels/backgrounds/surface.png" id="6_sky"]
 [ext_resource type="Texture2D" uid="uid://clcvvjsycjf5b" path="res://levels/backgrounds/dock_door.png" id="7_door"]
 [ext_resource type="PackedScene" uid="uid://d1dg3fqerufkt" path="res://ending/yard.tscn" id="8_yard"]
@@ -31,6 +32,8 @@ position = Vector2(320, 300)
 
 [node name="WallRight" parent="." unique_id=1138037720 instance=ExtResource("2_wall")]
 position = Vector2(624, 0)
+script = ExtResource("5_tj8o5")
+ground_y = 148
 side = 1
 
 [node name="Lip" parent="." unique_id=354362712 instance=ExtResource("3_platform")]

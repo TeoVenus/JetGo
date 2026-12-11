@@ -496,8 +496,9 @@ func _move_to_screen(index: int) -> void:
 
 
 ## The worker stands on the surface: the gauge, the tries and the screen
-## walls go (play is over: nothing kills now), and the ending plays
-## (climb_finished). He walks out through the dock door to the yard's stand,
+## walls go (play is over: nothing kills now; the yard's fence goes dead and
+## its gate swings open, wall/yard_fence.gd), and the ending plays
+## (climb_finished). Once the gate is open he walks out through the dock door to the yard's stand,
 ## and as he passes the door the camera pans to the yard (ending/yard.gd);
 ## there the yard plays the ending's scene, and at the top of its rise into
 ## the sky the end card comes up. Then it is back to the title, with nothing left to continue (without
@@ -506,10 +507,20 @@ func _finish_climb() -> void:
 	var run := _run
 	_set_hud_visible(false)
 	# Every screen's: the ones below overlap the last, and the pan shows them.
+	# The yard's fence cuts its power and opens its gate instead.
+	var fence: YardFence = null
 	for level in _screens:
 		for wall in level.find_children("*", "Wall", false, false):
-			wall.queue_free()
+			if wall is YardFence:
+				fence = wall as YardFence
+				fence.open()
+			else:
+				wall.queue_free()
 	climb_finished.emit()
+	if fence != null:
+		await fence.opened
+		if run != _run:
+			return
 	var yard := _screens[-1].get_node("Yard") as Yard
 	_player.walk_to(yard.stand_x(), _tuning.elevator_walk_speed)
 	while _player.state == Player.State.WALKING and _player.global_position.x < yard.door_x():

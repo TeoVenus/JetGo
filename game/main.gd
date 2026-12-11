@@ -54,14 +54,6 @@ const GROUP := &"main"
 
 ## The sections in climb order, bottom of the factory first.
 @export var sections: Array[Section] = []
-## Debug builds only: the section the game starts in, 1 for the first. Set it
-## in the inspector to test a later section without climbing the ones below;
-## an exported game always starts at the first. Keep it at 1 in commits.
-@export_range(1, 10) var start_section := 1
-## Debug builds only: the screen of the start section the game starts on, 1
-## for its bottom (later screens start on the checkpoint below them). Keep it
-## at 1 in commits.
-@export_range(1, 20) var start_screen := 1
 ## Runs as the game: the title screen first, the pause menu on Esc, the
 ## progress saved. Tests and tools turn it off before adding the scene, to
 ## drive the climb from its bottom at once.
@@ -120,15 +112,34 @@ func _ready() -> void:
 	_title_screen.new_climb_chosen.connect(_on_new_climb_chosen)
 	_pause_menu.resume_chosen.connect(resume)
 	_pause_menu.quit_chosen.connect(show_title)
-	var debug_start := OS.is_debug_build() and (start_section > 1 or start_screen > 1)
-	if menus and not debug_start:
-		show_title()
+	var start := debug_start(OS.get_cmdline_user_args()) if OS.is_debug_build() else Vector2i(-1, -1)
+	if start.x < 0:
+		if menus:
+			show_title()
+		else:
+			play_from(0, 0)
 		return
-	if not debug_start:
-		play_from(0, 0)
-		return
-	var section := clampi(start_section - 1, 0, sections.size() - 1)
-	play_from(section, clampi(start_screen - 1, 0, sections[section].levels.size() - 1))
+	var section := clampi(start.x, 0, sections.size() - 1)
+	play_from(section, clampi(start.y, 0, sections[section].levels.size() - 1))
+
+
+## Debug builds only: where `--start=<section>[.<screen>]` among the
+## command-line user arguments starts the game, to test a later screen
+## without climbing up to it (numbers from 1; a later screen starts on the
+## checkpoint below it): (section, screen) from 0, or (-1, -1) without it.
+## In the editor, set it in Project Settings > Editor > Run > Main Run
+## Arguments, as `-- --start=4.7`; never commit it there. Never a setting in
+## main.tscn, which the tests and tools run: they always start at the bottom.
+static func debug_start(args: PackedStringArray) -> Vector2i:
+	for arg in args:
+		if not arg.begins_with("--start="):
+			continue
+		var parts := arg.trim_prefix("--start=").split(".")
+		var section := parts[0].to_int() - 1
+		var screen := parts[1].to_int() - 1 if parts.size() > 1 else 0
+		if section >= 0 and screen >= 0:
+			return Vector2i(section, screen)
+	return Vector2i(-1, -1)
 
 
 func _unhandled_input(event: InputEvent) -> void:

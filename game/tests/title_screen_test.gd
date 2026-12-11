@@ -53,7 +53,7 @@ func test_the_game_starts_on_the_title_over_the_first_screen_with_the_worker_hel
 	assert_bool(_main.is_playing()).is_false()
 	assert_int(_main._section).is_equal(0)
 	assert_bool(_main.get_node("HUD/Gauge").visible).is_false()
-	assert_bool(_main.get_node("HUD/Status").visible).is_false()
+	assert_bool(_main.get_node("HUD/Tries").visible).is_false()
 	assert_int(_player.state).is_equal(Player.State.WAITING)
 	var hint := _main.find_child("ControlsHint", true, false) as ControlsHint
 	await _ticks(_frames(_tuning.controls_hint_fade_time) + 2)
@@ -103,7 +103,7 @@ func test_continue_shows_where_it_goes_on_and_restarts_at_that_checkpoint() -> v
 	assert_vector(_player.global_position + Vector2(0, Player.SIZE.y / 2.0)).is_equal(start)
 	# The tries go on counting from where they were.
 	assert_int(_main.tries()).is_equal(7)
-	assert_str((_main.get_node("HUD/Status") as Label).text).is_equal("TRY 7")
+	assert_str((_main.get_node("HUD/Tries") as TryCounter).digits()).is_equal("0007")
 
 
 func test_new_climb_with_progress_asks_first_and_starting_over_saves_the_bottom() -> void:

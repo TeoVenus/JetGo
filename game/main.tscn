@@ -12,6 +12,7 @@
 [ext_resource type="TileSet" uid="uid://cnnnkinn8e0im" path="res://levels/backgrounds/reactor_core_wall_tiles.tres" id="8_5vw27"]
 [ext_resource type="Script" uid="uid://jyxxdmkbwmxh" path="res://camera/climb_camera.gd" id="9_efxa6"]
 [ext_resource type="Script" uid="uid://d0sma8r654gkd" path="res://levels/backgrounds/section_wall.gd" id="9_kek77"]
+[ext_resource type="Script" uid="uid://d07fpt30t031s" path="res://ui/try_counter/try_counter.gd" id="9_yaehf"]
 [ext_resource type="Script" uid="uid://rqa0pllcpme5" path="res://shared/audio/game_sfx.gd" id="12_dg77c"]
 [ext_resource type="Script" uid="uid://dq8oftpiel1ow" path="res://ui/title/title_screen.gd" id="13_w48qg"]
 [ext_resource type="Script" uid="uid://cdavdiv7olo88" path="res://ui/pause/pause_menu.gd" id="14_vivmo"]
@@ -29,21 +30,9 @@ sections = Array[ExtResource("2_kek77")]([ExtResource("3_4c57u"), ExtResource("4
 position = Vector2(20, 6)
 script = ExtResource("8_4c57u")
 
-[node name="Status" type="Label" parent="HUD" unique_id=918374197]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -26.0
-offset_top = 8.0
-offset_right = -24.0
-offset_bottom = 54.0
-grow_horizontal = 0
-theme_override_colors/font_color = Color(0.99607843, 0.90588236, 0.38039216, 1)
-theme_override_colors/font_outline_color = Color(0.09411765, 0.078431375, 0.14509805, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 16
-text = "TRY 1"
-horizontal_alignment = 2
+[node name="Tries" type="Node2D" parent="HUD" unique_id=89994]
+position = Vector2(567, 6)
+script = ExtResource("9_yaehf")
 
 [node name="SectionTitle" type="Control" parent="HUD" unique_id=1455913882]
 layout_mode = 3

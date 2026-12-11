@@ -95,7 +95,7 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [ ] Electrified screen walls for Reactor Core and Cooling and Ventilation: each section's own danger look (fence, live cables), with warning signs that vary per level
 - [ ] Fail animations: jetpack explosion, wall splat, fall into the reactor
 - [ ] Factory collapse in the background, worse each section up (`docs/GDD.md`, The collapsing factory): Reactor Core emergency lights and loose cables, Cooling and Ventilation steam leak, rising gauges and a fallen pipe, dust at every aftershock
-- [ ] HUD, title screen and menus with m5x7 / m6x11 fonts
+- [ ] HUD, title screen and menus in m6x11 (the one font, see `docs/ART.md`)
 - [ ] Set review: look at all textures together in the game (worker, tilesets, backgrounds, walls, effects, HUD) and fix anything that does not fit the set: palette use, shading and outline style, light direction, detail density, contrast between foreground and background
 
 ### Gameplay

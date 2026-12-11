@@ -92,7 +92,7 @@ var _run := 0
 @onready var _player: Player = $Player
 @onready var _camera: ClimbCamera = $Camera
 @onready var _gauge: ThrustGauge = $HUD/Gauge
-@onready var _status: Label = $HUD/Status
+@onready var _tries: TryCounter = $HUD/Tries
 @onready var _fade: ColorRect = $HUD/Fade
 @onready var _title: SectionTitle = $HUD/SectionTitle
 @onready var _wall: SectionWall = $Background/Wall
@@ -321,12 +321,12 @@ func _update_hud() -> void:
 	var level := _screens[_screen]
 	_gauge.multiplier = level.thrust_multiplier
 	_gauge.angle_deg = roundi(_player.aim_angle_deg)
-	_status.text = "TRY %d" % _attempt
+	_tries.value = _attempt
 
 
 func _set_hud_visible(shown: bool) -> void:
 	_gauge.visible = shown
-	_status.visible = shown
+	_tries.visible = shown
 
 
 ## Saves where a restart would put the worker, for the title's Continue.
@@ -355,6 +355,8 @@ func _on_section_entered(index: int) -> void:
 
 func _on_player_failed(kind: StringName) -> void:
 	_attempt += 1
+	# The wheels roll as he fails, not later at the restart.
+	_tries.value = _attempt
 	# Kept at once, so quitting before the next checkpoint never loses a try.
 	_save_progress()
 	var delay := _tuning.restart_delay

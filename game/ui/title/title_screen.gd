@@ -140,7 +140,9 @@ func _show_page(page: Page) -> void:
 			_add(items, "BACK", &"back")
 	_credits.visible = page == Page.CREDITS
 	_menu.show_items(items, inactive)
-	var top := MENU_TOP
+	# Never closer to the bottom of the screen than to the logo.
+	var logo_bottom := LOGO_TOP + LOGO.get_height()
+	var top := mini(MENU_TOP, logo_bottom + roundi((Level.SIZE.y - logo_bottom - _menu.size.y) / 2.0))
 	if _credits.visible:
 		_credits.reset_size()
 		_credits.position = Vector2(roundf((Level.SIZE.x - _credits.size.x) / 2.0), MENU_TOP)

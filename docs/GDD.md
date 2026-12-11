@@ -140,6 +140,7 @@ The collapse finally reaches the route: in the Loading Bay some ledges are crack
 
 - **Setting:** A huge 1980s-style industrial factory built over a nuclear reactor: humming machines, warning stripes, conveyor belts, chemical vats, catwalks, flickering control panels.
 - **Story:** The player is a reactor worker, a stocky middle-aged man, in the nuclear core at the very bottom of the factory. An earthquake hits, the factory starts crumbling, and the only way out is up, using a faulty company jetpack. The goal is to reach the surface.
+- **Opening:** New climb plays a short scripted opening on the first screen, about 4 s, with no control (a click or Esc skips it; Continue and restarts never show it). Under the title the worker cranks a stuck valve with a wrench, his jetpack hanging on its charging station behind him. The quake hits: the view shakes and dust pours from above, he jumps in fright, the lights cut out and come back, the station's amber beacon starts turning (never red: red only kills) and a klaxon blasts once. He grabs the jetpack off the station and straps it on, the section card comes up and the climb begins.
 - **Tone:** Comic. The factory is falling apart around the worker, and every fail should get a laugh.
 - **Levels:** Single-screen levels, 30-60 s each when played well. Levels are connected into one continuous climb, all in place from the start: each level starts on the platform where the previous one ended (see 6). The camera follows the worker up the climb, landing by landing (see 4).
 - **Sections:** Four sections, bottom to top, 28 levels in all. The first three get longer one after another; the last is a short final sprint. The first teaches the basics, and each of the others adds new hazards. Section names are **Proposed**:
@@ -194,7 +195,7 @@ Retro synthesized effects, all from one worn diesel jetpack, so they read as one
 - **MVP:** 12 levels (the Reactor Core tutorial plus Cooling and Ventilation) using charge, launch, the glitched gauge, static platforms and fans. Includes instant retry, at least three fail animations, and a level-complete flow. This proves whether reading the gauge and planning the jump is fun.
 - **Prototype approach:** Greybox first (plain shapes), real art only once the core feels good.
 - **Platforms:** Web first (HTML5 export, Compatibility renderer, desktop browsers with a mouse or keyboard). Windows download and mobile touch later.
-- **Out of scope for now:** Walking or mid-air steering, chained jumps, level editor, multiplayer, story cutscenes.
+- **Out of scope for now:** Walking or mid-air steering, chained jumps, level editor, multiplayer, story cutscenes (beyond the short opening and the ending).
 
 ## 12. Open questions
 

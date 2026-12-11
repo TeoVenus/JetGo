@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="2_platform"]
 [ext_resource type="PackedScene" uid="uid://c8wgtkpv40d4" path="res://reactor/reactor.tscn" id="4_gg43x"]
 [ext_resource type="Script" uid="uid://bv6mkn2v1beds" path="res://ui/controls_hint/controls_hint.gd" id="5_mllcm"]
+[ext_resource type="PackedScene" path="res://intro/intro.tscn" id="6_intro"]
 
 [node name="Level01" type="Node2D" unique_id=1328185580]
 script = ExtResource("1_level")
@@ -43,6 +44,9 @@ exit = true
 
 [node name="Reactor" parent="." unique_id=1105081978 instance=ExtResource("4_gg43x")]
 position = Vector2(3, 200)
+
+[node name="Intro" parent="." instance=ExtResource("6_intro")]
+position = Vector2(320, 300)
 
 [node name="ControlsHint" type="Node2D" parent="." unique_id=735068445]
 z_index = 10

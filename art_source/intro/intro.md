@@ -1,0 +1,24 @@
+# The opening's art
+
+The worker without his jetpack, his three clips in the opening, and the props on the first screen's start platform (`docs/GDD.md`, Opening). `build_sprites.py` (usage at its top) builds everything in `game/intro/sprites/` from the files here: it cuts each clip onto 64x64 frames with the feet on the player's pixel (x 24, bottom row), snaps colours to Endesga 32, sets alpha fully on or off and removes stray specks.
+
+All clips: `animate_character` on character `dd37b6de-3768-4d5e-84f8-584c547b1ff7`, mode pixminimax, east, 8 frames, keep first frame, the Endesga 32 subset palette of `art_source/player/worker_idle.md` (without `2ce8f5`), 1 generation each. Raw frames in `raw/<clip>/`, frame 0 the start frame given.
+
+## Worker without the jetpack
+
+`worker_nopack.png`: `inpaint_image_pro_flash` on `game/player/sprites/worker_idle.png`, mask x 4-16, y 25-54 (the jetpack), job `b70f730b-1ad3-4699-99e7-ef802407616d`, 5 generations. Prompt: "Side view pixel art reactor worker facing right in a baggy white hazmat suit, WITHOUT any backpack or jetpack: here only the rounded back of his white hazmat suit (white and pale grey-blue cloth, 1 px dark purple-black outline), the suit's back ending just behind his body, and empty transparent background behind him. Nothing on his back." Saved as `worker_nopack_pixellab.png`; three near colours snapped (`231f2e`, `585867`, `727e94`). The chest straps stay and read as a harness.
+
+## Clips
+
+- `wrench` (group `2d0901de-404f-4909-99d9-eb9145427935`, "intro wrench 3"): start `worker_nopack.png` padded to 64x64 at x + 8. Prompt: "strict side profile facing right in every frame, his body never rotates toward the viewer, the black mask always points to the right edge. He raises his near arm holding a big grey steel wrench and bangs it down in front of him to the right, hammering a stuck valve: arm up high, swing down forward, arm up again, swing down again. The other hand stays at his side. Feet planted in place. The hard hat stays on." Not used: "intro wrench" (`c5d6bbac`) turned him toward the camera; "intro wrench 2" (`07a8246f`, both hands pumping a wrench) barely moved.
+- `startled` (group `552a13d0-569b-4674-9936-d59007c13a42`): start the wrench clip's frame 4, end `worker_nopack.png`. Prompt: "strict side profile facing right in every frame, ... Startled by a sudden earthquake: he flinches hard, drops the wrench, hops a little in fright with his arms thrown up, looks up at the ceiling, then lands and stands upright with his arms at his sides. Comic, cartoonish fright. The hard hat stays on." Frame 3's flying specks are removed by the build.
+- `strap` (group `bb2ca37f-e3d9-4ba4-b2f9-387c39ec2118`): start `worker_nopack.png`, end `worker_idle.png`, both padded to 64x64 at x + 8. Prompt: "side view in profile facing right the whole time, never turning toward the viewer, the mask always pointing right. In a hurry he reaches both arms back over his shoulders, grabs a dented dark steel jetpack hanging behind him, swings it onto his back and shrugs the shoulder straps on, ending standing upright with the jetpack on his back. Feet stay planted in place. The hard hat stays on." Its last frame is replaced by the idle frame itself.
+
+## Props
+
+`create_image_pro`, 10 generations each, 64 candidates, palette `181425 262b44 3a4466 5a6988 8b9bb4 c0cbdc 3e2731 733e39 b86f50 feae34 fee761 f77622 ead4aa`:
+
+- `valve_pixellab.png` (24x32, job `c45e84ba-356e-4a88-bc07-364077850de6`, candidate 24): "16-bit pixel art game prop, exact side view, for a 2D side-view platformer: a waist-high 1980s nuclear plant floor valve standing on the ground: a thick dark steel pipe rising from a bolted floor flange, a bulky valve body with a big hexagonal bonnet nut on top (the kind you turn with a big wrench) and a small round pressure gauge with a needle on its side, a yellow hazard stripe band on the pipe. Chunky, grimy, worn, 80s industrial, comic. 1 px dark purple-black outline, light from the top left, flat shading with 2-3 tones per material, no dithering, no anti-aliasing, transparent background, no text, standing on the bottom edge of the canvas, centered."
+- `rack_pixellab.png` (32x32, job `d5614bb6-636b-4c75-953c-79f623512ffc`, candidate 35): "16-bit pixel art game prop, exact side view, for a 2D side-view platformer: an EMPTY wall-mounted jetpack charging station from a 1980s nuclear plant: a small dark steel wall plate bolted to the wall with two big hooks sticking out at the top to hang a backpack on, a chunky charging cable with a plug dangling from it, a small square indicator box with a tiny unlit lamp. Nothing hanging on the hooks. ..." (same style words as the valve).
+
+The jetpack on the station (`jetpack_hung.png`) is the idle sprite's own jetpack (x 4-16, y 25-54), outlined on its cut edge, so it is the one he puts on. The beacon on top of the station is drawn in code (`game/intro/beacon.gd`).

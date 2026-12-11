@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 ## The title screen, the pause menu and the saved progress (docs/GDD.md, UI
 ## and Carry-over), run on the real game with its menus on: the game starts
-## on the title over the first screen with the worker held still, Continue
+## on the title over the first screen with the worker held still, New climb
+## plays the opening first (tests/intro_test.gd), Continue
 ## goes on from the saved checkpoint, New climb asks before it loses progress,
 ## Esc pauses, the title theme plays only on the title, the menus click (silent until the first input), a pause drops a charge, and no click on a menu ever charges the
 ## jetpack.
@@ -77,7 +78,7 @@ func test_progress_at_the_start_offers_no_continue() -> void:
 func test_new_climb_starts_play_at_the_bottom_with_the_hud_and_the_hint() -> void:
 	await _start()
 	_title.menu().choose(_title.actions().find(&"new_climb"))
-	await _ticks(2)
+	await _skip_intro()
 	assert_bool(_title.visible).is_false()
 	assert_bool(_main.is_playing()).is_true()
 	assert_bool(_main.get_node("HUD/Gauge").visible).is_true()
@@ -118,7 +119,7 @@ func test_new_climb_with_progress_asks_first_and_starting_over_saves_the_bottom(
 	assert_array(_title.actions()).is_equal([&"continue", &"new_climb", &"settings", &"credits"])
 	_title.menu().choose(_title.actions().find(&"new_climb"))
 	_title.menu().choose(_title.actions().find(&"start_over"))
-	await _ticks(2)
+	await _skip_intro()
 	assert_bool(_main.is_playing()).is_true()
 	assert_int(_main._section).is_equal(0)
 	assert_int(_main.tries()).is_equal(1)
@@ -255,7 +256,7 @@ func test_the_mouse_moving_over_the_menu_before_any_input_is_silent() -> void:
 func test_opening_the_pause_menu_throws_the_switch() -> void:
 	await _start()
 	_title.menu().choose(_title.actions().find(&"new_climb"))
-	await _ticks(2)
+	await _skip_intro()
 	assert_bool(_pause.sound().playing).is_false()
 	_key(KEY_ESCAPE)
 	await _ticks(1)
@@ -366,15 +367,31 @@ func test_clicking_a_menu_button_never_charges_the_jetpack() -> void:
 	await _ticks(1)
 	_click(center, false)
 	await _ticks(1)
+	# The opening plays: the next click there skips it, and charges nothing.
+	assert_bool(_main.is_playing()).is_false()
+	_click(center, true)
+	await _ticks(1)
+	_click(center, false)
+	await _ticks(1)
 	assert_bool(_main.is_playing()).is_true()
 	await _ticks(_frames(_tuning.land_settle_time) + 5)
 	assert_int(_charges).is_equal(0)
-	# The same spot charges once the menu is gone: the click that chose New
-	# climb was the menu's alone.
+	# The same spot charges once the menu and the opening are gone: the clicks
+	# that chose New climb and skipped the opening were theirs alone.
 	_click(center, true)
 	await _ticks(2)
 	assert_int(_charges).is_equal(1)
 	_click(center, false)
+
+
+## New climb's opening (the quake), skipped with a click, which never
+## charges (tests/intro_test.gd).
+func _skip_intro() -> void:
+	await _ticks(1)
+	_jet(true)
+	await _ticks(1)
+	_jet(false)
+	await _ticks(2)
 
 
 func _click(at: Vector2, pressed: bool) -> void:

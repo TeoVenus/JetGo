@@ -1,0 +1,181 @@
+class_name Intro
+extends Node2D
+## The opening on the first screen (docs/GDD.md, Story: the quake hits and
+## the only way out is up). Its origin is the Start marker, where the worker
+## stands. Presentation only: the rules node (main.gd) asks for it and waits
+## for `finished`; the player is hidden meanwhile and gets the controls only
+## after.
+##
+## Before (prepare(), under the title screen): the worker, his jetpack still
+## on its charging rack behind him, cranks a stuck valve with a wrench; the
+## emergency beacon is dark. The opening (play()): the quake hits, the view
+## shakes and dust comes down (Quake), he jumps in fright, the lights cut out,
+## come back and the amber beacon starts turning, a klaxon blasts once, he
+## grabs his jetpack off the rack and straps it on, and the climb begins.
+## A click (jet) or Esc skips to the end. After (the default, also for
+## Continue, restarts and tests): the rack is empty and the beacon turns.
+
+signal finished
+
+## When each moment comes, in seconds from the start of play().
+const QUAKE_AT := 0.8
+const LIGHTS_OFF_AT := 1.25
+const AFTERSHOCK_AT := 2.3
+const LIGHTS_ON_AT := 2.6
+const KLAXON_AT := 2.75
+const STRAP_AT := 3.4
+## The strap-on clip lasts 0.8 s; the climb begins as it ends.
+const END_AT := 4.3
+## The quake's shake (px at its start) and how long it rolls on, s; the
+## aftershock's the same (the quake sound's second jolt).
+const QUAKE_SHAKE := 4.0
+const QUAKE_SECONDS := 4.6
+const AFTERSHOCK_SHAKE := 3.0
+const AFTERSHOCK_SECONDS := 2.2
+## How dark the blackout gets (the shade's opacity).
+const DARK := 0.9
+## The wrench clip's frame where the wrench comes down: its clank.
+const WRENCH_HIT_FRAME := 3
+## The strap-on clip's frame where the jetpack leaves the rack.
+const STRAP_GRAB_FRAME := 1
+
+var _playing := false
+var _tween: Tween
+var _tuning := Tuning.current()
+var _quake_sound: AudioStreamPlayer
+var _lights_off_sound: AudioStreamPlayer
+var _lights_on_sound: AudioStreamPlayer
+var _klaxon_sound: AudioStreamPlayer
+var _wrench_sound: AudioStreamPlayer
+
+@onready var _worker: AnimatedSprite2D = $Worker
+@onready var _hung_jetpack: Sprite2D = $HungJetpack
+@onready var _beacon: Beacon = $Beacon
+@onready var _quake: Quake = $Quake
+@onready var _shade: ColorRect = $Dark/Shade
+
+
+func _ready() -> void:
+	_quake_sound = _add_sound(&"Quake", preload("res://intro/sounds/quake.wav"))
+	_lights_off_sound = _add_sound(&"LightsOff", preload("res://intro/sounds/lights_off.wav"))
+	_lights_on_sound = _add_sound(&"LightsOn", preload("res://intro/sounds/lights_on.wav"))
+	_klaxon_sound = _add_sound(&"Klaxon", preload("res://intro/sounds/klaxon.wav"))
+	_wrench_sound = _add_sound(&"Wrench", preload("res://intro/sounds/wrench.wav"))
+	_worker.frame_changed.connect(_on_worker_frame_changed)
+	_show_after()
+
+
+## The scene before the quake: he works at the valve, the jetpack on its rack.
+func prepare() -> void:
+	_stop()
+	_worker.visible = true
+	_worker.play(&"wrench")
+	_hung_jetpack.visible = true
+	_beacon.on = false
+	_shade.color.a = 0.0
+
+
+## Plays the opening from the scene prepare() set; `finished` comes as he
+## stands ready with the jetpack on (or at once on a skip).
+func play() -> void:
+	prepare()
+	_playing = true
+	_tween = create_tween().set_parallel(true)
+	_tween.tween_callback(_hit).set_delay(QUAKE_AT)
+	_tween.tween_callback(_lights_off).set_delay(LIGHTS_OFF_AT)
+	_tween.tween_callback(_quake.rumble.bind(AFTERSHOCK_SHAKE, AFTERSHOCK_SECONDS)).set_delay(AFTERSHOCK_AT)
+	_tween.tween_callback(_lights_on).set_delay(LIGHTS_ON_AT)
+	_tween.tween_callback(_play_sound.bind(_klaxon_sound, _tuning.klaxon_volume)).set_delay(KLAXON_AT)
+	_tween.tween_callback(_worker.play.bind(&"strap")).set_delay(STRAP_AT)
+	_tween.tween_callback(_finish).set_delay(END_AT)
+
+
+## Jumps to the end of the opening: the climb can begin.
+func skip() -> void:
+	if not _playing:
+		return
+	_stop()
+	_quake.stop()
+	for sound: AudioStreamPlayer in [_quake_sound, _lights_off_sound, _lights_on_sound, _klaxon_sound, _wrench_sound]:
+		sound.stop()
+	_finish()
+
+
+## Whether the opening is playing now.
+func is_playing() -> bool:
+	return _playing
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _playing and (event.is_action_pressed(&"jet") or event.is_action_pressed(&"pause")):
+		get_viewport().set_input_as_handled()
+		skip()
+
+
+## The quake hits: the shake, the dust, the rumble, and he jumps in fright.
+func _hit() -> void:
+	_quake.rumble(QUAKE_SHAKE, QUAKE_SECONDS)
+	_play_sound(_quake_sound, _tuning.quake_volume)
+	_worker.play(&"startled")
+
+
+## The power cuts out: the lights flicker and go dark.
+func _lights_off() -> void:
+	_play_sound(_lights_off_sound, _tuning.intro_lights_volume)
+	var flicker := create_tween()
+	flicker.tween_property(_shade, ^"color:a", DARK, 0.03)
+	flicker.tween_property(_shade, ^"color:a", 0.35, 0.03).set_delay(0.05)
+	flicker.tween_property(_shade, ^"color:a", DARK, 0.03).set_delay(0.06)
+
+
+## The emergency lights: a flicker, the hall back, the beacon turning.
+func _lights_on() -> void:
+	_play_sound(_lights_on_sound, _tuning.intro_lights_volume)
+	_beacon.on = true
+	var flicker := create_tween()
+	flicker.tween_property(_shade, ^"color:a", 0.4, 0.03)
+	flicker.tween_property(_shade, ^"color:a", DARK, 0.03).set_delay(0.05)
+	flicker.tween_property(_shade, ^"color:a", 0.0, 0.12).set_delay(0.06)
+
+
+func _finish() -> void:
+	_playing = false
+	_show_after()
+	finished.emit()
+
+
+## The scene after the opening: the rack empty, the beacon turning, the
+## worker's stand-in gone (the player stands in his place).
+func _show_after() -> void:
+	_worker.stop()
+	_worker.visible = false
+	_hung_jetpack.visible = false
+	_beacon.on = true
+	_shade.color.a = 0.0
+
+
+func _stop() -> void:
+	if _tween != null:
+		_tween.kill()
+		_tween = null
+
+
+func _on_worker_frame_changed() -> void:
+	if _worker.animation == &"wrench" and _worker.frame == WRENCH_HIT_FRAME and _playing:
+		_play_sound(_wrench_sound, _tuning.wrench_volume)
+	elif _worker.animation == &"strap" and _worker.frame >= STRAP_GRAB_FRAME:
+		_hung_jetpack.visible = false
+
+
+func _play_sound(sound: AudioStreamPlayer, volume: float) -> void:
+	sound.volume_db = volume
+	sound.play()
+
+
+func _add_sound(sound_name: StringName, stream: AudioStream) -> AudioStreamPlayer:
+	var sound := AudioStreamPlayer.new()
+	sound.name = sound_name
+	sound.bus = &"SFX"
+	sound.stream = stream
+	add_child(sound)
+	return sound

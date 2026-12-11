@@ -223,6 +223,13 @@ static var _current: Tuning
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var pause_volume: float
 ## The try counter's wheels ratcheting to the next number after a fail.
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var try_counter_volume: float
+## The intro: the quake's jolt and rumble (the one big scary moment), the
+## relays cutting the lights and the emergency lights coming on, the klaxon,
+## and the worker's wrench on the valve.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var quake_volume: float
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var intro_lights_volume: float
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var klaxon_volume: float
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var wrench_volume: float
 ## The title theme, on the Music bus.
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var title_theme_volume: float
 ## How long music takes to fade in or out.

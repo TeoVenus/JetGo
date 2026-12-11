@@ -66,12 +66,12 @@ func test_the_game_starts_on_the_title_over_the_first_screen_with_the_worker_hel
 
 func test_without_saved_progress_there_is_no_continue() -> void:
 	await _start()
-	assert_array(_title.actions()).is_equal([&"new_climb", &"credits"])
+	assert_array(_title.actions()).is_equal([&"new_climb", &"settings", &"credits"])
 
 
 func test_progress_at_the_start_offers_no_continue() -> void:
 	await _start(Progress.new(0, 0))
-	assert_array(_title.actions()).is_equal([&"new_climb", &"credits"])
+	assert_array(_title.actions()).is_equal([&"new_climb", &"settings", &"credits"])
 
 
 func test_new_climb_starts_play_at_the_bottom_with_the_hud_and_the_hint() -> void:
@@ -92,7 +92,7 @@ func test_new_climb_starts_play_at_the_bottom_with_the_hud_and_the_hint() -> voi
 
 func test_continue_shows_where_it_goes_on_and_restarts_at_that_checkpoint() -> void:
 	await _start(Progress.new(1, 2, 7))
-	assert_array(_title.actions()).is_equal([&"continue", &"new_climb", &"credits"])
+	assert_array(_title.actions()).is_equal([&"continue", &"new_climb", &"settings", &"credits"])
 	assert_str(_title.menu().items[0]).is_equal("CONTINUE  2-3")
 	_title.menu().choose(0)
 	await _ticks(2)
@@ -115,7 +115,7 @@ func test_new_climb_with_progress_asks_first_and_starting_over_saves_the_bottom(
 	assert_str(_title.menu().items[0]).is_equal("LOSE 2-3?")
 	assert_bool(_title.menu().is_button(0)).is_false()
 	_title.menu().choose(_title.actions().find(&"back"))
-	assert_array(_title.actions()).is_equal([&"continue", &"new_climb", &"credits"])
+	assert_array(_title.actions()).is_equal([&"continue", &"new_climb", &"settings", &"credits"])
 	_title.menu().choose(_title.actions().find(&"new_climb"))
 	_title.menu().choose(_title.actions().find(&"start_over"))
 	await _ticks(2)
@@ -165,7 +165,7 @@ func test_credits_show_and_go_back() -> void:
 	assert_array(_title.actions()).is_equal([&"back"])
 	_title.menu().cancelled.emit()
 	assert_bool(_title.get_node("Credits").visible).is_false()
-	assert_array(_title.actions()).is_equal([&"new_climb", &"credits"])
+	assert_array(_title.actions()).is_equal([&"new_climb", &"settings", &"credits"])
 
 
 func test_reaching_the_surface_ends_on_the_title_with_nothing_to_continue() -> void:
@@ -180,7 +180,7 @@ func test_reaching_the_surface_ends_on_the_title_with_nothing_to_continue() -> v
 	assert_bool(_main.is_playing()).is_false()
 	assert_int(_main._section).is_equal(0)
 	assert_bool(_main.get_node("HUD/Gauge").visible).is_false()
-	assert_array(_title.actions()).is_equal([&"new_climb", &"credits"])
+	assert_array(_title.actions()).is_equal([&"new_climb", &"settings", &"credits"])
 	assert_bool(Progress.load_from(SAVE_PATH).is_past_start()).is_false()
 
 

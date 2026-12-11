@@ -113,14 +113,14 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [ ] Final sound effects for everything in `docs/AUDIO.md`
 - [ ] Ambience: the quake, aftershock rumbles, sirens and distant crashes, growing section by section; the steam leak
 - [x] Music: the title theme, starting after the first input
-- [ ] Music and SFX volume settings
+- [x] Music and SFX volume settings
 
 ## Milestone 4 - Public release on itch.io
 
 Goal: the MVP live as a public itch.io page.
 
 ### Gameplay
-- [ ] Settings menu: volumes, fullscreen
+- [x] Settings menu: volumes, fullscreen
 - [ ] Web polish: custom loading screen, audio unlock on first input, works after the browser tab loses focus
 
 ### Writing

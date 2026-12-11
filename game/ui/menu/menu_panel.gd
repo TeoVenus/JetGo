@@ -11,7 +11,9 @@ extends Control
 ## The selected button's lamp and words are lit (the gauge's yellow), the
 ## others unlit steel. The mouse selects the button under it and a click
 ## chooses it; the keyboard moves with up and down and chooses with Enter or
-## Space. It takes every click and key it handles, so none reaches the
+## Space. A row can be a slider instead (a volume): its word on the left and a
+## bar of LEVEL_STEPS segments on the right; left and right step it, and a
+## click or drag on the bar sets it. It takes every click and key it handles, so none reaches the
 ## jetpack. Presentation of a choice only: whoever owns the menu acts on
 ## `chosen`.
 ##
@@ -24,6 +26,8 @@ extends Control
 signal chosen(index: int)
 ## The player backed out (Esc): the owner goes back a page or closes it.
 signal cancelled
+## The player set slider row `index` to `level` (0 to LEVEL_STEPS).
+signal level_changed(index: int, level: int)
 
 const TOP_TEXTURE: Texture2D = preload("res://ui/menu/sprites/menu_panel_top.png")
 const ROW_TEXTURE: Texture2D = preload("res://ui/menu/sprites/menu_panel_row.png")
@@ -49,6 +53,12 @@ const FONT := preload("res://shared/fonts/m6x11.ttf")
 const FONT_SIZE := 16
 ## Height of a capital letter of m6x11 at 16 px, from its baseline up.
 const CAP_HEIGHT := 11
+## A slider's segments: how many, their size and the gap between them, and
+## the space between the glass's edges and its word and bar.
+const LEVEL_STEPS := 10
+const SEGMENT := Vector2(4, 11)
+const SEGMENT_GAP := 1
+const SLIDER_PAD := 6
 
 ## The buttons' words, top to bottom, upper case.
 @export var items: PackedStringArray = PackedStringArray(["BUTTON"]):
@@ -61,6 +71,12 @@ const CAP_HEIGHT := 11
 @export var inactive: PackedInt32Array = PackedInt32Array():
 	set(value):
 		inactive = value
+		queue_redraw()
+## Each item's slider level (0 to LEVEL_STEPS), or -1 (or missing) for a
+## button.
+@export var levels: PackedInt32Array = PackedInt32Array():
+	set(value):
+		levels = value
 		queue_redraw()
 
 ## The lit button.
@@ -85,15 +101,52 @@ func _ready() -> void:
 		_add_sound(&"back", BACK_SOUND)
 
 
-## Shows `new_items` (those in `new_inactive` as plain lines) with the first
-## button lit, and takes the keyboard.
-func show_items(new_items: PackedStringArray, new_inactive := PackedInt32Array()) -> void:
+## Shows `new_items` (those in `new_inactive` as plain lines, those with a
+## level of 0 or more in `new_levels` as sliders) with the first button lit,
+## and takes the keyboard.
+func show_items(new_items: PackedStringArray, new_inactive := PackedInt32Array(),
+		new_levels := PackedInt32Array()) -> void:
 	inactive = new_inactive
+	levels = new_levels
 	items = new_items
 	_pressed = -1
 	selected = _next_button(-1, 1)
 	if is_inside_tree() and is_visible_in_tree():
 		grab_focus()
+
+
+## Changes the words of item `index` in place, keeping the selection (a
+## toggle's state).
+func set_item(index: int, text: String) -> void:
+	items[index] = text
+	queue_redraw()
+
+
+## Whether item `index` is a slider.
+func is_slider(index: int) -> bool:
+	return index >= 0 and index < levels.size() and levels[index] >= 0
+
+
+## Sets slider `index` to `level` as the player would: clamped, with the
+## tick and `level_changed` when it moves.
+func set_level(index: int, level: int) -> void:
+	if not is_slider(index):
+		return
+	level = clampi(level, 0, LEVEL_STEPS)
+	if level == levels[index]:
+		return
+	levels[index] = level
+	queue_redraw()
+	_play(&"move", Tuning.current().menu_move_volume)
+	level_changed.emit(index, level)
+
+
+## Row `index`'s slider bar, in this control's coordinates.
+func bar_rect(index: int) -> Rect2:
+	var glass := glass_rect(index)
+	var width := LEVEL_STEPS * (SEGMENT.x + SEGMENT_GAP) - SEGMENT_GAP
+	var top := glass.position.y + roundf((glass.size.y - SEGMENT.y) / 2.0)
+	return Rect2(glass.end.x - SLIDER_PAD - width, top, width, SEGMENT.y)
 
 
 ## Whether item `index` can be chosen.
@@ -106,9 +159,9 @@ func glass_rect(index: int) -> Rect2:
 	return Rect2(GLASS.position + Vector2(0, TOP + ROW * index), GLASS.size)
 
 
-## Chooses item `index`, as a click on it would.
+## Chooses item `index`, as a click on it would (a slider is never chosen).
 func choose(index: int) -> void:
-	if is_button(index):
+	if is_button(index) and not is_slider(index):
 		selected = index
 		_play(&"select", Tuning.current().menu_select_volume)
 		chosen.emit(index)
@@ -138,9 +191,14 @@ func _handle(event: InputEvent) -> void:
 		if is_button(row) and (event is InputEventMouseMotion or event.is_pressed()):
 			selected = row
 		var button := event as InputEventMouseButton
+		var motion := event as InputEventMouseMotion
+		var dragging := motion != null and motion.button_mask & MOUSE_BUTTON_MASK_LEFT != 0
+		var clicking := button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT
+		if is_slider(row) and (dragging or clicking):
+			set_level(row, _level_at(row, mouse.position.x))
 		if button != null and button.button_index == MOUSE_BUTTON_LEFT:
 			if button.pressed:
-				_pressed = row if is_button(row) else -1
+				_pressed = row if is_button(row) and not is_slider(row) else -1
 			else:
 				var released_on := _pressed
 				_pressed = -1
@@ -153,13 +211,18 @@ func _handle(event: InputEvent) -> void:
 		selected = _next_button(selected, 1)
 	elif event.is_action_pressed(&"ui_up", true):
 		selected = _next_button(selected, -1)
+	elif event.is_action_pressed(&"ui_right", true) and is_slider(selected):
+		set_level(selected, levels[selected] + 1)
+	elif event.is_action_pressed(&"ui_left", true) and is_slider(selected):
+		set_level(selected, levels[selected] - 1)
 	elif event.is_action_pressed(&"ui_accept"):
 		choose(selected)
 	elif event.is_action_pressed(&"ui_cancel"):
 		_play(&"back", Tuning.current().menu_back_volume)
 		cancelled.emit()
 	elif not (event.is_action(&"ui_accept") or event.is_action(&"ui_up") or event.is_action(&"ui_down")
-			or event.is_action(&"ui_cancel")):
+			or event.is_action(&"ui_cancel") or event.is_action(&"ui_left")
+			or event.is_action(&"ui_right")):
 		return
 	accept_event()
 
@@ -189,6 +252,13 @@ func _play(sound_name: StringName, volume_db: float) -> void:
 		_sounds[sound_name].play()
 
 
+## The level a click at `x` on slider row `index` sets: the segment under
+## it and all before it lit, none left of the bar.
+func _level_at(index: int, x: float) -> int:
+	var bar := bar_rect(index)
+	return clampi(floori((x - bar.position.x) / (SEGMENT.x + SEGMENT_GAP)) + 1, 0, LEVEL_STEPS)
+
+
 ## The row under `point`, or -1.
 func _row_at(point: Vector2) -> int:
 	if point.x < 0.0 or point.x >= WIDTH or point.y < TOP:
@@ -215,4 +285,16 @@ func _draw() -> void:
 		var baseline := glass.position.y + roundf((glass.size.y - CAP_HEIGHT) / 2.0) + CAP_HEIGHT
 		if index == _pressed:
 			baseline += 1.0
+		if is_slider(index):
+			x = glass.position.x + SLIDER_PAD
+			_draw_bar(index, color)
 		draw_string(FONT, Vector2(x, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+
+
+## Slider `index`'s segments: those up to its level in `color`, the rest
+## dark.
+func _draw_bar(index: int, color: Color) -> void:
+	var bar := bar_rect(index)
+	for step in LEVEL_STEPS:
+		var segment := Rect2(bar.position + Vector2(step * (SEGMENT.x + SEGMENT_GAP), 0), SEGMENT)
+		draw_rect(segment, color if step < levels[index] else INACTIVE)

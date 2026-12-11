@@ -29,7 +29,7 @@ texture = ExtResource("2_24w1j")
 centered = false
 
 [node name="GroundMask" type="Sprite2D" parent="." unique_id=378019659]
-position = Vector2(67, -14)
+position = Vector2(65, -14)
 texture = ExtResource("3_4qyk6")
 centered = false
 

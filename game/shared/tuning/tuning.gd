@@ -237,6 +237,8 @@ static var _current: Tuning
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var chimney_fall_volume: float
 ## The title theme, on the Music bus.
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var title_theme_volume: float
+## The ending's piano, on the Music bus.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var ending_music_volume: float
 ## How long music takes to fade in or out.
 @export_range(0.0, 5.0, 0.1, "suffix:s") var music_fade_time: float
 ## A section's music bed, under the ambience, and the title theme's phrases

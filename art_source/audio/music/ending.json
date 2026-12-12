@@ -1,0 +1,10 @@
+{
+  "brief": "The ending (docs/AUDIO.md, Music): Suno 'JetGoEnd', a solo piano cover of the five-note piece, B♭ minor. Its last phrase only, played once: from the breath before it (179.06 s) through the F major chord resolving onto a long open B♭ fifth (193.70 s) and its ring. The yard starts it so that the B♭ lands as the end card comes in (ending/yard.gd, MUSIC_AT and RISE_SECONDS).",
+  "stems": "ending",
+  "cut": [179.06, 201.5],
+  "fade_in": 0.05,
+  "fade_out": 2.0,
+  "outputs": {
+    "ending/sounds/ending_music.ogg": {"piano": 0}
+  }
+}

@@ -509,17 +509,27 @@ func test_a_fail_restarts_at_the_last_checkpoint_reached() -> void:
 
 func test_a_checkpoint_jumped_past_still_counts() -> void:
 	var screens := _levels_in_play()
-	# Onto screen 3 without landing on screen 1's or screen 2's checkpoint:
-	# a skip saves time, never progress.
-	await _drop_onto(_route_platform(screens[2]))
+	# Onto the screen above the second checkpoint without landing on any
+	# checkpoint below it: a skip saves time, never progress.
+	var checkpoints := 0
+	var skipped_to := 0
+	for i in screens.size() - 1:
+		if screens[i].checkpoint:
+			checkpoints += 1
+			if checkpoints == 2:
+				skipped_to = i + 1
+				break
+	assert_int(skipped_to).is_greater(0)
+	await _drop_onto(_route_platform(screens[skipped_to]))
 	await _until_screen_shown()
 	await _settle()
 	_player.launch_now(_tuning.charge_time, -90.0)
 	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
-	assert_int(_main.current_screen()).is_equal(2)
+	assert_int(_main.current_screen()).is_equal(skipped_to)
 	assert_int(_main.tries()).is_equal(2)
-	assert_that(_player.global_position).is_equal(_feet_to_body(screens[2].start.global_position))
-	var view := ClimbCamera.view_for(screens[2].start.global_position.y, screens[0].position.y,
+	assert_that(_player.global_position).is_equal(
+			_feet_to_body(screens[skipped_to].start.global_position))
+	var view := ClimbCamera.view_for(screens[skipped_to].start.global_position.y, screens[0].position.y,
 			screens[-1].position.y)
 	assert_that(_camera().position).is_equal(view.position)
 
@@ -556,8 +566,10 @@ func test_a_checkpoint_post_jumped_past_lights() -> void:
 	var screens := _levels_in_play()
 	await _drop_onto(_route_platform(screens[2]))
 	await _until_screen_shown()
+	assert_bool(screens[0].checkpoint).is_true()
 	for i in 2:
-		assert_bool(screens[i].exit_platform().checkpoint_post().reached).is_true()
+		if screens[i].checkpoint:
+			assert_bool(screens[i].exit_platform().checkpoint_post().reached).is_true()
 	assert_bool(screens[2].exit_platform().checkpoint_post().reached).is_false()
 
 

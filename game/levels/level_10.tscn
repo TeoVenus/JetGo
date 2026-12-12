@@ -7,7 +7,7 @@
 
 [node name="Level10" type="Node2D" unique_id=7143995]
 script = ExtResource("1_level")
-thrust_multiplier = 0.5
+thrust_multiplier = 0.6
 
 [node name="Start" type="Marker2D" parent="." unique_id=1740821315]
 position = Vector2(320, 300)

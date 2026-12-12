@@ -11,6 +11,9 @@ extends Node
 ## of every section: a section number for all its levels, section.level for
 ## one (2.3: the third level of the second section).
 ##   godot --headless --path game --fixed-fps 60 res://tools/level_solver/level_solver.tscn -- 1 2.3
+## Add --fast to search screens without moving platforms with the reach
+## preview's flight copy on worker threads too (see below): minutes faster,
+## for trying layouts; the plain run with the real physics stays the check.
 ##
 ## It runs as the main scene, not as a -s script: the game's scripts use
 ## autoloads (AudioGate), which only exist once the main loop has started,
@@ -79,6 +82,8 @@ var _tuning := Tuning.current()
 ## frame (INF and -INF where that end of the climb is not built here).
 var _lowest_top := INF
 var _highest_top := -INF
+## The --fast option: every screen through the timed search.
+var _fast := false
 
 
 func _ready() -> void:
@@ -92,7 +97,10 @@ func _run() -> void:
 	main.free()
 	# [section index, level index] pairs, in order.
 	var chosen: Array[Vector2i] = []
-	for arg in OS.get_cmdline_user_args():
+	var picks := Array(OS.get_cmdline_user_args()).filter(func(arg: String) -> bool:
+		return not arg.begins_with("--"))
+	_fast = OS.get_cmdline_user_args().has("--fast")
+	for arg: String in picks:
 		var section := int(arg.get_slice(".", 0)) - 1
 		if section < 0 or section >= sections.size():
 			printerr("No section %s (there are %d)" % [arg, sections.size()])
@@ -103,7 +111,7 @@ func _run() -> void:
 		else:
 			for level in count:
 				chosen.append(Vector2i(section, level))
-	if OS.get_cmdline_user_args().is_empty():
+	if picks.is_empty():
 		for section in sections.size():
 			for level in sections[section].levels.size():
 				chosen.append(Vector2i(section, level))
@@ -151,7 +159,7 @@ func _solve_level(levels: Array[PackedScene], index: int, arrival: bool) -> void
 		cabin = _place_arrival_cabin(level if index == 0 else previous)
 	await get_tree().physics_frame
 	print("\n=== Level %d: %s, thrust x%.1f ===" % [index + 1, level.name, level.thrust_multiplier])
-	if not world.find_children("*", "MovingPlatform", true, false).is_empty():
+	if _fast or not world.find_children("*", "MovingPlatform", true, false).is_empty():
 		_solve_timed(world, level, previous, next, cabin)
 		world.queue_free()
 		await get_tree().physics_frame

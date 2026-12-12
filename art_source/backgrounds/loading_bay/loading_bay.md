@@ -24,4 +24,4 @@ Dropped: a forklift and two pallets of boxes (`create_image_pro`, jobs `8e46cdce
 
 ## Closed dock bays
 
-`game/levels/backgrounds/dock_bays.png` (280x138) is drawn by `dock_bays.py`, no PixelLab, after the reference photo: three shut roll-up doors in black padded dock shelters beside screen 7's open door, with lamps and bay numbers, and the slab under the two that hang over the hall. It is `DockBays` (a `WallCover`) in level_28, at (120, 32). Redraw: `python art_source/backgrounds/loading_bay/dock_bays.py`. The crane hook was moved to x 200 so its chain hangs in the gap between the first two bays.
+`game/levels/backgrounds/dock_bays.png` (176x116) is drawn by `dock_bays.py`, no PixelLab, after the reference photo: two shut roll-up doors in black padded dock shelters on the dock floor beside screen 7's open door, with a lamp and bay numbers. It is `DockBays` (a `WallCover`) in level_28, at (224, 32). Redraw: `python art_source/backgrounds/loading_bay/dock_bays.py`. A first try with three bays, the first two over the hall on a drawn slab, was dropped for the floor running under both.

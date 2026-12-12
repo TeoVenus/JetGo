@@ -42,7 +42,7 @@ exit = true
 style = 3
 
 [node name="CraneHook" type="Sprite2D" parent="." unique_id=332803289]
-position = Vector2(200, -700)
+position = Vector2(140, -700)
 texture = ExtResource("6_hook")
 centered = false
 script = ExtResource("7_piece")

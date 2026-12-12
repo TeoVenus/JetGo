@@ -5,12 +5,10 @@ their right reads as the last bay of the loading dock. After the user's
 loading dock photo (art_source/reference/backgrounds/loading_bay_photo.png):
 each door sits in a black padded dock shelter, a sodium lamp over it.
 
-280x138, placed at (120, 32) in level_28: three bays 80 px wide on a 96 px
-pitch (x 128, 224 and 320 in the level), their doors' bottoms on the dock
-floor's top (y 148). The third stands on the floor; the first two hang over
-the hall, so a strip of the dock's slab (y 148-170) is drawn under them,
-background only, never solid. Over the third bay hangs the EXIT sign
-(`ExitSign`), so it has no lamp. Background values only (docs/ART.md, Color
+176x116, placed at (224, 32) in level_28: two bays 80 px wide on a 96 px
+pitch (x 224 and 320 in the level), both standing on the dock floor, their
+doors' bottoms on its top (y 148). A lamp hangs over the first; over the
+second hangs the EXIT sign (`ExitSign`), so it has no lamp. Background values only (docs/ART.md, Color
 roles), with the wall lamps' sodium light, and nothing a platform uses.
 
 Usage, from the repository root: python art_source/backgrounds/loading_bay/dock_bays.py
@@ -19,14 +17,13 @@ from PIL import Image
 
 OUT = "game/levels/backgrounds/dock_bays.png"
 # Where the picture sits in level_28, so the layout below reads in level y.
-ORIGIN_X, ORIGIN_Y = 120, 32
-W, H = 280, 138
+ORIGIN_X, ORIGIN_Y = 224, 32
+W, H = 176, 116
 FLOOR = 148  # the dock floor's top
-BAYS = (128, 224, 320)  # each bay's left edge
+BAYS = (224, 320)  # each bay's left edge
 BAY_W = 80
 SHELTER = 7  # the padded shelter's sides
 HEADER = (48, 62)  # the shelter's top, over the door
-SLAB = (148, 170)  # the slab under the bays that hang over the hall
 LAMP_Y = 36  # the lamp housing's top
 
 
@@ -147,17 +144,6 @@ for index, left in enumerate(BAYS):
     number(str(index + 1), left + BAY_W // 2, HEADER[0] + 6)
     if index < len(BAYS) - 1:
         lamp(left + BAY_W // 2)
-
-# The slab under the bays that hang over the hall, from the picture's left
-# edge to the dock floor: a dark lip, its face and its underside, seams
-# where the floor's own segments would fall.
-x0, x1 = ORIGIN_X, BAYS[-1]
-rect(x0, SLAB[0], x1, SLAB[1], SHADOW)
-rect(x0, SLAB[0], x1, SLAB[0] + 1, SHADE)
-rect(x0, SLAB[1] - 2, x1, SLAB[1], BLACK)
-rect(x0, SLAB[0], x0 + 1, SLAB[1], BLACK)
-for sx in range(x1 - 64, x0 + 16, -64):
-    rect(sx, SLAB[0] + 2, sx + 1, SLAB[1] - 2, BLACK)
 
 img.save(OUT)
 print(OUT, img.size)

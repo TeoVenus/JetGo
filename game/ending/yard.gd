@@ -188,15 +188,18 @@ func door_x() -> float:
 ## on the next clip's first frame, without it; on his knees he goes on
 ## breathing hard.
 func _on_worker_finished() -> void:
-	if DROPS.has(_worker.animation):
-		var dropped := get_node(DROPS[_worker.animation]) as Sprite2D
+	# Judged by the clip that finished: the unmask leaves him waiting on the
+	# kneel's first frame, which must not count as the kneel being done.
+	var done := _worker.animation
+	if DROPS.has(done):
+		var dropped := get_node(DROPS[done]) as Sprite2D
 		dropped.visible = true
-		_worker.animation = NEXT_CLIP[_worker.animation]
+		_worker.animation = NEXT_CLIP[done]
 		_worker.frame = 0
 		var last := dropped.hframes - 1
 		if last > 0:
 			create_tween().tween_property(dropped, ^"frame", last, last / DROP_FPS).from(0)
-	if _worker.animation == &"kneel":
+	elif done == &"kneel":
 		_worker.play(&"kneel_breathe")
 
 

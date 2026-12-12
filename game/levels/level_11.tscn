@@ -39,4 +39,5 @@ position = Vector2(400, 108)
 script = ExtResource("4_fan")
 size = Vector2(192, 112)
 blow = 1
+strong = true
 wall_vent = true

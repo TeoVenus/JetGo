@@ -23,7 +23,8 @@ high_voltage_signs = PackedInt32Array(164)
 skull_signs = PackedInt32Array(164)
 
 [node name="HighLedge" parent="." unique_id=317313295 instance=ExtResource("3_platform")]
-position = Vector2(80, 176)
+position = Vector2(48, 176)
+size = Vector2(64, 32)
 style = 1
 
 [node name="ExitPlatform" parent="." unique_id=152848992 instance=ExtResource("3_platform")]
@@ -42,4 +43,5 @@ position = Vector2(48, 0)
 script = ExtResource("4_fan")
 size = Vector2(208, 112)
 blow = 2
+strong = true
 wall_vent = true

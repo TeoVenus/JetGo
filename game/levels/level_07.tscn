@@ -24,7 +24,8 @@ high_voltage_signs = PackedInt32Array(164)
 skull_signs = PackedInt32Array(164)
 
 [node name="Ledge" parent="." unique_id=136409375 instance=ExtResource("3_platform")]
-position = Vector2(64, 204)
+position = Vector2(64, 220)
+size = Vector2(64, 32)
 style = 1
 
 [node name="ExitPlatform" parent="." unique_id=606653230 instance=ExtResource("3_platform")]

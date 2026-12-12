@@ -17,9 +17,11 @@
 [ext_resource type="Texture2D" uid="uid://b8alb0rtcavvf" path="res://ending/sprites/yard_light.png" id="7_rq5im"]
 [ext_resource type="Texture2D" uid="uid://b1r23uxhy06ef" path="res://ending/sprites/oil_drums.png" id="8_n215r"]
 [ext_resource type="Texture2D" uid="uid://c0kg55k14augf" path="res://ending/sprites/jetpack_puff.png" id="8_rjx1j"]
+[ext_resource type="Texture2D" uid="uid://docuvyn8t7ied" path="res://ending/sprites/dock_seam.png" id="10_xfnqc"]
 [ext_resource type="Texture2D" uid="uid://dvln1osqnxluj" path="res://ending/sprites/cave_in_birds.png" id="11_sdnkt"]
 [ext_resource type="Script" uid="uid://detvdjghecvf8" path="res://ending/sky_birds.gd" id="12_oarik"]
 [ext_resource type="Texture2D" uid="uid://cdqn2fr60ap78" path="res://ending/sprites/sky_bird.png" id="13_xonmc"]
+[ext_resource type="Script" uid="uid://brbktl3a3wepc" path="res://ending/sky_flock.gd" id="22_pr8fh"]
 
 [node name="Yard" type="Node2D" unique_id=1013827457]
 script = ExtResource("1_yard")
@@ -78,6 +80,11 @@ centered = false
 
 [node name="Ground" type="Sprite2D" parent="." unique_id=649463724]
 texture = ExtResource("2_4qyk6")
+centered = false
+
+[node name="DockSeam" type="Sprite2D" parent="." unique_id=166548351]
+position = Vector2(-28, -7)
+texture = ExtResource("10_xfnqc")
 centered = false
 
 [node name="CaveIn" type="Sprite2D" parent="." unique_id=72164664]
@@ -169,3 +176,38 @@ centered = false
 hframes = 4
 vframes = 4
 frame = 6
+
+[node name="SkyFlock" type="Node2D" parent="." unique_id=397920389]
+z_index = -4
+script = ExtResource("22_pr8fh")
+
+[node name="BirdA" type="Sprite2D" parent="SkyFlock" unique_id=1664106923]
+position = Vector2(230, -212)
+texture = ExtResource("13_xonmc")
+centered = false
+hframes = 4
+vframes = 4
+
+[node name="BirdB" type="Sprite2D" parent="SkyFlock" unique_id=899622599]
+position = Vector2(268, -198)
+texture = ExtResource("13_xonmc")
+centered = false
+hframes = 4
+vframes = 4
+frame = 4
+
+[node name="BirdC" type="Sprite2D" parent="SkyFlock" unique_id=1419170574]
+position = Vector2(196, -192)
+texture = ExtResource("13_xonmc")
+centered = false
+hframes = 4
+vframes = 4
+frame = 4
+
+[node name="BirdD" type="Sprite2D" parent="SkyFlock" unique_id=410788834]
+position = Vector2(250, -180)
+texture = ExtResource("13_xonmc")
+centered = false
+hframes = 4
+vframes = 4
+frame = 8

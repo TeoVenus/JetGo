@@ -20,6 +20,8 @@ Not used: `animate_image_pixminimax` on the same patch of sky (job `25c4fdf6-93f
 
 `game/ending/sprites/sky_bird.png`, built by `build_sky_birds.py`: one wingbeat (glide, wings up, glide, wings down) of 9x5 frames per row, a row per size: 9 px (the VFX workbench's flying `bird`), 5 px, 3 px and a dot. `SkyBirds` in `game/ending/yard.tscn` (`sky_birds.gd`) holds three of them where the sky picture had its three birds, which were painted out of it with the sky beside them. Once the yard comes into view they flap and drift slowly up and right, a size smaller every 4.5 s, until they are gone.
 
+`SkyFlock` (`sky_flock.gd`) holds four more from the same sheet that never leave: they wheel slowly over the yard by the chimney all through the ending, like crows over the ruins, each on a flat ellipse (a circle seen from the side) of its own size, speed and way round, gliding and every few seconds beating their wings twice. They stay right of and below where the end card shows, at the two nearest sizes (the smaller ones read as specks).
+
 ## The cave-in flock
 
 `game/ending/sprites/cave_in_birds.png`, 47 frames of 600x300 in rows of 6, played once at 12 FPS by `CaveInBirds` in `yard.tscn` as the loading bay caves in (`yard.gd`, `_cave_in`). A frame covers the yard view's sky from the door's right. VFX workbench, "JetGo cave-in birds" (effect `0dcfcc7c-baf7-4093-810e-1ff35e52fe5b`), export `raw/cave_in_birds_vfx.png` (its blank first frame dropped by `effects.py`): one particle layer of 16 flapping `bird` sprites in `3e2731`, travelling up and to the right from a line along the ruins' roofs, each a little off course and wandering.

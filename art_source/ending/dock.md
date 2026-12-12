@@ -4,6 +4,10 @@ What makes the way out read as leaving a factory: outside the dock door the dock
 
 The crate and the forklift were moved right of where they were inpainted (12 and 6 px), so the crate no longer hides the dock door's bollard.
 
+## The dock's seam
+
+`build_seam.py` (usage at its top) draws `game/ending/sprites/dock_seam.png` pixel by pixel in the scene's own colors, no PixelLab: where the dock's slab ends and the yard begins (`DockSeam` in `game/ending/yard.tscn`, z 0 over the ground, behind the worker). Two inpaints of it came back as a small copy of the whole scene instead of a seam, so it is drawn by hand. The walk line (the floor's top two rows) is never painted over.
+
 ## Source
 
 Every piece is an `inpaint_image_pro_flash` into a crop of the ending's view as the game shows it (an ending shot, `game/tools/ending_shots/`), with the whole 640x360 view as context ("the ending's whole screen: match its style, values and colors"), so it comes in at the scene's scale, light and colors. No palette: the build snaps to Endesga 32 and maps what is not the background's or the sky's (platform blues to `5a6988`, flame yellows and the worker's oranges to the sky's warm tones).

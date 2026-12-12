@@ -16,7 +16,9 @@ extends Node2D
 ## hard (ending/sprites/ending_worker_frames.tres; what he sets down stays on
 ## the ground as GroundJetpack and GroundMask),
 ## the loading bay caves in behind him (the quake's shake and rumble, the
-## wall over the door crumbling into a heap of rubble that blocks it, dust
+## wall over the door crumbling into a heap of rubble that blocks it, the
+## dock's canopy (`DockCanopy`, over the dock floor by the door with a
+## forklift and a crate under it) torn off the wall and swinging down, dust
 ## bursting out of the door, a flock of birds startled up out of the ruins),
 ## far off the factory's chimney topples with a muffled boom
 ## (`Chimney`), a silence, then the music comes in and the camera rises slowly
@@ -42,6 +44,13 @@ const CAVE_IN_FPS := 8.0
 const DOOR_KEPT_ROWS := 80
 ## Where the door's art sits in a cave-in frame, from the frame's left.
 const CAVE_IN_DOOR_X := 16
+## The dock's canopy (`DockCanopy`, its origin on its post's top) loses its
+## hold on the facade as the wall caves in: after this long, s, its wall end
+## swings down this far, rad (counterclockwise about the post), over this
+## long, s, landing on the rubble with a bounce.
+const CANOPY_DELAY := 0.35
+const CANOPY_DROP := -0.45
+const CANOPY_SECONDS := 0.6
 ## The chimney's fall, frames a second (`Chimney`, frame 0 standing).
 const CHIMNEY_FPS := 6.0
 ## How far the camera rises into the sky, px (the sky above the picture,
@@ -86,6 +95,7 @@ var _tuning := Tuning.current()
 var _sputter_sound: AudioStreamPlayer
 var _cave_in_sound: AudioStreamPlayer
 var _chimney_sound: AudioStreamPlayer
+var _canopy_sound: AudioStreamPlayer
 var _music: AudioStreamPlayer
 
 @onready var _worker: AnimatedSprite2D = $Worker
@@ -96,6 +106,7 @@ var _music: AudioStreamPlayer
 @onready var _quake: Quake = $Quake
 @onready var _cave_in_art: Sprite2D = $CaveIn
 @onready var _chimney: Sprite2D = $Chimney
+@onready var _canopy: Sprite2D = $DockCanopy
 
 
 func _ready() -> void:
@@ -112,6 +123,7 @@ func _ready() -> void:
 		dropped.position = _worker.position + DROP_AT[drop]
 	_worker.position = ($Stand as Marker2D).position
 	_worker.animation_finished.connect(_on_worker_finished)
+	_canopy_sound = _add_sound(&"CanopyFall", preload("res://ending/sounds/canopy_fall.wav"))
 	_chimney_sound = _add_sound(&"ChimneyFall", preload("res://ending/sounds/chimney_fall.wav"))
 	# Stand-ins until the ending's own sounds and music are made (docs/AUDIO.md).
 	_sputter_sound = _add_sound(&"Sputter", preload("res://player/sounds/launch_small.wav"))
@@ -192,8 +204,8 @@ func _sputter() -> void:
 
 
 ## The loading bay caves in behind him: the shake, the rumble, chunks
-## of the facade raining down from above, the dust out of the door, the birds
-## flying up.
+## of the facade raining down from above, the dock's canopy torn off the wall
+## and swinging down, the dust out of the door, the birds flying up.
 func _cave_in() -> void:
 	_quake.rumble(CAVE_IN_SHAKE, CAVE_IN_SECONDS)
 	if dock_door != null:
@@ -204,6 +216,10 @@ func _cave_in() -> void:
 	create_tween().tween_property(_cave_in_art, ^"frame", frames - 1, (frames - 1) / CAVE_IN_FPS) \
 			.from(0)
 	_play_sound(_cave_in_sound, _tuning.quake_volume)
+	# Its crash lands with the canopy's first bounce.
+	_play_sound(_canopy_sound, _tuning.canopy_fall_volume)
+	create_tween().tween_property(_canopy, ^"rotation", CANOPY_DROP, CANOPY_SECONDS) \
+			.set_delay(CANOPY_DELAY).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	_play_once(_cave_in_debris)
 	_play_once(_door_dust)
 	_play_once(_cave_in_birds)

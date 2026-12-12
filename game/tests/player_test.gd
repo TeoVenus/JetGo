@@ -1040,6 +1040,8 @@ func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom()
 	assert_bool(cave_in.visible).is_true()
 	assert_int(cave_in.frame).is_equal(cave_in.hframes - 1)
 	assert_that(yard.dock_door.region_rect.size.y).is_equal(float(Yard.DOOR_KEPT_ROWS))
+	# The dock's canopy has come down off the wall.
+	assert_float((yard.get_node("DockCanopy") as Sprite2D).rotation).is_equal_approx(Yard.CANOPY_DROP, 0.0001)
 	# Far off, the chimney has toppled.
 	var chimney := yard.get_node("Chimney") as Sprite2D
 	assert_int(chimney.frame).is_equal(chimney.hframes - 1)

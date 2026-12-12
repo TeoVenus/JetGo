@@ -6,10 +6,16 @@
 [ext_resource type="Texture2D" uid="uid://ccv74lwsnjw70" path="res://ending/sprites/ground_jetpack.png" id="2_24w1j"]
 [ext_resource type="SpriteFrames" uid="uid://ccy0uvlkdgf4t" path="res://ending/sprites/ending_worker_frames.tres" id="2_w1iqw"]
 [ext_resource type="Texture2D" uid="uid://c6boemc34aj11" path="res://ending/sprites/ground_mask.png" id="3_4qyk6"]
+[ext_resource type="Texture2D" uid="uid://negodqem33xi" path="res://ending/sprites/dock_post.png" id="3_d4gr3"]
 [ext_resource type="Script" uid="uid://crml4urqg0p2w" path="res://shared/quake/quake.gd" id="3_mbqck"]
 [ext_resource type="Texture2D" uid="uid://bplc2pccl40op" path="res://ending/sprites/cave_in.png" id="3_wueks"]
+[ext_resource type="Texture2D" uid="uid://b422r08dmipyb" path="res://ending/sprites/dock_canopy.png" id="4_qvcbo"]
+[ext_resource type="Texture2D" uid="uid://dg2c8i87i5twk" path="res://ending/sprites/dock_crate.png" id="5_rq5im"]
 [ext_resource type="Texture2D" uid="uid://b85biv30t048f" path="res://ending/sprites/door_dust.png" id="6_8vd3g"]
 [ext_resource type="Texture2D" uid="uid://cab26rlp064ox" path="res://ending/sprites/cave_in_debris.png" id="6_debris"]
+[ext_resource type="Texture2D" uid="uid://cdamwb30fsqhp" path="res://ending/sprites/forklift.png" id="6_n215r"]
+[ext_resource type="Texture2D" uid="uid://b8alb0rtcavvf" path="res://ending/sprites/yard_light.png" id="7_rq5im"]
+[ext_resource type="Texture2D" uid="uid://b1r23uxhy06ef" path="res://ending/sprites/oil_drums.png" id="8_n215r"]
 [ext_resource type="Texture2D" uid="uid://c0kg55k14augf" path="res://ending/sprites/jetpack_puff.png" id="8_rjx1j"]
 [ext_resource type="Texture2D" uid="uid://dvln1osqnxluj" path="res://ending/sprites/cave_in_birds.png" id="11_sdnkt"]
 [ext_resource type="Script" uid="uid://detvdjghecvf8" path="res://ending/sky_birds.gd" id="12_oarik"]
@@ -33,6 +39,43 @@ texture = ExtResource("2_6gu7b")
 centered = false
 hframes = 9
 
+[node name="DockPost" type="Sprite2D" parent="." unique_id=2118804210]
+z_index = -4
+position = Vector2(-47, -115)
+texture = ExtResource("3_d4gr3")
+centered = false
+
+[node name="DockCanopy" type="Sprite2D" parent="." unique_id=170243978]
+z_index = -4
+position = Vector2(-39, -115)
+texture = ExtResource("4_qvcbo")
+centered = false
+offset = Vector2(-164, -18)
+
+[node name="DockCrate" type="Sprite2D" parent="." unique_id=1202749087]
+z_index = -4
+position = Vector2(-182, -34)
+texture = ExtResource("5_rq5im")
+centered = false
+
+[node name="Forklift" type="Sprite2D" parent="." unique_id=1324076642]
+z_index = -4
+position = Vector2(-157, -67)
+texture = ExtResource("6_n215r")
+centered = false
+
+[node name="YardLight" type="Sprite2D" parent="." unique_id=968132330]
+z_index = -4
+position = Vector2(355, -172)
+texture = ExtResource("7_rq5im")
+centered = false
+
+[node name="OilDrums" type="Sprite2D" parent="." unique_id=1181355806]
+z_index = -4
+position = Vector2(324, -39)
+texture = ExtResource("8_n215r")
+centered = false
+
 [node name="Ground" type="Sprite2D" parent="." unique_id=649463724]
 texture = ExtResource("2_4qyk6")
 centered = false
@@ -43,7 +86,7 @@ texture = ExtResource("3_wueks")
 centered = false
 hframes = 16
 
-[node name="CaveInDebris" type="Sprite2D" parent="."]
+[node name="CaveInDebris" type="Sprite2D" parent="." unique_id=1821125498]
 position = Vector2(-224, -312)
 texture = ExtResource("6_debris")
 centered = false

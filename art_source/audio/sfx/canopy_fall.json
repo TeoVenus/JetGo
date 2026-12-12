@@ -1,0 +1,14 @@
+{
+  "brief": "Canopy fall (the ending, in the cave-in). The dock's steel canopy torn off the wall: a short groaning screech of bolts and bent steel as it lets go (about 0.3 s, sagging in pitch), then it swings down and slams onto the rubble at 0.5 s: a heavy, dull sheet-steel crash (a thick plate's damped ring, never a bright clang) with a rattle of corrugated sheet that shivers off over about 0.6 s. Warm and low, over the cave-in's rumble: energy 80 Hz - 2 kHz, nothing above 6 kHz, rounded onsets.",
+  "output": "ending/sounds/canopy_fall.wav",
+  "layers": [
+    {"gain_db": -10, "tremolo": {"hz": 22, "depth": 0.5}, "sfxr": {"wave_type": 1, "p_base_freq": 0.34, "p_freq_ramp": -0.12, "p_env_attack": 0.08, "p_env_sustain": 0.25, "p_env_decay": 0.2, "p_lpf_freq": 0.35, "sound_vol": 0.5}},
+    {"gain_db": -14, "swoosh": {"seconds": 0.45, "swell": 0.6, "from_hz": 500, "to_hz": 900, "q": 1.2, "lowpass_hz": 1600}},
+    {"delay": 0.5, "sfxr": {"wave_type": 3, "p_base_freq": 0.1, "p_env_attack": 0.04, "p_env_sustain": 0.08, "p_env_decay": 0.3, "p_env_punch": 0.5, "p_lpf_freq": 0.28, "sound_vol": 0.6}},
+    {"delay": 0.5, "sfxr": {"wave_type": 2, "p_base_freq": 0.14, "p_freq_ramp": -0.15, "p_env_attack": 0.04, "p_env_sustain": 0.08, "p_env_decay": 0.3, "p_env_punch": 0.4, "sound_vol": 0.6}},
+    {"delay": 0.503, "gain_db": -7, "sfxr": {"wave_type": 2, "p_base_freq": 0.24, "p_env_attack": 0.03, "p_env_sustain": 0.05, "p_env_decay": 0.4, "sound_vol": 0.4}},
+    {"delay": 0.504, "gain_db": -10, "sfxr": {"wave_type": 2, "p_base_freq": 0.39, "p_env_attack": 0.02, "p_env_sustain": 0.03, "p_env_decay": 0.35, "sound_vol": 0.2}},
+    {"delay": 0.5, "gain_db": -8, "zaps": {"seconds": 0.6, "rate": [[0, 60], [0.6, 8]], "length_ms": [10, 40], "hold_hz": [300, 1400], "from_hz": 200, "to_hz": 1600}},
+    {"delay": 0.5, "gain_db": -10, "crackle": {"seconds": 0.5, "rate": [[0, 200], [0.5, 10]], "click_ms": 3, "from_hz": 300, "to_hz": 1500}}
+  ]
+}

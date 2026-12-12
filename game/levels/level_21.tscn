@@ -3,8 +3,10 @@
 [ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_level"]
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
-[ext_resource type="PackedScene" path="res://moving_platform/moving_platform.tscn" id="4_mover"]
+[ext_resource type="PackedScene" uid="uid://gwuprmyog7qh" path="res://moving_platform/moving_platform.tscn" id="4_mover"]
 [ext_resource type="Script" uid="uid://c2nq8yxu06kra" path="res://fan/fan.gd" id="5_fan"]
+[ext_resource type="Texture2D" uid="uid://bkkupmijcr01e" path="res://props/sprites/control_room/terminal_desk.png" id="6_bn4ji"]
+[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="7_nvgmw"]
 
 [node name="Level21" type="Node2D" unique_id=708234158]
 script = ExtResource("1_level")
@@ -35,7 +37,6 @@ exit = true
 style = 2
 
 [node name="RailLow" parent="." unique_id=667175012 instance=ExtResource("4_mover")]
-process_physics_priority = -10
 position = Vector2(416, 240)
 travel = 144.0
 speed = 100.0
@@ -43,7 +44,6 @@ pause = 0.4
 size = Vector2(32, 24)
 
 [node name="RailHigh" parent="." unique_id=2096641711 instance=ExtResource("4_mover")]
-process_physics_priority = -10
 position = Vector2(432, 112)
 travel = -144.0
 speed = 100.0
@@ -57,3 +57,11 @@ script = ExtResource("5_fan")
 size = Vector2(384, 112)
 blow = 2
 wall_vent = true
+
+[node name="TerminalDesk" type="Sprite2D" parent="." unique_id=1347138652]
+z_index = -1
+position = Vector2(176, 80)
+texture = ExtResource("6_bn4ji")
+centered = false
+offset = Vector2(-13, -27)
+script = ExtResource("7_nvgmw")

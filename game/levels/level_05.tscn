@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_fl8gq"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="2_07l6b"]
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_ecwps"]
+[ext_resource type="Texture2D" uid="uid://hqsxv7pkltv6" path="res://props/sprites/reactor_core/survey_meter.png" id="4_g3bu7"]
+[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="5_n8w53"]
+[ext_resource type="Texture2D" uid="uid://odyg2v8b6fgs" path="res://props/sprites/reactor_core/mop_bucket.png" id="6_a6hey"]
 
 [node name="Level05" type="Node2D" unique_id=784968606]
 script = ExtResource("1_fl8gq")
@@ -40,3 +43,19 @@ exit = true
 position = Vector2(400, 128)
 size = Vector2(48, 32)
 bracket = 2
+
+[node name="SurveyMeter" type="Sprite2D" parent="." unique_id=2032763327]
+z_index = -1
+position = Vector2(532, 256)
+texture = ExtResource("4_g3bu7")
+centered = false
+offset = Vector2(-7, -21)
+script = ExtResource("5_n8w53")
+
+[node name="MopBucket" type="Sprite2D" parent="." unique_id=209955658]
+z_index = -1
+position = Vector2(368, 96)
+texture = ExtResource("6_a6hey")
+centered = false
+offset = Vector2(-11, -28)
+script = ExtResource("5_n8w53")

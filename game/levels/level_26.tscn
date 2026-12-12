@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" path="res://crumbling_platform/crumbling_platform.tscn" id="4_crumble"]
 [ext_resource type="Script" uid="uid://c2nq8yxu06kra" path="res://fan/fan.gd" id="5_fan"]
+[ext_resource type="Texture2D" uid="uid://bquviqlnh8tu0" path="res://props/sprites/loading_bay/gas_bottles.png" id="6_3sxj4"]
+[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="7_srgy7"]
 
 [node name="Level26" type="Node2D" unique_id=1401806552]
 script = ExtResource("1_level")
@@ -41,3 +43,11 @@ script = ExtResource("5_fan")
 size = Vector2(352, 112)
 blow = 1
 wall_vent = true
+
+[node name="GasBottles" type="Sprite2D" parent="." unique_id=2105354691]
+z_index = -1
+position = Vector2(144, 80)
+texture = ExtResource("6_3sxj4")
+centered = false
+offset = Vector2(-11, -26)
+script = ExtResource("7_srgy7")

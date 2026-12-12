@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="Script" uid="uid://c2nq8yxu06kra" path="res://fan/fan.gd" id="4_fan"]
+[ext_resource type="Texture2D" uid="uid://djjitqnha5as0" path="res://props/sprites/cooling_ventilation/jerrycan.png" id="5_icb4y"]
+[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="6_au3d6"]
+[ext_resource type="Texture2D" uid="uid://bbcbohlwuruq7" path="res://props/sprites/cooling_ventilation/tool_chest.png" id="7_3afnj"]
 
 [node name="Level07" type="Node2D" unique_id=139182454]
 script = ExtResource("1_level")
@@ -40,3 +43,19 @@ script = ExtResource("4_fan")
 size = Vector2(208, 112)
 blow = 2
 wall_vent = true
+
+[node name="Jerrycan" type="Sprite2D" parent="." unique_id=982923696]
+z_index = -1
+position = Vector2(80, 220)
+texture = ExtResource("5_icb4y")
+centered = false
+offset = Vector2(-8, -19)
+script = ExtResource("6_au3d6")
+
+[node name="ToolChest" type="Sprite2D" parent="." unique_id=910045533]
+z_index = -1
+position = Vector2(368, 80)
+texture = ExtResource("7_3afnj")
+centered = false
+offset = Vector2(-13, -27)
+script = ExtResource("6_au3d6")

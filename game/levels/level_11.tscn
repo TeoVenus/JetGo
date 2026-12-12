@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="Script" uid="uid://c2nq8yxu06kra" path="res://fan/fan.gd" id="4_fan"]
+[ext_resource type="Texture2D" uid="uid://d32mda8muosps" path="res://props/sprites/cooling_ventilation/hand_truck.png" id="5_lnjaj"]
+[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="6_dgdix"]
+[ext_resource type="Texture2D" uid="uid://dxquhu0dhnqsv" path="res://props/sprites/cooling_ventilation/flanges.png" id="7_eiryh"]
 
 [node name="Level11" type="Node2D" unique_id=98167965]
 script = ExtResource("1_level")
@@ -41,3 +44,19 @@ size = Vector2(192, 112)
 blow = 1
 strong = true
 wall_vent = true
+
+[node name="HandTruck" type="Sprite2D" parent="." unique_id=997897085]
+z_index = -1
+position = Vector2(584, 220)
+texture = ExtResource("5_lnjaj")
+centered = false
+offset = Vector2(-11, -28)
+script = ExtResource("6_dgdix")
+
+[node name="Flanges" type="Sprite2D" parent="." unique_id=406494358]
+z_index = -1
+position = Vector2(250, 80)
+texture = ExtResource("7_eiryh")
+centered = false
+offset = Vector2(-13, -23)
+script = ExtResource("6_dgdix")

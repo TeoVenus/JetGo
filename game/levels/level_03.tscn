@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_level"]
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_85vqe"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="2_platform"]
+[ext_resource type="Texture2D" uid="uid://xq4ggymcakkh" path="res://props/sprites/reactor_core/drum_lying.png" id="4_wq170"]
+[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="5_6hrdw"]
+[ext_resource type="Texture2D" uid="uid://1yr3dq6752qj" path="res://props/sprites/reactor_core/work_lamp.png" id="6_2wlag"]
 
 [node name="Level03" type="Node2D" unique_id=1328185580]
 script = ExtResource("1_level")
@@ -34,3 +37,19 @@ exit = true
 position = Vector2(400, 152)
 size = Vector2(64, 32)
 bracket = 2
+
+[node name="DrumLying" type="Sprite2D" parent="." unique_id=1016069733]
+z_index = -1
+position = Vector2(584, 284)
+texture = ExtResource("4_wq170")
+centered = false
+offset = Vector2(-13, -19)
+script = ExtResource("5_6hrdw")
+
+[node name="WorkLamp" type="Sprite2D" parent="." unique_id=1710077371]
+z_index = -1
+position = Vector2(372, 80)
+texture = ExtResource("6_2wlag")
+centered = false
+offset = Vector2(-10, -28)
+script = ExtResource("5_6hrdw")

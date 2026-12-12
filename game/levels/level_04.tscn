@@ -3,6 +3,10 @@
 [ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_fdgl0"]
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_5p57d"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="2_hgv6m"]
+[ext_resource type="Texture2D" uid="uid://dc6y1wf8uvigf" path="res://props/sprites/reactor_core/cable_spool.png" id="4_rpmp5"]
+[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="5_roa4n"]
+[ext_resource type="Texture2D" uid="uid://doytt0wqacmbl" path="res://props/sprites/reactor_core/boots.png" id="6_g141h"]
+[ext_resource type="Texture2D" uid="uid://dbed42e2p2c2d" path="res://props/sprites/reactor_core/parts_crate.png" id="7_hapfj"]
 
 [node name="Level04" type="Node2D" unique_id=2059564299]
 script = ExtResource("1_fdgl0")
@@ -36,3 +40,27 @@ bracket = 1
 position = Vector2(256, 116)
 size = Vector2(128, 48)
 exit = true
+
+[node name="CableSpool" type="Sprite2D" parent="." unique_id=678549888]
+z_index = -1
+position = Vector2(78, 266)
+texture = ExtResource("4_rpmp5")
+centered = false
+offset = Vector2(-15, -24)
+script = ExtResource("5_roa4n")
+
+[node name="Boots" type="Sprite2D" parent="." unique_id=1071774276]
+z_index = -1
+position = Vector2(226, 180)
+texture = ExtResource("6_g141h")
+centered = false
+offset = Vector2(-11, -16)
+script = ExtResource("5_roa4n")
+
+[node name="PartsCrate" type="Sprite2D" parent="." unique_id=1097568523]
+z_index = -1
+position = Vector2(368, 116)
+texture = ExtResource("7_hapfj")
+centered = false
+offset = Vector2(-12, -18)
+script = ExtResource("5_roa4n")

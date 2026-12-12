@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="Script" uid="uid://c2nq8yxu06kra" path="res://fan/fan.gd" id="4_fan"]
+[ext_resource type="Texture2D" uid="uid://bd2qwuk0ehnqk" path="res://props/sprites/cooling_ventilation/motor.png" id="5_lpedq"]
+[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="6_sepjv"]
 
 [node name="Level09" type="Node2D" unique_id=1914269221]
 script = ExtResource("1_level")
@@ -39,3 +41,11 @@ position = Vector2(64, 24)
 script = ExtResource("4_fan")
 size = Vector2(112, 244)
 strong = true
+
+[node name="Motor" type="Sprite2D" parent="." unique_id=196485662]
+z_index = -1
+position = Vector2(368, 80)
+texture = ExtResource("5_lpedq")
+centered = false
+offset = Vector2(-13, -23)
+script = ExtResource("6_sepjv")

@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="Script" uid="uid://c2nq8yxu06kra" path="res://fan/fan.gd" id="4_fan"]
+[ext_resource type="Texture2D" uid="uid://d1m8ilchjei1x" path="res://props/sprites/cooling_ventilation/coolant_drum.png" id="5_fenrf"]
+[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="6_oxu25"]
+[ext_resource type="Texture2D" uid="uid://bfvyimtfkvh5i" path="res://props/sprites/cooling_ventilation/insulation_roll.png" id="7_w8rhc"]
 
 [node name="Level08" type="Node2D" unique_id=1372204009]
 script = ExtResource("1_level")
@@ -39,3 +42,19 @@ script = ExtResource("4_fan")
 size = Vector2(112, 56)
 blow = 1
 strong = true
+
+[node name="CoolantDrum" type="Sprite2D" parent="." unique_id=770248702]
+z_index = -1
+position = Vector2(592, 192)
+texture = ExtResource("5_fenrf")
+centered = false
+offset = Vector2(-11, -28)
+script = ExtResource("6_oxu25")
+
+[node name="InsulationRoll" type="Sprite2D" parent="." unique_id=2118069168]
+z_index = -1
+position = Vector2(368, 80)
+texture = ExtResource("7_w8rhc")
+centered = false
+offset = Vector2(-13, -24)
+script = ExtResource("6_oxu25")

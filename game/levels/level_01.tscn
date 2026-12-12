@@ -5,7 +5,10 @@
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="2_platform"]
 [ext_resource type="PackedScene" uid="uid://c8wgtkpv40d4" path="res://reactor/reactor.tscn" id="4_gg43x"]
 [ext_resource type="Script" uid="uid://bv6mkn2v1beds" path="res://ui/controls_hint/controls_hint.gd" id="5_mllcm"]
-[ext_resource type="PackedScene" path="res://intro/intro.tscn" id="6_intro"]
+[ext_resource type="PackedScene" uid="uid://d1nh8j8omna28" path="res://intro/intro.tscn" id="6_intro"]
+[ext_resource type="Texture2D" uid="uid://ck1tl5yv4dio6" path="res://props/sprites/reactor_core/gas_cylinders.png" id="7_jy02f"]
+[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="8_5dxk1"]
+[ext_resource type="Texture2D" uid="uid://cd8eor0824pkd" path="res://props/sprites/reactor_core/locker.png" id="9_kjd3d"]
 
 [node name="Level01" type="Node2D" unique_id=1328185580]
 script = ExtResource("1_level")
@@ -45,10 +48,26 @@ exit = true
 [node name="Reactor" parent="." unique_id=1105081978 instance=ExtResource("4_gg43x")]
 position = Vector2(3, 200)
 
-[node name="Intro" parent="." instance=ExtResource("6_intro")]
+[node name="Intro" parent="." unique_id=1714353960 instance=ExtResource("6_intro")]
 position = Vector2(320, 300)
 
 [node name="ControlsHint" type="Node2D" parent="." unique_id=735068445]
 z_index = 10
 position = Vector2(239, 160)
 script = ExtResource("5_mllcm")
+
+[node name="GasCylinders" type="Sprite2D" parent="." unique_id=1897851629]
+z_index = -1
+position = Vector2(578, 252)
+texture = ExtResource("7_jy02f")
+centered = false
+offset = Vector2(-9, -28)
+script = ExtResource("8_5dxk1")
+
+[node name="Locker" type="Sprite2D" parent="." unique_id=1977724453]
+z_index = -1
+position = Vector2(368, 80)
+texture = ExtResource("9_kjd3d")
+centered = false
+offset = Vector2(-10, -24)
+script = ExtResource("8_5dxk1")

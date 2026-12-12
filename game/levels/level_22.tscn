@@ -5,7 +5,12 @@
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" path="res://crumbling_platform/crumbling_platform.tscn" id="4_crumble"]
 [ext_resource type="Texture2D" uid="uid://mdju6ioa7mbu" path="res://levels/backgrounds/crane_hook.png" id="6_hook"]
+[ext_resource type="Texture2D" uid="uid://dougdtbsmdlma" path="res://props/sprites/loading_bay/crates.png" id="7_166jh"]
 [ext_resource type="Script" uid="uid://cw2hc4niavjmk" path="res://wall_piece/wall_piece.gd" id="7_piece"]
+[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="8_uj2fi"]
+[ext_resource type="Texture2D" uid="uid://7g0dq4rnc0eu" path="res://props/sprites/loading_bay/drum.png" id="9_xm2k0"]
+[ext_resource type="Texture2D" uid="uid://dromkeutuftxe" path="res://props/sprites/loading_bay/pallet_stack.png" id="10_smpap"]
+[ext_resource type="Texture2D" uid="uid://bnwusiv272aht" path="res://props/sprites/loading_bay/wrapped_pallet.png" id="11_0cxe7"]
 
 [node name="Level22" type="Node2D" unique_id=1667997571]
 script = ExtResource("1_level")
@@ -47,3 +52,35 @@ texture = ExtResource("6_hook")
 centered = false
 script = ExtResource("7_piece")
 hangs_from_above = true
+
+[node name="Crates" type="Sprite2D" parent="." unique_id=1623821581]
+z_index = -1
+position = Vector2(278, 300)
+texture = ExtResource("7_166jh")
+centered = false
+offset = Vector2(-15, -27)
+script = ExtResource("8_uj2fi")
+
+[node name="Drum" type="Sprite2D" parent="." unique_id=2093348707]
+z_index = -1
+position = Vector2(420, 272)
+texture = ExtResource("9_xm2k0")
+centered = false
+offset = Vector2(-8, -24)
+script = ExtResource("8_uj2fi")
+
+[node name="PalletStack" type="Sprite2D" parent="." unique_id=1336836024]
+z_index = -1
+position = Vector2(552, 272)
+texture = ExtResource("10_smpap")
+centered = false
+offset = Vector2(-14, -27)
+script = ExtResource("8_uj2fi")
+
+[node name="WrappedPallet" type="Sprite2D" parent="." unique_id=840787308]
+z_index = -1
+position = Vector2(368, 80)
+texture = ExtResource("11_0cxe7")
+centered = false
+offset = Vector2(-14, -26)
+script = ExtResource("8_uj2fi")

@@ -44,7 +44,8 @@ const DOOR_KEPT_ROWS := 80
 const CAVE_IN_DOOR_X := 16
 ## The chimney's fall, frames a second (`Chimney`, frame 0 standing).
 const CHIMNEY_FPS := 6.0
-## How far the camera rises into the sky, px, and over how long, s.
+## How far the camera rises into the sky, px (the sky above the picture,
+## levels/backgrounds/surface_top.png, is as tall), and over how long, s.
 const RISE := 128
 const RISE_SECONDS := 9.0
 ## The end comes at the top of the rise.
@@ -56,7 +57,7 @@ const MUSIC_FADE := 3.0
 const NOZZLE := Vector2(-14, -16)
 const PUFF_START := Vector2(36, 49)
 ## The drawn effects' frames a second (`JetpackPuff`, `DoorDust`,
-## `CaveInBirds`).
+## `CaveInDebris`, `CaveInBirds`).
 const EFFECT_FPS := 12.0
 ## What he drops stays on the ground once his clip ends: the clip, and the
 ## sprite left in its place.
@@ -67,12 +68,6 @@ const DROP_AT := {^"GroundJetpack": Vector2(-62, -32), ^"GroundMask": Vector2(9,
 ## A dropped thing with frames plays them through once it is down at this
 ## rate: the jetpack topples over onto its side.
 const DROP_FPS := 12.0
-## The color of the sky above the picture: its top row.
-const SKY_TOP := Color("3a4466")
-## The sky's picture (levels/backgrounds/surface.png) stands on the ground's
-## top: its top edge is this far up.
-const SKY_HEIGHT := 336
-
 ## Below the ground's picture (`Ground`, its top on the origin) the earth goes
 ## on dark this far, px, so the pan from the shaft never shows past it.
 const EARTH_HEIGHT := 176
@@ -92,6 +87,7 @@ var _music: AudioStreamPlayer
 @onready var _worker: AnimatedSprite2D = $Worker
 @onready var _door_dust: Sprite2D = $DoorDust
 @onready var _cave_in_birds: Sprite2D = $CaveInBirds
+@onready var _cave_in_debris: Sprite2D = $CaveInDebris
 @onready var _puff: Sprite2D = $JetpackPuff
 @onready var _quake: Quake = $Quake
 @onready var _cave_in_art: Sprite2D = $CaveIn
@@ -121,6 +117,7 @@ func _ready() -> void:
 	_puff.visible = false
 	_door_dust.visible = false
 	_cave_in_birds.visible = false
+	_cave_in_debris.visible = false
 
 
 ## Plays the ending with the worker at the stand; `finished` comes at the top
@@ -186,8 +183,9 @@ func _sputter() -> void:
 	_play_once(_puff)
 
 
-## The loading bay caves in behind him: the shake, the rumble, the dust out
-## of the door, the birds flying up.
+## The loading bay caves in behind him: the shake, the rumble, chunks
+## of the facade raining down from above, the dust out of the door, the birds
+## flying up.
 func _cave_in() -> void:
 	_quake.rumble(CAVE_IN_SHAKE, CAVE_IN_SECONDS)
 	if dock_door != null:
@@ -198,6 +196,7 @@ func _cave_in() -> void:
 	create_tween().tween_property(_cave_in_art, ^"frame", frames - 1, (frames - 1) / CAVE_IN_FPS) \
 			.from(0)
 	_play_sound(_cave_in_sound, _tuning.quake_volume)
+	_play_once(_cave_in_debris)
 	_play_once(_door_dust)
 	_play_once(_cave_in_birds)
 
@@ -254,8 +253,5 @@ func _play_once(effect: Sprite2D) -> void:
 
 
 func _draw() -> void:
-	# The sky above the picture, for the rise: its top row's color.
-	var left := view().position.x - global_position.x
-	draw_rect(Rect2(left, -SKY_HEIGHT - RISE, Level.SIZE.x, RISE), SKY_TOP)
 	var ground := ($Ground as Sprite2D).texture.get_size()
 	draw_rect(Rect2(0, ground.y, ground.x, EARTH_HEIGHT), EARTH)

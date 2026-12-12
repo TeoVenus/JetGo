@@ -8,6 +8,10 @@
 
 Prompt: "16-bit pixel art side-view game background, 640x360, seen exactly from the side: the open sky above a nuclear power plant's yard at golden hour, the moment a worker climbs out of the collapsing underground factory. The bottom edge of the image is the flat horizon line at ground level, nothing below it. Along the bottom left half, the far-off factory skyline in dark warm silhouette: blocky 1980s plant buildings, a squat cooling tower, short smokestacks, a broken gantry, some roofs caved in, thick columns of dust and smoke drifting up from the collapsing buildings and glowing orange where the low sun shines through them. The low golden sun sits just above the horizon on the left, partly behind the buildings, with a soft warm glow around it. The sky is a warm gradient: pale golden cream near the horizon, through orange and warm rose, to dusky purple and deep blue at the top. Long thin flat clouds lit gold and pink from below. Three tiny dark birds. The right half of the bottom edge is empty open ground line and sky, no buildings there. Calm, warm, hopeful, relief after a long climb, comic 80s industrial pixel art, chunky readable shapes, flat shading with 2-3 tones per surface, no dithering noise, no outlines on the sky, no text, no characters."
 
+## The sky above
+
+During the ending's camera rise the view climbs 128 px above the picture. `build_sky_top.py` (usage at its top) draws that strip, `game/levels/backgrounds/surface_top.png`, 640x128, the `Sky/SkyTop` sprite at y -128 over the picture: the picture's top band `3a4466` stepping up into `262b44` around row 64, with thin flat cloud streaks (`68386c` low, `3a4466` high).
+
 ## Changes
 
 - A stray tilted panel with a ladder at x 459-507, y 310-335 (where the shaft's mouth is) painted out with the sky from 4 px left of it, row by row.

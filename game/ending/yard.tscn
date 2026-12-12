@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://crml4urqg0p2w" path="res://shared/quake/quake.gd" id="3_mbqck"]
 [ext_resource type="Texture2D" uid="uid://bplc2pccl40op" path="res://ending/sprites/cave_in.png" id="3_wueks"]
 [ext_resource type="Texture2D" uid="uid://b85biv30t048f" path="res://ending/sprites/door_dust.png" id="6_8vd3g"]
+[ext_resource type="Texture2D" uid="uid://cab26rlp064ox" path="res://ending/sprites/cave_in_debris.png" id="6_debris"]
 [ext_resource type="Texture2D" uid="uid://c0kg55k14augf" path="res://ending/sprites/jetpack_puff.png" id="8_rjx1j"]
 [ext_resource type="Texture2D" uid="uid://dvln1osqnxluj" path="res://ending/sprites/cave_in_birds.png" id="11_sdnkt"]
 [ext_resource type="Script" uid="uid://detvdjghecvf8" path="res://ending/sky_birds.gd" id="12_oarik"]
@@ -40,7 +41,13 @@ centered = false
 position = Vector2(-240, -256)
 texture = ExtResource("3_wueks")
 centered = false
-hframes = 12
+hframes = 16
+
+[node name="CaveInDebris" type="Sprite2D" parent="."]
+position = Vector2(-224, -312)
+texture = ExtResource("6_debris")
+centered = false
+hframes = 27
 
 [node name="DoorDust" type="Sprite2D" parent="." unique_id=1223871625]
 position = Vector2(-204, -59)

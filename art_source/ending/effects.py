@@ -5,6 +5,7 @@ alpha on or off.
 
 - door_dust.png: the dust cloud rolling out of the dock door as it caves in.
 - jetpack_puff.png: the jetpack's last coughs of smoke as it dies.
+- cave_in_debris.png: chunks of the facade raining down from above as it caves in.
 - cave_in_birds.png: a flock startled up out of the ruins by the cave-in.
 - sky_embers.png: embers and dust drifting up the smoke in the low sun (a loop).
 
@@ -33,6 +34,7 @@ EFFECTS = {
     "door_dust": ("door_dust_vfx.png", (202, 99), 6, 0, 28, 0),
     "jetpack_puff": ("jetpack_puff_vfx.png", (51, 57), 5, 0, 18, 0),
     "cave_in_birds": ("cave_in_birds_vfx.png", (600, 300), 7, 1, 47, 6),
+    "cave_in_debris": ("cave_in_debris_vfx.png", (136, 312), 6, 2, 27, 0),
     "sky_embers": ("sky_embers_vfx.png", (320, 252), 7, 0, 48, 8),
 }
 

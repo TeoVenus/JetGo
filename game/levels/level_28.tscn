@@ -6,7 +6,9 @@
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="Script" uid="uid://wpcmqur5h64j" path="res://wall/yard_fence.gd" id="5_tj8o5"]
 [ext_resource type="Texture2D" uid="uid://bwe1cerryu1ub" path="res://levels/backgrounds/surface.png" id="6_sky"]
+[ext_resource type="Texture2D" uid="uid://byuefwc8jb68a" path="res://levels/backgrounds/surface_top.png" id="6_sky_top"]
 [ext_resource type="Texture2D" uid="uid://clcvvjsycjf5b" path="res://levels/backgrounds/dock_door.png" id="7_door"]
+[ext_resource type="Texture2D" uid="uid://cu2327hdewou" path="res://levels/backgrounds/dock_door_top.png" id="7_door_top"]
 [ext_resource type="PackedScene" uid="uid://d1dg3fqerufkt" path="res://ending/yard.tscn" id="8_yard"]
 
 [node name="Level28" type="Node2D" unique_id=1858701799]
@@ -19,6 +21,11 @@ texture = ExtResource("6_sky")
 centered = false
 region_enabled = true
 region_rect = Rect2(0, 0, 640, 336)
+
+[node name="SkyTop" type="Sprite2D" parent="Sky"]
+position = Vector2(0, -128)
+texture = ExtResource("6_sky_top")
+centered = false
 
 [node name="Plume" type="AnimatedSprite2D" parent="Sky" unique_id=638882830]
 position = Vector2(0, 88)
@@ -38,6 +45,12 @@ centered = false
 z_index = -5
 position = Vector2(400, -188)
 texture = ExtResource("7_door")
+centered = false
+
+[node name="DockDoorTop" type="Sprite2D" parent="."]
+z_index = -5
+position = Vector2(420, -316)
+texture = ExtResource("7_door_top")
 centered = false
 
 [node name="Start" type="Marker2D" parent="." unique_id=659579828]

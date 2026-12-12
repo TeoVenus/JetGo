@@ -8,6 +8,10 @@ with the door's bottom bar under it, the lintel, the facade's cut edge
 above the opening and the guide rail down the jamb to the floor; then a
 yellow and black bollard outside the door. Background values only, except the bollard's safety paint.
 
+Also game/levels/backgrounds/dock_door_top.png, 16x128: the facade's cut edge
+going on up above it (`DockDoorTop` in level_28), seen in the ending's rise
+into the sky; its panel seams keep the door's 32 px rhythm.
+
 Usage, from the repository root: python art_source/backgrounds/loading_bay/dock_door.py
 """
 from PIL import Image
@@ -73,3 +77,16 @@ for y in range(H - 29, H):
 rect(37, H - 29, 38, H, SHADE)
 img.save(OUT)
 print(OUT, img.size)
+
+# The facade going on up over the picture: the same cladding and seams.
+TOP_OUT = "game/levels/backgrounds/dock_door_top.png"
+TOP_H = 128
+img = Image.new("RGBA", (16, TOP_H))
+px = img.load()
+rect(0, 0, 16, TOP_H, SHADOW)
+rect(0, 0, 1, TOP_H, SHADE)
+rect(15, 0, 16, TOP_H, BLACK)
+for y in range(TOP_H - 1, -1, -32):
+    rect(1, y, 15, y + 1, BLACK)
+img.save(TOP_OUT)
+print(TOP_OUT, img.size)

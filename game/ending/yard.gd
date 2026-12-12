@@ -18,7 +18,7 @@ extends Node2D
 ## the loading bay caves in behind him (the quake's shake and rumble, the
 ## wall over the door crumbling into a heap of rubble that blocks it, dust
 ## bursting out of the door, a flock of birds startled up out of the ruins),
-## far off the factory's chimney topples
+## far off the factory's chimney topples with a muffled boom
 ## (`Chimney`), a silence, then the music comes in and the camera rises slowly
 ## into the sky. `finished` comes at the top: the end card's moment.
 
@@ -62,6 +62,9 @@ const EFFECT_FPS := 12.0
 ## What he drops stays on the ground once his clip ends: the clip, and the
 ## sprite left in its place.
 const DROPS := {&"jetpack_off": ^"GroundJetpack", &"unmask": ^"GroundMask"}
+## The clip after each of those: once a thing is down he waits on its first
+## frame (the same pose, without it), so it is never on screen twice.
+const NEXT_CLIP := {&"jetpack_off": &"unmask", &"unmask": &"kneel"}
 ## Where each dropped thing lands, from his feet (its top left): where his
 ## clips leave them (art_source/ending/relief.md).
 const DROP_AT := {^"GroundJetpack": Vector2(-62, -32), ^"GroundMask": Vector2(9, -14)}
@@ -82,6 +85,7 @@ var _tween: Tween
 var _tuning := Tuning.current()
 var _sputter_sound: AudioStreamPlayer
 var _cave_in_sound: AudioStreamPlayer
+var _chimney_sound: AudioStreamPlayer
 var _music: AudioStreamPlayer
 
 @onready var _worker: AnimatedSprite2D = $Worker
@@ -108,6 +112,7 @@ func _ready() -> void:
 		dropped.position = _worker.position + DROP_AT[drop]
 	_worker.position = ($Stand as Marker2D).position
 	_worker.animation_finished.connect(_on_worker_finished)
+	_chimney_sound = _add_sound(&"ChimneyFall", preload("res://ending/sounds/chimney_fall.wav"))
 	# Stand-ins until the ending's own sounds and music are made (docs/AUDIO.md).
 	_sputter_sound = _add_sound(&"Sputter", preload("res://player/sounds/launch_small.wav"))
 	_cave_in_sound = _add_sound(&"CaveIn", preload("res://intro/sounds/quake.wav"))
@@ -164,12 +169,15 @@ func door_x() -> float:
 	return ($Door as Marker2D).global_position.x
 
 
-## What he dropped stays on the ground (the jetpack tipping over); on his
-## knees he goes on breathing hard.
+## What he dropped stays on the ground (the jetpack tipping over) and he waits
+## on the next clip's first frame, without it; on his knees he goes on
+## breathing hard.
 func _on_worker_finished() -> void:
 	if DROPS.has(_worker.animation):
 		var dropped := get_node(DROPS[_worker.animation]) as Sprite2D
 		dropped.visible = true
+		_worker.animation = NEXT_CLIP[_worker.animation]
+		_worker.frame = 0
 		var last := dropped.hframes - 1
 		if last > 0:
 			create_tween().tween_property(dropped, ^"frame", last, last / DROP_FPS).from(0)
@@ -201,8 +209,10 @@ func _cave_in() -> void:
 	_play_once(_cave_in_birds)
 
 
-## Far off, the factory's chimney leans, topples and breaks on the horizon.
+## Far off, the factory's chimney leans, topples and breaks on the horizon,
+## heard muffled across the yard.
 func _topple_chimney() -> void:
+	_play_sound(_chimney_sound, _tuning.chimney_fall_volume)
 	var frames := _chimney.hframes
 	create_tween().tween_property(_chimney, ^"frame", frames - 1, (frames - 1) / CHIMNEY_FPS)
 

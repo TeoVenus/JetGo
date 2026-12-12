@@ -75,6 +75,7 @@ quake_volume = -8.0
 intro_lights_volume = -18.0
 klaxon_volume = -14.0
 wrench_volume = -22.0
+chimney_fall_volume = -12.0
 title_theme_volume = -19.0
 music_fade_time = 1.0
 section_music_volume = -22.0

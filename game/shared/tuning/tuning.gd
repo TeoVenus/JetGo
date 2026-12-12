@@ -231,6 +231,8 @@ static var _current: Tuning
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var intro_lights_volume: float
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var klaxon_volume: float
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var wrench_volume: float
+## The ending: the factory's chimney falling far off on the horizon.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var chimney_fall_volume: float
 ## The title theme, on the Music bus.
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var title_theme_volume: float
 ## How long music takes to fade in or out.

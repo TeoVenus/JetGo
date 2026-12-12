@@ -80,7 +80,8 @@ List every moment that needs a sound before making any. Mark the ones the player
 | ⬜ | Elevator jam | the Loading Bay's arrival | machinery: the hoist motor straining and slowing, a grinding screech and a jolt as the cabin stops short, a crackle of sparks, then the doors jerking open with a rattle and a clunk. Comic, not scary | |
 | ⬜ | Jetpack dies | the ending, as he stands in the yard | the worn diesel's last breath: a few slowing putts, a cough and a clunk as it gives out for good. Stand-in: the small launch (`player/sounds/launch_small.wav`) | |
 | ⬜ | Relief | the ending, as he kneels | the worker's voice, the same man as the wall zap: a long tired exhale through the removed mask, then a small breathless laugh | |
-| ⬜ | Loading bay cave-in | the ending, behind the kneeling worker | a deep groan of steel, the roof giving way with a long rumbling crash inside the hall, a whoomph of dust out of the door. The chimney's fall follows, distant and muffled. Stand-in: the opening's quake (`intro/sounds/quake.wav`) | |
+| ⬜ | Loading bay cave-in | the ending, behind the kneeling worker | a deep groan of steel, the roof giving way with a long rumbling crash inside the hall, a whoomph of dust out of the door. Stand-in: the opening's quake (`intro/sounds/quake.wav`) | |
+| 🟡 | Chimney fall | the ending, far off on the horizon after the cave-in | distant and muffled across the yard: a dull crack as its base gives way, a low groan of masonry leaning over, then a deep far-off boom as it lands (on the sprite's last frames), a patter of bricks and a low rumble settling | `ending/sounds/chimney_fall.wav` |
 | ⬜ | Near the surface | the Loading Bay's upper screens and the yard | room tone: the rumble and sirens fade as wind and birds come in, the clearest sign that the climb is nearly over | |
 
 ## Music

@@ -10,7 +10,7 @@ Prompt: "16-bit pixel art side-view game background, 640x360, seen exactly from 
 
 ## The sky above
 
-During the ending's camera rise the view climbs 128 px above the picture. `build_sky_top.py` (usage at its top) draws that strip, `game/levels/backgrounds/surface_top.png`, 640x128, the `Sky/SkyTop` sprite at y -128 over the picture: the picture's top band `3a4466` stepping up into `262b44` around row 64, with thin flat cloud streaks (`68386c` low, `3a4466` high).
+During the ending's camera rise the view climbs 128 px above the picture. `build_sky_top.py` (usage at its top) draws that strip, `game/levels/backgrounds/surface_top.png`, 640x128, the `Sky/SkyTop` sprite at y -128 over the picture: the picture's top band `3a4466` stepping up into `262b44` around row 64 on an edge as ragged as the picture's own band edges, with flat clouds of stacked stepped strips (`68386c` low, `3a4466` high), so the seam with the picture does not show.
 
 ## Changes
 

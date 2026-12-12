@@ -168,6 +168,7 @@ Order inside this milestone is decided after the public MVP feedback.
 - [x] Relief at the surface: the worker takes off his jetpack, pulls off his mask and sinks to his knees, breathing
 - [ ] Loading Bay: the arrival elevator jams (shudder, sparks, doors stuck part open)
 - [x] The ending's collapse: the loading bay caving in behind him, the chimney toppling far off
+- [x] The surface's sky alive: the smoke plume moving, embers and dust drifting in the low sun, birds flying up at the cave-in and the far birds flying away
 - [ ] Collapse details for the Control Room and the Loading Bay (`docs/GDD.md`, The collapsing factory)
 - [ ] More fail animation variants
 

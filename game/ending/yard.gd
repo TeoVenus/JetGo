@@ -16,8 +16,11 @@ extends Node2D
 ## hard (ending/sprites/ending_worker_frames.tres; what he sets down stays on
 ## the ground as GroundJetpack and GroundMask),
 ## the loading bay caves in behind him (the quake's shake and rumble, the
-## wall over the door crumbling into a heap of rubble that blocks it, dust
-## bursting out of the door), far off the factory's chimney topples
+## wall over the door crumbling into a heap of rubble that blocks it, the
+## dock's canopy (`DockCanopy`, over the dock floor by the door with a
+## forklift and a crate under it) torn off the wall and swinging down, dust
+## bursting out of the door, a flock of birds startled up out of the ruins),
+## far off the factory's chimney topples with a muffled boom
 ## (`Chimney`), a silence, then the music comes in and the camera rises slowly
 ## into the sky. `finished` comes at the top: the end card's moment.
 
@@ -41,9 +44,17 @@ const CAVE_IN_FPS := 8.0
 const DOOR_KEPT_ROWS := 80
 ## Where the door's art sits in a cave-in frame, from the frame's left.
 const CAVE_IN_DOOR_X := 16
+## The dock's canopy (`DockCanopy`, its origin on its post's top) loses its
+## hold on the facade as the wall caves in: after this long, s, its wall end
+## swings down this far, rad (counterclockwise about the post), over this
+## long, s, landing on the rubble with a bounce.
+const CANOPY_DELAY := 0.35
+const CANOPY_DROP := -0.45
+const CANOPY_SECONDS := 0.6
 ## The chimney's fall, frames a second (`Chimney`, frame 0 standing).
 const CHIMNEY_FPS := 6.0
-## How far the camera rises into the sky, px, and over how long, s.
+## How far the camera rises into the sky, px (the sky above the picture,
+## levels/backgrounds/surface_top.png, is as tall), and over how long, s.
 const RISE := 128
 const RISE_SECONDS := 9.0
 ## The end comes at the top of the rise.
@@ -54,23 +65,21 @@ const MUSIC_FADE := 3.0
 ## smoke starts in a frame of `JetpackPuff` (its frames in a row).
 const NOZZLE := Vector2(-14, -16)
 const PUFF_START := Vector2(36, 49)
-## The drawn effects' frames a second (`JetpackPuff`, `DoorDust`).
+## The drawn effects' frames a second (`JetpackPuff`, `DoorDust`,
+## `CaveInDebris`, `CaveInBirds`).
 const EFFECT_FPS := 12.0
 ## What he drops stays on the ground once his clip ends: the clip, and the
 ## sprite left in its place.
 const DROPS := {&"jetpack_off": ^"GroundJetpack", &"unmask": ^"GroundMask"}
+## The clip after each of those: once a thing is down he waits on its first
+## frame (the same pose, without it), so it is never on screen twice.
+const NEXT_CLIP := {&"jetpack_off": &"unmask", &"unmask": &"kneel"}
 ## Where each dropped thing lands, from his feet (its top left): where his
 ## clips leave them (art_source/ending/relief.md).
 const DROP_AT := {^"GroundJetpack": Vector2(-62, -32), ^"GroundMask": Vector2(9, -14)}
 ## A dropped thing with frames plays them through once it is down at this
 ## rate: the jetpack topples over onto its side.
 const DROP_FPS := 12.0
-## The color of the sky above the picture: its top row.
-const SKY_TOP := Color("3a4466")
-## The sky's picture (levels/backgrounds/surface.png) stands on the ground's
-## top: its top edge is this far up.
-const SKY_HEIGHT := 336
-
 ## Below the ground's picture (`Ground`, its top on the origin) the earth goes
 ## on dark this far, px, so the pan from the shaft never shows past it.
 const EARTH_HEIGHT := 176
@@ -85,14 +94,19 @@ var _tween: Tween
 var _tuning := Tuning.current()
 var _sputter_sound: AudioStreamPlayer
 var _cave_in_sound: AudioStreamPlayer
+var _chimney_sound: AudioStreamPlayer
+var _canopy_sound: AudioStreamPlayer
 var _music: AudioStreamPlayer
 
 @onready var _worker: AnimatedSprite2D = $Worker
 @onready var _door_dust: Sprite2D = $DoorDust
+@onready var _cave_in_birds: Sprite2D = $CaveInBirds
+@onready var _cave_in_debris: Sprite2D = $CaveInDebris
 @onready var _puff: Sprite2D = $JetpackPuff
 @onready var _quake: Quake = $Quake
 @onready var _cave_in_art: Sprite2D = $CaveIn
 @onready var _chimney: Sprite2D = $Chimney
+@onready var _canopy: Sprite2D = $DockCanopy
 
 
 func _ready() -> void:
@@ -109,6 +123,8 @@ func _ready() -> void:
 		dropped.position = _worker.position + DROP_AT[drop]
 	_worker.position = ($Stand as Marker2D).position
 	_worker.animation_finished.connect(_on_worker_finished)
+	_canopy_sound = _add_sound(&"CanopyFall", preload("res://ending/sounds/canopy_fall.wav"))
+	_chimney_sound = _add_sound(&"ChimneyFall", preload("res://ending/sounds/chimney_fall.wav"))
 	# Stand-ins until the ending's own sounds and music are made (docs/AUDIO.md).
 	_sputter_sound = _add_sound(&"Sputter", preload("res://player/sounds/launch_small.wav"))
 	_cave_in_sound = _add_sound(&"CaveIn", preload("res://intro/sounds/quake.wav"))
@@ -117,6 +133,8 @@ func _ready() -> void:
 	_puff.position = _worker.position + NOZZLE - PUFF_START
 	_puff.visible = false
 	_door_dust.visible = false
+	_cave_in_birds.visible = false
+	_cave_in_debris.visible = false
 
 
 ## Plays the ending with the worker at the stand; `finished` comes at the top
@@ -163,12 +181,15 @@ func door_x() -> float:
 	return ($Door as Marker2D).global_position.x
 
 
-## What he dropped stays on the ground (the jetpack tipping over); on his
-## knees he goes on breathing hard.
+## What he dropped stays on the ground (the jetpack tipping over) and he waits
+## on the next clip's first frame, without it; on his knees he goes on
+## breathing hard.
 func _on_worker_finished() -> void:
 	if DROPS.has(_worker.animation):
 		var dropped := get_node(DROPS[_worker.animation]) as Sprite2D
 		dropped.visible = true
+		_worker.animation = NEXT_CLIP[_worker.animation]
+		_worker.frame = 0
 		var last := dropped.hframes - 1
 		if last > 0:
 			create_tween().tween_property(dropped, ^"frame", last, last / DROP_FPS).from(0)
@@ -182,8 +203,9 @@ func _sputter() -> void:
 	_play_once(_puff)
 
 
-## The loading bay caves in behind him: the shake, the rumble, the dust out
-## of the door.
+## The loading bay caves in behind him: the shake, the rumble, chunks
+## of the facade raining down from above, the dock's canopy torn off the wall
+## and swinging down, the dust out of the door, the birds flying up.
 func _cave_in() -> void:
 	_quake.rumble(CAVE_IN_SHAKE, CAVE_IN_SECONDS)
 	if dock_door != null:
@@ -194,11 +216,19 @@ func _cave_in() -> void:
 	create_tween().tween_property(_cave_in_art, ^"frame", frames - 1, (frames - 1) / CAVE_IN_FPS) \
 			.from(0)
 	_play_sound(_cave_in_sound, _tuning.quake_volume)
+	# Its crash lands with the canopy's first bounce.
+	_play_sound(_canopy_sound, _tuning.canopy_fall_volume)
+	create_tween().tween_property(_canopy, ^"rotation", CANOPY_DROP, CANOPY_SECONDS) \
+			.set_delay(CANOPY_DELAY).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	_play_once(_cave_in_debris)
 	_play_once(_door_dust)
+	_play_once(_cave_in_birds)
 
 
-## Far off, the factory's chimney leans, topples and breaks on the horizon.
+## Far off, the factory's chimney leans, topples and breaks on the horizon,
+## heard muffled across the yard.
 func _topple_chimney() -> void:
+	_play_sound(_chimney_sound, _tuning.chimney_fall_volume)
 	var frames := _chimney.hframes
 	create_tween().tween_property(_chimney, ^"frame", frames - 1, (frames - 1) / CHIMNEY_FPS)
 
@@ -238,19 +268,16 @@ func _add_sound(sound_name: StringName, stream: AudioStream) -> AudioStreamPlaye
 	return sound
 
 
-## Shows a drawn effect (its frames in a row), plays it through once and
+## Shows a drawn effect (its frames in rows), plays it through once and
 ## hides it.
 func _play_once(effect: Sprite2D) -> void:
 	effect.visible = true
-	var last := effect.hframes - 1
+	var last := effect.hframes * effect.vframes - 1
 	var tween := create_tween()
 	tween.tween_property(effect, ^"frame", last, last / EFFECT_FPS).from(0)
 	tween.tween_callback(effect.hide)
 
 
 func _draw() -> void:
-	# The sky above the picture, for the rise: its top row's color.
-	var left := view().position.x - global_position.x
-	draw_rect(Rect2(left, -SKY_HEIGHT - RISE, Level.SIZE.x, RISE), SKY_TOP)
 	var ground := ($Ground as Sprite2D).texture.get_size()
 	draw_rect(Rect2(0, ground.y, ground.x, EARTH_HEIGHT), EARTH)

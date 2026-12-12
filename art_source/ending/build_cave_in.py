@@ -3,9 +3,9 @@
 Usage, from the repository root:
     python art_source/ending/build_cave_in.py
 
-Reads raw/cave_in_pixellab.png (13 frames of 128x256 in a row, frame 0 the
+Reads raw/cave_in_pixellab.png (17 frames of 128x256 in a row, frame 0 the
 dock door's lower part as given) and writes game/ending/sprites/cave_in.png:
-frames 1-12 in a row, colours snapped to Endesga 32 and darkened to the
+frames 1-16 in a row, colours snapped to Endesga 32 and darkened to the
 background's values (docs/ART.md, Color roles), alpha fully on or off.
 """
 

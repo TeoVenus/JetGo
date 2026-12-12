@@ -1016,13 +1016,19 @@ func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom()
 	await _ticks(1)
 	assert_bool(_player.visible).is_false()
 	assert_bool(yard.is_playing()).is_true()
+	# Once he has set his jetpack down it is on the ground only once: he
+	# waits on the next clip's first frame, without it.
+	var worker := yard.get_node("Worker") as AnimatedSprite2D
+	var jetpack := yard.get_node("GroundJetpack") as Sprite2D
+	await _until(func() -> bool: return jetpack.visible, _frames(Yard.UNMASK_AT) + 10)
+	assert_str(worker.animation).is_equal("unmask")
+	assert_int(worker.frame).is_equal(0)
 	await _until(func() -> bool: return not yard.is_playing(), _frames(Yard.END_AT) + 10)
 	assert_that(camera.position).is_equal(yard.sky_view().position)
 	# He has taken off his jetpack and his mask, left on the ground, and
 	# kneels, catching his breath.
-	assert_str((yard.get_node("Worker") as AnimatedSprite2D).animation).is_equal("kneel_breathe")
+	assert_str(worker.animation).is_equal("kneel_breathe")
 	# The jetpack has toppled over onto its side; the smoke and dust are gone.
-	var jetpack := yard.get_node("GroundJetpack") as Sprite2D
 	assert_bool(jetpack.visible).is_true()
 	assert_int(jetpack.frame).is_equal(jetpack.hframes - 1)
 	assert_bool((yard.get_node("GroundMask") as Sprite2D).visible).is_true()
@@ -1034,6 +1040,8 @@ func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom()
 	assert_bool(cave_in.visible).is_true()
 	assert_int(cave_in.frame).is_equal(cave_in.hframes - 1)
 	assert_that(yard.dock_door.region_rect.size.y).is_equal(float(Yard.DOOR_KEPT_ROWS))
+	# The dock's canopy has come down off the wall.
+	assert_float((yard.get_node("DockCanopy") as Sprite2D).rotation).is_equal_approx(Yard.CANOPY_DROP, 0.0001)
 	# Far off, the chimney has toppled.
 	var chimney := yard.get_node("Chimney") as Sprite2D
 	assert_int(chimney.frame).is_equal(chimney.hframes - 1)

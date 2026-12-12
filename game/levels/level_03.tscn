@@ -6,7 +6,7 @@
 
 [node name="Level03" type="Node2D" unique_id=1328185580]
 script = ExtResource("1_level")
-thrust_multiplier = 1.2
+thrust_multiplier = 1.4
 
 [node name="Start" type="Marker2D" parent="." unique_id=623362156]
 position = Vector2(320, 300)
@@ -32,5 +32,5 @@ exit = true
 
 [node name="Step2" parent="." unique_id=103628782 instance=ExtResource("2_platform")]
 position = Vector2(400, 152)
-size = Vector2(80, 32)
+size = Vector2(64, 32)
 bracket = 2

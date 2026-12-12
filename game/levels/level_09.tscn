@@ -7,7 +7,8 @@
 
 [node name="Level09" type="Node2D" unique_id=1914269221]
 script = ExtResource("1_level")
-thrust_multiplier = 0.7
+thrust_multiplier = 0.6
+checkpoint = false
 
 [node name="Start" type="Marker2D" parent="." unique_id=1369459625]
 position = Vector2(320, 300)
@@ -23,7 +24,7 @@ high_voltage_signs = PackedInt32Array(164)
 skull_signs = PackedInt32Array(164)
 
 [node name="Ledge" parent="." unique_id=164181216 instance=ExtResource("3_platform")]
-position = Vector2(96, 268)
+position = Vector2(64, 268)
 size = Vector2(112, 32)
 style = 1
 
@@ -34,7 +35,7 @@ exit = true
 style = 1
 
 [node name="Updraft" type="Node2D" parent="." unique_id=980083952]
-position = Vector2(96, 24)
+position = Vector2(64, 24)
 script = ExtResource("4_fan")
 size = Vector2(112, 244)
 strong = true

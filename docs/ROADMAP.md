@@ -152,6 +152,7 @@ Order inside this milestone is decided after the public MVP feedback.
 ### Levels
 - [x] Control Room: 9 greybox levels teaching moving platforms, three floors with a checkpoint after each (plan in `docs/LEVELS.md`)
 - [ ] Playtest checkpoint: play the Control Room, decide what to change
+- [x] Reactor Core and Cooling and Ventilation slightly harder: a checkpoint every second screen, the screens between sharing one number, layouts retuned with the solver
 - [x] Loading Bay (first planned as the Main Shaft): 7 greybox levels teaching crumbling platforms, the last one the jump onto the dock floor at ground level (plan in `docs/LEVELS.md`)
 - [ ] Playtest checkpoint: play the Loading Bay and the ending, decide what to change
 

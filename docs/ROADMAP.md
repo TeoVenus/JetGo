@@ -163,7 +163,7 @@ Order inside this milestone is decided after the public MVP feedback.
 - [x] Control Room: the moving platform's carriage and rail
 - [ ] Control Room: electrified screen walls (sparking busbars)
 - [x] Loading Bay: the freight hall's wall (charcoal cladding; wall lamps, small stenciled plates and a crane hook with a crate) and the concrete dock edge platforms with safety stripes
-- [ ] Loading Bay: big closed dock doors on the hall wall, a stenciled level number per screen counting down to the dock, daylight from the door above growing each screen
+- [ ] Loading Bay: big closed dock doors on the hall wall, a stenciled level number per screen counting down to the dock, daylight from the door above growing each screen. Done: screen 7's row of closed dock bays beside the open door
 - [ ] Loading Bay: crumbling ledges (cracked, chunks missing, the shake and the break) and electrified screen walls
 - [x] The surface: the golden-hour sky over the factory skyline, seen through screen 7's open dock door
 - [x] Relief at the surface: the worker takes off his jetpack, pulls off his mask and sinks to his knees, breathing

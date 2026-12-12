@@ -128,7 +128,7 @@ func _under_piece(cell: Vector2i, tile: Vector2, rows: int, pieces: Array[Rect2]
 
 ## The climb as the rules node builds it: `rests`, the top of every view the
 ## camera rests on (the worker standing on any platform, framed as the rules
-## node frames him), `drawn`, every platform and fan housing in the world,
+## node frames him), `drawn`, every platform, fan housing and wall cover in the world,
 ## and `pieces`, every wall piece (its texture, where it shows in the world
 ## and the top of the view it shows there in: the one the worker standing on
 ## its level's start sees).
@@ -165,6 +165,10 @@ func _climb(levels: Array[PackedScene]) -> Dictionary:
 			if fan != null:
 				var housing := fan.drawn_rect()
 				drawn.append(Rect2(housing.position + shift, housing.size))
+			var cover := child as WallCover
+			if cover != null:
+				var covered := cover.drawn_rect()
+				drawn.append(Rect2(covered.position + shift, covered.size))
 		level.free()
 	var rests: Array[float] = []
 	for y in feet:

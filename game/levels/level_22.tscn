@@ -1,49 +1,48 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c5ytqoerdb4u"]
 
-[ext_resource type="Script" path="res://levels/level.gd" id="1_level"]
-[ext_resource type="PackedScene" path="res://wall/wall.tscn" id="2_wall"]
-[ext_resource type="PackedScene" path="res://platform/platform.tscn" id="3_platform"]
+[ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
+[ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" path="res://crumbling_platform/crumbling_platform.tscn" id="4_crumble"]
-[ext_resource type="Script" path="res://fan/fan.gd" id="5_fan"]
 [ext_resource type="Texture2D" uid="uid://mdju6ioa7mbu" path="res://levels/backgrounds/crane_hook.png" id="6_hook"]
 [ext_resource type="Script" uid="uid://cw2hc4niavjmk" path="res://wall_piece/wall_piece.gd" id="7_piece"]
 
-[node name="Level22" type="Node2D"]
+[node name="Level22" type="Node2D" unique_id=1667997571]
 script = ExtResource("1_level")
 checkpoint = false
 
-[node name="Start" type="Marker2D" parent="."]
+[node name="Start" type="Marker2D" parent="." unique_id=906954679]
 position = Vector2(320, 300)
 
-[node name="WallLeft" parent="." instance=ExtResource("2_wall")]
+[node name="WallLeft" parent="." unique_id=247948128 instance=ExtResource("2_wall")]
 
-[node name="WallRight" parent="." instance=ExtResource("2_wall")]
+[node name="WallRight" parent="." unique_id=2058513720 instance=ExtResource("2_wall")]
 position = Vector2(624, 0)
 side = 1
 
-[node name="StartPlatform" parent="." instance=ExtResource("3_platform")]
+[node name="StartPlatform" parent="." unique_id=1616600971 instance=ExtResource("3_platform")]
 position = Vector2(256, 300)
 size = Vector2(128, 60)
 style = 3
 
-[node name="Ledge" parent="." instance=ExtResource("3_platform")]
+[node name="Ledge" parent="." unique_id=322496085 instance=ExtResource("3_platform")]
 position = Vector2(400, 272)
 size = Vector2(176, 24)
 style = 3
 
-[node name="Loose" parent="." instance=ExtResource("4_crumble")]
+[node name="Loose" parent="." unique_id=54106563 instance=ExtResource("4_crumble")]
 position = Vector2(480, 196)
 size = Vector2(96, 24)
 style = 3
 
-[node name="ExitPlatform" parent="." instance=ExtResource("3_platform")]
+[node name="ExitPlatform" parent="." unique_id=200246266 instance=ExtResource("3_platform")]
 position = Vector2(256, 80)
 size = Vector2(128, 48)
 exit = true
 style = 3
 
-[node name="CraneHook" type="Sprite2D" parent="."]
-position = Vector2(140, -700)
+[node name="CraneHook" type="Sprite2D" parent="." unique_id=332803289]
+position = Vector2(200, -700)
 texture = ExtResource("6_hook")
 centered = false
 script = ExtResource("7_piece")

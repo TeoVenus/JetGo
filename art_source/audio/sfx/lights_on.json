@@ -1,10 +1,10 @@
 {
-  "brief": "Emergency lights on (the intro, after the blackout). One heavy relay clack, then the emergency circuit humming up: a soft tone rising from about 90 Hz to 130 Hz with a faint mains buzz, settling quietly over about 0.6 s. Lower and wearier than the checkpoint's lamp, so the two never sound alike. Warm and low, energy 60 Hz - 2 kHz.",
+  "brief": "Emergency lights on (the intro, after the blackout). One heavy relay clack, then the emergency circuit humming up: a soft tone rising from F2 (87 Hz, the score's key) to about 130 Hz with a faint mains buzz, settling quietly over about 0.6 s. Lower and wearier than the checkpoint's lamp, so the two never sound alike. Warm and low, energy 60 Hz - 2 kHz.",
   "output": "intro/sounds/lights_on.wav",
   "layers": [
     { "sfxr": { "wave_type": 3, "p_base_freq": 0.27, "p_env_attack": 0.02, "p_env_sustain": 0.01, "p_env_decay": 0.1, "p_lpf_freq": 0.42, "sound_vol": 0.55 } },
     { "sfxr": { "wave_type": 0, "p_duty": 0.4, "p_base_freq": 0.18, "p_env_attack": 0.02, "p_env_sustain": 0.01, "p_env_decay": 0.07, "p_lpf_freq": 0.3, "sound_vol": 0.3 } },
-    { "delay": 0.05, "sfxr": { "wave_type": 2, "p_base_freq": 0.157, "p_freq_ramp": 0.1, "p_env_attack": 0.3, "p_env_sustain": 0.3, "p_env_decay": 0.45, "sound_vol": 0.5 } },
-    { "delay": 0.05, "gain_db": -12, "sfxr": { "wave_type": 0, "p_duty": 0.5, "p_base_freq": 0.157, "p_freq_ramp": 0.1, "p_env_attack": 0.3, "p_env_sustain": 0.25, "p_env_decay": 0.4, "p_lpf_freq": 0.2, "sound_vol": 0.4 } }
+    { "delay": 0.05, "sfxr": { "wave_type": 2, "p_base_freq": 0.1541, "p_freq_ramp": 0.1, "p_env_attack": 0.3, "p_env_sustain": 0.3, "p_env_decay": 0.45, "sound_vol": 0.5 } },
+    { "delay": 0.05, "gain_db": -12, "sfxr": { "wave_type": 0, "p_duty": 0.5, "p_base_freq": 0.1541, "p_freq_ramp": 0.1, "p_env_attack": 0.3, "p_env_sustain": 0.25, "p_env_decay": 0.4, "p_lpf_freq": 0.2, "sound_vol": 0.4 } }
   ]
 }

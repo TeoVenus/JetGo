@@ -55,12 +55,15 @@ const CANOPY_SECONDS := 0.6
 const CHIMNEY_FPS := 6.0
 ## How far the camera rises into the sky, px (the sky above the picture,
 ## levels/backgrounds/surface_top.png, is as tall), and over how long, s.
+## The rise is timed to the music (ending/sounds/ending_music.ogg, its last
+## phrase from a breath): its long B♭ lands 14.64 s in, as the end card comes
+## at the top, and rings under it.
 const RISE := 128
-const RISE_SECONDS := 9.0
+const RISE_SECONDS := 14.0
 ## The end comes at the top of the rise.
 const END_AT := RISE_AT + RISE_SECONDS
-## Seconds the music takes to fade in.
-const MUSIC_FADE := 3.0
+## Seconds the music takes to fade in: barely, it begins on a phrase.
+const MUSIC_FADE := 0.5
 ## The jetpack's nozzle on the Worker, facing right, and where its puff of
 ## smoke starts in a frame of `JetpackPuff` (its frames in a row).
 const NOZZLE := Vector2(-14, -16)
@@ -125,11 +128,11 @@ func _ready() -> void:
 	_worker.animation_finished.connect(_on_worker_finished)
 	_canopy_sound = _add_sound(&"CanopyFall", preload("res://ending/sounds/canopy_fall.wav"))
 	_chimney_sound = _add_sound(&"ChimneyFall", preload("res://ending/sounds/chimney_fall.wav"))
-	# Stand-ins until the ending's own sounds and music are made (docs/AUDIO.md).
+	_music = _add_sound(&"Music", preload("res://ending/sounds/ending_music.ogg"))
+	_music.bus = &"Music"
+	# Stand-ins until the ending's own sounds are made (docs/AUDIO.md).
 	_sputter_sound = _add_sound(&"Sputter", preload("res://player/sounds/launch_small.wav"))
 	_cave_in_sound = _add_sound(&"CaveIn", preload("res://intro/sounds/quake.wav"))
-	_music = _add_sound(&"Music", preload("res://ui/title/sounds/title_theme.ogg"))
-	_music.bus = &"Music"
 	_puff.position = _worker.position + NOZZLE - PUFF_START
 	_puff.visible = false
 	_door_dust.visible = false
@@ -236,9 +239,9 @@ func _topple_chimney() -> void:
 func _start_music() -> void:
 	if not AudioGate.is_open:
 		return
-	_music.volume_db = linear_to_db(0.001) + _tuning.title_theme_volume
+	_music.volume_db = linear_to_db(0.001) + _tuning.ending_music_volume
 	_music.play()
-	create_tween().tween_property(_music, ^"volume_db", _tuning.title_theme_volume, MUSIC_FADE)
+	create_tween().tween_property(_music, ^"volume_db", _tuning.ending_music_volume, MUSIC_FADE)
 
 
 func _rise() -> void:

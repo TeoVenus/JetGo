@@ -1,9 +1,9 @@
 {
-  "brief": "Klaxon (the intro, once, as the emergency lights come on). An old 80s plant alarm horn, one blast: a buzzy, nasal 'AAAHH-onk' that swells in, holds for about a second and dies away with the pitch sagging a little, like a tired diaphragm horn far up the shaft. Loud and urgent but warm and rounded, never a shrill siren: two close tones around 220 and 277 Hz with their buzz filtered soft, energy 150 Hz - 2.5 kHz, nothing above 6 kHz.",
+  "brief": "Klaxon (the intro, once, as the emergency lights come on). An old 80s plant alarm horn, one blast: a buzzy, nasal 'AAAHH-onk' that swells in, holds for about a second and dies away with the pitch sagging a little, like a tired diaphragm horn far up the shaft. Loud and urgent but warm and rounded, never a shrill siren: two close tones on B♭3 and D♭4 (233 and 277 Hz, the score's key) with their buzz filtered soft, energy 150 Hz - 2.5 kHz, nothing above 6 kHz.",
   "output": "intro/sounds/klaxon.wav",
   "layers": [
-    { "tremolo": { "hz": 28, "depth": 0.25 }, "sfxr": { "wave_type": 1, "p_base_freq": 0.248, "p_env_attack": 0.25, "p_env_sustain": 0.6, "p_env_decay": 0.5, "p_freq_ramp": -0.02, "p_lpf_freq": 0.35, "sound_vol": 0.5 } },
-    { "tremolo": { "hz": 28, "depth": 0.25 }, "sfxr": { "wave_type": 1, "p_base_freq": 0.2795, "p_env_attack": 0.25, "p_env_sustain": 0.6, "p_env_decay": 0.5, "p_freq_ramp": -0.02, "p_lpf_freq": 0.35, "sound_vol": 0.45 } },
-    { "gain_db": -6, "sfxr": { "wave_type": 0, "p_duty": 0.35, "p_base_freq": 0.248, "p_env_attack": 0.25, "p_env_sustain": 0.6, "p_env_decay": 0.5, "p_freq_ramp": -0.02, "p_lpf_freq": 0.25, "sound_vol": 0.4 } }
+    { "tremolo": { "hz": 28, "depth": 0.25 }, "sfxr": { "wave_type": 1, "p_base_freq": 0.2551, "p_env_attack": 0.25, "p_env_sustain": 0.6, "p_env_decay": 0.5, "p_freq_ramp": -0.02, "p_lpf_freq": 0.35, "sound_vol": 0.5 } },
+    { "tremolo": { "hz": 28, "depth": 0.25 }, "sfxr": { "wave_type": 1, "p_base_freq": 0.2785, "p_env_attack": 0.25, "p_env_sustain": 0.6, "p_env_decay": 0.5, "p_freq_ramp": -0.02, "p_lpf_freq": 0.35, "sound_vol": 0.45 } },
+    { "gain_db": -6, "sfxr": { "wave_type": 0, "p_duty": 0.35, "p_base_freq": 0.2551, "p_env_attack": 0.25, "p_env_sustain": 0.6, "p_env_decay": 0.5, "p_freq_ramp": -0.02, "p_lpf_freq": 0.25, "sound_vol": 0.4 } }
   ]
 }

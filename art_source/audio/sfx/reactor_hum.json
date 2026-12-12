@@ -1,5 +1,5 @@
 {
-  "brief": "Reactor hum (loop, ambient). The live reactor on the first screen: a deep, steady electrical hum of its pumps and transformers, a pitched drone around 110 Hz with a softer octave above, under it a low churn of the glowing water, and one slow, gentle swell per loop like the core breathing. Calm and quiet, never a tone that pierces: it sits far under every gameplay sound. The game fades it in as the worker comes near the reactor and out as he climbs away. Energy 50 Hz - 1 kHz, nothing hissy.",
+  "brief": "Reactor hum (loop, ambient). The live reactor on the first screen: a deep, steady electrical hum of its pumps and transformers, a pitched drone on B♭2 (116.5 Hz, the score's key, so the music sits on it) with a softer octave above, under it a low churn of the glowing water, and one slow, gentle swell per loop like the core breathing. Calm and quiet, never a tone that pierces: it sits far under every gameplay sound. The game fades it in as the worker comes near the reactor and out as he climbs away. Energy 50 Hz - 1 kHz, nothing hissy.",
   "output": "reactor/sounds/hum.wav",
   "loop_seconds": 2.4,
   "layers": [
@@ -7,8 +7,8 @@
       "swoosh": {
         "seconds": 2.4,
         "swell": 0.5,
-        "from_hz": 110,
-        "to_hz": 110,
+        "from_hz": 116.54,
+        "to_hz": 116.54,
         "q": 7,
         "lowpass_hz": 600
       },
@@ -22,8 +22,8 @@
       "swoosh": {
         "seconds": 2.4,
         "swell": 0.5,
-        "from_hz": 110,
-        "to_hz": 110,
+        "from_hz": 116.54,
+        "to_hz": 116.54,
         "q": 7,
         "lowpass_hz": 600
       },
@@ -38,8 +38,8 @@
       "swoosh": {
         "seconds": 2.4,
         "swell": 0.5,
-        "from_hz": 110,
-        "to_hz": 110,
+        "from_hz": 116.54,
+        "to_hz": 116.54,
         "q": 7,
         "lowpass_hz": 600
       },
@@ -54,8 +54,8 @@
       "swoosh": {
         "seconds": 2.4,
         "swell": 0.5,
-        "from_hz": 220,
-        "to_hz": 220,
+        "from_hz": 233.08,
+        "to_hz": 233.08,
         "q": 7,
         "lowpass_hz": 800
       },
@@ -65,8 +65,8 @@
       "swoosh": {
         "seconds": 2.4,
         "swell": 0.5,
-        "from_hz": 220,
-        "to_hz": 220,
+        "from_hz": 233.08,
+        "to_hz": 233.08,
         "q": 7,
         "lowpass_hz": 800
       },
@@ -77,8 +77,8 @@
       "swoosh": {
         "seconds": 2.4,
         "swell": 0.5,
-        "from_hz": 220,
-        "to_hz": 220,
+        "from_hz": 233.08,
+        "to_hz": 233.08,
         "q": 7,
         "lowpass_hz": 800
       },
@@ -89,8 +89,8 @@
       "swoosh": {
         "seconds": 2.4,
         "swell": 0.5,
-        "from_hz": 60,
-        "to_hz": 60,
+        "from_hz": 58.27,
+        "to_hz": 58.27,
         "q": 1.2,
         "lowpass_hz": 300
       },
@@ -100,8 +100,8 @@
       "swoosh": {
         "seconds": 2.4,
         "swell": 0.5,
-        "from_hz": 60,
-        "to_hz": 60,
+        "from_hz": 58.27,
+        "to_hz": 58.27,
         "q": 1.2,
         "lowpass_hz": 300
       },
@@ -112,8 +112,8 @@
       "swoosh": {
         "seconds": 2.4,
         "swell": 0.5,
-        "from_hz": 60,
-        "to_hz": 60,
+        "from_hz": 58.27,
+        "to_hz": 58.27,
         "q": 1.2,
         "lowpass_hz": 300
       },

@@ -1,0 +1,11 @@
+{
+  "brief": "The score's first piece (docs/AUDIO.md, Music): Suno 'Five-Note Melody', B♭ minor, 69 BPM (a bar 3.478 s), no drums. The title theme is the pad (synth stem) with the FM electric piano (keyboard stem) a little under it; the climb's bed is the pad alone, no melody, no beat, the same stretch so both are one song. Bass (only in the first 70 s of its stem), strings, guitar and percussion stay out.",
+  "stems": "five_note",
+  "loop": [2.0, 113.33],
+  "crossfade": 2.0,
+  "search": [1, 20, 104, 118],
+  "outputs": {
+    "ui/title/sounds/title_theme.ogg": {"synth": 0, "keyboard": -3},
+    "shared/audio/music/main_bed.ogg": {"synth": 0}
+  }
+}

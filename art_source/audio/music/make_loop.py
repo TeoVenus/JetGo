@@ -1,8 +1,9 @@
-"""Mixes music (Suno stems or a whole track) into the game's looping Ogg files.
+"""Mixes music (Suno stems or a whole track) into the game's Ogg files: loops, or a
+one-shot stretch ("cut").
 
 Usage (from this folder):
-    python make_loop.py main.json           render every output of main.json
-    python make_loop.py main.json --find    suggest loop points (see "search")
+    python make_loop.py five_note.json         render every output of five_note.json
+    python make_loop.py five_note.json --find  suggest loop points (see "search")
 
 A definition file:
 {
@@ -13,6 +14,8 @@ A definition file:
   "crossfade": 2.0,                            # with "loop": seconds of the music just before
                                                # the loop's start fade in under its end, so
                                                # the seam is the song itself
+  "cut": [179.06, 201.5],                      # instead of "loop": a stretch played once
+  "fade_in": 0.05, "fade_out": 2.0,            # with "cut": seconds its ends fade
   "search": [70, 95, 40, 80],                  # for --find: earliest and latest start, and
                                                # shortest and longest loop (seconds)
   "outputs": {                                 # path in the Godot project: the stems mixed
@@ -26,7 +29,7 @@ sound, so an output with more stems only adds layers, and outputs cut from the s
 stems stay in time and in level with each other (the game crossfades between them at
 the same point in the song). Without "loop", both ends get a short fade so the seam
 never clicks. Loudness in the game is set on the sound board (docs/AUDIO.md). Set
-each .ogg's import Loop on in Godot. The source WAVs stay here, out of git (they are
+each looping .ogg's import Loop on in Godot (a "cut" plays once: leave it off). The source WAVs stay here, out of git (they are
 large); the .ogg files are what the game uses.
 
 Needs: pip install numpy soundfile
@@ -75,6 +78,18 @@ def mix(stems, levels):
 
 
 def cut_loop(samples, rate, definition):
+    if "cut" in definition:
+        start, end = (int(t * rate) for t in definition["cut"])
+        out = samples[start:end].copy()
+        for seconds, ends in ((definition.get("fade_in", EDGE_FADE_SECONDS), "in"),
+                              (definition.get("fade_out", EDGE_FADE_SECONDS), "out")):
+            fade = max(1, int(seconds * rate))
+            ramp = np.linspace(0.0, 1.0, fade)[:, None]
+            if ends == "in":
+                out[:fade] *= ramp
+            else:
+                out[-fade:] *= ramp[::-1]
+        return out
     if "loop" not in definition:
         fade = int(EDGE_FADE_SECONDS * rate)
         ramp = np.linspace(0.0, 1.0, fade)[:, None]

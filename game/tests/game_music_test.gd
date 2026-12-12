@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## The climb's music (docs/AUDIO.md, Music) on the real game: each section's
 ## bed under the whole climb, crossfading between sections, untouched by
-## fails, gone on the title; and the title theme's phrases now and then,
+## fails, resting now and then, gone on the title; and the title theme's phrases now and then,
 ## sooner after a checkpoint or a new section, never the same twice in a row.
 ## Nothing plays before the first input (AudioGate). Stand-in sounds play the
 ## beds and phrases.
@@ -18,17 +18,23 @@ var _player: Player
 var _music: GameMusic
 var _tuning := Tuning.current()
 var _saved_gaps := Vector2.ZERO
+var _saved_rest := Vector3.ZERO
 
 
 func before_test() -> void:
 	AudioGate.is_open = false
 	_saved_gaps = Vector2(_tuning.music_phrase_min_gap, _tuning.music_phrase_max_gap)
+	_saved_rest = Vector3(_tuning.music_bed_play_time, _tuning.music_bed_rest_time,
+			_tuning.music_bed_rest_fade_time)
 
 
 func after_test() -> void:
 	AudioGate.is_open = false
 	_tuning.music_phrase_min_gap = _saved_gaps.x
 	_tuning.music_phrase_max_gap = _saved_gaps.y
+	_tuning.music_bed_play_time = _saved_rest.x
+	_tuning.music_bed_rest_time = _saved_rest.y
+	_tuning.music_bed_rest_fade_time = _saved_rest.z
 
 
 ## Starts the game straight into the climb with beds `beds` (one per section
@@ -93,6 +99,31 @@ func test_another_section_crossfades_to_its_bed() -> void:
 	assert_float(old.volume_db).is_less(_tuning.section_music_volume)
 	await _ticks(_frames(_tuning.music_fade_time))
 	assert_bool(old.playing).is_false()
+	assert_float(_music.bed_player().volume_db).is_equal_approx(_tuning.section_music_volume, 0.01)
+
+
+func test_the_bed_rests_now_and_then_and_a_new_section_brings_it_back() -> void:
+	_tuning.music_bed_play_time = 3.0
+	_tuning.music_bed_rest_time = 2.0
+	_tuning.music_bed_rest_fade_time = 0.5
+	AudioGate.is_open = true
+	await _start([BED_A, BED_A])
+	var bed := _music.bed_player()
+	await _ticks(_frames(_tuning.music_fade_time) + 5)
+	assert_float(bed.volume_db).is_equal_approx(_tuning.section_music_volume, 0.01)
+	# Its play time over, it fades out but keeps its place in the song.
+	await _ticks(_frames(3.0 - _tuning.music_fade_time + 0.5) + 5)
+	assert_bool(bed.playing).is_true()
+	assert_float(bed.volume_db).is_less_equal(_tuning.section_music_volume - 50.0)
+	# Its rest over, it fades back in.
+	await _ticks(_frames(2.0 + 0.5) + 5)
+	assert_object(_music.bed_player()).is_same(bed)
+	assert_float(bed.volume_db).is_equal_approx(_tuning.section_music_volume, 0.01)
+	# Resting again, a new section brings it straight back.
+	await _ticks(_frames(3.0 + 0.5) + 5)
+	assert_float(bed.volume_db).is_less_equal(_tuning.section_music_volume - 50.0)
+	_main.enter_section(1)
+	await _ticks(_frames(_tuning.music_fade_time) + 5)
 	assert_float(_music.bed_player().volume_db).is_equal_approx(_tuning.section_music_volume, 0.01)
 
 

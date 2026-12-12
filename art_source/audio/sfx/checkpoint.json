@@ -1,12 +1,12 @@
 {
-  "brief": "Checkpoint post (its lamp lights as the worker reaches a checkpoint). Relief, 'safe', never a reward jingle: a relay's dull 'clack' (a short, dry, low click of a heavy contact closing, with a tiny bounce, no ring), then a short rising electrical hum as the lamp warms up: a soft tone sliding up from about 110 Hz to 165 Hz with its octave and a faint mains buzz, swelling and fading out over about 0.5 s. Warm and low, a cue that cuts through but never cheers.",
+  "brief": "Checkpoint post (its lamp lights as the worker reaches a checkpoint). Relief, 'safe', never a reward jingle: a relay's dull 'clack' (a short, dry, low click of a heavy contact closing, with a tiny bounce, no ring), then a short rising electrical hum as the lamp warms up: a soft tone sliding up from B♭2 (116.5 Hz, the score's key) to about 175 Hz with its octave and a faint mains buzz, swelling and fading out over about 0.5 s. Warm and low, a cue that cuts through but never cheers.",
   "output": "platform/sounds/checkpoint.wav",
   "layers": [
     { "sfxr": { "wave_type": 3, "p_base_freq": 0.3, "p_env_attack": 0.02, "p_env_sustain": 0.01, "p_env_decay": 0.09, "p_lpf_freq": 0.45, "sound_vol": 0.5 } },
     { "sfxr": { "wave_type": 0, "p_duty": 0.4, "p_base_freq": 0.2, "p_env_attack": 0.02, "p_env_sustain": 0.01, "p_env_decay": 0.07, "p_lpf_freq": 0.3, "sound_vol": 0.3 } },
     { "delay": 0.028, "gain_db": -10, "sfxr": { "wave_type": 3, "p_base_freq": 0.32, "p_env_attack": 0.02, "p_env_sustain": 0.01, "p_env_decay": 0.06, "p_lpf_freq": 0.45, "sound_vol": 0.5 } },
-    { "delay": 0.04, "sfxr": { "wave_type": 2, "p_base_freq": 0.1737, "p_freq_ramp": 0.12, "p_env_attack": 0.25, "p_env_sustain": 0.3, "p_env_decay": 0.4, "sound_vol": 0.5 } },
-    { "delay": 0.04, "gain_db": -5, "sfxr": { "wave_type": 2, "p_base_freq": 0.2478, "p_freq_ramp": 0.12, "p_env_attack": 0.25, "p_env_sustain": 0.3, "p_env_decay": 0.4, "sound_vol": 0.4 } },
-    { "delay": 0.04, "gain_db": -14, "sfxr": { "wave_type": 0, "p_duty": 0.5, "p_base_freq": 0.1737, "p_freq_ramp": 0.12, "p_env_attack": 0.25, "p_env_sustain": 0.25, "p_env_decay": 0.35, "p_lpf_freq": 0.22, "sound_vol": 0.4 } }
+    { "delay": 0.04, "sfxr": { "wave_type": 2, "p_base_freq": 0.179, "p_freq_ramp": 0.12, "p_env_attack": 0.25, "p_env_sustain": 0.3, "p_env_decay": 0.4, "sound_vol": 0.5 } },
+    { "delay": 0.04, "gain_db": -5, "sfxr": { "wave_type": 2, "p_base_freq": 0.2551, "p_freq_ramp": 0.12, "p_env_attack": 0.25, "p_env_sustain": 0.3, "p_env_decay": 0.4, "sound_vol": 0.4 } },
+    { "delay": 0.04, "gain_db": -14, "sfxr": { "wave_type": 0, "p_duty": 0.5, "p_base_freq": 0.179, "p_freq_ramp": 0.12, "p_env_attack": 0.25, "p_env_sustain": 0.25, "p_env_decay": 0.35, "p_lpf_freq": 0.22, "sound_vol": 0.4 } }
   ]
 }

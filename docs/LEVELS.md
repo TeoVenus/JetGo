@@ -60,12 +60,12 @@ Checkpoints after screens 1, 3 and 5 (screen 7 is the section's top), so a fail 
 | 6 | **Wall wind** | x1.1 | Wind plus overshoot | High thrust and a strong wall vent on the right wall blowing left across the jump from the right ledge up to the checkpoint: a careless full jump is blown past it into the left electric wall. Short, precise holds. |
 | 7 | **Exhaust shaft** | x1.1 | The exam | Updraft and crosswind on one route, chained to screen 6 with no checkpoint between. The updraft's fan stands on the left end of screen 6's checkpoint pipe, widened to the left for it (its post on the right end), so a fall down the column lands on the checkpoint; the column stops 24 px short of the crosswind, or a ride up it from the start would carry over onto the top; the crosswind is a strong wall vent on the left wall, and the high ledge beside it is a short pipe near that wall. The top platform is where the section's exit elevator goes. |
 
-Greybox numbers (quick check with the flight copy; the level solver confirms the routes): every hold window on the route is 6 frames or more, most 8-30. Screens 1, 4 and 5 cannot be cleared without their fans. Fan layout rules learned here:
+Greybox numbers (quick check with the flight copy; the level solver confirms the routes): the narrowest step of each screen's route is 7-12 frames (screens 1-7: 10, 12, 8, 12, 11, 9, 7), tightened after playtesting found the section too easy. Screens 1, 4 and 5 cannot be cleared without their fans. Fan layout rules learned here:
 
 - **Wide columns:** a jump leaning toward its target drifts out of a narrow updraft before the air has lifted it. Make a column wide enough to carry a leaning jump (screen 4's is 112 px), and put its top near the target.
 - **Nothing over a strong updraft:** a column carries a jump far higher than the gauge suggests, so keep platforms (including the next screen's) out of the air above it.
 
-Accepted skips, all no easier than the route: from screen 3's start (left end) and ledge onto screen 4's ledge (hold windows of 4 and 3 frames), from the far left end of screen 7's start, inside the updraft, onto the top (3 frames at nearly full charge; a restart stands clear of the column), and a few one-frame shots.
+Accepted skips, all no easier than the route: from the left end of screen 2's start straight up onto its exit, past the ledge (a hold window of 2 frames), from the far left end of screen 7's start, inside the updraft, onto the top (3 frames at nearly full charge; a restart stands clear of the column), and a few one-frame shots.
 
 ## 5. Control Room (9 levels, `level_13` to `level_21`)
 

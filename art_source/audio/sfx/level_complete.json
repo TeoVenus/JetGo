@@ -1,5 +1,5 @@
 {
-  "brief": "Level complete (landing on a section's top platform, the exit elevator ahead). Not a jingle: it is 'clocking out'. The worker's diesel gives two happy little revs ('brrap-brrap', putts rising), then a factory's shift-end steam whistle answers from somewhere in the plant: a soft, warm two-tone 'hooo' (E4 and G#4, breathy, rising a touch as the steam opens and sagging as it closes), heard through the building so it is round and never shrill. About 1.1 s. Rare, so it can be a bit louder than the frequent sounds, but warm, never a fanfare.",
+  "brief": "Level complete (landing on a section's top platform, the exit elevator ahead). Not a jingle: it is 'clocking out'. The worker's diesel gives two happy little revs ('brrap-brrap', putts rising), then a factory's shift-end steam whistle answers from somewhere in the plant: a soft, warm two-tone 'hooo' (F4 and A♭4, in the score's key, after revs on D♭ major, breathy, rising a touch as the steam opens and sagging as it closes), heard through the building so it is round and never shrill. About 1.1 s. Rare, so it can be a bit louder than the frequent sounds, but warm, never a fanfare.",
   "output": "shared/audio/sounds/level_complete.wav",
   "layers": [
     {
@@ -16,22 +16,22 @@
       },
       "notes": [
         [
-          "D2",
+          "Db2",
           0.05,
           0.012
         ],
         [
-          "F#2",
+          "F2",
           0.05,
           0.012
         ],
         [
-          "A2",
+          "Ab2",
           0.09,
           0.012
         ],
         [
-          "D2",
+          "Db2",
           0.05,
           0.012,
           {
@@ -39,7 +39,7 @@
           }
         ],
         [
-          "F#2",
+          "F2",
           0.05,
           0.012,
           {
@@ -47,7 +47,7 @@
           }
         ],
         [
-          "A2",
+          "Ab2",
           0.05,
           0.012,
           {
@@ -61,8 +61,8 @@
       "swoosh": {
         "seconds": 0.8,
         "swell": 0.2,
-        "from_hz": 310,
-        "to_hz": 335,
+        "from_hz": 323,
+        "to_hz": 349.23,
         "q": 14,
         "lowpass_hz": 1500
       }
@@ -73,8 +73,8 @@
       "swoosh": {
         "seconds": 0.8,
         "swell": 0.2,
-        "from_hz": 390,
-        "to_hz": 420,
+        "from_hz": 384,
+        "to_hz": 415.3,
         "q": 14,
         "lowpass_hz": 1500
       }
@@ -84,7 +84,7 @@
       "gain_db": -10,
       "sfxr": {
         "wave_type": 2,
-        "p_base_freq": 0.3065,
+        "p_base_freq": 0.313,
         "p_freq_ramp": 0.04,
         "p_vib_strength": 0.05,
         "p_vib_speed": 0.4,
@@ -99,7 +99,7 @@
       "gain_db": -12,
       "sfxr": {
         "wave_type": 2,
-        "p_base_freq": 0.3442,
+        "p_base_freq": 0.3416,
         "p_freq_ramp": 0.04,
         "p_vib_strength": 0.05,
         "p_vib_speed": 0.4,

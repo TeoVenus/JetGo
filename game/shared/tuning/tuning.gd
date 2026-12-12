@@ -247,6 +247,12 @@ static var _current: Tuning
 ## section brings the next one sooner, but never sooner than the shortest.
 @export_range(10.0, 600.0, 5.0, "suffix:s") var music_phrase_min_gap: float
 @export_range(10.0, 600.0, 5.0, "suffix:s") var music_phrase_max_gap: float
+## The bed comes and goes: it plays this long, fades out over the rest fade,
+## stays silent for the rest time, then fades back in. A new section always
+## brings it back. A rest time of 0 never rests.
+@export_range(10.0, 600.0, 5.0, "suffix:s") var music_bed_play_time: float
+@export_range(0.0, 300.0, 5.0, "suffix:s") var music_bed_rest_time: float
+@export_range(0.5, 20.0, 0.5, "suffix:s") var music_bed_rest_fade_time: float
 
 
 ## The shared tuning instance every gameplay script reads.

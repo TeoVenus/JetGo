@@ -83,3 +83,6 @@ section_music_volume = -22.0
 music_phrase_volume = -24.0
 music_phrase_min_gap = 90.0
 music_phrase_max_gap = 180.0
+music_bed_play_time = 75.0
+music_bed_rest_time = 45.0
+music_bed_rest_fade_time = 6.0

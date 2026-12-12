@@ -9,7 +9,9 @@ extends Node
 ##   the same stems, see art_source/audio/music/make_loop.py): the next one
 ##   starts where the last one is, so the song keeps its place and only
 ##   gains or loses a layer. A fail never touches the bed: retries keep the
-##   music going.
+##   music going. It comes and goes, so it never wears out: after its play
+##   time it fades slowly out, keeps its place in the song while silent for
+##   its rest time, then fades back in; a new section always brings it back.
 ## - Phrases: short pieces of the title theme's melody (`phrases`), heard
 ##   rarely: a moment after a checkpoint lights, after a section's title card,
 ##   or when none has played for a while (a random gap from the tuning). Never
@@ -37,6 +39,11 @@ var _current := 0
 ## The bed the climb wants now: null for silence (on the title, or a section
 ## without one).
 var _wanted_bed: AudioStream
+## Whether the bed is heard now or resting, seconds until that turns, and
+## whether it has rested since the section began (its fades are then slow).
+var _bed_on := true
+var _bed_turns_in := 0.0
+var _bed_rested := false
 var _phrase: AudioStreamPlayer
 var _phrase_level := 0.0
 var _last_phrase := -1
@@ -70,6 +77,11 @@ func other_bed_player() -> AudioStreamPlayer:
 	return _beds[1 - _current]
 
 
+## Whether the bed is resting (silent, keeping its place in the song).
+func bed_resting() -> bool:
+	return not _bed_on
+
+
 ## The phrases' player.
 func phrase_player() -> AudioStreamPlayer:
 	return _phrase
@@ -81,13 +93,22 @@ func phrase_in() -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if _playing and AudioGate.is_open and _tuning.music_bed_rest_time > 0.0:
+		_bed_turns_in -= delta
+		if _bed_turns_in <= 0.0:
+			_bed_on = not _bed_on
+			_bed_rested = true
+			_bed_turns_in = _tuning.music_bed_play_time if _bed_on else _tuning.music_bed_rest_time
 	var step := delta / maxf(_tuning.music_fade_time, 0.01)
 	for i in _beds.size():
 		var bed := _beds[i]
 		if not bed.playing:
 			continue
 		var wanted := i == _current and _wanted_bed != null and bed.stream == _wanted_bed
-		_bed_levels[i] = move_toward(_bed_levels[i], 1.0 if wanted else 0.0, step)
+		var bed_step := step
+		if wanted and _bed_rested:
+			bed_step = delta / maxf(_tuning.music_bed_rest_fade_time, 0.01)
+		_bed_levels[i] = move_toward(_bed_levels[i], 1.0 if wanted and _bed_on else 0.0, bed_step)
 		if _bed_levels[i] <= SILENT and not wanted:
 			_bed_levels[i] = 0.0
 			bed.stop()
@@ -112,6 +133,9 @@ func _on_section_entered(index: int) -> void:
 	_playing = true
 	var sections: Array = get_parent().sections
 	_wanted_bed = (sections[index] as Section).music
+	_bed_on = true
+	_bed_rested = false
+	_bed_turns_in = _tuning.music_bed_play_time
 	_apply()
 	_phrase_soon(SECTION_PHRASE_DELAY)
 

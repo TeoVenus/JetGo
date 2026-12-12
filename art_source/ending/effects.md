@@ -1,6 +1,6 @@
 # The ending's drawn effects
 
-Smoke and dust in the yard, made with PixelLab's VFX workbench (free) from its drawn cartoon parts, which match the game's chunky flat shading better than its noise-style ones (tried first for the dust: ragged blobs). `effects.py` (usage at its top) turns each export into a row of frames in `game/ending/sprites/`, snapped to Endesga 32. `yard.gd` shows each one, plays it once at 12 FPS (`EFFECT_FPS`) and hides it.
+Smoke and dust in the yard (and, built the same way, the sky's embers and the cave-in's birds: `sky_life.md`), made with PixelLab's VFX workbench (free) from its drawn cartoon parts, which match the game's chunky flat shading better than its noise-style ones (tried first for the dust: ragged blobs). `effects.py` (usage at its top) turns each export into a row of frames in `game/ending/sprites/`, snapped to Endesga 32. `yard.gd` shows each one, plays it once at 12 FPS (`EFFECT_FPS`) and hides it.
 
 ## Door dust
 

@@ -10,6 +10,9 @@
 [ext_resource type="Texture2D" uid="uid://bplc2pccl40op" path="res://ending/sprites/cave_in.png" id="3_wueks"]
 [ext_resource type="Texture2D" uid="uid://b85biv30t048f" path="res://ending/sprites/door_dust.png" id="6_8vd3g"]
 [ext_resource type="Texture2D" uid="uid://c0kg55k14augf" path="res://ending/sprites/jetpack_puff.png" id="8_rjx1j"]
+[ext_resource type="Texture2D" uid="uid://dvln1osqnxluj" path="res://ending/sprites/cave_in_birds.png" id="11_sdnkt"]
+[ext_resource type="Script" uid="uid://detvdjghecvf8" path="res://ending/sky_birds.gd" id="12_oarik"]
+[ext_resource type="Texture2D" uid="uid://cdqn2fr60ap78" path="res://ending/sprites/sky_bird.png" id="13_xonmc"]
 
 [node name="Yard" type="Node2D" unique_id=1013827457]
 script = ExtResource("1_yard")
@@ -78,3 +81,41 @@ offset = Vector2(-32, -64)
 [node name="Quake" type="Node2D" parent="." unique_id=1264550142]
 script = ExtResource("3_mbqck")
 falls_dust = false
+
+[node name="CaveInBirds" type="Sprite2D" parent="." unique_id=1107958683]
+z_index = -4
+position = Vector2(-204, -312)
+texture = ExtResource("11_sdnkt")
+centered = false
+hframes = 6
+vframes = 8
+
+[node name="SkyBirds" type="Node2D" parent="." unique_id=1867679356]
+z_index = -4
+script = ExtResource("12_oarik")
+
+[node name="OnScreen" type="VisibleOnScreenNotifier2D" parent="SkyBirds" unique_id=739507533]
+rect = Rect2(340, -124, 32, 22)
+
+[node name="BirdA" type="Sprite2D" parent="SkyBirds" unique_id=1958234793]
+position = Vector2(355, -123)
+texture = ExtResource("13_xonmc")
+centered = false
+hframes = 4
+vframes = 4
+frame = 4
+
+[node name="BirdB" type="Sprite2D" parent="SkyBirds" unique_id=1907883434]
+position = Vector2(343, -114)
+texture = ExtResource("13_xonmc")
+centered = false
+hframes = 4
+vframes = 4
+
+[node name="BirdC" type="Sprite2D" parent="SkyBirds" unique_id=1094403022]
+position = Vector2(362, -108)
+texture = ExtResource("13_xonmc")
+centered = false
+hframes = 4
+vframes = 4
+frame = 6

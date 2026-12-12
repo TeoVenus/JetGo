@@ -11,6 +11,7 @@ Prompt: "16-bit pixel art side-view game background, 640x360, seen exactly from 
 ## Changes
 
 - A stray tilted panel with a ladder at x 459-507, y 310-335 (where the shaft's mouth is) painted out with the sky from 4 px left of it, row by row.
+- The three birds (x 547-573, y 215-232) painted out with the sky beside them, row by row: they fly away in the ending as sprites (`art_source/ending/sky_life.md`).
 - The dark ground band (rows 336-359) cropped off: the yard's ground is a platform, and over the shaft's mouth the shaft wall shows.
 
 The tall chimney is not in it: it falls in the ending, so it is a separate sprite. In the game the sky is shown mirrored and cut to the yard right of the Loading Bay's open dock door (see `docs/LEVELS.md`, screen 7).

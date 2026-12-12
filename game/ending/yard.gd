@@ -17,7 +17,8 @@ extends Node2D
 ## the ground as GroundJetpack and GroundMask),
 ## the loading bay caves in behind him (the quake's shake and rumble, the
 ## wall over the door crumbling into a heap of rubble that blocks it, dust
-## bursting out of the door), far off the factory's chimney topples
+## bursting out of the door, a flock of birds startled up out of the ruins),
+## far off the factory's chimney topples
 ## (`Chimney`), a silence, then the music comes in and the camera rises slowly
 ## into the sky. `finished` comes at the top: the end card's moment.
 
@@ -54,7 +55,8 @@ const MUSIC_FADE := 3.0
 ## smoke starts in a frame of `JetpackPuff` (its frames in a row).
 const NOZZLE := Vector2(-14, -16)
 const PUFF_START := Vector2(36, 49)
-## The drawn effects' frames a second (`JetpackPuff`, `DoorDust`).
+## The drawn effects' frames a second (`JetpackPuff`, `DoorDust`,
+## `CaveInBirds`).
 const EFFECT_FPS := 12.0
 ## What he drops stays on the ground once his clip ends: the clip, and the
 ## sprite left in its place.
@@ -89,6 +91,7 @@ var _music: AudioStreamPlayer
 
 @onready var _worker: AnimatedSprite2D = $Worker
 @onready var _door_dust: Sprite2D = $DoorDust
+@onready var _cave_in_birds: Sprite2D = $CaveInBirds
 @onready var _puff: Sprite2D = $JetpackPuff
 @onready var _quake: Quake = $Quake
 @onready var _cave_in_art: Sprite2D = $CaveIn
@@ -117,6 +120,7 @@ func _ready() -> void:
 	_puff.position = _worker.position + NOZZLE - PUFF_START
 	_puff.visible = false
 	_door_dust.visible = false
+	_cave_in_birds.visible = false
 
 
 ## Plays the ending with the worker at the stand; `finished` comes at the top
@@ -183,7 +187,7 @@ func _sputter() -> void:
 
 
 ## The loading bay caves in behind him: the shake, the rumble, the dust out
-## of the door.
+## of the door, the birds flying up.
 func _cave_in() -> void:
 	_quake.rumble(CAVE_IN_SHAKE, CAVE_IN_SECONDS)
 	if dock_door != null:
@@ -195,6 +199,7 @@ func _cave_in() -> void:
 			.from(0)
 	_play_sound(_cave_in_sound, _tuning.quake_volume)
 	_play_once(_door_dust)
+	_play_once(_cave_in_birds)
 
 
 ## Far off, the factory's chimney leans, topples and breaks on the horizon.
@@ -238,11 +243,11 @@ func _add_sound(sound_name: StringName, stream: AudioStream) -> AudioStreamPlaye
 	return sound
 
 
-## Shows a drawn effect (its frames in a row), plays it through once and
+## Shows a drawn effect (its frames in rows), plays it through once and
 ## hides it.
 func _play_once(effect: Sprite2D) -> void:
 	effect.visible = true
-	var last := effect.hframes - 1
+	var last := effect.hframes * effect.vframes - 1
 	var tween := create_tween()
 	tween.tween_property(effect, ^"frame", last, last / EFFECT_FPS).from(0)
 	tween.tween_callback(effect.hide)

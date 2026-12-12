@@ -34,28 +34,28 @@ Plain colored shapes, no art. Goal: find out whether reading the gauge and plann
 ### Levels
 - [x] Level scene format: start platform, exit platform, platforms, thrust multiplier as an exported value on the level root
 - [x] 3 greybox test levels with different multipliers
-- [ ] Playtest checkpoint: play the 3 levels, decide what to change, update `docs/GDD.md`
+- [x] ~~Playtest checkpoint: play the 3 levels, decide what to change, update `docs/GDD.md`~~ Superseded: the game grew past the 3 test levels; the later playtest checkpoints take its place
 
 ### Art
-- [ ] Greybox look: plain rectangles for player, platforms and walls, using Endesga 32 colors; plain text for the gauge and charge meter. The screen walls use the hazard warning color, so they read as deadly while platforms read as safe
+- [x] ~~Greybox look: plain rectangles for player, platforms and walls, using Endesga 32 colors; plain text for the gauge and charge meter. The screen walls use the hazard warning color, so they read as deadly while platforms read as safe~~ Superseded by the real art (Milestone 3)
 
 ### Audio
-- [ ] First-pass sounds: charge, launch, land, fail (rough, made with the renderer, see `docs/AUDIO.md`)
+- [x] First-pass sounds: charge, launch, land, fail (rough, made with the renderer, see `docs/AUDIO.md`)
 
 ### Release
-- [ ] First web export as a private itch.io draft: Godot export templates installed, Web export preset, zip uploaded as an HTML game, plays in the browser
+- [ ] First web export as a private itch.io draft: Godot export templates installed, Web export preset, zip uploaded as an HTML game, plays in the browser. Done: the Web export preset, and CI builds the web version on every PR; to do: the itch.io upload
 
 ## Milestone 2 - MVP (Reactor Core tutorial + Cooling and Ventilation)
 
 Still mostly greybox. Goal: a complete short game from title screen to the end of 12 levels.
 
 ### Gameplay
-- [ ] Gauge glitch-in at level start (flicker, then settle on the number)
+- [ ] Gauge glitch-in at level start (flicker, then settle on the number). The gauge already draws each segment on its own, ready for it
 - [x] Pause menu (resume, quit to title)
 - [x] Title screen over the live first screen: Continue, New climb, Credits
 - [ ] Level select (per section, by checkpoint, reached checkpoints only)
 - [x] Save progress in the browser (the restart point, for Continue)
-- [ ] End-of-MVP screen ("to be continued")
+- [x] ~~End-of-MVP screen ("to be continued")~~ Superseded: the full game's ending and end card
 
 ### Levels
 - [x] Reactor Core: 5 tutorial levels teaching charge, landing spot, a changing gauge, bouncing off platforms, and over-charge
@@ -71,10 +71,10 @@ Still mostly greybox. Goal: a complete short game from title screen to the end o
 ### Writing
 - [x] Short intro: the earthquake and the climb out of the reactor (one or two screens, skippable): the opening on the first screen (`game/intro/`)
 - [x] Tutorial hints in the Reactor Core levels: a controls hint on the first screen that goes at the first launch, and a safety sign on the back wall for the gauge
-- [ ] Section and level names
+- [ ] Section and level names: the four sections have working names on their title cards (`docs/GDD.md`, **Proposed**, an open question); screens have none
 
 ### Audio
-- [ ] Sounds for the level complete and UI clicks
+- [x] Sounds for the level complete and UI clicks (menu move, select and back)
 
 ### Release
 - [ ] Updated private itch.io draft with the MVP
@@ -86,16 +86,16 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 ### Art
 - [x] Style test: worker sprite and one Reactor Core tile together in the game, palette and proportions approved
 - [x] Worker animations: idle, charging, flying, landing, teeter
-- [ ] Jetpack thrust flame and over-charge warning (shake, red light)
+- [x] Jetpack thrust flame and over-charge warning (shake, blinking red lamp on the jetpack)
 - [x] Thrust gauge with 7-segment digits and nozzle angle, charge meter
-- [ ] Reactor Core tileset and background layers
+- [x] Reactor Core tileset and background layers
 - [x] Checkpoint post on every checkpoint, replacing the green line: its display always shows the multiplier of the screen it starts; its lamp is dark until reached, then green
 - [x] Section exit elevator: the last platform of a section is an elevator the worker rides up, a seamless move to the next section
-- [ ] Cooling and Ventilation: big water cooling pipes as platforms, running into the background so they need no supports; fans; background tiles
-- [ ] Electrified screen walls for Reactor Core and Cooling and Ventilation: each section's own danger look (fence, live cables), with warning signs that vary per level
-- [ ] Fail animations: jetpack explosion, wall splat, fall into the reactor
+- [x] Cooling and Ventilation: big water cooling pipes as platforms, running into the background so they need no supports; fans; background tiles
+- [ ] Electrified screen walls for Reactor Core and Cooling and Ventilation: each section's own danger look (fence, live cables), with warning signs that vary per level. Done: Reactor Core's coil column with its signs, used in every section for now; to do: Cooling and Ventilation's live cables
+- [x] Fail animations: jetpack explosion, wall splat, fall into the reactor
 - [ ] Factory collapse in the background, worse each section up (`docs/GDD.md`, The collapsing factory): Reactor Core emergency lights and loose cables, Cooling and Ventilation steam leak, rising gauges and a fallen pipe, dust at every aftershock
-- [ ] HUD, title screen and menus in m6x11 (the one font, see `docs/ART.md`)
+- [x] HUD, title screen and menus in m6x11 (the one font, see `docs/ART.md`)
 - [ ] Set review: look at all textures together in the game (worker, tilesets, backgrounds, walls, effects, HUD) and fix anything that does not fit the set: palette use, shading and outline style, light direction, detail density, contrast between foreground and background
 
 ### Gameplay
@@ -121,7 +121,7 @@ Goal: the MVP live as a public itch.io page.
 
 ### Gameplay
 - [x] Settings menu: volumes, fullscreen
-- [ ] Web polish: custom loading screen, audio unlock on first input, works after the browser tab loses focus
+- [ ] Web polish: custom loading screen, audio unlock on first input, works after the browser tab loses focus. Done: the audio unlock (`AudioGate`)
 
 ### Writing
 - [x] Credits screen, including font and engine licenses (the editor plugins are not exported, so they need none)
@@ -175,10 +175,10 @@ Order inside this milestone is decided after the public MVP feedback.
 ### Audio
 - [ ] Crumbling platforms: a crack on landing, grit rising as the time runs out, then the break
 - [ ] Sounds for every new hazard and fail
-- [ ] Music for each section (long silent rests between plays) and the ending
+- [ ] Music for each section (long silent rests between plays) and the ending. Done: the bed with its rests, the title theme, the ending's piano (`docs/AUDIO.md`, Music); to do: a layer per section and the melody phrases
 - [ ] Near the surface: the rumble and sirens fade as wind and birds come in
 - [ ] The Loading Bay's elevator jam, debris falling past, steel groans
-- [ ] The ending: the worker's relief, the cave-in, the ending music
+- [ ] The ending: the worker's relief, the cave-in, the ending music. Done: the music, the canopy's and the chimney's falls; to do: the jetpack dying, his relief, the cave-in (stand-ins now)
 
 ### Writing
 - [ ] Ending text

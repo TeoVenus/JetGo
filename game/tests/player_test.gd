@@ -1035,7 +1035,16 @@ func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom()
 	await _until(func() -> bool: return jetpack.visible, _frames(Yard.UNMASK_AT) + 10)
 	assert_str(worker.animation).is_equal("unmask")
 	assert_int(worker.frame).is_equal(0)
+	# Once his mask is down he waits, still standing, on the kneel's first
+	# frame, and then kneels only once: he never gets up to kneel again.
+	var clips: Array[StringName] = []
+	worker.animation_changed.connect(func() -> void: clips.append(worker.animation))
+	var mask := yard.get_node("GroundMask") as Sprite2D
+	await _until(func() -> bool: return mask.visible, _frames(Yard.KNEEL_AT - Yard.UNMASK_AT) + 10)
+	assert_str(worker.animation).is_equal("kneel")
+	assert_int(worker.frame).is_equal(0)
 	await _until(func() -> bool: return not yard.is_playing(), _frames(Yard.END_AT) + 10)
+	assert_array(clips).is_equal([&"kneel", &"kneel_breathe"])
 	assert_that(camera.position).is_equal(yard.sky_view().position)
 	# He has taken off his jetpack and his mask, left on the ground, and
 	# kneels, catching his breath.

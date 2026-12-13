@@ -39,4 +39,3 @@ style = 3
 position = Vector2(80, 112)
 script = ExtResource("5_fan")
 size = Vector2(80, 200)
-

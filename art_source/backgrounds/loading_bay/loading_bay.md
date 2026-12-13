@@ -21,3 +21,7 @@ Dropped: a forklift and two pallets of boxes (`create_image_pro`, jobs `8e46cdce
 ## Dock door
 
 `game/levels/backgrounds/dock_door.png` (48x336) is drawn by `dock_door.py`, no PixelLab: the side cutaway of the open roll-up door on screen 7 (see `docs/ART.md`, Background (Loading Bay)).
+
+## Closed dock bays
+
+`game/levels/backgrounds/dock_bays.png` (176x116) is drawn by `dock_bays.py`, no PixelLab, after the reference photo: two shut roll-up doors in black padded dock shelters on the dock floor beside screen 7's open door, with a lamp and bay numbers. It is `DockBays` (a `WallCover`) in level_28, at (224, 32). Redraw: `python art_source/backgrounds/loading_bay/dock_bays.py`. A first try with three bays, the first two over the hall on a drawn slab, was dropped for the floor running under both.

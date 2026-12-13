@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## The back wall's layout rule from docs/ART.md (Backgrounds), checked on the
 ## real game: in every view the camera rests on, no wall feature shows behind
-## a platform or a fan housing, so they always stand on plain wall. The wall
+## a platform, a fan housing or a wall cover (the dock bays), so they always stand on plain wall. The wall
 ## is read where the real Parallax2D draws it, not recomputed.
 
 const MAIN_SCENE := preload("res://main.tscn")
@@ -36,6 +36,9 @@ func test_no_wall_feature_shows_behind_a_platform_in_any_resting_view() -> void:
 				var fan := child as Fan
 				if fan != null:
 					solid.append(_global(level, fan.drawn_rect()))
+				var cover := child as WallCover
+				if cover != null:
+					solid.append(_global(level, cover.drawn_rect()))
 		for feet_y in feet:
 			var view := ClimbCamera.view_for(feet_y, camera.lowest_top, camera.highest_top)
 			camera.frame(view.position.y, true)

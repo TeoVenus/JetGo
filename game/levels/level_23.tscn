@@ -1,35 +1,33 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://de7vmdtbglaxv"]
 
-[ext_resource type="Script" path="res://levels/level.gd" id="1_level"]
-[ext_resource type="PackedScene" path="res://wall/wall.tscn" id="2_wall"]
-[ext_resource type="PackedScene" path="res://platform/platform.tscn" id="3_platform"]
+[ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
+[ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" path="res://crumbling_platform/crumbling_platform.tscn" id="4_crumble"]
-[ext_resource type="Script" path="res://fan/fan.gd" id="5_fan"]
 
-[node name="Level23" type="Node2D"]
+[node name="Level23" type="Node2D" unique_id=1841174121]
 script = ExtResource("1_level")
 checkpoint = false
 
-[node name="Start" type="Marker2D" parent="."]
+[node name="Start" type="Marker2D" parent="." unique_id=1285945907]
 position = Vector2(320, 300)
 
-[node name="WallLeft" parent="." instance=ExtResource("2_wall")]
+[node name="WallLeft" parent="." unique_id=1384181750 instance=ExtResource("2_wall")]
 
-[node name="WallRight" parent="." instance=ExtResource("2_wall")]
+[node name="WallRight" parent="." unique_id=1012693463 instance=ExtResource("2_wall")]
 position = Vector2(624, 0)
 side = 1
 
-[node name="LooseLow" parent="." instance=ExtResource("4_crumble")]
+[node name="LooseLow" parent="." unique_id=603863305 instance=ExtResource("4_crumble")]
 position = Vector2(128, 236)
 size = Vector2(80, 24)
 style = 3
 
-[node name="LooseHigh" parent="." instance=ExtResource("4_crumble")]
+[node name="LooseHigh" parent="." unique_id=780864439 instance=ExtResource("4_crumble")]
 position = Vector2(64, 150)
-size = Vector2(64, 24)
 style = 3
 
-[node name="ExitPlatform" parent="." instance=ExtResource("3_platform")]
+[node name="ExitPlatform" parent="." unique_id=1651138898 instance=ExtResource("3_platform")]
 position = Vector2(256, 80)
 size = Vector2(128, 48)
 exit = true

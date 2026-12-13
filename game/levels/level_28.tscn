@@ -7,9 +7,11 @@
 [ext_resource type="Script" uid="uid://wpcmqur5h64j" path="res://wall/yard_fence.gd" id="5_tj8o5"]
 [ext_resource type="Texture2D" uid="uid://bwe1cerryu1ub" path="res://levels/backgrounds/surface.png" id="6_sky"]
 [ext_resource type="Texture2D" uid="uid://byuefwc8jb68a" path="res://levels/backgrounds/surface_top.png" id="6_sky_top"]
+[ext_resource type="Texture2D" uid="uid://crxwbvujelcqq" path="res://levels/backgrounds/dock_bays.png" id="7_6j5y6"]
 [ext_resource type="Texture2D" uid="uid://bbw1tjvcmv1ac" path="res://levels/backgrounds/exit_sign.png" id="7_7nqrw"]
 [ext_resource type="Texture2D" uid="uid://clcvvjsycjf5b" path="res://levels/backgrounds/dock_door.png" id="7_door"]
 [ext_resource type="Texture2D" uid="uid://cu2327hdewou" path="res://levels/backgrounds/dock_door_top.png" id="7_door_top"]
+[ext_resource type="Script" uid="uid://c8wqmm7e62chj" path="res://levels/backgrounds/wall_cover.gd" id="8_4spbe"]
 [ext_resource type="PackedScene" uid="uid://d1dg3fqerufkt" path="res://ending/yard.tscn" id="8_yard"]
 
 [node name="Level28" type="Node2D" unique_id=1858701799]
@@ -54,9 +56,16 @@ position = Vector2(420, -316)
 texture = ExtResource("7_door_top")
 centered = false
 
+[node name="DockBays" type="Sprite2D" parent="." unique_id=9605378]
+z_index = -5
+position = Vector2(224, 32)
+texture = ExtResource("7_6j5y6")
+centered = false
+script = ExtResource("8_4spbe")
+
 [node name="ExitSign" type="Sprite2D" parent="." unique_id=43569016]
 z_index = -5
-position = Vector2(366, 60)
+position = Vector2(346, 33)
 texture = ExtResource("7_7nqrw")
 centered = false
 
@@ -72,13 +81,13 @@ ground_y = 148
 side = 1
 
 [node name="Lip" parent="." unique_id=354362712 instance=ExtResource("3_platform")]
-position = Vector2(144, 230)
+position = Vector2(80, 230)
 size = Vector2(96, 24)
 style = 3
 
 [node name="Ground" parent="." unique_id=1771714391 instance=ExtResource("3_platform")]
-position = Vector2(320, 148)
-size = Vector2(304, 48)
+position = Vector2(224, 148)
+size = Vector2(400, 48)
 exit = true
 style = 3
 

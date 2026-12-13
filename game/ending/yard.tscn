@@ -22,6 +22,11 @@
 [ext_resource type="Script" uid="uid://detvdjghecvf8" path="res://ending/sky_birds.gd" id="12_oarik"]
 [ext_resource type="Texture2D" uid="uid://cdqn2fr60ap78" path="res://ending/sprites/sky_bird.png" id="13_xonmc"]
 [ext_resource type="Script" uid="uid://brbktl3a3wepc" path="res://ending/sky_flock.gd" id="22_pr8fh"]
+[ext_resource type="Texture2D" uid="uid://cqao6l2601d2" path="res://props/sprites/ending/pallet.png" id="23_ic3ax"]
+[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="24_o85mc"]
+[ext_resource type="Texture2D" uid="uid://gtc0scpjov83" path="res://props/sprites/ending/tall_weeds.png" id="27_ojuqp"]
+[ext_resource type="Texture2D" uid="uid://bajwyk022ueiw" path="res://props/sprites/ending/planks.png" id="28_lce2m"]
+[ext_resource type="Texture2D" uid="uid://cp5jk1aoy4mw1" path="res://props/sprites/ending/weeds_small.png" id="29_wduvd"]
 
 [node name="Yard" type="Node2D" unique_id=1013827457]
 script = ExtResource("1_yard")
@@ -211,3 +216,35 @@ centered = false
 hframes = 4
 vframes = 4
 frame = 8
+
+[node name="SeamPallet" type="Sprite2D" parent="." unique_id=211793619]
+z_index = -1
+position = Vector2(-30, 0)
+texture = ExtResource("23_ic3ax")
+centered = false
+offset = Vector2(-15, -17)
+script = ExtResource("24_o85mc")
+
+[node name="YardPlanks" type="Sprite2D" parent="." unique_id=918444793]
+z_index = -1
+position = Vector2(212, 0)
+texture = ExtResource("28_lce2m")
+centered = false
+offset = Vector2(-14, -21)
+script = ExtResource("24_o85mc")
+
+[node name="YardWeeds" type="Sprite2D" parent="." unique_id=1926706972]
+z_index = -1
+position = Vector2(244, 0)
+texture = ExtResource("29_wduvd")
+centered = false
+offset = Vector2(-6, -20)
+script = ExtResource("24_o85mc")
+
+[node name="YardTallWeeds" type="Sprite2D" parent="." unique_id=1206985164]
+z_index = -1
+position = Vector2(284, 0)
+texture = ExtResource("27_ojuqp")
+centered = false
+offset = Vector2(-10, -27)
+script = ExtResource("24_o85mc")

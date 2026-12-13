@@ -40,6 +40,29 @@ const DIM := {
 	"181425": "262b44", "262b44": "3a4466", "3a4466": "5a6988", "3e2731": "733e39",
 }
 
+## Glow on the Cooling and Ventilation's plum brick: as GLOW, but the brick
+## two steps up to tan, since one step (rust) is already its dim pool.
+const BRICK_GLOW := {
+	"181425": "3e2731", "262b44": "733e39", "3a4466": "b86f50", "5a6988": "e4a672",
+	"8b9bb4": "ead4aa", "3e2731": "b86f50", "733e39": "b86f50", "b86f50": "e4a672",
+}
+
+## Dim light on the Control Room's teal tiles: the tiles one step up to their
+## own lines' teal, the grout to the tiles' teal, steel as DIM. Never further:
+## the next green up is the exit's.
+const TILE_DIM := {
+	"181425": "193c3e", "193c3e": "265c42", "262b44": "3a4466", "3a4466": "5a6988",
+	"3e2731": "733e39",
+}
+
+## Glow on the teal tiles: the tiles as TILE_DIM (a warm spot on teal reads as
+## rust, not light), steel and rust as GLOW.
+const TILE_GLOW := {
+	"181425": "193c3e", "193c3e": "265c42", "262b44": "733e39", "3a4466": "b86f50",
+	"5a6988": "e4a672", "8b9bb4": "ead4aa", "3e2731": "733e39", "733e39": "b86f50",
+	"b86f50": "e4a672",
+}
+
 
 ## A material that lights what is under its shapes with `map`.
 static func material(map: Dictionary) -> ShaderMaterial:

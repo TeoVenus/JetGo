@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" path="res://crumbling_platform/crumbling_platform.tscn" id="4_crumble"]
 [ext_resource type="Script" uid="uid://c2nq8yxu06kra" path="res://fan/fan.gd" id="5_fan"]
+[ext_resource type="Script" uid="uid://cm8kvpuo0f76j" path="res://lamp/hanging_lamp.gd" id="6_log2r"]
 
 [node name="Level25" type="Node2D" unique_id=1912475112]
 script = ExtResource("1_level")
@@ -39,3 +40,8 @@ style = 3
 position = Vector2(80, 112)
 script = ExtResource("5_fan")
 size = Vector2(80, 200)
+
+[node name="LampExit" type="Node2D" parent="." unique_id=1424908047]
+position = Vector2(340, 128)
+script = ExtResource("6_log2r")
+kind = 4

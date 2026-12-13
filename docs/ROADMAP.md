@@ -174,7 +174,7 @@ Order inside this milestone is decided after the public MVP feedback.
 - [ ] More fail animation variants
 
 ### Audio
-- [ ] Crumbling platforms: a crack on landing, grit rising as the time runs out, then the break
+- [ ] Crumbling platforms: a crack on landing, grit rising as the time runs out, then the break. Done: the crack on landing
 - [ ] Sounds for every new hazard and fail
 - [ ] Music for each section (long silent rests between plays) and the ending. Done: the bed with its rests, the title theme, the ending's piano (`docs/AUDIO.md`, Music); to do: a layer per section and the melody phrases
 - [ ] Near the surface: the rumble and sirens fade as wind and birds come in

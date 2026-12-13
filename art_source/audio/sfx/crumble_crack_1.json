@@ -1,0 +1,95 @@
+{
+  "brief": "Crumbling platform crack (one shot, a cue): the worker lands on a crumbling catwalk and it gives. It plays over the landing's 'tunk' and must stand apart from it (the land rings, this splinters) and from the cart's clunk. A gritty 'KRK-krrsh': a dry snap of breaking concrete and rusted weld (a sharp but rounded noise crack, no bright ping), a short splintering crackle running off it, a low groan of the deck sagging a little (dropping in pitch), then a few pebbles and grit trickling down below. Warm and lo-fi: energy 100 Hz - 3 kHz, nothing harsh above 6 kHz. About 0.6 s. Three close variants (a worn deck never breaks quite the same): the snap's pitch, the splinter and the groan differ by a few percent, and the grit falls differently. The game never plays the same one twice in a row. Variant 1 of 3.",
+  "output": "crumbling_platform/sounds/crack_1.wav",
+  "gain_db": -5,
+  "layers": [
+    {
+      "sfxr": {
+        "wave_type": 3,
+        "p_base_freq": 0.52,
+        "p_freq_ramp": -0.3,
+        "p_env_attack": 0.01,
+        "p_env_sustain": 0.02,
+        "p_env_decay": 0.09,
+        "p_env_punch": 0.4,
+        "p_lpf_freq": 0.38,
+        "p_hpf_freq": 0.06,
+        "sound_vol": 0.55
+      }
+    },
+    {
+      "delay": 0.03,
+      "gain_db": -3,
+      "sfxr": {
+        "wave_type": 3,
+        "p_base_freq": 0.4,
+        "p_freq_ramp": -0.25,
+        "p_env_attack": 0.01,
+        "p_env_sustain": 0.04,
+        "p_env_decay": 0.14,
+        "p_lpf_freq": 0.32,
+        "p_hpf_freq": 0.05,
+        "sound_vol": 0.5
+      }
+    },
+    {
+      "delay": 0.01,
+      "gain_db": -7,
+      "crackle": {
+        "seconds": 0.3,
+        "rate": [
+          [
+            0,
+            260
+          ],
+          [
+            0.3,
+            15
+          ]
+        ],
+        "click_ms": 2,
+        "from_hz": 500,
+        "to_hz": 2000
+      }
+    },
+    {
+      "delay": 0.02,
+      "gain_db": -6,
+      "tremolo": {
+        "hz": 28,
+        "depth": 0.45
+      },
+      "sfxr": {
+        "wave_type": 1,
+        "p_base_freq": 0.165,
+        "p_freq_ramp": -0.22,
+        "p_env_attack": 0.03,
+        "p_env_sustain": 0.1,
+        "p_env_decay": 0.25,
+        "p_lpf_freq": 0.22,
+        "p_lpf_resonance": 0.3,
+        "sound_vol": 0.5
+      }
+    },
+    {
+      "delay": 0.16,
+      "gain_db": -13,
+      "crackle": {
+        "seconds": 0.45,
+        "rate": [
+          [
+            0,
+            70
+          ],
+          [
+            0.45,
+            0
+          ]
+        ],
+        "click_ms": 1,
+        "from_hz": 1200,
+        "to_hz": 2600
+      }
+    }
+  ]
+}

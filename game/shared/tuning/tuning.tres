@@ -59,6 +59,7 @@ fan_strong_volume = -21.5
 fan_wall_vent_volume = -20.5
 cart_roll_volume = -24.0
 cart_stop_volume = -18.0
+crumble_crack_volume = -14.0
 teeter_volume = -25.0
 slam_volume = -10.0
 checkpoint_volume = -22.5

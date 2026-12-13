@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="2_platform"]
 [ext_resource type="Texture2D" uid="uid://w3kummdks138" path="res://safety_sign/sprites/check_thrust.png" id="4_didps"]
 [ext_resource type="Script" uid="uid://th3b5eomesu7" path="res://safety_sign/safety_sign.gd" id="5_gia0r"]
-[ext_resource type="Script" uid="uid://cm8kvpuo0f76j" path="res://lamp/hanging_lamp.gd" id="6_gia0r"]
 
 [node name="Level02" type="Node2D" unique_id=1328185580]
 script = ExtResource("1_level")
@@ -40,10 +39,3 @@ position = Vector2(396, 176)
 texture = ExtResource("4_didps")
 centered = false
 script = ExtResource("5_gia0r")
-
-[node name="LampStep1" type="Node2D" parent="." unique_id=791514935]
-position = Vector2(120, 222)
-script = ExtResource("6_gia0r")
-kind = 1
-reach = 72
-spread = 180

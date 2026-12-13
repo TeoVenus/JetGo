@@ -30,8 +30,12 @@ var _pieces: Node2D
 
 ## Lays the wall out behind `levels`, placed as the rules node places them:
 ## the first level's top at 0, each next one with its Start on the exit.
-func lay_out(levels: Array[PackedScene]) -> void:
+## No feature goes where `structure` (the section's structure sheet, see
+## Section) runs in front of the wall: it covers its columns all the way up,
+## so a feature there would always show half hidden at some point.
+func lay_out(levels: Array[PackedScene], structure: Texture2D = null) -> void:
 	clear()
+	var blocked := _structure_columns(structure)
 	var climb := _climb(levels)
 	var rests: Array[float] = climb.rests
 	var drawn: Array[Rect2] = climb.drawn
@@ -56,6 +60,7 @@ func lay_out(levels: Array[PackedScene]) -> void:
 			var cell := Vector2i(column, row)
 			set_cell(cell, source, PLAIN)
 			if not _under_piece(cell, tile, rows, pieces) \
+					and not _behind_structure(column, tile, blocked) \
 					and not _covered(cell, tile, rows, scroll, rests, drawn):
 				open.append(cell)
 
@@ -112,6 +117,31 @@ func hung_pieces() -> Array[Sprite2D]:
 		for child in _pieces.get_children():
 			sprites.append(child as Sprite2D)
 	return sprites
+
+
+## For each x of the view, whether `structure` draws anything in that column
+## (empty for no structure).
+static func _structure_columns(structure: Texture2D) -> PackedByteArray:
+	var blocked := PackedByteArray()
+	if structure == null:
+		return blocked
+	var image := structure.get_image()
+	blocked.resize(image.get_width())
+	for x in image.get_width():
+		for y in image.get_height():
+			if image.get_pixel(x, y).a > 0.0:
+				blocked[x] = 1
+				break
+	return blocked
+
+
+## Whether a feature in `column` would sit behind the structure.
+static func _behind_structure(column: int, tile: Vector2, blocked: PackedByteArray) -> bool:
+	var left := int(column * tile.x + FEATURE_AREA.position.x)
+	for x in range(left, left + int(FEATURE_AREA.size.x)):
+		if x < blocked.size() and blocked[x] == 1:
+			return true
+	return false
 
 
 ## Whether a feature in `cell` would sit under any of `pieces`,

@@ -12,6 +12,11 @@ extends Resource
 ## The back wall's tiles (see levels/backgrounds/section_wall.gd): one atlas
 ## source, the plain tile and the features.
 @export var wall_tiles: TileSet
+## The structure between the back wall and the platforms (see docs/ART.md,
+## Structure): a sheet as wide as the view that repeats top to bottom with no
+## seam, scrolling faster than the wall and slower than the levels, for
+## depth. None for no structure.
+@export var structure: Texture2D
 ## The section's music bed (docs/AUDIO.md, Music): a slow, quiet loop under
 ## the ambience for the whole climb of the section; none for silence.
 @export var music: AudioStream

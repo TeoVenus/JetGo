@@ -78,3 +78,14 @@ script = ExtResource("14_vivmo")
 
 [node name="Music" type="Node" parent="." unique_id=1758487218]
 script = ExtResource("15_vivmo")
+
+[node name="Structure" type="Parallax2D" parent="." unique_id=1368519066]
+z_index = -8
+scroll_scale = Vector2(1, 0.75)
+repeat_size = Vector2(0, 128)
+
+[node name="Frame" type="Sprite2D" parent="Structure" unique_id=2131145262]
+texture_repeat = 2
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 640, 512)

@@ -141,24 +141,6 @@ func test_a_landing_dips_the_platform_and_the_worker_a_pixel_then_springs_back()
 	assert_float(_player.visual_dip).is_equal(0.0)
 
 
-func test_a_launch_kicks_the_view_against_the_flight_then_it_settles() -> void:
-	await _settle()
-	var camera := _camera() as ClimbCamera
-	# Level 1: up and to the right, onto the first step.
-	_player.launch_now(40.0 / 60.0, 61.0)
-	var kick := camera.kick_offset()
-	# Against the flight: back down and to the left, a pixel or two.
-	assert_float(kick.x).is_less(0.0)
-	assert_float(kick.y).is_greater(0.0)
-	assert_float(kick.length()).is_less_equal(PlayerFx.KICK_MAX * sqrt(2.0))
-	assert_that(kick).is_equal(kick.round())
-	# Drawing only: the view the rules read stays where it is.
-	assert_that(camera.offset).is_equal(kick)
-	await _ticks(_frames(ClimbCamera.KICK_TIME) + 2)
-	assert_that(camera.kick_offset()).is_equal(Vector2.ZERO)
-	assert_that(camera.offset).is_equal(Vector2.ZERO)
-
-
 func test_a_flight_leaves_smoke_along_its_arc_that_hangs_then_fades() -> void:
 	await _settle()
 	var smoke := (_player.get_node("Fx") as PlayerFx).smoke()

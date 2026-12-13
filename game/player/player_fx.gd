@@ -11,8 +11,7 @@ signal slam_zapped
 ## - Crouch: the body squashes as the charge builds, deepest in the wait
 ##   between release and launch (the debounce), so the jump gets a wind-up
 ##   without delaying the input.
-## - Launch: a stretch, a small dust puff and a kick of the view, a pixel or
-##   two against the flight (ClimbCamera.kick).
+## - Launch: a stretch and a small dust puff.
 ## - Smoke: puffs left along the flight from the nozzle, bigger while the
 ##   flame burns, hanging and fading (SmokeTrail): the arc just flown.
 ## - Thrust flame: burns from the launch while the worker climbs fast, from
@@ -57,9 +56,6 @@ const RECOVER_RATE := 14.0
 ## a little under his boots. Drawing only, neither body moves.
 const DIP := 1.0
 const DIP_TIME := 0.1
-## The view's kick at launch, px: from the weakest launch to the strongest.
-const KICK_MIN := 1.0
-const KICK_MAX := 2.0
 ## Distance between two smoke puffs along a flight, px.
 const SMOKE_SPACING := 6.0
 ## The smoke starts this far down the flame from the nozzle, px.
@@ -271,9 +267,6 @@ func _on_launched(speed: float) -> void:
 	_burn_time = 0.0
 	_puff(LAUNCH_DUST + (1.0 - LAUNCH_DUST) * 0.5 * strength)
 	_smoke_last = Vector2.INF
-	var camera := get_viewport().get_camera_2d() as ClimbCamera
-	if camera != null:
-		camera.kick(-_player.velocity, roundf(lerpf(KICK_MIN, KICK_MAX, strength)))
 
 
 func _on_failed(kind: StringName) -> void:

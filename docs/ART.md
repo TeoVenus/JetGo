@@ -175,6 +175,7 @@ Reactor Core uses two styles and an exit marker: the catwalk for every thin plat
 | Sparks       | 4x4  | 3                  | Charge, skid, bonk, walls.                                                                                      |
 | Smoke ring   | 16x16 | 4                  | Diesel coughs, slam.                                                                                            |
 | Stars        | 6x6  | 2                  | Bonk daze.                                                                                                      |
+| Landing dip  | 1 px | 0.1 s              | On touchdown the platform's drawing (with its checkpoint post) and the worker sink 1 px, then spring back, so the deck gives under his boots (`player/player_fx.gd`, `DIP`). Drawing only, neither body moves. Not on a platform carrying the exit elevator, which would show a gap under the cabin; what is bolted to the wall (brackets, pipe plates, cart rails) stays. |
 
 ## 7. UI
 

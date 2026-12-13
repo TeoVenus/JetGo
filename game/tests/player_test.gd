@@ -122,6 +122,25 @@ func test_a_landing_stops_exactly_on_whole_pixels() -> void:
 	assert_that(_player.velocity).is_equal(Vector2.ZERO)
 
 
+func test_a_landing_dips_the_platform_and_the_worker_a_pixel_then_springs_back() -> void:
+	await _settle()
+	_player.launch_now(40.0 / 60.0, 61.0)
+	await _until(func() -> bool: return _player.state == Player.State.IDLE)
+	var platform := _last(&"landed") as Platform
+	assert_object(platform).is_not_null()
+	var platform_at := platform.global_position
+	var player_at := _player.global_position
+	await _ticks(1)
+	assert_float(platform.visual_dip).is_equal(PlayerFx.DIP)
+	assert_float(_player.visual_dip).is_equal(PlayerFx.DIP)
+	# Drawing only: neither body moves.
+	assert_that(platform.global_position).is_equal(platform_at)
+	assert_that(_player.global_position).is_equal(player_at)
+	await _ticks(_frames(PlayerFx.DIP_TIME) + 2)
+	assert_float(platform.visual_dip).is_equal(0.0)
+	assert_float(_player.visual_dip).is_equal(0.0)
+
+
 # --- Input: charge, debounce, settle -------------------------------------------
 
 

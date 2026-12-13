@@ -188,7 +188,7 @@ Retro synthesized effects, all from one worn diesel jetpack, so they read as one
 - **Pause:** Esc during the climb dims the screen and shows Resume, Settings and Quit to title; Esc again resumes. Pausing drops a charge in progress: the button held through the pause does nothing until pressed again.
 - **Screens to come:** level select (per section, by checkpoint: only the checkpoints reached), settings (volumes, fullscreen), level complete, section complete.
 - **Look:** pixel fonts, and the gauge as an 80s 7-segment display whose segments flicker for the glitch (see `docs/ART.md`).
-- **Game feel:** Shaking and sparking while charging, a crouch before launch, a squash and stretch on launch and landing, dust puffs on the platform at launch and landing (bigger for hard landings), screen shake on hard fails, a short hit pause before fail animations, steam and spark particles.
+- **Game feel:** Shaking and sparking while charging, a crouch before launch, a squash and stretch on launch and landing, dust puffs on the platform at launch and landing (bigger for hard landings), the platform dipping a pixel under a landing, screen shake on hard fails, a short hit pause before fail animations, steam and spark particles.
 
 ## 11. Scope and platforms
 

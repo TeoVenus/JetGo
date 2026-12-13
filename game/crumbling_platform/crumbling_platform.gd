@@ -127,14 +127,16 @@ static func _frames(seconds: float) -> int:
 	return roundi(seconds * Engine.physics_ticks_per_second)
 
 
-func _draw() -> void:
-	# Shakes the drawing only, never the body, harder near the break.
+## Shakes the drawing only, never the body, harder near the break.
+func art_offset() -> Vector2:
 	var shake := roundf(SHAKE * crack_ratio())
 	var side := 1.0 if _cracking_for % (2 * SHAKE_PERIOD) < SHAKE_PERIOD else -1.0
-	draw_set_transform(Vector2(shake * side, 0.0))
+	return super.art_offset() + Vector2(shake * side, 0.0)
+
+
+func _draw() -> void:
 	super._draw()
 	_draw_cracks()
-	draw_set_transform(Vector2.ZERO)
 
 
 ## Bites out of the bright top edge (so it never reads as sound ground), a

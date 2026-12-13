@@ -8,9 +8,15 @@ extends Camera2D
 ## the view he took off from. After a fail it holds still until the restart.
 ## For the ending, a scripted shot (pan_to) takes it off the climb.
 ##
+## A launch kicks the view (kick): a recoil of a pixel or two against the
+## flight, in the drawing offset only, like the quake's shake.
+##
 ## The standing view is also a rule: its bottom edge is the fall line of the
 ## next jump. main.gd reads it from view_for(), the same function the camera
 ## frames with, and so do the level tools, so they always agree.
+
+## How long a kick takes to step back to rest, s.
+const KICK_TIME := 0.1
 
 ## The worker followed in flight.
 var target: Player
@@ -25,6 +31,12 @@ var _pan: Tween
 ## On a scripted shot (pan_to): the climb no longer moves the camera.
 var _shot := false
 var _tuning := Tuning.current()
+## The kick now: its way, its size at the start (px), the time it has left,
+## and the offset it adds now.
+var _kick_way := Vector2.ZERO
+var _kick_size := 0.0
+var _kick_left := 0.0
+var _kick := Vector2.ZERO
 
 
 ## The view that frames a worker standing with his feet at `feet_y`, between
@@ -66,6 +78,36 @@ func pan_to(view: Rect2, seconds: float) -> void:
 	_pan.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_pan.tween_method(func(at: Vector2) -> void: position = at.round(), position,
 			view.position, seconds)
+
+
+## Kicks the view `size` px along `way` (a unit vector), then steps it back
+## to rest over KICK_TIME, on whole pixels. Drawing only: the camera, the view
+## and the fall line stay where they are.
+func kick(way: Vector2, size: float) -> void:
+	_kick_way = way.normalized()
+	_kick_size = size
+	_kick_left = KICK_TIME
+	_set_kick(_kick_way * size)
+
+
+## The kick's offset of the camera now, px.
+func kick_offset() -> Vector2:
+	return _kick
+
+
+func _process(delta: float) -> void:
+	if _kick_left <= 0.0:
+		return
+	_kick_left -= delta
+	var size := ceilf(_kick_size * maxf(_kick_left, 0.0) / KICK_TIME)
+	_set_kick(_kick_way * size)
+
+
+## Adds the kick to the offset, so it never undoes a quake's shake.
+func _set_kick(kick_now: Vector2) -> void:
+	kick_now = kick_now.round()
+	offset += kick_now - _kick
+	_kick = kick_now
 
 
 ## Whether a scripted shot (pan_to) holds the camera.

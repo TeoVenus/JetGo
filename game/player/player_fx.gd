@@ -11,7 +11,10 @@ signal slam_zapped
 ## - Crouch: the body squashes as the charge builds, deepest in the wait
 ##   between release and launch (the debounce), so the jump gets a wind-up
 ##   without delaying the input.
-## - Launch: a stretch and a small dust puff.
+## - Launch: a stretch, a small dust puff and a kick of the view, a pixel or
+##   two against the flight (ClimbCamera.kick).
+## - Smoke: puffs left along the flight from the nozzle, bigger while the
+##   flame burns, hanging and fading (SmokeTrail): the arc just flown.
 ## - Thrust flame: burns from the launch while the worker climbs fast, from
 ##   big to small as the climb slows, and goes out just before the apex.
 ## - Flight: stretched by vertical speed, round at the top of the arc.
@@ -54,6 +57,13 @@ const RECOVER_RATE := 14.0
 ## a little under his boots. Drawing only, neither body moves.
 const DIP := 1.0
 const DIP_TIME := 0.1
+## The view's kick at launch, px: from the weakest launch to the strongest.
+const KICK_MIN := 1.0
+const KICK_MAX := 2.0
+## Distance between two smoke puffs along a flight, px.
+const SMOKE_SPACING := 6.0
+## The smoke starts this far down the flame from the nozzle, px.
+const SMOKE_DOWN := 3.0
 
 ## The flame goes out once the worker climbs slower than this, in pixels a
 ## second: a little above Player.APEX_SPEED, so it is out just before the
@@ -167,6 +177,13 @@ var _tuning := Tuning.current()
 ## Seconds since the launch while the flame burns; below 0 it is out.
 var _burn_time := -1.0
 var _dust_ramp := Gradient.new()
+var _smoke: SmokeTrail
+## Where the last puff was left; INF before the first puff of a flight.
+var _smoke_last := Vector2.INF
+## Where the smoke comes from, from the worker's middle: kept from the last
+## frame the flame showed.
+var _nozzle := Vector2.ZERO
+var _was_dead := false
 
 @onready var _player: Player = get_parent()
 @onready var _sprite: AnimatedSprite2D = $"../Sprite"
@@ -188,6 +205,9 @@ func _ready() -> void:
 	_zap.animation_finished.connect(_on_zap_finished)
 	_dust_ramp.set_color(0, COLOR_DUST)
 	_dust_ramp.set_color(1, COLOR_DUST_FADE)
+	_smoke = SmokeTrail.new()
+	_smoke.name = "Smoke"
+	add_child(_smoke)
 	_player.launched.connect(_on_launched)
 	_player.touched_down.connect(_on_touched_down)
 	_player.landed.connect(_on_landed)
@@ -205,6 +225,7 @@ func _process(delta: float) -> void:
 		if _dip_left <= 0.0:
 			_end_dip()
 	_update_flame(delta)
+	_update_smoke()
 	if _slam != Slam.NONE:
 		if _player.state != Player.State.DEAD:
 			_end_slam()  # restarted: the player places the sprite again
@@ -249,6 +270,10 @@ func _on_launched(speed: float) -> void:
 		_squash = -LAUNCH_STRETCH * strength
 	_burn_time = 0.0
 	_puff(LAUNCH_DUST + (1.0 - LAUNCH_DUST) * 0.5 * strength)
+	_smoke_last = Vector2.INF
+	var camera := get_viewport().get_camera_2d() as ClimbCamera
+	if camera != null:
+		camera.kick(-_player.velocity, roundf(lerpf(KICK_MIN, KICK_MAX, strength)))
 
 
 func _on_failed(kind: StringName) -> void:
@@ -526,6 +551,38 @@ func _puff(strength: float) -> void:
 		add_child(dust)
 		dust.emitting = true
 
+
+
+## Leaves smoke along the flight: a puff every SMOKE_SPACING px the nozzle
+## travels, so a fast frame leaves the same trail as slow ones. A restart
+## after a fail clears the air.
+func _update_smoke() -> void:
+	var dead := _player.state == Player.State.DEAD
+	if _was_dead and not dead:
+		_smoke.clear()
+	_was_dead = dead
+	if _flame.visible:
+		var texture := _flame.sprite_frames.get_frame_texture(_flame.animation, _flame.frame)
+		var top := _flame.get_global_transform() * Vector2(texture.get_width() / 2.0, SMOKE_DOWN)
+		_nozzle = top - _player.global_position
+	if _player.state != Player.State.FLYING:
+		_smoke_last = Vector2.INF
+		return
+	var at := _player.global_position + _nozzle
+	if _smoke_last == Vector2.INF:
+		_smoke_last = at
+		_smoke.puff(at, _flame.visible)
+		return
+	var gap := _smoke_last.distance_to(at)
+	while gap >= SMOKE_SPACING:
+		_smoke_last = _smoke_last.move_toward(at, SMOKE_SPACING)
+		gap -= SMOKE_SPACING
+		_smoke.puff(_smoke_last, _flame.visible)
+
+
+## The smoke trail, for the tests.
+func smoke() -> SmokeTrail:
+	return _smoke
 
 
 ## How strongly the thrust flame burns now: 0 when it is out, up to 1 in the

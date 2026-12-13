@@ -22,5 +22,6 @@ void fragment() {
 			lit = to_colors[i];
 		}
 	}
-	COLOR = vec4(lit, 1.0);
+	// The shape's own alpha: a mask lights only its opaque pixels.
+	COLOR = vec4(lit, COLOR.a);
 }

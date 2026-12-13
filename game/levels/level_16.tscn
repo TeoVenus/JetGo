@@ -4,9 +4,6 @@
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" uid="uid://gwuprmyog7qh" path="res://moving_platform/moving_platform.tscn" id="4_mover"]
-[ext_resource type="Texture2D" uid="uid://34awcltk1gdu" path="res://props/sprites/control_room/radio_stool.png" id="5_iik42"]
-[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="6_axljb"]
-[ext_resource type="Texture2D" uid="uid://b4shaut43bn6w" path="res://props/sprites/control_room/printer.png" id="7_hs0jm"]
 
 [node name="Level16" type="Node2D" unique_id=82298165]
 script = ExtResource("1_level")
@@ -49,19 +46,3 @@ position = Vector2(400, 116)
 travel = -112.0
 speed = 70.0
 pause = 0.8
-
-[node name="RadioStool" type="Sprite2D" parent="." unique_id=934688292]
-z_index = -1
-position = Vector2(584, 180)
-texture = ExtResource("5_iik42")
-centered = false
-offset = Vector2(-8, -25)
-script = ExtResource("6_axljb")
-
-[node name="Printer" type="Sprite2D" parent="." unique_id=1945544000]
-z_index = -1
-position = Vector2(262, 80)
-texture = ExtResource("7_hs0jm")
-centered = false
-offset = Vector2(-11, -28)
-script = ExtResource("6_axljb")

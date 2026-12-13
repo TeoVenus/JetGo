@@ -1,4 +1,4 @@
-"""Builds the levels' props, game/props/sprites/<section>/<name>.png, from the
+"""Builds the ending's props, game/props/sprites/<section>/<name>.png, from the
 PixelLab candidates in art_source/props/raw/<section>/frame_<i>.png (see
 art_source/props/props.md and docs/ART.md, Props).
 
@@ -25,43 +25,8 @@ ENDESGA = set(
 
 # section: {name: candidate index}, from raw/<section>_32/ (32 px candidates,
 # drawn at the worker's scale; the 64 px set in raw/<section>/ came out too big).
+# The level sections' picks were dropped with their props (see props.md).
 PICKS = {
-    "reactor_core": {
-        "toolbox": 0, "mop_bucket": 1, "gas_cylinders": 2, "lead_bricks": 3,
-        "hand_truck": 4, "cable_spool": 6, "survey_meter": 8, "boots": 9,
-        "tarp_pile": 11, "hose_cabinet": 12, "stool": 13, "work_lamp": 14,
-        "locker": 19, "hard_hat": 20, "bucket": 22, "step_stool": 23,
-        "junction_post": 26, "steel_plates": 27, "parts_crate": 29,
-        "gauge_stand": 31, "drum_lying": 49, "bin": 54,
-    },
-    "cooling_ventilation": {
-        "valve": 0, "pump": 1, "coolant_drum": 2, "bucket": 3, "stepladder": 4,
-        "flanges": 5, "hose": 6, "toolbox_wrench": 8, "insulation_roll": 9,
-        "jerrycan": 10, "pipe_elbow": 11, "valve_crate": 13, "hand_truck": 14,
-        "tool_bag": 20, "gas_cylinder": 22, "gaskets": 23, "rag_bucket": 24,
-        "motor": 25, "funnel_drum": 27, "pipe_stack": 35, "tool_chest": 45,
-        "big_jerrycan": 52, "step_stool": 53,
-    },
-    "control_room": {
-        "chair": 0, "terminal_desk": 1, "lamp_desk": 2, "binder_shelf": 3,
-        "phone_table": 4, "plant": 5, "wastebasket": 6, "printer": 7,
-        "chair_tipped": 8, "tower": 10, "fan_table": 11, "tape_shelf": 12,
-        "filing_cabinet": 13, "boxes": 14, "thermos_stool": 15,
-        "archive_box": 17, "typewriter_desk": 19, "trolley": 20,
-        "scope_cart": 22, "tape_reel": 23, "radio_stool": 26, "ladder": 28,
-        "water_cooler": 31, "locker": 37, "console": 38, "cases": 41,
-        "desk": 47, "computer_desk": 52, "copier": 59,
-    },
-    "loading_bay": {
-        "crate": 0, "crates": 1, "wrapped_pallet": 2, "pallet": 3, "drum": 4,
-        "sacks": 7, "open_box": 9, "cone": 10, "stretch_roll": 11, "drums": 15,
-        "pallet_stack": 16, "box": 17, "open_crate": 18, "sack_trolley": 19,
-        "rope": 20, "flat_cardboard": 22, "pallet_crate": 24, "pallet_box": 25,
-        "strapped_crate": 26, "tarp_pallet": 27, "barrel": 29, "cable_reel": 30,
-        "broken_pallet": 31, "toolbox": 40, "steel_crate": 41,
-        "rusty_drum": 42, "gas_bottles": 43, "hose_coil": 54, "locker": 56,
-        "drum_group": 58,
-    },
     "ending": {
         "pallet_jack": 0, "pallets_leaning": 1, "cone_lying": 2, "rubble": 3,
         "flat_boxes": 4, "bucket": 5, "weeds_small": 6, "grass_clump": 7,

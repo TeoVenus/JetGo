@@ -5,9 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" uid="uid://gwuprmyog7qh" path="res://moving_platform/moving_platform.tscn" id="4_mover"]
 [ext_resource type="Script" uid="uid://c2nq8yxu06kra" path="res://fan/fan.gd" id="5_fan"]
-[ext_resource type="Texture2D" uid="uid://ocdcglhgxabg" path="res://props/sprites/control_room/tape_reel.png" id="6_syfuq"]
-[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="7_ddcr5"]
-[ext_resource type="Texture2D" uid="uid://cv4q468sgmkto" path="res://props/sprites/control_room/copier.png" id="8_pf67s"]
 
 [node name="Level19" type="Node2D" unique_id=596279139]
 script = ExtResource("1_level")
@@ -51,19 +48,3 @@ script = ExtResource("5_fan")
 size = Vector2(384, 112)
 blow = 1
 wall_vent = true
-
-[node name="TapeReel" type="Sprite2D" parent="." unique_id=897207751]
-z_index = -1
-position = Vector2(72, 168)
-texture = ExtResource("6_syfuq")
-centered = false
-offset = Vector2(-10, -19)
-script = ExtResource("7_ddcr5")
-
-[node name="Copier" type="Sprite2D" parent="." unique_id=2095569420]
-z_index = -1
-position = Vector2(228, 80)
-texture = ExtResource("8_pf67s")
-centered = false
-offset = Vector2(-13, -25)
-script = ExtResource("7_ddcr5")

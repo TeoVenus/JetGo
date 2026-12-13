@@ -5,8 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" uid="uid://gwuprmyog7qh" path="res://moving_platform/moving_platform.tscn" id="4_mover"]
 [ext_resource type="Script" uid="uid://c2nq8yxu06kra" path="res://fan/fan.gd" id="5_fan"]
-[ext_resource type="Texture2D" uid="uid://bkkupmijcr01e" path="res://props/sprites/control_room/terminal_desk.png" id="6_bn4ji"]
-[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="7_nvgmw"]
 
 [node name="Level21" type="Node2D" unique_id=708234158]
 script = ExtResource("1_level")
@@ -57,11 +55,3 @@ script = ExtResource("5_fan")
 size = Vector2(384, 112)
 blow = 2
 wall_vent = true
-
-[node name="TerminalDesk" type="Sprite2D" parent="." unique_id=1347138652]
-z_index = -1
-position = Vector2(176, 80)
-texture = ExtResource("6_bn4ji")
-centered = false
-offset = Vector2(-13, -27)
-script = ExtResource("7_nvgmw")

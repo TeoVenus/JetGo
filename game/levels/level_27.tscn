@@ -4,8 +4,6 @@
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" path="res://crumbling_platform/crumbling_platform.tscn" id="4_crumble"]
-[ext_resource type="Texture2D" uid="uid://bi4delgcwry34" path="res://props/sprites/loading_bay/drum_group.png" id="5_ejrje"]
-[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="6_t7ilm"]
 
 [node name="Level27" type="Node2D" unique_id=1298296436]
 script = ExtResource("1_level")
@@ -40,11 +38,3 @@ position = Vector2(256, 80)
 size = Vector2(128, 48)
 exit = true
 style = 3
-
-[node name="DrumGroup" type="Sprite2D" parent="." unique_id=1020699005]
-z_index = -1
-position = Vector2(368, 80)
-texture = ExtResource("5_ejrje")
-centered = false
-offset = Vector2(-14, -27)
-script = ExtResource("6_t7ilm")

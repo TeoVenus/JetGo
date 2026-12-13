@@ -4,8 +4,6 @@
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" uid="uid://gwuprmyog7qh" path="res://moving_platform/moving_platform.tscn" id="4_mover"]
-[ext_resource type="Texture2D" uid="uid://f4g54dyl65n8" path="res://props/sprites/control_room/boxes.png" id="5_ti30l"]
-[ext_resource type="Script" uid="uid://boviw1erroys0" path="res://props/prop.gd" id="6_5xg7u"]
 
 [node name="Level18" type="Node2D" unique_id=439373527]
 script = ExtResource("1_level")
@@ -42,11 +40,3 @@ travel = 96.0
 speed = 80.0
 pause = 0.6
 size = Vector2(32, 24)
-
-[node name="Boxes" type="Sprite2D" parent="." unique_id=1276010384]
-z_index = -1
-position = Vector2(584, 160)
-texture = ExtResource("5_ti30l")
-centered = false
-offset = Vector2(-12, -19)
-script = ExtResource("6_5xg7u")

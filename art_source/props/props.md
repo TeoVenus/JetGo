@@ -1,6 +1,8 @@
 # Props
 
-The quiet gear standing on the platforms of every screen and at the dock-to-yard seam of the ending (`docs/ART.md`, section 5, Props). In the game: `game/props/sprites/<section>/<name>.png`, placed as `Prop` nodes (`game/props/prop.gd`) in the levels and in `game/ending/yard.tscn`.
+The quiet gear at the dock-to-yard seam of the ending (`docs/ART.md`, section 5, Props). In the game: `game/props/sprites/ending/<name>.png`, placed as `Prop` nodes (`game/props/prop.gd`) in `game/ending/yard.tscn`.
+
+Dropped (2026-12-13): props for the four level sections, one to three on every screen. On every platform's open end they read as a pattern sprinkled over the levels, not as rooms people worked in. Their sprites were removed from the game and their picks from `build_props.py`; the PixelLab objects below and the candidates in `raw/` remain, and commit 534a75b has the placed version.
 
 ## How they were made (2026-12-13)
 
@@ -22,4 +24,4 @@ Spent: 118 generations (50 at 64 px, 50 at 32 px, 18 on the seam inpaints).
 
 ## Placement
 
-At the open end of a platform, standing on its top, behind the worker (z -1): never where the worker stands on a start, on the checkpoint post, on a fan grille or an elevator door, nor on moving or crumbling platforms. One to three a screen. At the seam the yard's fence stands in front of anything placed right at the dock's end, so the ending's props stand where they show: a pallet on the dock floor's end, planks and weeds on the open asphalt past the gate.
+At the seam the yard's fence stands in front of anything placed right at the dock's end, so the ending's props stand where they show: a pallet on the dock floor's end, planks and weeds on the open asphalt past the gate.

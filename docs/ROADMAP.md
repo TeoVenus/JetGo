@@ -130,7 +130,7 @@ Goal: the MVP live as a public itch.io page.
 - [ ] itch.io page text: description, controls, tags
 
 ### Art
-- [ ] itch.io cover image (630x500), screenshots and a short GIF
+- [x] itch.io cover image (630x500), screenshots and a short GIF
 
 ### Release
 - [ ] Tested in Chrome, Firefox and Edge on desktop

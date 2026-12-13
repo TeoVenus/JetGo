@@ -1,0 +1,13 @@
+{
+  "brief": "Jetpack drop (the ending): the worker has set his dead jetpack down and it topples over onto its side on the yard's asphalt. The same worn steel tank that rattles in the charge, now empty: a heavy, hollow 'THUNK' (a dull body thud with a low, damped ring of the empty tank, two inharmonic partials, never a bright clang), the loose nozzle and buckle rattling, then a small second 'tok' as it rocks back once and settles. Quiet and tired, a full stop on the climb, not a crash. Warm and low: energy 80 Hz - 2 kHz, nothing above 6 kHz. About 0.5 s.",
+  "output": "ending/sounds/jetpack_drop.wav",
+  "layers": [
+    {"sfxr": {"wave_type": 3, "p_base_freq": 0.1, "p_env_attack": 0.01, "p_env_sustain": 0.04, "p_env_decay": 0.2, "p_env_punch": 0.5, "p_lpf_freq": 0.3, "sound_vol": 0.5}},
+    {"sfxr": {"wave_type": 2, "p_base_freq": 0.17, "p_freq_ramp": -0.1, "p_env_attack": 0.01, "p_env_sustain": 0.05, "p_env_decay": 0.25, "p_env_punch": 0.3, "sound_vol": 0.6}},
+    {"delay": 0.003, "gain_db": -8, "sfxr": {"wave_type": 2, "p_base_freq": 0.3, "p_env_attack": 0.02, "p_env_sustain": 0.04, "p_env_decay": 0.35, "sound_vol": 0.4}},
+    {"delay": 0.003, "gain_db": -14, "sfxr": {"wave_type": 2, "p_base_freq": 0.47, "p_env_attack": 0.02, "p_env_sustain": 0.03, "p_env_decay": 0.25, "sound_vol": 0.3}},
+    {"delay": 0.02, "gain_db": -10, "crackle": {"seconds": 0.25, "rate": [[0, 150], [0.25, 0]], "click_ms": 2, "from_hz": 600, "to_hz": 2000}},
+    {"delay": 0.16, "gain_db": -9, "sfxr": {"wave_type": 3, "p_base_freq": 0.15, "p_env_attack": 0.01, "p_env_sustain": 0.02, "p_env_decay": 0.1, "p_lpf_freq": 0.3, "sound_vol": 0.5}},
+    {"delay": 0.16, "gain_db": -11, "sfxr": {"wave_type": 2, "p_base_freq": 0.2, "p_env_attack": 0.01, "p_env_sustain": 0.02, "p_env_decay": 0.12, "sound_vol": 0.5}}
+  ]
+}

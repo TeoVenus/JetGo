@@ -24,4 +24,4 @@ Spent: 118 generations (50 at 64 px, 50 at 32 px, 18 on the seam inpaints).
 
 ## Placement
 
-At the seam the yard's fence stands in front of anything placed right at the dock's end, so the ending's props stand where they show: a pallet on the dock floor's end, planks and weeds on the open asphalt past the gate.
+At the seam the yard's fence stands in front of anything placed right at the dock's end, so the ending's props stand where they show: a pallet on the dock floor's end and planks on the open asphalt past the gate. Two weed tufts out on the asphalt beside the planks were removed (2026-12-13): weeds grow at edges, and alone in the open they read as filler; the dock seam's own art has dry weeds in its gravel.

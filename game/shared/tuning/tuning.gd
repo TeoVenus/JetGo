@@ -236,6 +236,8 @@ static var _current: Tuning
 ## The ending: the dock's canopy crashing down in the cave-in, and the
 ## factory's chimney falling far off on the horizon.
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var canopy_fall_volume: float
+## The ending: his jetpack toppling over onto the asphalt.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var jetpack_drop_volume: float
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var chimney_fall_volume: float
 ## The title theme, on the Music bus.
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var title_theme_volume: float

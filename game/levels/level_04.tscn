@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://b5xdw3i7jrf6y" path="res://levels/level.gd" id="1_fdgl0"]
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_5p57d"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="2_hgv6m"]
+[ext_resource type="Script" uid="uid://cm8kvpuo0f76j" path="res://lamp/hanging_lamp.gd" id="4_5p57d"]
 
 [node name="Level04" type="Node2D" unique_id=2059564299]
 script = ExtResource("1_fdgl0")
@@ -36,3 +37,7 @@ bracket = 1
 position = Vector2(256, 116)
 size = Vector2(128, 48)
 exit = true
+
+[node name="LampStep2" type="Node2D" parent="." unique_id=462446654]
+position = Vector2(200, 212)
+script = ExtResource("4_5p57d")

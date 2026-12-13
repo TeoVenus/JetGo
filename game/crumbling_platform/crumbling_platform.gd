@@ -29,8 +29,6 @@ const COLOR_CRACK := Color("181425")
 ## Whole, cracking (counting down after a landing) or broken (gone).
 enum Phase { WHOLE, CRACKING, BROKEN }
 
-## Emitted when a landing starts its countdown.
-signal cracked
 ## Emitted when it breaks.
 signal broke
 ## Emitted when it is back whole.
@@ -57,7 +55,6 @@ func step_on() -> void:
 	phase = Phase.CRACKING
 	_cracking_for = 0
 	_frames_left = _frames(Tuning.current().crumble_time)
-	cracked.emit()
 
 
 ## Back whole at once, as if never stepped on.

@@ -332,12 +332,15 @@ func _apply_gauge() -> void:
 
 ## Each checkpoint's post shows the number of the screen it starts (none on
 ## the top of the section) and is lit once it is the restart point or below
-## it.
-func _update_posts() -> void:
+## it. With `pop`, the worker has just reached them: the lamps that light
+## pop on.
+func _update_posts(pop := false) -> void:
 	for index in _screens.size():
 		var post: CheckpointPost = _screens[index].exit_platform().checkpoint_post()
 		var top := index + 1 >= _screens.size()
 		post.multiplier = NAN if top else _screens[index + 1].thrust_multiplier
+		if pop and index < _checkpoint and not post.reached:
+			post.pop()
 		post.reached = index < _checkpoint
 		if not top:
 			# The top's post makes way for the exit elevator.
@@ -460,7 +463,7 @@ func _reach_checkpoints(index: int) -> void:
 	for screen in range(index, _checkpoint, -1):
 		if _screens[screen - 1].checkpoint:
 			_checkpoint = screen
-			_update_posts()
+			_update_posts(true)
 			checkpoint_reached.emit()
 			return
 

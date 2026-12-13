@@ -1,18 +1,22 @@
 """Builds the thrust gauge housing, game/ui/thrust_gauge/sprites/thrust_gauge.png
-(116x42), from the PixelLab drawing thrust_gauge_pixellab.png (see
+(132x42), from the PixelLab drawing thrust_gauge_pixellab.png (see
 thrust_gauge.md).
 
 The drawing gives the battered steel panel (114x40 at PANEL on its 128x48
 canvas). The script then:
 - paints its rust spots over with plain steel,
+- clears the drawing's right half (its dial and small window) to plain
+  steel and widens the panel there by WIDEN columns, for the bigger dial,
 - crops it and adds the 1 px `181425` outline the worker's gauges have, and
   the light from the top left (a pale top and left edge, a darker bottom and
   right edge),
 - clears the rust off the label plates, makes them two rows taller so the
   text has room, and writes "THRUST" and "ANGLE" on them in a 3x5 pixel font,
-- redraws the three display windows at exactly the spots the digits and the
-  needle are drawn on (game/ui/thrust_gauge/thrust_gauge.gd): flat black
-  glass, so the amber digits read best, and the dial's four ticks.
+- draws the two counter windows at exactly the spots the number drums are
+  drawn in (game/ui/thrust_gauge/thrust_gauge.gd): flat black glass behind
+  the drums, and the angle dial: a steel bezel lit from the top left around
+  black glass with a tick every 30 degrees, longer and brighter at 0, 90,
+  180 and 270. The needle is drawn by the game.
 
 All coordinates below are on the output image. Run:
     python art_source/ui/thrust_gauge.py
@@ -46,18 +50,31 @@ PLATE = "ead4aa"      # label plates
 PLATE_RIM = "3a4466"
 INK = "3a4466"        # label text
 
+TICK_MAJOR = "8b9bb4" # the dial's ticks at 0, 90, 180 and 270 degrees
+BEZEL = "5a6988"      # the dial's steel ring, lit from the top left
+BEZEL_LIGHT = "c0cbdc"
+BEZEL_SHADE = "3a4466"
+# On the cropped panel: from this column on, the drawing's right half is
+# cleared to plain steel, and WIDEN plain columns go in at WIDEN_AT.
+CLEAR_FROM = 57
+WIDEN_AT = 100
+WIDEN = 16
+
 # Label plates: inside (inclusive corners), the rim under it (x0, y, x1), the text
 # and the top-left of its first letter.
 PLATES = [
     ((7, 4, 51, 10), (6, 11, 52), "THRUST", (18, 5)),
-    ((62, 4, 109, 10), (60, 11, 111), "ANGLE", (76, 5)),
+    ((62, 4, 87, 10), (61, 11, 88), "ANGLE", (65, 5)),
 ]
-# Display windows (outer rect including the rim, inclusive corners) and the
-# dial (center, radius including the rim).
+# Counter windows (outer rect including the rim, inclusive corners): the
+# multiplier's two big drums and the angle's three small ones.
 THRUST_WINDOW = (6, 13, 52, 37)
-ANGLE_WINDOW = (86, 17, 111, 31)
-DIAL_CENTER = (73, 24)
-DIAL_RADIUS = 11
+ANGLE_WINDOW = (61, 13, 88, 37)
+# The dial: its center (the needle's pivot, between four pixels: the game
+# pivots on the pixel right and below), the glass's radius, the bezel's.
+DIAL_CENTER = (110, 20)
+DIAL_GLASS = 15.0
+DIAL_BEZEL = 16.6
 
 FONT = {
     "T": ["###", ".#.", ".#.", ".#.", ".#."],
@@ -126,16 +143,37 @@ def window(px, rect: tuple) -> None:
 
 
 def dial(px) -> None:
+    import math
     cx, cy = DIAL_CENTER
-    r = DIAL_RADIUS
-    for y in range(cy - r, cy + r + 1):
-        for x in range(cx - r, cx + r + 1):
-            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-            if d <= r + 0.3:
-                px[x, y] = rgba(RIM if d > r - 0.7 else GLASS)
-    for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
-        for k in (r - 3, r - 2):
-            px[cx + dx * k, cy + dy * k] = rgba(TICK)
+    reach = int(DIAL_BEZEL) + 2
+    for y in range(cy - reach, cy + reach + 1):
+        for x in range(cx - reach, cx + reach + 1):
+            # Pixel centers around the pivot at (cx, cy) itself.
+            dx, dy = x - cx, y - cy
+            d = math.hypot(dx, dy)
+            if d <= DIAL_GLASS:
+                px[x, y] = rgba(GLASS)
+            elif d <= DIAL_BEZEL:
+                # Lit from the top left: the light falls on the ring's outer
+                # top-left edge and the shade on its bottom right.
+                facing = (-dx - dy) / max(d, 0.001) / math.sqrt(2)
+                if facing > 0.45 and d > DIAL_GLASS + 0.8:
+                    color = BEZEL_LIGHT
+                elif facing < -0.45:
+                    color = BEZEL_SHADE
+                else:
+                    color = BEZEL
+                px[x, y] = rgba(color)
+            elif d <= DIAL_BEZEL + 0.9:
+                px[x, y] = rgba(OUTLINE)
+    for degrees in range(0, 360, 30):
+        major = degrees % 90 == 0
+        a = math.radians(degrees)
+        for r in ([DIAL_GLASS - 4.5, DIAL_GLASS - 3.5, DIAL_GLASS - 2.5, DIAL_GLASS - 1.5]
+                  if major else [DIAL_GLASS - 2.5, DIAL_GLASS - 1.5]):
+            x = cx + round(math.cos(a) * r)
+            y = cy - round(math.sin(a) * r)
+            px[x, y] = rgba(TICK_MAJOR if major else TICK)
 
 
 def plate(px, inside: tuple, rim: tuple, text: str, at: tuple) -> None:
@@ -161,7 +199,17 @@ def main() -> None:
         for x in range(drawing.width):
             if dpx[x, y][3] and hexcolor(dpx[x, y]) in RUST:
                 dpx[x, y] = rgba(STEEL)
-    img = outlined(drawing.crop(PANEL))
+    panel = drawing.crop(PANEL)
+    ppx = panel.load()
+    for y in range(1, panel.height - 1):
+        for x in range(CLEAR_FROM, panel.width - 3):
+            ppx[x, y] = rgba(STEEL)
+    wide = Image.new("RGBA", (panel.width + WIDEN, panel.height))
+    wide.paste(panel.crop((0, 0, WIDEN_AT, panel.height)), (0, 0))
+    for i in range(WIDEN):
+        wide.paste(panel.crop((WIDEN_AT - 1, 0, WIDEN_AT, panel.height)), (WIDEN_AT + i, 0))
+    wide.paste(panel.crop((WIDEN_AT, 0, panel.width, panel.height)), (WIDEN_AT + WIDEN, 0))
+    img = outlined(wide)
     px = img.load()
     for inside, rim, text, at in PLATES:
         plate(px, inside, rim, text, at)

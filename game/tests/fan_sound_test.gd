@@ -88,6 +88,21 @@ func test_a_fan_writes_its_pause_only_when_it_changes() -> void:
 		assert_int(fan.pause_writes()).is_less_equal(1)
 
 
+# On the web, a looping sound started partway restarts every loop from that
+# point (Godot's web samples), so a fan would only play its loop's tail: the
+# air starts at the beginning of its loop.
+func test_a_fan_starts_its_air_at_the_beginning_of_its_loop() -> void:
+	_main.enter_section(COOLING)
+	await get_tree().process_frame
+	_jet(true)
+	_jet(false)
+	await get_tree().process_frame
+	var fans := _fans()
+	assert_int(fans.size()).is_greater(1)
+	for fan in fans:
+		assert_float(fan.sound().get_playback_position()).is_less(0.1)
+
+
 func test_small_fans_breathe_and_strong_fans_and_wall_vents_rumble() -> void:
 	_main.enter_section(COOLING)
 	await get_tree().process_frame

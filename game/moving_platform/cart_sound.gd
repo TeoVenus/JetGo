@@ -82,9 +82,13 @@ func _physics_process(delta: float) -> void:
 	var distance := worker_distance()
 	if left_rolling:
 		_last_stop = SoundVariants.next(STOPS.size(), _last_stop)
-		_stop.stream = STOPS[_last_stop]
-		_stop.volume_db = MachinerySound.volume_db(distance, _tuning.cart_stop_volume)
-		_stop.play()
+		var stop_level := MachinerySound.volume_db(distance, _tuning.cart_stop_volume)
+		# Every cart of the section runs at once: one too far to be heard is
+		# not started (on the web each start is a new browser audio node).
+		if stop_level > MachinerySound.SILENT_DB:
+			_stop.stream = STOPS[_last_stop]
+			_stop.volume_db = stop_level
+			_stop.play()
 		clunked.emit()
 	var rolling := MovingPlatform.rolls_on(leg)
 	_fade = move_toward(_fade, 1.0 if rolling else 0.0,
@@ -95,8 +99,10 @@ func _physics_process(delta: float) -> void:
 			_roll.stop()
 		return
 	if not _roll.playing:
-		# A random point of the loop: presentation only (CLAUDE.md).
-		_roll.play(randf() * ROLL.get_length())
+		# From the loop's beginning: on the web a loop started partway restarts
+		# from that point every time, playing only its tail (Godot's web
+		# samples).
+		_roll.play()
 	_roll.volume_db = level + linear_to_db(_fade)
 
 

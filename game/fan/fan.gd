@@ -190,8 +190,9 @@ func _process(_delta: float) -> void:
 
 
 func _start_sound() -> void:
-	# A random point of the loop: presentation only (CLAUDE.md).
-	_sound.play(randf() * _sound.stream.get_length())
+	# From the loop's beginning: on the web a loop started partway restarts
+	# from that point every time, playing only its tail (Godot's web samples).
+	_sound.play()
 	_sound_started = true
 	_update_sound()
 

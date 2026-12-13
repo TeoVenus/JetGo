@@ -126,9 +126,11 @@ func _update_thrust(delta: float) -> void:
 	var strength := _fx.thrust_strength()
 	if strength > 0.0:
 		if not _thrust.playing:
-			# From a random spot in the loop, so no two flights roar alike.
+			# From the loop's beginning: on the web a loop started partway
+			# restarts from that point every time, playing only its tail
+			# (Godot's web samples).
 			_thrust_fade = 0.0
-			_thrust.play(randf() * _thrust.stream.get_length())
+			_thrust.play()
 		_thrust_fade = minf(_thrust_fade + delta / THRUST_FADE_IN, 1.0)
 		_thrust_strength = strength
 	elif _thrust.playing:

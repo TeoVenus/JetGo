@@ -183,6 +183,7 @@ Hazard reds, the exit's greens and the platforms' pale blues are never in a lamp
 | Smoke ring   | 16x16 | 4                  | Diesel coughs, slam.                                                                                            |
 | Stars        | 6x6  | 2                  | Bonk daze.                                                                                                      |
 | Landing dip  | 1 px | 0.1 s              | On touchdown the platform's drawing (with its checkpoint post) and the worker sink 1 px, then spring back, so the deck gives under his boots (`player/player_fx.gd`, `DIP`). Drawing only, neither body moves. Not on a platform carrying the exit elevator, which would show a gap under the cabin; what is bolted to the wall (brackets, pipe plates, cart rails) stays. |
+| Smoke trail  | puffs 6 px (4 after the flame) | 1.4 s | Puffs left every 6 px along a flight from the nozzle (`player/smoke_trail.gd`): they hang where they were left, rise 4 px and shrink away, `8b9bb4` for a moment, then `5a6988`, then `3a4466` into the wall, rounded blobs, never a blend. Behind the worker and the platforms (z -2), in front of the lamps' light, which tints them. They show the arc just flown; a restart clears them. |
 
 ## 7. UI
 

@@ -141,6 +141,34 @@ func test_a_landing_dips_the_platform_and_the_worker_a_pixel_then_springs_back()
 	assert_float(_player.visual_dip).is_equal(0.0)
 
 
+func test_a_flight_leaves_smoke_along_its_arc_that_hangs_then_fades() -> void:
+	await _settle()
+	var smoke := (_player.get_node("Fx") as PlayerFx).smoke()
+	var path: Array[Vector2] = []
+	_player.launch_now(40.0 / 60.0, 61.0)
+	while _player.state != Player.State.IDLE:
+		path.append(_player.global_position)
+		await _ticks(1)
+	var spots := smoke.spots()
+	# Puffs all along the arc, a few pixels apart, each near where the
+	# worker passed.
+	assert_int(spots.size()).is_greater(5)
+	for spot in spots:
+		var nearest := INF
+		for at in path:
+			nearest = minf(nearest, spot.distance_to(at))
+		assert_float(nearest).is_less(Player.SIZE.y)
+	# They hang where they were left: the worker moving on never drags them.
+	await _ticks(10)
+	var later := smoke.spots()
+	for i in later.size():
+		assert_float(later[i].x).is_equal(spots[i].x)
+		assert_float(spots[i].y - later[i].y).is_between(0.0, SmokeTrail.RISE)
+	# Then they are gone.
+	await _ticks(_frames(SmokeTrail.LIFETIME))
+	assert_int(smoke.count()).is_zero()
+
+
 # --- Input: charge, debounce, settle -------------------------------------------
 
 
@@ -396,6 +424,22 @@ func test_flying_into_a_screen_wall_is_a_wall_fail() -> void:
 	_player.launch_now(_tuning.charge_time * 0.8, 165.0)
 	await _until(func() -> bool: return _count(&"failed") > 0 or _count(&"landed") > 0)
 	assert_that(_last(&"failed")).is_equal(&"wall")
+
+
+func test_a_restart_after_a_fail_clears_the_smoke() -> void:
+	_stand_by_the_left_fence()
+	await _settle()
+	var smoke := (_player.get_node("Fx") as PlayerFx).smoke()
+	# A short hop off the ledge's end: a fall, the quickest restart, well
+	# inside the smoke's life.
+	_player.launch_now(19.0 / 60.0, 61.0)
+	await _until(func() -> bool: return _count(&"failed") > 0)
+	assert_that(_last(&"failed")).is_equal(&"fall")
+	assert_float(_tuning.restart_delay).is_less(SmokeTrail.LIFETIME)
+	assert_int(smoke.count()).is_greater(0)
+	await _until(func() -> bool: return _player.state != Player.State.DEAD)
+	await _ticks(1)
+	assert_int(smoke.count()).is_zero()
 
 
 func test_the_wall_zaps_as_soon_as_the_drawn_body_touches_it() -> void:

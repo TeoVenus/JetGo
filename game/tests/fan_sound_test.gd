@@ -73,6 +73,21 @@ func test_a_fan_that_comes_into_play_after_the_first_input_starts_at_once() -> v
 		assert_bool(fan.sound().playing or fan.sound().stream_paused).is_true()
 
 
+# On the web, every write of stream_paused restarts the loop as a new browser
+# audio node, and the nodes pile up (gigabytes within minutes): a fan pauses
+# or resumes its air only when that changes, never every frame.
+func test_a_fan_writes_its_pause_only_when_it_changes() -> void:
+	_main.enter_section(COOLING)
+	_jet(true)
+	_jet(false)
+	for i in 60:
+		await get_tree().process_frame
+	var fans := _fans()
+	assert_int(fans.size()).is_greater(1)
+	for fan in fans:
+		assert_int(fan.pause_writes()).is_less_equal(1)
+
+
 func test_small_fans_breathe_and_strong_fans_and_wall_vents_rumble() -> void:
 	_main.enter_section(COOLING)
 	await get_tree().process_frame

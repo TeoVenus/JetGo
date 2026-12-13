@@ -91,6 +91,8 @@ var _run := 0
 @onready var _fade: ColorRect = $HUD/Fade
 @onready var _title: SectionTitle = $HUD/SectionTitle
 @onready var _wall: SectionWall = $Background/Wall
+@onready var _structure: Parallax2D = $Structure
+@onready var _frame: Sprite2D = $Structure/Frame
 @onready var _title_screen: TitleScreen = $Menus/TitleScreen
 @onready var _pause_menu: PauseMenu = $Menus/PauseMenu
 @onready var _tuning := Tuning.current()
@@ -249,6 +251,8 @@ func enter_section(index: int) -> void:
 	var section := current_section()
 	_wall.tile_set = section.wall_tiles
 	_wall.lay_out(section.levels)
+	_frame.texture = section.structure
+	_structure.visible = section.structure != null
 	_spawn_screens(section.levels)
 	_place_elevator()
 	_camera.lowest_top = _screens[0].position.y

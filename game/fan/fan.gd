@@ -90,6 +90,8 @@ var _tuning := Tuning.current()
 var _sound: AudioStreamPlayer
 ## Started (after the first input); it may be paused while silent.
 var _sound_started := false
+## How many times the air was paused or resumed (stream_paused written).
+var _pause_writes := 0
 var _player: Player
 
 
@@ -148,6 +150,12 @@ func sound() -> AudioStreamPlayer:
 	return _sound
 
 
+## How many times the air was paused or resumed: once each time it falls
+## silent or comes back, never every frame (see _update_sound).
+func pause_writes() -> int:
+	return _pause_writes
+
+
 func _enter_tree() -> void:
 	if not Engine.is_editor_hint():
 		_active.append(self)
@@ -197,7 +205,13 @@ func _update_sound() -> void:
 			return
 	var volume := MachinerySound.volume_db(distance_to_stream(_player.global_position), loud_db())
 	_sound.volume_db = volume
-	_sound.stream_paused = volume <= MachinerySound.SILENT_DB
+	# Written only when it changes: on the web every write restarts the loop
+	# as a new browser audio node, and written each frame those piled up to
+	# gigabytes within minutes.
+	var paused := volume <= MachinerySound.SILENT_DB
+	if _sound.stream_paused != paused:
+		_sound.stream_paused = paused
+		_pause_writes += 1
 
 
 func _draw() -> void:

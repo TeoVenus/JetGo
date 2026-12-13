@@ -1,0 +1,139 @@
+{
+  "brief": "Crumbling platform break (one shot, a cue): the moment a crumbling catwalk gives way, with or without the worker on it. It must read as 'it's gone' from anywhere on screen, and never like the slam's explosion or the fall fail's slide whistle. A heavy, gritty 'KRRUNCH': a deep crunching crack of concrete and rusted weld letting go (two quick crunches, rounded, no bright ping), a dull thump of the slab dropping, the steel deck's short groan sagging down in pitch, then the rubble falling away below: a rattle of chunks and grit that thins out and fades as it drops, and a last faint clatter far below. Warm and lo-fi: energy 80 Hz - 2.5 kHz, nothing harsh above 6 kHz. About 1 s. Three close variants (a worn deck never breaks quite the same): the crunches' pitch and gap, the groan and the rubble differ by a few percent. The game never plays the same one twice in a row. Variant 3 of 3.",
+  "output": "crumbling_platform/sounds/break_3.wav",
+  "layers": [
+    {
+      "sfxr": {
+        "wave_type": 3,
+        "p_base_freq": 0.4,
+        "p_freq_ramp": -0.25,
+        "p_env_attack": 0.01,
+        "p_env_sustain": 0.03,
+        "p_env_decay": 0.15,
+        "p_env_punch": 0.5,
+        "p_lpf_freq": 0.35,
+        "p_hpf_freq": 0.04,
+        "sound_vol": 0.55
+      }
+    },
+    {
+      "delay": 0.05,
+      "sfxr": {
+        "wave_type": 3,
+        "p_base_freq": 0.3,
+        "p_freq_ramp": -0.2,
+        "p_env_attack": 0.01,
+        "p_env_sustain": 0.05,
+        "p_env_decay": 0.22,
+        "p_env_punch": 0.3,
+        "p_lpf_freq": 0.3,
+        "p_hpf_freq": 0.03,
+        "sound_vol": 0.55
+      }
+    },
+    {
+      "delay": 0.01,
+      "gain_db": -2,
+      "sfxr": {
+        "wave_type": 2,
+        "p_base_freq": 0.125,
+        "p_freq_ramp": -0.15,
+        "p_env_attack": 0.02,
+        "p_env_sustain": 0.06,
+        "p_env_decay": 0.3,
+        "p_env_punch": 0.4,
+        "sound_vol": 0.6
+      }
+    },
+    {
+      "delay": 0.03,
+      "gain_db": -9,
+      "tremolo": {
+        "hz": 24,
+        "depth": 0.5
+      },
+      "sfxr": {
+        "wave_type": 1,
+        "p_base_freq": 0.158,
+        "p_freq_ramp": -0.26,
+        "p_env_attack": 0.03,
+        "p_env_sustain": 0.12,
+        "p_env_decay": 0.3,
+        "p_lpf_freq": 0.2,
+        "p_lpf_resonance": 0.3,
+        "sound_vol": 0.5
+      }
+    },
+    {
+      "delay": 0.08,
+      "gain_db": -6,
+      "crackle": {
+        "seconds": 0.8,
+        "rate": [
+          [
+            0,
+            180
+          ],
+          [
+            0.3,
+            90
+          ],
+          [
+            0.8,
+            0
+          ]
+        ],
+        "click_ms": 3,
+        "from_hz": 300,
+        "to_hz": 1400
+      }
+    },
+    {
+      "delay": 0.1,
+      "gain_db": -10,
+      "zaps": {
+        "seconds": 0.5,
+        "rate": [
+          [
+            0,
+            30
+          ],
+          [
+            0.5,
+            4
+          ]
+        ],
+        "length_ms": [
+          8,
+          30
+        ],
+        "hold_hz": [
+          300,
+          1200
+        ],
+        "from_hz": 200,
+        "to_hz": 1400
+      }
+    },
+    {
+      "delay": 0.58,
+      "gain_db": -15,
+      "crackle": {
+        "seconds": 0.35,
+        "rate": [
+          [
+            0,
+            60
+          ],
+          [
+            0.35,
+            0
+          ]
+        ],
+        "click_ms": 3,
+        "from_hz": 400,
+        "to_hz": 1200
+      }
+    }
+  ]
+}

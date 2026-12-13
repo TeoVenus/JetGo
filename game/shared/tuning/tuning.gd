@@ -204,6 +204,8 @@ static var _current: Tuning
 ## A rail cart's rumble while it slides, and its clunk at the end stop.
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var cart_roll_volume: float
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var cart_stop_volume: float
+## A crumbling platform breaking away.
+@export_range(-40.0, 0.0, 0.5, "suffix:dB") var crumble_break_volume: float
 ## The worker teetering on an edge after a near miss.
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var teeter_volume: float
 ## The slam fail's thud and skid (the roar and plunge after it have their own).

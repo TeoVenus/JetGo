@@ -50,7 +50,7 @@ Plain colored shapes, no art. Goal: find out whether reading the gauge and plann
 Still mostly greybox. Goal: a complete short game from title screen to the end of 12 levels.
 
 ### Gameplay
-- [ ] Gauge glitch-in at level start (flicker, then settle on the number). The gauge already draws each segment on its own, ready for it
+- [x] ~~Gauge glitch-in at level start (flicker, then settle on the number)~~ Replaced by the mechanical gauge (Milestone 2, Art): a new number rolls in on the drums with a clunk
 - [x] Pause menu (resume, quit to title)
 - [x] Title screen over the live first screen: Continue, New climb, Credits
 - [ ] Level select (per section, by checkpoint, reached checkpoints only)
@@ -88,8 +88,10 @@ Replace the greybox with real art for the MVP levels, and add game feel. Asset l
 - [x] Worker animations: idle, charging, flying, landing, teeter
 - [x] Jetpack thrust flame and over-charge warning (shake, blinking red lamp on the jetpack)
 - [x] Thrust gauge with 7-segment digits and nozzle angle, charge meter
+- [x] Mechanical thrust gauge: the multiplier on number drums that roll to a new number with ticks and a clunk, the angle on a sprung needle over a bigger dial and an odometer
 - [x] Reactor Core tileset and background layers
 - [x] Checkpoint post on every checkpoint, replacing the green line: its display always shows the multiplier of the screen it starts; its lamp is dark until reached, then green
+- [x] Checkpoint lamp pops on: it flickers on with a few sparks as the worker reaches it
 - [x] Section exit elevator: the last platform of a section is an elevator the worker rides up, a seamless move to the next section
 - [x] Cooling and Ventilation: big water cooling pipes as platforms, running into the background so they need no supports; fans; background tiles
 - [ ] Electrified screen walls for Reactor Core and Cooling and Ventilation: each section's own danger look (fence, live cables), with warning signs that vary per level. Done: Reactor Core's coil column with its signs, used in every section for now; to do: Cooling and Ventilation's live cables

@@ -680,6 +680,9 @@ func test_a_checkpoint_post_lights_on_landing() -> void:
 	var post := screens[0].exit_platform().checkpoint_post()
 	await _drop_onto(screens[0].exit_platform())
 	assert_bool(post.reached).is_true()
+	# Reached as he climbs: the lamp pops on with a few sparks.
+	assert_bool(post.is_popping()).is_true()
+	assert_int(post.spark_count()).is_greater(0)
 	await _until_screen_shown()
 	assert_bool(screens[1].exit_platform().checkpoint_post().reached).is_false()
 	# A fail back to it keeps it lit.
@@ -687,6 +690,8 @@ func test_a_checkpoint_post_lights_on_landing() -> void:
 	_player.launch_now(_tuning.charge_time, -90.0)
 	await _ticks(_frames(_tuning.slam_restart_delay) + 5)
 	assert_bool(post.reached).is_true()
+	# Lit again by the restart, it does not pop again.
+	assert_bool(post.is_popping()).is_false()
 
 
 func test_a_checkpoint_post_jumped_past_lights() -> void:

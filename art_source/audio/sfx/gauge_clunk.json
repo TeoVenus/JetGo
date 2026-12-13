@@ -1,0 +1,10 @@
+{
+  "brief": "Thrust gauge clunk (the gauge's number drums drop back into their detent after rolling to a new multiplier). The satisfying end of the roll, heard at every new number, so solid but never loud or harsh: a heavy, dull mechanical 'clunk' of a thick steel pawl falling into place, a short low knock with some body under it and the faintest dull ring of thick steel, about 0.18 s. Like a big rotary switch or an old cash register's key landing.",
+  "output": "ui/thrust_gauge/sounds/gauge_clunk.wav",
+  "layers": [
+    {"sfxr": {"wave_type": 3, "p_base_freq": 0.3, "p_env_attack": 0.0, "p_env_sustain": 0.02, "p_env_decay": 0.15, "p_lpf_freq": 0.32, "sound_vol": 0.5}},
+    {"sfxr": {"wave_type": 0, "p_duty": 0.5, "p_base_freq": 0.14, "p_freq_ramp": -0.25, "p_env_attack": 0.0, "p_env_sustain": 0.03, "p_env_decay": 0.22, "p_lpf_freq": 0.22, "sound_vol": 0.5}},
+    {"delay": 0.004, "gain_db": -12, "sfxr": {"wave_type": 2, "p_base_freq": 0.33, "p_env_attack": 0.0, "p_env_sustain": 0.01, "p_env_decay": 0.22, "sound_vol": 0.5}},
+    {"delay": 0.05, "gain_db": -8, "sfxr": {"wave_type": 3, "p_base_freq": 0.36, "p_env_attack": 0.0, "p_env_sustain": 0.01, "p_env_decay": 0.08, "p_lpf_freq": 0.3, "sound_vol": 0.5}}
+  ]
+}

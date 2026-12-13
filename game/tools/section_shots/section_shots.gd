@@ -20,8 +20,9 @@ extends Node
 ## exist.
 
 ## Frames to wait after placing the worker and the camera, so the wall, the
-## animations and the HUD have caught up.
-const SETTLE_FRAMES := 4
+## animations and the HUD have caught up: the gauge's needle swings to the
+## aim on a spring and rests within about a third of a second.
+const SETTLE_FRAMES := 24
 
 var _out := "user://section_shots"
 

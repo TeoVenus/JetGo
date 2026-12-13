@@ -186,7 +186,7 @@ func _on_touched_down(speed: float) -> void:
 	if land_sounds.is_empty():
 		return
 	var strength := clampf(speed / LAND_FULL_SPEED, 0.0, 1.0)
-	_last_land = _next_variant(land_sounds.size(), _last_land)
+	_last_land = SoundVariants.next(land_sounds.size(), _last_land)
 	_land.stream = land_sounds[_last_land]
 	_land.volume_db = _tuning.land_volume - LAND_SOFT_DB * (1.0 - strength)
 	_land.pitch_scale = _jitter()
@@ -197,7 +197,7 @@ func _on_bounced(_platform: Node, speed: float) -> void:
 	if bonk_sounds.is_empty():
 		return
 	var strength := clampf(speed / BONK_FULL_SPEED, 0.0, 1.0)
-	_last_bonk = _next_variant(bonk_sounds.size(), _last_bonk)
+	_last_bonk = SoundVariants.next(bonk_sounds.size(), _last_bonk)
 	_bonk.stream = bonk_sounds[_last_bonk]
 	_bonk.volume_db = _tuning.bonk_volume - BONK_SOFT_DB * (1.0 - strength)
 	_bonk.pitch_scale = _jitter()
@@ -239,20 +239,11 @@ func _play_wall() -> void:
 func _play_fall() -> void:
 	if fall_sounds.is_empty():
 		return
-	_last_fall = _next_variant(fall_sounds.size(), _last_fall)
+	_last_fall = SoundVariants.next(fall_sounds.size(), _last_fall)
 	_fail.stream = fall_sounds[_last_fall]
 	_fail.pitch_scale = _jitter()
 	_fail.volume_db = _tuning.fall_volume
 	_fail.play()
-
-
-## A random variant index out of `count`, other than `last` (-1 for none).
-static func _next_variant(count: int, last: int) -> int:
-	if last < 0 or count == 1:
-		return randi_range(0, count - 1)
-	# Pick among the others: skip over the last one.
-	var pick := randi_range(0, count - 2)
-	return pick + 1 if pick >= last else pick
 
 
 func _jitter() -> float:

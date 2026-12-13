@@ -57,3 +57,36 @@ func test_every_structure_sheet_repeats_on_the_layer_and_covers_the_view() -> vo
 			continue
 		assert_int(section.structure.get_width()).is_equal(int(Level.SIZE.x))
 		assert_int(section.structure.get_height()).is_equal(int(period))
+
+
+func test_no_wall_feature_or_hung_piece_stands_behind_the_structure() -> void:
+	var wall := _main.get_node("Background/Wall") as SectionWall
+	var sections: Array[Section] = _main.sections
+	for index in sections.size():
+		_main.enter_section(index)
+		var sheet := sections[index].structure
+		if sheet == null:
+			continue
+		var image := sheet.get_image()
+		var tile := Vector2(wall.tile_set.tile_size)
+		for cell in wall.get_used_cells():
+			if wall.get_cell_atlas_coords(cell) == SectionWall.PLAIN:
+				continue
+			var left := cell.x * tile.x + SectionWall.FEATURE_AREA.position.x
+			assert_bool(_covers(image, left, SectionWall.FEATURE_AREA.size.x)) \
+					.override_failure_message("section %d: feature at %s behind the structure"
+						% [index + 1, cell]).is_false()
+		for piece in wall.hung_pieces():
+			assert_bool(_covers(image, piece.position.x, piece.texture.get_width())) \
+					.override_failure_message("section %d: %s behind the structure"
+						% [index + 1, piece.texture.resource_path]).is_false()
+
+
+## Whether the structure `image` draws anything in the columns from `left`,
+## `width` wide.
+func _covers(image: Image, left: float, width: float) -> bool:
+	for x in range(maxi(0, int(left)), mini(image.get_width(), int(left + width))):
+		for y in image.get_height():
+			if image.get_pixel(x, y).a > 0.0:
+				return true
+	return false

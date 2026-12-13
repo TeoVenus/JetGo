@@ -250,7 +250,7 @@ func enter_section(index: int) -> void:
 	_checkpoint = 0
 	var section := current_section()
 	_wall.tile_set = section.wall_tiles
-	_wall.lay_out(section.levels)
+	_wall.lay_out(section.levels, section.structure)
 	_frame.texture = section.structure
 	_structure.visible = section.structure != null
 	_spawn_screens(section.levels)

@@ -76,6 +76,25 @@ func test_a_cart_rumbles_while_it_slides_and_clunks_once_at_the_end() -> void:
 	assert_int(_clunks).is_equal(1)
 
 
+func test_a_cart_never_clunks_with_the_same_variant_twice_in_a_row() -> void:
+	var sound := await _nearest_cart_sound()
+	var cart := sound.get_parent() as MovingPlatform
+	AudioGate.is_open = true
+	# The picks are random (presentation only): seeded, so the test is exact.
+	seed(7)
+	var heard: Array[AudioStream] = []
+	for i in 12:
+		# Back on the way out, a little before the far end: one clunk there.
+		cart.set_time(cart.pause + absf(cart.travel) / cart.speed - 0.1)
+		await _physics_frames(10)
+		assert_int(_clunks).is_equal(i + 1)
+		heard.append(sound.clunk_player().stream)
+	for i in range(1, heard.size()):
+		assert_object(heard[i]).is_not_same(heard[i - 1])
+	for variant in CartSound.STOPS:
+		assert_bool(heard.has(variant)).is_true()
+
+
 ## The cart sound of the Control Room's cart nearest the worker, its clunks
 ## counted.
 func _nearest_cart_sound() -> CartSound:

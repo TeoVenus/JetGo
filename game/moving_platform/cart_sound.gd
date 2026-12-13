@@ -7,7 +7,8 @@ extends Node
 ##   joints while the cart slides, fading in as it sets off and out as it
 ##   stops, a little higher for a faster cart.
 ## - Stop: a latch clack and the motor spinning down each time it reaches an
-##   end of its rail (the moment it waits, or turns back when it never waits).
+##   end of its rail (the moment it waits, or turns back when it never waits),
+##   one of three close variants, never the same twice in a row.
 ## Both are machinery: louder the closer the worker is (MachinerySound),
 ## levels on the sound board (tuning, Audio), silent until the first input
 ## (AudioGate).
@@ -16,7 +17,11 @@ extends Node
 signal clunked
 
 const ROLL: AudioStream = preload("res://moving_platform/sounds/cart_roll.wav")
-const STOP: AudioStream = preload("res://moving_platform/sounds/cart_stop.wav")
+const STOPS: Array[AudioStream] = [
+	preload("res://moving_platform/sounds/cart_stop_1.wav"),
+	preload("res://moving_platform/sounds/cart_stop_2.wav"),
+	preload("res://moving_platform/sounds/cart_stop_3.wav"),
+]
 ## Seconds the rumble takes to fade in as the cart sets off and out as it
 ## stops.
 const FADE_IN := 0.08
@@ -35,12 +40,14 @@ var _player: Player
 ## The rumble's fade, 0 (silent) to 1.
 var _fade := 0.0
 var _leg := MovingPlatform.Leg.HOME
+## The stop variant played last (-1 for none yet).
+var _last_stop := -1
 
 
 func _ready() -> void:
 	_cart = get_parent() as MovingPlatform
 	_roll = _add_player(&"Roll", ROLL)
-	_stop = _add_player(&"Stop", STOP)
+	_stop = _add_player(&"Stop", STOPS[0])
 	_roll.pitch_scale = clampf(_cart.speed / BASE_SPEED, PITCH_MIN, PITCH_MAX)
 	_leg = _cart.leg()
 
@@ -74,6 +81,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var distance := worker_distance()
 	if left_rolling:
+		_last_stop = SoundVariants.next(STOPS.size(), _last_stop)
+		_stop.stream = STOPS[_last_stop]
 		_stop.volume_db = MachinerySound.volume_db(distance, _tuning.cart_stop_volume)
 		_stop.play()
 		clunked.emit()

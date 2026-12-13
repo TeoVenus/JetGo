@@ -56,6 +56,11 @@ const RECOVER_RATE := 14.0
 ## a little under his boots. Drawing only, neither body moves.
 const DIP := 1.0
 const DIP_TIME := 0.1
+## Grit off the ends of the platform landed on (Platform.shed_grit): none
+## below GRIT_FROM of the landing's strength, then one speck an end, up to
+## GRIT_MOST at the hardest landing.
+const GRIT_FROM := 0.45
+const GRIT_MOST := 2
 ## Distance between two smoke puffs along a flight, px.
 const SMOKE_SPACING := 6.0
 ## The smoke starts this far down the flame from the nozzle, px.
@@ -138,6 +143,8 @@ var _dip_platform: Platform
 var _dip_left := 0.0
 ## Touched down this frame: the landing that follows dips its platform.
 var _dip_pending := false
+## How hard the last touchdown was, 0 to 1, for the grit.
+var _landing_strength := 0.0
 ## Seconds left stuck to the fence; below 0 not stuck.
 var _zap_stick := -1.0
 ## Seconds left in the in-flames pose before the fall loop; below 0 not
@@ -487,6 +494,7 @@ func _on_touched_down(speed: float) -> void:
 	_squash = LANDING_SQUASH * strength
 	_puff(strength)
 	_dip_pending = true
+	_landing_strength = strength
 
 
 ## After a touchdown: the platform he landed on dips under him (not an
@@ -500,10 +508,20 @@ func _on_landed(ground: Node) -> void:
 	var platform := ground as Platform
 	if platform == null or not platform.can_dip():
 		return
+	if platform.sheds_grit():
+		platform.shed_grit(grit_for(_landing_strength))
 	_dip_platform = platform
 	_dip_left = DIP_TIME
 	platform.visual_dip = DIP
 	_player.visual_dip = DIP
+
+
+## Specks of grit off each end for a landing of `strength` (0 to 1): none
+## on a light landing, a few on a hard one.
+static func grit_for(strength: float) -> int:
+	if strength < GRIT_FROM:
+		return 0
+	return 1 + roundi((GRIT_MOST - 1) * inverse_lerp(GRIT_FROM, 1.0, strength))
 
 
 ## Springs the platform and the worker back up.

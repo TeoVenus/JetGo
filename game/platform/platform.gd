@@ -41,6 +41,21 @@ enum Style { CATWALK, PIPE, RAISED_FLOOR, DOCK }
 ## front of it (the elevator's cabin and cable included), only the wall
 ## itself further back.
 const PLATES_Z := -5
+## Grit shaken off its ends (Grit), by style, in its own material: rust off a
+## catwalk, flaking paint and grime off a pipe, dust off a raised floor,
+## concrete off a dock edge, now and then a chip of its yellow stripe
+## (docs/ART.md, Effects).
+const GRIT_COLORS := {
+	Style.CATWALK: [Color("733e39"), Color("b86f50"), Color("3e2731")],
+	Style.PIPE: [Color("5a6988"), Color("3a4466"), Color("733e39")],
+	Style.RAISED_FLOOR: [Color("5a6988"), Color("8b9bb4"), Color("3a4466")],
+	Style.DOCK: [Color("8b9bb4"), Color("5a6988"), Color("5a6988"), Color("feae34")],
+}
+## An end this close to the screen's side sheds nothing: it meets the fence.
+const GRIT_FENCE_GAP := 24.0
+## How a speck leaves an end: outward px/s, and how far under the top, px.
+const GRIT_SPEED := Vector2(12.0, 36.0)
+const GRIT_DEPTH := 4
 
 ## How often the bubbles in a pipe's sight window move up a pixel.
 const BUBBLE_FPS := 10.0
@@ -108,6 +123,7 @@ var visual_dip := 0.0:
 ## Draws the bracket behind every platform and the player. Made in code and
 ## never saved with the scene.
 var _bracket_node: Node2D
+var _grit: Grit
 ## The exit's checkpoint post, made in code like the bracket.
 var _post: CheckpointPost
 ## A pipe's, raised floor's or dock edge's picture, built from its size.
@@ -285,6 +301,42 @@ func _process(_delta: float) -> void:
 ## under the cabin.
 func can_dip() -> bool:
 	return not deadly and not get_children().any(func(child: Node) -> bool: return child is Elevator)
+
+
+## Whether a landing shakes grit off its ends: as for the dip. A cart rides
+## its rail clean (MovingPlatform).
+func sheds_grit() -> bool:
+	return can_dip()
+
+
+## Shakes `per_end` specks of grit off each of its ends (none off an end that
+## meets the screen's fence). Presentation only.
+func shed_grit(per_end: int) -> void:
+	if per_end <= 0:
+		return
+	if _grit == null:
+		_grit = Grit.new()
+		_grit.name = "%sGrit" % name
+		# Beside the platform, not in it: a broken crumbling platform hides
+		# itself, and the grit already falling must not vanish with it.
+		var holder := get_parent() if get_parent() != null else self
+		holder.add_child(_grit)
+	var colors: Array = GRIT_COLORS[style]
+	var top := global_position.y
+	for end: float in [-1.0, 1.0]:
+		var x := global_position.x - 1.0 if end < 0.0 else global_position.x + size.x
+		if x < GRIT_FENCE_GAP or x > Level.SIZE.x - GRIT_FENCE_GAP:
+			continue
+		for i in per_end:
+			var at := Vector2(x, top + randi_range(1, GRIT_DEPTH))
+			var velocity := Vector2(end * randf_range(0.3, 1.0) * GRIT_SPEED.x,
+					randf_range(0.0, GRIT_SPEED.y))
+			_grit.drop(at, velocity, colors[randi() % colors.size()])
+
+
+## The grit falling off it, for the tests.
+func grit() -> Grit:
+	return _grit
 
 
 ## Where the platform's own drawing sits relative to its body: the landing

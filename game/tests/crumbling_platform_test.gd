@@ -41,6 +41,22 @@ func test_every_jump_fits_in_its_time() -> void:
 	assert_float(_tuning.crumble_time).is_greater_equal(needed)
 
 
+func test_grit_trickles_off_it_while_it_cracks_and_keeps_falling_when_it_breaks() -> void:
+	var crumbling := _add(HIGH)
+	await _ticks(2)
+	assert_object(crumbling.grit()).is_null()
+	crumbling.step_on()
+	await _ticks(CrumblingPlatform.GRIT_PERIOD_START + 1)
+	assert_object(crumbling.grit()).is_not_null()
+	assert_int(crumbling.grit().count()).is_greater(0)
+	await _until(func() -> bool: return not crumbling.solid())
+	await _ticks(1)
+	# The platform is gone; the grit it shook off still falls in view.
+	assert_bool(crumbling.visible).is_false()
+	assert_int(crumbling.grit().count()).is_greater(0)
+	assert_bool(crumbling.grit().is_visible_in_tree()).is_true()
+
+
 func test_a_landing_starts_it_and_it_breaks_after_its_time_and_he_falls() -> void:
 	var crumbling := _add(HIGH)
 	assert_that(crumbling.phase).is_equal(CrumblingPlatform.Phase.WHOLE)

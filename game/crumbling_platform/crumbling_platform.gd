@@ -19,6 +19,10 @@ const GROUP := &"crumbling_platforms"
 const SHAKE := 2.0
 ## Frames between two shake steps.
 const SHAKE_PERIOD := 2
+## While it cracks, grit trickles off its ends: a speck an end every this many
+## frames at first, every GRIT_PERIOD_END frames just before the break.
+const GRIT_PERIOD_START := 24
+const GRIT_PERIOD_END := 6
 ## The cracks and missing chunks, darker than any platform.
 const COLOR_CRACK := Color("181425")
 
@@ -83,6 +87,9 @@ func _physics_process(_delta: float) -> void:
 			_cracking_for += 1
 			_frames_left -= 1
 			queue_redraw()
+			var period := roundi(lerpf(GRIT_PERIOD_START, GRIT_PERIOD_END, crack_ratio()))
+			if _cracking_for % period == 0:
+				shed_grit(1)
 			if _frames_left <= 0:
 				_break()
 		Phase.BROKEN:

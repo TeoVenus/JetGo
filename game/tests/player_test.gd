@@ -169,6 +169,70 @@ func test_a_flight_leaves_smoke_along_its_arc_that_hangs_then_fades() -> void:
 	assert_int(smoke.count()).is_zero()
 
 
+func test_a_hard_landing_shakes_a_few_specks_of_grit_off_both_ends() -> void:
+	await _settle()
+	var floor_ := _start_floor()
+	# Straight up and back down onto the same platform, hard.
+	_player.launch_now(45.0 / 60.0, 90.0)
+	await _until(func() -> bool: return _count(&"landed") > 0)
+	var grit := floor_.grit()
+	assert_object(grit).is_not_null()
+	if grit == null:
+		return
+	var spots := grit.spots()
+	# A few: at most GRIT_MOST off each end.
+	assert_int(spots.size()).is_between(2, 2 * PlayerFx.GRIT_MOST)
+	var left := floor_.global_position.x
+	var right := left + floor_.size.x
+	var top := floor_.global_position.y
+	var ends := {}
+	for spot in spots:
+		# Just off an end, just under the top: never over the deck.
+		assert_bool(spot.x < left or spot.x >= right).is_true()
+		assert_float(spot.y).is_between(top, top + Platform.GRIT_DEPTH + 2)
+		ends[spot.x < left] = true
+	assert_int(ends.size()).is_equal(2)
+	# Behind the platforms; it falls out of view and is gone.
+	assert_int(grit.z_index).is_less(0)
+	assert_bool(grit.z_as_relative).is_false()
+	await _ticks(10)
+	for i in grit.count():
+		assert_float(grit.spots()[i].y).is_greater(spots[i].y)
+	await _ticks(_frames(Grit.LIFETIME))
+	assert_int(grit.count()).is_zero()
+
+
+func test_a_light_landing_sheds_no_grit() -> void:
+	assert_int(PlayerFx.grit_for(0.0)).is_zero()
+	assert_int(PlayerFx.grit_for(PlayerFx.GRIT_FROM - 0.01)).is_zero()
+	assert_int(PlayerFx.grit_for(PlayerFx.GRIT_FROM)).is_equal(1)
+	assert_int(PlayerFx.grit_for(1.0)).is_equal(PlayerFx.GRIT_MOST)
+	await _settle()
+	var floor_ := _start_floor()
+	var speeds: Array[float] = []
+	_player.touched_down.connect(func(speed: float) -> void: speeds.append(speed))
+	# A little hop straight up.
+	_player.launch_now(12.0 / 60.0, 90.0)
+	await _until(func() -> bool: return _count(&"landed") > 0)
+	assert_float(speeds[0]).is_less(PlayerFx.GRIT_FROM * PlayerFx.LANDING_SQUASH_SPEED)
+	assert_bool(floor_.grit() == null or floor_.grit().count() == 0).is_true()
+
+
+func test_grit_never_falls_off_an_end_against_the_fence_nor_off_a_cart() -> void:
+	var ledge := _stand_by_the_left_fence()
+	# Flush against the fence's face.
+	ledge.position.x = 16.0
+	await _settle()
+	_player.launch_now(45.0 / 60.0, 90.0)
+	await _until(func() -> bool: return _count(&"landed") > 0)
+	assert_object(ledge.grit()).is_not_null()
+	for spot in ledge.grit().spots():
+		assert_float(spot.x).is_greater_equal(ledge.global_position.x + ledge.size.x)
+	var cart := preload("res://moving_platform/moving_platform.tscn").instantiate() as Platform
+	assert_bool(cart.sheds_grit()).is_false()
+	cart.free()
+
+
 # --- Input: charge, debounce, settle -------------------------------------------
 
 

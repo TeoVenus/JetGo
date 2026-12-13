@@ -73,6 +73,11 @@ func _ready() -> void:
 	_update_rail()
 
 
+## A cart rides its rail clean: no grit off its ends.
+func sheds_grit() -> bool:
+	return false
+
+
 ## Seconds one trip out and back takes, pauses included.
 func cycle() -> float:
 	return 2.0 * (pause + absf(travel) / speed)

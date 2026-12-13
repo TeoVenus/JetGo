@@ -49,6 +49,11 @@ const LANDING_SQUASH := 0.35
 const LANDING_SQUASH_SPEED := 600.0
 ## How fast the shape eases back toward its resting shape, per second.
 const RECOVER_RATE := 14.0
+## The landing dip: on touchdown the platform's drawing and the worker's sink
+## this many pixels for DIP_TIME seconds, then spring back, so the deck gives
+## a little under his boots. Drawing only, neither body moves.
+const DIP := 1.0
+const DIP_TIME := 0.1
 
 ## The flame goes out once the worker climbs slower than this, in pixels a
 ## second: a little above Player.APEX_SPEED, so it is out just before the
@@ -122,6 +127,11 @@ const BURN_POSE_TIME := 0.3
 const LIE_REACH := 31.0
 
 var _squash := 0.0
+## The platform dipping under the worker, and how long its dip has left.
+var _dip_platform: Platform
+var _dip_left := 0.0
+## Touched down this frame: the landing that follows dips its platform.
+var _dip_pending := false
 ## Seconds left stuck to the fence; below 0 not stuck.
 var _zap_stick := -1.0
 ## Seconds left in the in-flames pose before the fall loop; below 0 not
@@ -180,6 +190,7 @@ func _ready() -> void:
 	_dust_ramp.set_color(1, COLOR_DUST_FADE)
 	_player.launched.connect(_on_launched)
 	_player.touched_down.connect(_on_touched_down)
+	_player.landed.connect(_on_landed)
 	_player.failed.connect(_on_failed)
 
 
@@ -189,6 +200,10 @@ func _process(delta: float) -> void:
 	if absf(_squash - target) < 0.01:
 		_squash = target
 	_player.visual_squash = _squash
+	if _dip_left > 0.0:
+		_dip_left -= delta
+		if _dip_left <= 0.0:
+			_end_dip()
 	_update_flame(delta)
 	if _slam != Slam.NONE:
 		if _player.state != Player.State.DEAD:
@@ -226,6 +241,8 @@ func _resting_squash() -> float:
 
 
 func _on_launched(speed: float) -> void:
+	# He leaves the deck; it springs back on its own.
+	_player.visual_dip = 0.0
 	var strength := clampf(speed / LAUNCH_STRETCH_SPEED, 0.0, 1.0)
 	# A burst into the ground skids instead of lifting off: no stretch.
 	if _player.state == Player.State.FLYING:
@@ -235,6 +252,7 @@ func _on_launched(speed: float) -> void:
 
 
 func _on_failed(kind: StringName) -> void:
+	_end_dip()
 	match kind:
 		&"explode":
 			_show_fail(_explosion, &"explode")
@@ -450,6 +468,33 @@ func _on_touched_down(speed: float) -> void:
 	var strength := clampf(speed / LANDING_SQUASH_SPEED, 0.0, 1.0)
 	_squash = LANDING_SQUASH * strength
 	_puff(strength)
+	_dip_pending = true
+
+
+## After a touchdown: the platform he landed on dips under him (not an
+## elevator's floor or anything else that is not a platform, nor a platform
+## that cannot dip).
+func _on_landed(ground: Node) -> void:
+	if not _dip_pending:
+		return
+	_dip_pending = false
+	_end_dip()
+	var platform := ground as Platform
+	if platform == null or not platform.can_dip():
+		return
+	_dip_platform = platform
+	_dip_left = DIP_TIME
+	platform.visual_dip = DIP
+	_player.visual_dip = DIP
+
+
+## Springs the platform and the worker back up.
+func _end_dip() -> void:
+	if is_instance_valid(_dip_platform):
+		_dip_platform.visual_dip = 0.0
+	_dip_platform = null
+	_dip_left = 0.0
+	_player.visual_dip = 0.0
 
 
 ## Kicks up dust from the platform top under the feet, out to both sides.

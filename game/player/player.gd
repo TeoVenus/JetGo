@@ -109,6 +109,11 @@ var visual_squash := 0.0:
 			visual_squash = value
 			queue_redraw()
 
+## How far the drawn worker sits below his body, in whole pixels: the
+## landing dip, set by the presentation (PlayerFx) with the platform's, so
+## his boots stay on its deck. Drawing only: the body never moves.
+var visual_dip := 0.0
+
 ## `jet` state from input events this player received. Read from events rather
 ## than the global Input state so clicks handled by UI, or made in another
 ## window such as the tuning panel, never charge the jetpack.
@@ -737,7 +742,7 @@ func _update_sprite() -> void:
 	# Mirrored, the sprite is shifted one pixel more so the pivot column lands
 	# on the same screen column as when facing right.
 	_sprite.scale.x = -1.0 if _faces_left else 1.0
-	_sprite.position = Vector2((1.0 if _faces_left else 0.0) + _shake_x, SIZE.y / 2)
+	_sprite.position = Vector2((1.0 if _faces_left else 0.0) + _shake_x, SIZE.y / 2 + visual_dip)
 	match state:
 		State.CHARGING:
 			# Deeper with power; the deepest while waiting out the release

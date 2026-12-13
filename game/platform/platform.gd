@@ -72,6 +72,17 @@ const HAZARD_LAYER := 2
 		post_on_right = value
 		_update_post()
 
+## How far the platform's drawing sits below its body, in whole pixels: the
+## landing dip (PlayerFx). Drawing only: the body never moves. The deck and
+## what stands on it (the checkpoint post) dip; what is bolted to the wall
+## (the bracket, a pipe's wall plates, a cart's rail) does not.
+var visual_dip := 0.0:
+	set(value):
+		if value != visual_dip:
+			visual_dip = value
+			_update_post()
+			queue_redraw()
+
 ## Kills on any touch (a wall splat) instead of bouncing the player off.
 @export var deadly := false:
 	set(value):
@@ -151,7 +162,7 @@ func _update_post() -> void:
 		_post = CheckpointPost.new()
 		_post.name = "Post"
 		add_child(_post)
-	_post.position = Vector2(size.x - POST_X if post_on_right else POST_X, 0)
+	_post.position = Vector2(size.x - POST_X if post_on_right else POST_X, visual_dip)
 
 
 func _update_bracket() -> void:
@@ -248,6 +259,8 @@ func _update_shape() -> void:
 
 
 func _draw() -> void:
+	# Left set for a subclass drawing on top (a cart's wheels, cracks).
+	draw_set_transform(art_offset())
 	if deadly:
 		draw_rect(Rect2(Vector2.ZERO, size), COLOR_DEADLY)
 		return
@@ -265,6 +278,19 @@ func _process(_delta: float) -> void:
 	if step != _bubble_step:
 		_bubble_step = step
 		queue_redraw()
+
+
+## Whether a landing dips the platform: not when deadly, and not when an
+## elevator stands on its deck (the section's top), which would show a gap
+## under the cabin.
+func can_dip() -> bool:
+	return not deadly and not get_children().any(func(child: Node) -> bool: return child is Elevator)
+
+
+## Where the platform's own drawing sits relative to its body: the landing
+## dip. A subclass that shakes its drawing adds to it.
+func art_offset() -> Vector2:
+	return Vector2(0.0, visual_dip)
 
 
 ## Whether the platform redraws over time, so it processes. A pipe's sight

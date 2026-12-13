@@ -1162,6 +1162,11 @@ func test_landing_on_the_surface_ends_the_climb_then_starts_over_at_the_bottom()
 	await _until(func() -> bool: return jetpack.visible, _frames(Yard.UNMASK_AT) + 10)
 	assert_str(worker.animation).is_equal("unmask")
 	assert_int(worker.frame).is_equal(0)
+	# It thunks as it topples onto the ground, not before.
+	assert_bool(AudioGate.is_open).is_true()
+	assert_bool(yard.jetpack_drop_player().playing).is_false()
+	await _until(func() -> bool: return jetpack.frame >= Yard.JETPACK_DOWN_FRAME)
+	assert_bool(yard.jetpack_drop_player().playing).is_true()
 	# Once his mask is down he waits, still standing, on the kneel's first
 	# frame, and then kneels only once: he never gets up to kneel again.
 	var clips: Array[StringName] = []

@@ -83,6 +83,9 @@ const DROP_AT := {^"GroundJetpack": Vector2(-62, -32), ^"GroundMask": Vector2(9,
 ## A dropped thing with frames plays them through once it is down at this
 ## rate: the jetpack topples over onto its side.
 const DROP_FPS := 12.0
+## The frame of the jetpack's topple (`GroundJetpack`) where it hits the
+## ground, with a hollow thunk.
+const JETPACK_DOWN_FRAME := 5
 ## Below the ground's picture (`Ground`, its top on the origin) the earth goes
 ## on dark this far, px, so the pan from the shaft never shows past it.
 const EARTH_HEIGHT := 176
@@ -99,6 +102,7 @@ var _sputter_sound: AudioStreamPlayer
 var _cave_in_sound: AudioStreamPlayer
 var _chimney_sound: AudioStreamPlayer
 var _canopy_sound: AudioStreamPlayer
+var _jetpack_drop_sound: AudioStreamPlayer
 var _music: AudioStreamPlayer
 
 @onready var _worker: AnimatedSprite2D = $Worker
@@ -128,6 +132,11 @@ func _ready() -> void:
 	_worker.animation_finished.connect(_on_worker_finished)
 	_canopy_sound = _add_sound(&"CanopyFall", preload("res://ending/sounds/canopy_fall.wav"))
 	_chimney_sound = _add_sound(&"ChimneyFall", preload("res://ending/sounds/chimney_fall.wav"))
+	_jetpack_drop_sound = _add_sound(&"JetpackDrop", preload("res://ending/sounds/jetpack_drop.wav"))
+	var jetpack := $GroundJetpack as Sprite2D
+	jetpack.frame_changed.connect(func() -> void:
+		if jetpack.visible and jetpack.frame == JETPACK_DOWN_FRAME:
+			_play_sound(_jetpack_drop_sound, _tuning.jetpack_drop_volume))
 	_music = _add_sound(&"Music", preload("res://ending/sounds/ending_music.ogg"))
 	_music.bus = &"Music"
 	# Stand-ins until the ending's own sounds are made (docs/AUDIO.md).
@@ -201,6 +210,11 @@ func _on_worker_finished() -> void:
 			create_tween().tween_property(dropped, ^"frame", last, last / DROP_FPS).from(0)
 	elif done == &"kneel":
 		_worker.play(&"kneel_breathe")
+
+
+## The jetpack sound's player, for the tests.
+func jetpack_drop_player() -> AudioStreamPlayer:
+	return _jetpack_drop_sound
 
 
 ## The jetpack gives out: a last sputter and a puff of smoke.

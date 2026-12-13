@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="Script" uid="uid://c2nq8yxu06kra" path="res://fan/fan.gd" id="4_fan"]
+[ext_resource type="Script" uid="uid://cm8kvpuo0f76j" path="res://lamp/hanging_lamp.gd" id="5_wfv53"]
 
 [node name="Level08" type="Node2D" unique_id=1372204009]
 script = ExtResource("1_level")
@@ -39,3 +40,11 @@ script = ExtResource("4_fan")
 size = Vector2(112, 56)
 blow = 1
 strong = true
+
+[node name="LampLedge" type="Node2D" parent="." unique_id=1398873671]
+position = Vector2(560, 260)
+script = ExtResource("5_wfv53")
+kind = 2
+wall = 1
+reach = 80
+spread = 62

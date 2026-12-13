@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dg1jemp8sch56" path="res://wall/wall.tscn" id="2_wall"]
 [ext_resource type="PackedScene" uid="uid://bthxxqdghktlt" path="res://platform/platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" uid="uid://gwuprmyog7qh" path="res://moving_platform/moving_platform.tscn" id="4_mover"]
+[ext_resource type="Script" uid="uid://cm8kvpuo0f76j" path="res://lamp/hanging_lamp.gd" id="5_vveym"]
 
 [node name="Level16" type="Node2D" unique_id=82298165]
 script = ExtResource("1_level")
@@ -46,3 +47,11 @@ position = Vector2(400, 116)
 travel = -112.0
 speed = 70.0
 pause = 0.8
+
+[node name="LampExit" type="Node2D" parent="." unique_id=855503622]
+position = Vector2(224, 128)
+script = ExtResource("5_vveym")
+kind = 3
+wall = 2
+reach = 96
+spread = 70

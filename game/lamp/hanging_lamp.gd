@@ -13,13 +13,24 @@ extends Node2D
 ## structure, which it lights. The lamp hangs in the levels' plane, so as the
 ## camera moves its light slides over the slower wall: depth.
 
-## The fixtures: a steel shade throwing a cone of light down, a caged bulkhead
-## lamp glowing all round.
-enum Kind { SHADE, CAGE }
+## The fixtures, each made for its section's ceilings (art_source/lamps):
+## Reactor Core's steel shade throwing a cone of light down and caged
+## bulkhead lamp glowing all round; Cooling and Ventilation's lamp clamped
+## under a pipe; the Control Room's small caged ceiling lamp; the Loading
+## Bay's wide high-bay lamp.
+enum Kind { SHADE, CAGE, CLAMP, CEILING, HIGH_BAY }
+
+## The wall the light falls on, which decides its colors: steel panels
+## (Reactor Core, Loading Bay), plum brick (Cooling and Ventilation), teal
+## tiles (Control Room).
+enum Wall { STEEL, BRICK, TILE }
 
 const FIXTURES: Array[Texture2D] = [
 	preload("res://lamp/sprites/shade_lamp.png"),
 	preload("res://lamp/sprites/cage_lamp.png"),
+	preload("res://lamp/sprites/clamp_lamp.png"),
+	preload("res://lamp/sprites/ceiling_lamp.png"),
+	preload("res://lamp/sprites/high_bay_lamp.png"),
 ]
 ## Where the light starts, up from the fixture's bottom row: the bulb.
 const BULB_UP := 3
@@ -35,12 +46,26 @@ const FIXTURE_Z := -1
 const HOT := [0.11, 0.18]
 const POOL := [0.72, 0.86]
 const BOUNDS := [HOT, POOL]
-## The tiers, inside out, and their light (PaletteLight).
-const TIER_MAPS: Array[Dictionary] = [PaletteLight.GLOW, PaletteLight.DIM]
+## Each wall's light, a map a tier, inside out: hot, dim (PaletteLight).
+## On the walls here the dim pool lights every other pixel only: the teal
+## tiles' one step up is a green, and a solid green patch would read as the
+## exit's color.
+const SOFT_WALLS: Array[int] = [Wall.TILE]
+const LIGHTS: Array[Array] = [
+	[PaletteLight.GLOW, PaletteLight.DIM],
+	[PaletteLight.BRICK_GLOW, PaletteLight.DIM],
+	[PaletteLight.TILE_GLOW, PaletteLight.TILE_DIM],
+]
 
 @export var kind := Kind.SHADE:
 	set(value):
 		kind = value
+		_rebuild()
+
+## The wall behind the lamp.
+@export var wall := Wall.STEEL:
+	set(value):
+		wall = value
 		_rebuild()
 
 ## How far the light reaches from the bulb, px.
@@ -77,15 +102,17 @@ func bulb() -> Vector2:
 ## The light masks, one a tier (hot, dim), as images the size of the
 ## lit square around the bulb (side 2 * reach + 1, the bulb in the middle).
 ## Every pixel is in at most one; the shapes and dither are the same on every
-## run.
-static func masks(reach_: int, spread_: float) -> Array[Image]:
+## run. Soft: the dim pool on every other pixel only (SOFT_WALLS).
+static func masks(reach_: int, spread_: float, soft := false) -> Array[Image]:
 	var side := 2 * reach_ + 1
 	var images: Array[Image] = []
-	for i in TIER_MAPS.size():
+	for i in BOUNDS.size():
 		images.append(Image.create_empty(side, side, false, Image.FORMAT_RGBA8))
 	for y in side:
 		for x in side:
 			var tier := _tier(x - reach_, y - reach_, reach_, spread_, x, y)
+			if soft and tier == BOUNDS.size() - 1 and (x + y) % 2 == 1:
+				continue
 			if tier >= 0:
 				images[tier].set_pixel(x, y, Color.WHITE)
 	return images
@@ -129,13 +156,13 @@ func _rebuild() -> void:
 	# while already in the tree, and then _ready never runs.
 	if _fixture == null:
 		_fixture = _add_sprite(&"Fixture", FIXTURE_Z)
-		for i in TIER_MAPS.size():
-			var tier := _add_sprite(StringName("Light%d" % i), LIGHT_Z)
-			tier.material = PaletteLight.material(TIER_MAPS[i])
-			_tiers.append(tier)
+		for i in BOUNDS.size():
+			_tiers.append(_add_sprite(StringName("Light%d" % i), LIGHT_Z))
+	for i in _tiers.size():
+		_tiers[i].material = PaletteLight.material(LIGHTS[wall][i])
 	_fixture.texture = fixture()
 	_fixture.position = Vector2(-floorf(fixture().get_width() / 2.0), 0)
-	var images := masks(reach, spread)
+	var images := masks(reach, spread, wall in SOFT_WALLS)
 	var corner := bulb() - Vector2(reach, reach)
 	for i in _tiers.size():
 		_tiers[i].texture = ImageTexture.create_from_image(images[i])

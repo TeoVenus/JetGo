@@ -1,12 +1,22 @@
 extends GdUnitTestSuite
 ## The hanging lamps from docs/ART.md (Lamps): each hangs flush under a
-## catwalk, its light falls between the structure and the platforms, and the
-## light stays in the palette and keeps every color's meaning.
+## platform that stays put, its light falls between the structure and the
+## platforms and lifts its own section's wall, and the light stays in the
+## palette and keeps every color's meaning.
 
 const MAIN_SCENE := preload("res://main.tscn")
 const ENDESGA_32: Array[String] = preload("res://tests/intro_test.gd").ENDESGA_32
-## Hazard reds and the exit's greens: light never touches what they mean.
-const MEANINGFUL: Array[String] = ["a22633", "e43b44", "ff0044", "63c74d", "3e8948", "265c42"]
+## Hazard reds and the exit's greens: light never touches what they mean,
+## nor makes them.
+const MEANINGFUL: Array[String] = ["a22633", "e43b44", "ff0044", "63c74d", "3e8948"]
+## The platforms' colors: light on the wall never makes them (docs/ART.md,
+## Color roles: the back wall never uses them).
+const PLATFORM_TOPS: Array[String] = ["c0cbdc", "8b9bb4"]
+## The light each back wall takes, by the color most of the wall is.
+const WALLS := {
+	"262b44": HangingLamp.Wall.STEEL, "3a4466": HangingLamp.Wall.STEEL,
+	"3e2731": HangingLamp.Wall.BRICK, "193c3e": HangingLamp.Wall.TILE,
+}
 
 var _main: Node
 
@@ -17,7 +27,7 @@ func before_test() -> void:
 	add_child(_main)
 
 
-func test_every_lamp_hangs_flush_under_a_catwalk() -> void:
+func test_every_lamp_hangs_flush_under_a_platform_that_stays_put() -> void:
 	var lamps := 0
 	var sections: Array[Section] = _main.sections
 	for s in sections.size():
@@ -46,7 +56,7 @@ func test_the_light_tiers_never_overlap_and_the_hot_spot_is_at_the_bulb() -> voi
 	var reach := 120
 	for spread: float in [58.0, 180.0]:
 		var images := HangingLamp.masks(reach, spread)
-		assert_int(images.size()).is_equal(HangingLamp.TIER_MAPS.size())
+		assert_int(images.size()).is_equal(HangingLamp.BOUNDS.size())
 		var overlaps := 0
 		var lit := [0, 0]
 		var farthest_hot := 0.0
@@ -75,11 +85,47 @@ func test_the_light_tiers_never_overlap_and_the_hot_spot_is_at_the_bulb() -> voi
 	assert_int(above).is_zero()
 
 
+func test_the_light_on_teal_tiles_is_never_a_solid_green_patch() -> void:
+	assert_array(HangingLamp.SOFT_WALLS).contains([HangingLamp.Wall.TILE])
+	var pool := HangingLamp.masks(96, 70.0, true)[1]
+	var lit := 0
+	var touching := 0
+	for y in pool.get_height():
+		for x in pool.get_width() - 1:
+			if pool.get_pixel(x, y).a > 0.0:
+				lit += 1
+				if pool.get_pixel(x + 1, y).a > 0.0:
+					touching += 1
+	assert_int(lit).is_greater(0)
+	assert_int(touching).is_zero()
+
+
 func test_the_lamp_light_keeps_every_color_in_the_palette_and_its_meaning() -> void:
-	for map: Dictionary in HangingLamp.TIER_MAPS:
-		for color: String in map:
-			assert_array(ENDESGA_32).contains([color, map[color]])
-			assert_array(MEANINGFUL).not_contains([color])
+	for light: Array in HangingLamp.LIGHTS:
+		assert_int(light.size()).is_equal(HangingLamp.BOUNDS.size())
+		for map: Dictionary in light:
+			for color: String in map:
+				assert_array(ENDESGA_32).contains([color, map[color]])
+				assert_array(MEANINGFUL).not_contains([color, map[color]])
+				assert_array(PLATFORM_TOPS).not_contains([map[color]])
+
+
+func test_every_lamp_lights_its_own_sections_wall() -> void:
+	var sections: Array[Section] = _main.sections
+	for s in sections.size():
+		var wall := _wall_color(sections[s])
+		for l in sections[s].levels.size():
+			var level: Node = auto_free(sections[s].levels[l].instantiate())
+			for lamp in level.get_children():
+				if not lamp is HangingLamp:
+					continue
+				assert_bool(WALLS.has(wall)).override_failure_message(
+						"section %d: no light set for a %s wall" % [s + 1, wall]).is_true()
+				assert_int(lamp.wall).override_failure_message(
+						"%d.%d %s: the wrong light for a %s wall"
+						% [s + 1, l + 1, lamp.name, wall]).is_equal(WALLS.get(wall, -1))
+				var dim: Dictionary = HangingLamp.LIGHTS[lamp.wall][1]
+				assert_bool(dim.has(wall)).is_true()
 
 
 func test_the_beacon_fans_light_a_fresh_copy_of_the_screen() -> void:
@@ -103,7 +149,8 @@ func test_the_beacon_fans_light_a_fresh_copy_of_the_screen() -> void:
 static func _hangs_under_a_platform(lamp: HangingLamp, level: Node) -> bool:
 	var half := floorf(lamp.fixture().get_width() / 2.0)
 	for platform in level.get_children():
-		if not platform is Platform or platform.deadly:
+		if not platform is Platform or platform.deadly \
+				or platform is CrumblingPlatform or platform is MovingPlatform:
 			continue
 		var p := platform as Platform
 		if lamp.position.y == p.position.y + p.size.y \
@@ -111,3 +158,22 @@ static func _hangs_under_a_platform(lamp: HangingLamp, level: Node) -> bool:
 				and lamp.position.x + half <= p.position.x + p.size.x:
 			return true
 	return false
+
+
+## The color most of a section's back wall is: the plain tile's.
+static func _wall_color(section: Section) -> String:
+	var source := section.wall_tiles.get_source(section.wall_tiles.get_source_id(0)) \
+			as TileSetAtlasSource
+	var image := source.texture.get_image()
+	var counts := {}
+	for y in image.get_height():
+		for x in image.get_width():
+			var color := image.get_pixel(x, y)
+			if color.a > 0.0:
+				var key := color.to_html(false)
+				counts[key] = counts.get(key, 0) + 1
+	var best := ""
+	for key: String in counts:
+		if best == "" or counts[key] > counts[best]:
+			best = key
+	return best

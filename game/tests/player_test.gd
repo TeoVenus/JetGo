@@ -1313,6 +1313,19 @@ func test_a_jump_falls_out_at_the_bottom_of_the_view_it_left_from() -> void:
 
 ## Adds a fan blowing `blow` to level 1, its stream in open air left of the
 ## start.
+# On the web, a looping sound started partway restarts every loop from that
+# point, not from its beginning (Godot's web samples): it would roar with only
+# the loop's tail. The roar starts at the beginning of its loop.
+func test_the_thrust_roar_starts_at_the_beginning_of_its_loop() -> void:
+	var thrust := _player.get_node("Sfx/Thrust") as AudioStreamPlayer
+	await _settle()
+	_jet(true)
+	await _ticks(_frames(0.4))
+	_jet(false)
+	await _until(func() -> bool: return thrust.playing)
+	assert_float(thrust.get_playback_position()).is_less(0.1)
+
+
 func _add_fan(blow: Fan.Blow, strong: bool) -> Fan:
 	var fan := Fan.new()
 	fan.blow = blow
